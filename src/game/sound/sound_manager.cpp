@@ -210,11 +210,12 @@ int SoundManager::FlatVolume(int level, bool fade, bool isSpeech) const {
     return std::clamp(lib::RoundEven(v), 0, kMaxLevel);
 }
 
-// Hands the slot's volume and pan to the output; the pan is mirrored unless panDirect.
+// Hands the slot's volume and pan (-100 left .. 100 right) to the output; panReversed swaps the sides. The original
+// swapped them when the option was off, so a sound on the left played on the right.
 void SoundManager::ApplyVolumePan(SoundSlot* slot) const {
     audio::SetVolume(slot->voice, slot->params.volume);
     int p = slot->params.pan;
-    if (!panDirect) p = -p;
+    if (panReversed) p = -p;
     audio::SetPan(slot->voice, (p + 100) * 0x7F / 200);
 }
 
@@ -1146,7 +1147,7 @@ void SoundManager::Reset() {
     effectsVolume = kFullVolume;
     enabled = false;
     reverbOn = false;
-    panDirect = false;
+    panReversed = false;
     reverb[0] = reverb[1] = reverb[2] = 0.0f;
     soundPath.clear();
     randomStart = 0;

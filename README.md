@@ -69,6 +69,7 @@ The main menu at night in the rain (GOG data).
 - Graphics differ: the lighting, shadows, water, weather and texture filtering are new, so screenshots won't match the
   original's.
 - Sound volume, panning and cave reverb follow our own curves, since the original's sound library is not used.
+- A sound on the left plays on the left; the original had the speakers swapped unless Reverse Stereo was on.
 - Some MP3 voice lines start up to about 90 ms earlier than with the original's decoder.
 - Rebirth's bug fixes and its widescreen layout are always on, even on GOG data.
 - A loaded save, or a zone entered again, keeps the rain it had; the original always came back with a clear sky.

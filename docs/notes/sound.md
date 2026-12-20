@@ -102,8 +102,9 @@ decoding in SetWave); lock waits below 0.1 ms; the device 10-30 ms ahead. Under 
 - `SoundManager` (an EngineObject): 15 voices, Play2D / Play3D, LoadSample, the wave cache (keeps waves used within
   60 s while cache + new wave stays under 8 MB, else frees a node with no uses), emitters (map ambient sounds),
   sequences, the MP3 music stream. `Tick` runs every world frame.
-- `UpdatePositional` computes 3D sound itself and hands a 2D volume and pan (the pan mirrored when `panDirect` is 0,
-  the "swap stereo" option); a one-shot at level 0 takes no voice; a NaN camera height keeps the full level.
+- `UpdatePositional` computes 3D sound itself and hands a 2D volume and pan (the pan mirrored when
+  `panReversed` is set, the Reverse Stereo option; the original mirrored it with the option off, so left and right
+  were swapped); a one-shot at level 0 takes no voice; a NaN camera height keeps the full level.
 - Play2D / Play3D with no voice return -1 for a one-shot and make a deferred record for a looping sound: the
   sound's `SoundParams` (also its voice's while it plays) and its sample position, by handle in `deferred`.
   `IsPlaying(handle)` is a voice or a deferred record. LoadSample's 4th argument means "the file is an MP3"; a cached

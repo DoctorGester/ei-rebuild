@@ -748,7 +748,7 @@ void OptionsWindow::Update() {
             if (optionId == OptionId::Shadows)
                 shadowsChanged = true;
             else if (optionId == OptionId::ReverseStereo)   // the sound system's pan switch
-                g_clientWorld.sounds->panDirect = value != 0;
+                g_clientWorld.sounds->panReversed = value != 0;
         }
     }
 }

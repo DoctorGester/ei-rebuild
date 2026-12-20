@@ -207,7 +207,7 @@ void OpenSound() {
     g_clientWorld.sounds->SetEffectsVolume(options->audioSfx);
     g_clientWorld.sounds->SetSpeechVolume(options->audioSpeech);
     g_clientWorld.sounds->SetMusicVolume(options->audioStreaming);
-    g_clientWorld.sounds->panDirect = options->reverseStereo != 0;
+    g_clientWorld.sounds->panReversed = options->reverseStereo != 0;
 }
 
 // `database` emptied, then loaded: a start after a switch of mods reads the new mod's.
