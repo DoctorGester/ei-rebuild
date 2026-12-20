@@ -143,7 +143,9 @@ the menu's dynamic objects (the signpost, the troll, the fire) came an update af
   refused only in two multiplayer modes; a missing scenario.sav sends the game to the main menu.
 - **EnterZone**: plays the pending dcity movie, restores a visited zone (zs.<zone>) from saves\current and lets the world
   catch up (one Tick per elapsed gtime unit since zt.<zone>, at most 1000, waking units within 70 of the entrance), else
-  loads it fresh (NewZone, gz6g frozen / thawed map, time 4); then scripts and exits. `LeaveZone` the way out;
+  loads it fresh (NewZone, gz6g frozen / thawed map, time 4); then scripts and exits. A base's file holds the player
+  who was in it, and nobody is in the world when it is restored: `SkipPlayers` reads past that record (without it the
+  rest was read out of step and the item records' list might never end: GitHub issues 14 and 15). `LeaveZone` the way out;
   `StartNetworkZone` the network counterpart.
 - **Multiplayer start**: `BeginMultiplayerGame` (start zone bz1mpg..bz4mpg by game type; a lone outside party gets unit id
   0x3B9AF5CE and "z.MPGame1"), `UpdateMultiplayerVariable` (each network step), `CloseSessions`, `StartServer`,

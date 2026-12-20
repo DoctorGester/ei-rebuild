@@ -115,6 +115,49 @@ void LoadPlayers(WorldServer* world, ByteStream* stream) {
     }
 }
 
+// Whether the rest of the stream is exactly what SaveWorld writes after the players: the pause, the item records,
+// the .mob files and the shared objects, up to the data's end. The stream stays where it is.
+bool EndsAfterPlayers(ByteStream* stream) {
+    const std::uint32_t start = stream->Position();
+    const bool wasOk = stream->ok;
+    stream->ok = true;
+    const bool pauseFits = stream->ReadAs<std::uint8_t>() <= 1;
+    if (pauseFits && stream->version >= kVersionPlayerLists)
+        while (stream->ReadId() != kNoObjectId) stream->Skip(4);
+    if (pauseFits && stream->version >= kVersionMobFiles)
+        for (int count = stream->ReadCount(); count > 0 && stream->ok; --count) stream->ReadString();
+    if (pauseFits && stream->version >= kVersionSharedObjects) {
+        for (int count = stream->ReadCount(); count > 0 && stream->ok; --count) {
+            stream->Skip(12);   // SharedObject: the object, the player, the money
+            for (int items = stream->ReadCount(); items > 0 && stream->ok; --items) stream->ReadId();
+        }
+    }
+    const bool ends = pauseFits && stream->ok && stream->Position() == stream->Size();
+    stream->Seek(start);
+    stream->ok = wasOk;
+    return ends;
+}
+
+// The saved players read and dropped. A zone left with its player still in the world (a base) has the player in its
+// file, and nobody is in the world when the zone is restored: the player comes with the party afterwards.
+void SkipPlayers(ByteStream* stream) {
+    while (stream->ok && !EndsAfterPlayers(stream)) {
+        stream->Skip(4);   // the party's id
+        Party party;
+        party.LoadParty(stream, true);
+        stream->Skip(sizeof(Player::sessionKind));
+        while (stream->ReadId() != kNoObjectId) {}
+        stream->Skip(sizeof(Player::godMode));
+        if (stream->version >= kVersionPlayerLists)
+            for (int count = stream->ReadCount(); count > 0 && stream->ok; --count) stream->Skip(4);
+        if (stream->version < kVersionPlayerByte) stream->Skip(1);
+        if (stream->version < kVersionPlayerGroup) {
+            ScriptGroup group;
+            group.Load(stream);
+        }
+    }
+}
+
 // The players' part of the save (what LoadPlayers reads).
 void SavePlayers(WorldServer* world, ByteStream* stream) {
     PlayerIterator it;
@@ -324,7 +367,8 @@ int WorldServer::LoadSave(ByteStream* stream, const char* map) {
         counted.insert(counted.begin(), item);
     }
 
-    if (PlayerList()) LoadPlayers(this, stream);
+    if (PlayerIterator it; it.First(PlayerList())) LoadPlayers(this, stream);
+    else SkipPlayers(stream);
     stream->ReadValue(paused);
 
     // The item manager's object records.

@@ -70,7 +70,11 @@ public:
     }
     void WriteCount(std::size_t count) { WriteValue(static_cast<std::int32_t>(count)); }
     // An engine object by its id (four bytes), kNoObjectId for none; the reader looks the id up.
-    int ReadId() { return ReadAs<std::int32_t>(); }
+    // None past the end of the data too, so a list of ids that ends with kNoObjectId always ends.
+    int ReadId() {
+        const int id = ReadAs<std::int32_t>();
+        return ok ? id : kNoObjectId;
+    }
     void WriteId(const EngineObject* object) { WriteValue<std::int32_t>(object ? object->id : kNoObjectId); }
 
     // Text in the streams (the saves, the network's messages and recordings) is in the asset code page, as the
