@@ -1,0 +1,5 @@
+id = "GH10"
+title = "Weather look: pale triangles on firs after rain; rain and snow too dense"
+group = "renderer"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/10 (user approved filing 2026-12-20). The triangles: probably weathered_mesh's sheen from flat face normals on foliage (not reproduced yet). Density: kRainCount 20000, kSnowCount 16000 in weather_field.cpp. Puddles are GH17."
+order = 1429

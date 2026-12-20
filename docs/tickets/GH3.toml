@@ -1,0 +1,5 @@
+id = "GH3"
+title = "Quest glow: a softer edge"
+group = "renderer"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/3 (user approved filing 2026-12-20). kQuestLight (radius 5); the point light's falloff on the ground."
+order = 1433

@@ -1,0 +1,5 @@
+id = "GH9"
+title = "Main menu: brighter sign text"
+group = "renderer"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/9 (user approved filing 2026-12-20). The signpost's text is darker than the original's, worse in rain."
+order = 1434

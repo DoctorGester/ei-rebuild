@@ -1,0 +1,5 @@
+id = "GH7"
+title = "Damage numbers and cursor size by resolution"
+group = "native-ui"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/7 (user approved filing 2026-12-20). FlyingHitPoints::Draw scales only above a 1200-high area (the user's earlier choice): ask before changing it. The issue wants 1024x768's proportions everywhere. Check the cursor's scale at 4K."
+order = 1436

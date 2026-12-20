@@ -1,0 +1,5 @@
+id = "GH4"
+title = "Jagged terrain shadows on steep ground (Ingos)"
+group = "renderer"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/4 (user approved filing 2026-12-20). The ground casting into the sun's shadow map (R16i) is ours. Soften it or limit it on steep ground."
+order = 1432

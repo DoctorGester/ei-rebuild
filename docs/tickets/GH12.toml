@@ -1,0 +1,5 @@
+id = "GH12"
+title = "The camera lets go of its unit while turning"
+group = "cleanup"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/12 (user approved filing 2026-12-20). Any pan clears the follow target (Camera::Update); Ctrl or Alt with a right-drag pans. The unlock in a plain turn is not explained: check the edge pan around RightUp."
+order = 1437

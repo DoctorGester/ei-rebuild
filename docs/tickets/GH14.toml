@@ -1,0 +1,7 @@
+id = "GH14"
+title = "Suslanger: the game hangs on the way to the marked place"
+group = "cleanup"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/14 (user approved filing 2026-12-20). The reporter's save (save.zip on the issue): load it and walk to the place marked in the issue. Find the loop, fix it, add a check."
+order = 1426
+status = "running"
+started = "2026-12-20"

@@ -1,0 +1,5 @@
+id = "GH17"
+title = "Puddles: fewer, on flat low ground only, softer edges, dimmer reflection"
+group = "renderer"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/17 (user approved filing 2026-12-20). terrain_ground.hlsl: the slope limit (n.z 0.86 .. 0.96), the edge, the pattern and the sky's reflection. The reporter also asks that the ground's type count (grass, earth, swamp; not rock)."
+order = 1430

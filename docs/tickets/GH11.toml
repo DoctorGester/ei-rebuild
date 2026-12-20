@@ -1,0 +1,7 @@
+id = "GH11"
+title = "Stereo is swapped: a sound on the left plays on the right"
+group = "cleanup"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/11 (user approved filing 2026-12-20). SoundManager::ApplyVolumePan mirrors the pan unless Reverse Stereo is on, though UpdatePositional gives minus to the left. Default must be right; the option swaps."
+order = 1428
+status = "running"
+started = "2026-12-20"

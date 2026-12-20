@@ -1,0 +1,7 @@
+id = "GH15"
+title = "Suslanger: the game hangs when the concubine opens the cage"
+group = "cleanup"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/15 (user approved filing 2026-12-20). The reporter's save (saves_SNew.zip on the issue): load it and open the cage. Issue 16 (Lost in Astral, leaving gz3d1 hangs half way through the load) may have the same cause; it has no save."
+order = 1427
+status = "running"
+started = "2026-12-20"
