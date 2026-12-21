@@ -1093,16 +1093,25 @@ colours and ranges); what they light is done per pixel.
   the ground's lights, `Terrain::lights` (the lights shown); no CPU walk over the lights per object.
 - **Shadows in the light.** On the ground a shadow takes away the sun's part: lit = the smaller of the light with the sun
   hidden (the ambient plus the material's own) and the sunlit light x (1 - hidden x strength x the normal's turn towards
-  the map's sun), so never lighter than half the sunlit light; the point lights' light is darkened alike (the towns'
+  the map's sun, `sun_turn`: none turned away, all from a cosine of 0.35, smoothstep), so never lighter than half the
+  sunlit light (a face the sun grazes has little sun light to lose, and what is cast on it is drawn out by 1 / cosine:
+  the cliffs' faces took streaks and acne, GH4); the point lights' light is darkened alike (the towns'
   lamps burn by day too, and their unshadowed light hid the units' shadows). A mesh lit on the GPU (figure_light) takes
   the same rule with its normal's turn to the sun: the shadow takes only the sun's light, so a face turned away from the
   sun keeps its light (the main menu's signpost, lit from behind and under the hill's shadow, was darkened to 0.72 of
   its light: its letters read dark, GH9, scenario `render_menu_sign`). A mesh the game lit is darkened by (1 - hidden x
   strength). Static meshes take the shadow on faces turned to the map's sun by their face normal (`shadow_facing`; not
   by the smoothed vertex normals, which can lean far from their faces). Receivers look up the map at their point moved 1.5 map texels along the normal.
-  The ground casts into the map: each grid place's 33 x 33 ground vertices kept in a buffer of their own, one draw for
-  the zone; the vertex shader drops the sectors that do not cast this frame (a bit per sector in a uniform, read by
-  `SV_VertexID / 1089`), so the casters and the map's near plane stay the game's walk's (depth only, so in any order).
+  The ground casts into a map of its own (`g_ground`, 1024 x 1024 over the map's area; the original's ground cast no
+  shadow): each grid place's 33 x 33 ground vertices kept in a buffer of their own, one draw for the zone; the vertex
+  shader drops the sectors that do not cast this frame (a bit per sector in a uniform, read by `SV_VertexID / 1089`),
+  so the casters and the map's near plane stay the game's walk's (depth only, so in any order). The range pass keeps
+  its nearest depth per range cell (`w`; four by four of its texels, about 0.4 to 0.6 units), and a receiver compares
+  against the 4 x 4 cells around it weighed by a tent two cells wide (`ground_hidden`, from 0.3 units behind),
+  taking the larger of that and the map's. In the map at full size a low sun drew the small steps of a crest (its
+  triangles' heights) out into long spikes on the ground below it (GitHub issue 4: Ingos's gorges, Suslanger's
+  canyon; scenario `render_ground_shadows`); the cells smooth them into a soft edge about a unit wide. Lost: a ground
+  feature thinner than a cell casts less.
 - **Units take no shadow of their own** (a low-poly creature flipped triangle by triangle between shadowed and lit). The
   meshes of a unit's draw (`render::BeginCaster(object, true)`) compare from the unit's nearest depth in the map
   (`FigureFronts`: the least over its meshes of their model-space box corners through their light matrices;
@@ -2093,8 +2102,8 @@ faces do not overlap), then each face's casters through `CasterDraws` (render_sh
 
 Section 13, item 10. Once a frame, before the world draws, PrepareShadows fits an orthographic view from the sun around
 the visible ground and gives every receiving batch the matrix from its model space to the map; DrawShadowMap draws the
-casters' meshes into the map (depth only; alpha-tested and blended passes cut out by their texture's alpha), then the
-map's depth range per cell. Objects the game does not draw whose shadow can reach the visible ground cast too
+casters' meshes into the map (depth only; alpha-tested and blended passes cut out by their texture's alpha), the
+ground's casters into the ground's map, then the map's depth range per cell with the ground's nearest depth. Objects the game does not draw whose shadow can reach the visible ground cast too
 (CasterMesh, tested against the map's fit made right then). PrepareShadows prepares the point lights' shadows
 (render_point_shadows.cpp); the frame's draw (render.cpp's DrawPending) draws the sun map, the roof map and the point
 lights' faces in that order. The per-frame lookups are lists kept from frame to frame (the drawn parts sorted once for

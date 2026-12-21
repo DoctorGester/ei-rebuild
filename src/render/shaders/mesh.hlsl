@@ -172,7 +172,7 @@ float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlu
     float3 ambient = part.ambient.rgb * occlusion;
     float facing = dot(part.sun.xyz, n);
     float3 sunlit = max(ambient, part.sunColour.rgb * facing);
-    float shade = 1.0 - hidden * shadow.strength * saturate(facing * 6.0);
+    float shade = 1.0 - hidden * shadow.strength * sun_turn(facing);
     float3 lit = min(lerp(sunlit, ambient, hidden), sunlit * shade);
     // The normal taken to the landscape's space (the part's matrix there turns and moves only).
     float3 ln = float3(dot(draw.landscape[0].xyz, n), dot(draw.landscape[1].xyz, n), dot(draw.landscape[2].xyz, n));
@@ -212,7 +212,7 @@ float3 ground_shade(float3 p, float3 n, float hidden, float2 turn, out float3 sp
     float facing = dot(part.sun.xyz, n);
     float3 sunlit = max(facing > 0.0 ? min(1.0, facing * part.sunColour.rgb) : 0.0, ambient);
     float3 daylight = max(facing > 0.0 ? min(1.0, facing * part.daySunColour.rgb) : 0.0, part.dayAmbient.rgb);
-    float shade = 1.0 - hidden * shadow.strength * saturate(-dot(part.mapSun.xyz, n) * 6.0);
+    float shade = 1.0 - hidden * shadow.strength * sun_turn(-dot(part.mapSun.xyz, n));
     float3 lit = min(lerp(sunlit, min(1.0, ambient), hidden), sunlit * shade);
     float3 open = sunlit;
     spec = 0.0;

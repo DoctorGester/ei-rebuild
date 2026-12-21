@@ -1,4 +1,4 @@
-// The ground's casters into the shadow map (render_shadows.cpp, render_terrain.cpp): the zone's sectors' ground
+// The ground's casters into its own shadow map (render_shadows.cpp, render_terrain.cpp): the zone's sectors' ground
 // vertices (a sector's 33 x 33 after the one before, by its place in the zone) through the light matrix, those of the
 // sectors that do not cast this frame moved off the map. Only the faces turned away from the sun write their depth (as
 // the vertex normals say): a lit face never hides itself, the far side of a ridge hides what lies behind it. Depth

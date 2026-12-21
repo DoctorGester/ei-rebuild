@@ -48,7 +48,12 @@ constexpr float kLeastRadius = 1.5f;
 constexpr int kRangeCell = 16;
 constexpr int kRangeSize = kMapSize / kRangeCell;
 constexpr int kMostCellsAround = 8;
-static_assert(kMapSize == 4096 && kRangeCell == 16,
+// The ground's own casters go to a map of their own, kGroundSize texels a side over the same area (four to a range
+// cell a side): its nearest depth per cell shades the receivers through a tent two cells wide (shadow_receiver.hlsli,
+// `ground_hidden`), not through the map's filter. In the map at full size the crests' small steps,
+// drawn out by a low sun, cast long spikes; the original's ground cast no shadow.
+constexpr int kGroundSize = 1024;
+static_assert(kMapSize == 4096 && kRangeCell == 16 && kGroundSize == 1024,
               "the constants written in shaders/shadow_reduce.hlsl and shadow_receiver.hlsli");
 
 // --- Matrices in double ----------------------------------------------------------------------------
@@ -164,7 +169,7 @@ static gpu::Pipeline g_casterPipelines[2];               // the frame's stream, 
 static gpu::Pipeline g_terrainCasterPipeline;            // the ground's casters (shaders/shadow_terrain.hlsl)
 static gpu::Pipeline g_reducePipeline, g_dilatePipeline;
 static bool g_pipelinesTried = false;
-static gpu::Texture g_map, g_dummy;
+static gpu::Texture g_map, g_ground, g_dummy;
 static bool g_dummyCleared = false;
 static gpu::Texture g_cells, g_range;
 static gpu::Texture
@@ -241,7 +246,8 @@ static gpu::Texture MakeRange(int size, const char* label) {
 
 static void RangePass(gpu::Pipeline pipeline, const gpu::Texture& target, const gpu::Texture& source,
                       const ShadowDilateParams* dilate, const char* label) {
-    static_assert(gpu_shaders::shadow_reduce::kSamplerMap == 0 && gpu_shaders::shadow_dilate::kSamplerCells == 0);
+    static_assert(gpu_shaders::shadow_reduce::kSamplerMap == 0 && gpu_shaders::shadow_reduce::kSamplerGround == 1 &&
+                  gpu_shaders::shadow_dilate::kSamplerCells == 0);
     gpu::PassDesc pass;
     pass.colour.texture = target;
     pass.colour.load = gpu::Load::DontCare;
@@ -249,8 +255,8 @@ static void RangePass(gpu::Pipeline pipeline, const gpu::Texture& target, const 
     if (!gpu::BeginPass(pass)) return;
     ++g_stats.counts[FrameStats::Count::Passes];
     gpu::ApplyPipeline(pipeline);
-    const gpu::TextureBinding b{source, gpu::NearestClampSampler()};
-    gpu::BindTextures(gpu::Stage::Fragment, 0, {&b, 1});
+    const gpu::TextureBinding b[2] = {{source, gpu::NearestClampSampler()}, {g_ground, gpu::NearestClampSampler()}};
+    gpu::BindTextures(gpu::Stage::Fragment, 0, {b, dilate ? 1u : 2u});
     if (dilate) gpu::PushUniforms(gpu::Stage::Fragment, gpu_shaders::shadow_dilate::kBlockShadowDilateParams, *dilate);
     gpu::Draw(0, 3);
     gpu::EndPass();
@@ -1173,7 +1179,8 @@ static void AddCasters(const Frame& f) {
     }
 }
 
-// The map's pass (g_casterDraws, then the ground's casters), then its depth range per cell, dilated by `cellsAround`.
+// The map's pass (g_casterDraws), the ground's casters' pass into their own map (g_ground), then the map's depth range
+// per cell with the ground's nearest depth, dilated by `cellsAround`.
 static void DrawMap(const Fit& fit, int cellsAround) {
     const bool drawCasters = g_casterDraws.Upload();
     gpu::PassDesc pass;
@@ -1183,6 +1190,12 @@ static void DrawMap(const Fit& fit, int cellsAround) {
     ++g_stats.counts[FrameStats::Count::Passes];
     if (drawCasters) g_casterDraws.Draw(0, g_casterDraws.Count());
     g_stats.counts[FrameStats::Count::ShadowCalls] += g_casterDraws.Calls();
+    gpu::EndPass();
+    gpu::PassDesc ground;
+    ground.depth = {g_ground, 0, gpu::Load::Clear, 1.0f, true};
+    ground.label = "ei-shadow-ground";
+    if (!gpu::BeginPass(ground)) Fatal("Can't draw the frame: the ground's shadow pass could not begin (%s).", gpu::Error());
+    ++g_stats.counts[FrameStats::Count::Passes];
     if (TerrainCasterCount() != 0) {
         namespace program = gpu_shaders::shadow_terrain;
         const ShadowTerrainFsParams fs{{fit.d.x, fit.d.y, fit.d.z, 0.0f}};
@@ -1225,9 +1238,10 @@ void DrawShadowMap(Frame& f) {
     if (!f.shadow.on) return;
     Timer timer(FrameStats::Time::ShadowMs);
     if (!g_map) g_map = MakeShadowDepth(kMapSize, kMapSize, "ei-shadow-map");
+    if (!g_ground) g_ground = MakeShadowDepth(kGroundSize, kGroundSize, "ei-shadow-ground");
     if (!g_cells) g_cells = MakeRange(kRangeSize, "ei-shadow-cells");
     if (!g_range) g_range = MakeRange(kRangeSize, "ei-shadow-range");
-    if (!MakeShadowPipelines() || !g_map || !g_cells || !g_range) {
+    if (!MakeShadowPipelines() || !g_map || !g_ground || !g_cells || !g_range) {
         f.shadow.on = false;
         g_info.made = false;
         return;
