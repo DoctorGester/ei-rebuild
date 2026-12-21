@@ -1,0 +1,36 @@
+# GH9: the main menu's signpost (unit 2 of the menu's world) and the light on its text: frozen frames of the menu at
+# noon and in the rain, each with the shadow alone ("shadowview on": white lit, black shadowed) and the ambient
+# occlusion alone ("occlusion view"). Frames only (image).
+render checkall
+resolution 1280x720
+fullscreen 0
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+console @FixWorldTime(12)
+move 640 20
+frames 10
+freeze
+capture sign_noon
+shadowview on
+capture sign_noon_shadow
+shadowview off
+occlusion view
+capture sign_noon_occlusion
+occlusion on
+unfreeze
+console @FixWorldTime(6)
+climate 1
+console @SetWeather("rain")
+wait 25000
+frames 10
+freeze
+capture sign_rain
+shadowview on
+capture sign_rain_shadow
+shadowview off
+unitweather #2 0 1
+unfreeze
+report
+quit

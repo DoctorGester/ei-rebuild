@@ -1,5 +1,7 @@
 id = "GH4"
 title = "Jagged terrain shadows on steep ground (Ingos)"
 group = "renderer"
-note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/4 (user approved filing 2026-12-20). The ground casting into the sun's shadow map (R16i) is ours. Soften it or limit it on steep ground."
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/4 (user approved filing 2026-12-20). The ground casting into the sun's shadow map (R16i) is ours. Soften it or limit it on steep ground. Cause: the ground casts into the sun's map at full size (4096 over ~100-150 units); under a low sun the crests' small height steps (their triangles) are drawn out by 1/tan(elevation) into long hard spikes on the ground below (Ingos gz14k's gorge, Suslanger gz15h's canyon), and faces the sun grazes took streaks/acne from neighbours. The 'spikes' the reporter blames on geometry are the gorge's spiky objects (present with shadows off too). Fix (no setting): the ground casts into its own 1024 map; its nearest depth per range cell (w of the range texture) shades receivers through a 4x4-cell tent (ground_hidden), soft edges about a unit wide; objects keep the sharp map. sun_turn: a shadow's weight goes by the cosine to the sun (smoothstep 0..0.35) on the ground, GPU-lit meshes and static meshes. Tried and dropped: a back-face threshold in the ground caster (more spikes, leaks). Scenario render_ground_shadows (frames only)."
 order = 1432
+status = "review"
+started = "2026-12-21"

@@ -2041,6 +2041,17 @@ std::string SkinStep(const std::string& argument) {
     return "";
 }
 
+// questlight <unit> [0|1]: the client's object glows as a quest marks it (its quest variable at 1; 0 takes the glow
+// off), through MapObject::SetVisibilityLevel as a quest variable reaches it. Only the client draws it.
+std::string QuestLightStep(const std::string& argument) {
+    char unit[64] = "";
+    int on = 1;
+    if (std::sscanf(argument.c_str(), "%63s %d", unit, &on) < 1) return "questlight needs <unit> [0|1]";
+    if (!image::SetObjectQuestLight(UnitIdOf(unit), on != 0)) return std::string("questlight: no client object ") + unit;
+    Log("harness: questlight %s %d", unit, on);
+    return "";
+}
+
 // groundprints [ranges]: the client world's ground prints logged, and their counts in the ranges given.
 std::string GroundPrintsStep(const std::string& argument) {
     const image::GroundPrintCounts counts = image::CountGroundPrints();
@@ -3678,6 +3689,9 @@ void RunSteps() {
             Log("harness: %s", text);
             g_capturedFrames.push_back(text);
             if (ratio < least || ratio > most) g_failures.push_back(text);
+        } else if (s.verb == "questlight") {
+            std::string error = QuestLightStep(s.argument);
+            if (!error.empty()) g_failures.push_back(error);
         } else if (s.verb == "blink") {
             std::string error = BlinkStep(s.argument);
             if (!error.empty()) g_failures.push_back(error);

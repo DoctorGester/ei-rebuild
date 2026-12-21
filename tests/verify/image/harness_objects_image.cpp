@@ -362,6 +362,15 @@ bool SetObjectSkins(int id, const char* first, const char* second) {
     return false;
 }
 
+bool SetObjectQuestLight(int id, bool on) {
+    for (MapObject* object : g_clientWorld.objects) {
+        if (!object || object->id != id) continue;
+        object->SetVisibilityLevel(on ? 1.0f : 2.0f);   // 2: the light dropped (0 leaves it)
+        return true;
+    }
+    return false;
+}
+
 bool ObjectSkins(int id, std::string* first, std::string* second) {
     for (MapObject* object : g_clientWorld.objects) {
         if (!object || object->id != id) continue;

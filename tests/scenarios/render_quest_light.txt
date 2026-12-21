@@ -1,0 +1,60 @@
+# GH3: the quest light (a map object whose quest variable is 1 glows: MapObjectClientSpecific::SetLightMode, the
+# specular point light options::kQuestLight). A wolf beside the hero in zone1 is given the glow (the harness's
+# questlight: its visibility level 1, as its quest variable would set it); frozen frames of it by day and in the evening, the camera above it. Frames only (image).
+render checkall
+timeout 90
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitfor 15 IsUnitBlocked(GetLeader())
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+waitpresent 10
+zone gz2g 0
+waitzone 20 gz2g
+waitfor 15 IsGreater(HP(GetLeader()),0)
+climate 0
+console @GodMode(0,1)
+console @GSSetVar(0,"hx",GetX(GetLeader()))
+console @GSSetVar(0,"hy",GetY(GetLeader()))
+console @AddUnitToServer("Q1","WolfTutor","Q1",Sub(GSGetVar(0,"hx"),6),GSGetVar(0,"hy"),0)
+skin Q1 Wolf00 GoblinAxeBag00
+waitfor 15 IsAlive(GetObjectByName("Q1"))
+console @BlockUnit(GetObjectByName("Q1"),1)
+wait 500
+questlight Q1
+console @FixWorldTime(12)
+wait 1500
+console #GetX(GetObjectByName("Q1"))
+console #GetY(GetObjectByName("Q1"))
+console #GetX(GetLeader())
+console #GetY(GetLeader())
+camera 61 15 0 12 75
+camera
+camera
+move 400 20
+frames 5
+freeze
+capture quest_day
+unfreeze
+console @FixWorldTime(20)
+wait 3000
+frames 5
+freeze
+capture quest_evening
+unfreeze
+console @FixWorldTime(23)
+wait 3000
+frames 5
+freeze
+capture quest_night
+unfreeze
+questlight Q1 0
+frames 5
+freeze
+capture quest_night_off
+unfreeze
+report
+quit

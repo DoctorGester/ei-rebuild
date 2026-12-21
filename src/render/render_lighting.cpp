@@ -61,11 +61,18 @@ SceneLightParams SceneLightUniforms(const Frame& f) {
 constexpr float kLightCell = 8.0f;
 constexpr int kMostLightCells = 128;
 
+// How far past its range a light still reaches the ground (point_lights.hlsli's kGroundReach: the ground's falloff is
+// interpolated between the corners of its unit cells, as the original's vertex lighting was).
+constexpr float kGroundReach = 1.5f;
+
+// A light's reach: its range and the ground's cell past it.
+static float Reach(const ScenePointLight& l) { return 1.0f / std::sqrt(l.inverseRangeSquared) + kGroundReach; }
+
 // Calls `each` with every cell of the grid (`g`'s, cells found as the shader finds them) that the light's reach (a
 // circle over x and y) touches.
 template <typename Each>
 static void CellsReached(const PointLightParams& g, const ScenePointLight& l, Each each) {
-    const float range = 1.0f / std::sqrt(l.inverseRangeSquared), cell = 1.0f / g.gridScale;
+    const float range = Reach(l), cell = 1.0f / g.gridScale;
     int low[2], high[2];
     const float at[2] = {l.position.x, l.position.y};
     for (int k = 0; k < 2; ++k) {
@@ -119,7 +126,7 @@ void PreparePointLights(Frame& f) {
     if (const std::optional<WorldView> view = f.worldRanges.empty() ? std::nullopt : WorldCamera(f))
         for (std::size_t k = 0; k < lights.size(); ++k) {
             const ScenePointLight& l = lights[k];
-            const float range = 1.0f / std::sqrt(l.inverseRangeSquared);
+            const float range = Reach(l);
             if (!SphereInView(view->clip, l.position, range)) continue;
             g_inView.push_back(static_cast<int>(k));
             reach.Extend(l.position - Vector3{range, range, range});

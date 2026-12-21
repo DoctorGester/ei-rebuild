@@ -20,7 +20,7 @@ float3 ground_light(float3 p, float3 n, float3 m, float3 mp, float loss, float h
     float facing = -dot(scene.sun, n);
     float3 direct = facing > 0.0 ? min(1.0, m + facing * scene.sunColour) : m;
     float3 sunlit = max(direct, ambient);
-    float shade = 1.0 - hidden * strength * saturate(-dot(scene.mapSun, n) * 6.0);
+    float shade = 1.0 - hidden * strength * sun_turn(-dot(scene.mapSun, n));
     float3 lit = min(lerp(sunlit, min(1.0, ambient + m), hidden), sunlit * shade);
     spec = 0.0;
     uint2 span = cell_lights(p);
@@ -28,8 +28,8 @@ float3 ground_light(float3 p, float3 n, float3 m, float3 mp, float loss, float h
         PointLight l = pointLights[grid_word(span.x + k)];
         float3 d = l.at.xyz - p;
         float distance2 = dot(d, d);
-        float falloff = 1.0 - distance2 * l.at.w;
-        if (falloff < 0.0) continue;
+        float falloff = ground_falloff(l.at.xyz, l.at.w, p, n);
+        if (falloff <= 0.0) continue;
         float3 to = d * rsqrt(max(distance2, 1e-12));
         float c = dot(n, to);
         float turnedTo = c <= 0.0 ? c + 1.0 : 1.0;

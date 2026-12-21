@@ -1,5 +1,5 @@
 // The nearest and farthest depth of the cells within `cellsAround` cells around each (render_shadows.cpp: enough for the
-// receivers' search and filter), with the cell's own nearest.
+// receivers' search and filter), with the cell's own nearest and the ground's nearest (shadow_reduce.hlsl).
 #include "fullscreen.hlsli"
 #ifdef EI_FRAGMENT
 struct ShadowDilateParams {
@@ -20,6 +20,7 @@ float4 ps_main(float4 pos : SV_Position) : SV_Target0 {
             hi = max(hi, r.y);
         }
     }
-    return float4(lo, hi, cells.Load(int3(c, 0)).x, 0.0);
+    float4 own = cells.Load(int3(c, 0));
+    return float4(lo, hi, own.x, own.w);
 }
 #endif
