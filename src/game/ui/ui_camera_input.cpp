@@ -16,6 +16,7 @@
 #include "platform/platform.h"
 
 #include <cstdint>
+#include <cstdlib>
 
 namespace {
 
@@ -23,6 +24,10 @@ namespace {
 float MouseSpeed(const options::CameraMotionOptions& motion) { return motion.powerMouse * motion.speed; }
 // The wheel's zoom steps per unit, kWheelUnits a notch (read from the exe, rule 9).
 constexpr float kWheelStep = -0.008333334f;
+// How long after a turn a move away from the point the pointer was put back at is taken as a stale one (ms).
+constexpr std::uint32_t kReleaseSettleMs = 250;
+// How near that point a move counts as the pointer back there (pixels).
+constexpr int kReleaseNear = 2;
 
 bool ModifierHeld() { return g_interface.ctrlDown || g_interface.altDown; }
 
@@ -123,6 +128,10 @@ void CameraInput::RightUp(UiEvent& event) {
     const Point position = g_cursor.position;
     g_cursor.SetHeld(0);
     platform::SetCursorPosition(position);
+    releaseSettling = true;
+    releasedAt = position;
+    releaseTime = platform::FrameClock();
+    camera_trace::Released(position, event.at);
     event.handled = true;
 }
 
@@ -165,6 +174,17 @@ void CameraInput::MouseMove(UiEvent& event) {
     }
     // The width of the screen edges that pan (0: off).
     int margin = static_cast<const volatile int&>(options::g_options.cameraBorderScrollArea);
+    if (releaseSettling) {
+        const Point off = event.at - releasedAt;
+        const bool back = std::abs(off.x) <= kReleaseNear && std::abs(off.y) <= kReleaseNear;
+        if (back || platform::FrameClock() - releaseTime >= kReleaseSettleMs) {
+            releaseSettling = false;
+        } else {
+            camera_trace::StaleMove(event.at);
+            pressLayout = event.at;
+            return;
+        }
+    }
     if (margin > 0) {
         // The edges of the picture: the screen's, or the letterbox bars' inner ones.
         const Rect picture = g_interface.PictureRect();

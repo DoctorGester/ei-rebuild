@@ -734,6 +734,11 @@ order, kept.
   in M ms (a to b ms apart), motion x y`: the poll rate and its spread), a line a poll while held or moving (interval, the
   device's motion, the drag given, the drags taken since the last poll, heading, pitch, turn and tilt rate and target),
   and a line a drag taken (in counts and layout units, the targets it set).
+  Also the turn let go (where the pointer was put back), a move before the pointer is back (no edge pan) and the camera
+  letting go of the unit it followed (a pan's speed). Let go after a turn, RightUp puts the pointer back where the turn
+  began; a move the system queued before that lands sits where the turn's motion took the pointer, often a screen edge,
+  and its edge pan unlocked the camera (GitHub issue 12). Until a move arrives within 2 pixels of the point, or 250 ms
+  pass, the edges do not pan.
 
 ## Battle HUD corner panels
 

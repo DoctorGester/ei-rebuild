@@ -35,7 +35,7 @@ public:
     // shape 0x16, the event is used and the layout point kept. Otherwise, when the edge margin is positive: the
     // cursor within the margin of an edge of the picture (Interface3D::PictureRect) pans that way (with the keys'
     // pan added unless Ctrl / Alt is held) under the edge's arrow cursor, the event used when at an edge; the
-    // point is kept.
+    // point is kept. Right after a turn, until the pointer is back (releaseSettling), the edges do not pan.
     void MouseMove(UiEvent& event);
     // The input loses the screen: no turning, the axes cleared, the cursor let go and the camera stopped.
     void Deactivate() override;
@@ -47,6 +47,12 @@ public:
     Point pressScreen;               // where the right button went down (screen)
     Point pressLayout;               // the same in layout coordinates
     bool turning = false;            // the right button is held
+    // Let go after a turn, the pointer is put back where the turn started (RightUp). Until a move arrives there
+    // (or kReleaseSettleMs pass), a move is one the system queued before the pointer got back, at the place the
+    // turn's motion took the pointer, often a screen edge: it does not pan (it unlocked the camera, GitHub issue 12).
+    bool releaseSettling = false;
+    Point releasedAt;                // where the pointer was put back
+    std::uint32_t releaseTime = 0;   // when (platform::FrameClock)
     float x = 0.0f;                  // right (+1) / left (-1)
     float y = 0.0f;                  // forward / back
     float z = 0.0f;                  // up / down

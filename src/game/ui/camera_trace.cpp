@@ -66,6 +66,22 @@ void Drag(Point drag, float layoutX, float layoutY) {
             layoutY, platform::FrameClock(), g_camera.turnTarget, g_camera.tiltTarget);
 }
 
+void Released(Point at, Point event) {
+    if (!On()) return;
+    ei::Log("camera trace: turn let go at %u: pointer put back at %d %d (the release at %d %d)", platform::FrameClock(), at.x,
+            at.y, event.x, event.y);
+}
+
+void StaleMove(Point at) {
+    if (!On()) return;
+    ei::Log("camera trace: move at %d %d at %u, before the pointer is back: no edge pan", at.x, at.y, platform::FrameClock());
+}
+
+void Unlocked(float velocityX, float velocityY) {
+    if (!On()) return;
+    ei::Log("camera trace: unlocked at %u by a pan (speed %.5f %.5f)", platform::FrameClock(), velocityX, velocityY);
+}
+
 void MapDrag(Point drag, float layoutX, float angle) {
     if (!On()) return;
     if (drag.x == 0 && drag.y == 0) return;
