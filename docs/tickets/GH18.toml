@@ -1,0 +1,5 @@
+id = "GH18"
+title = "Credits: a glitch frame when opening, menu colours change with the time of day"
+group = "native-ui"
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/18 (filed 2026-12-21 under the user's 'manage the github issues'). Opening Credits (Авторы) shows a visual glitch for a moment; the reporter adds the menu's colours change with the time of day. Screenshot at 3840x2160 in the issue. Not yet reproduced."
+order = 1440
