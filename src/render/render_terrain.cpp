@@ -141,26 +141,30 @@ static std::uint32_t Byte(float v) {
 }
 
 // The colour pair a vertex of record `index` is drawn with (lit on the GPU): the material colour the sun's light
-// starts from (on the ground the water's above it, else the record's own), alpha the material byte (the water's
-// opacity); the specular word as the game keeps it (the edge fade), on the water with its material (255: none or past
-// the waves' table) and its column and row in the sector in the colour bytes (terrain_water.hlsl's `waved`).
-static ColourPair Colours(const SectorData* sector, int index) {
+// starts from (on the ground the water's above it, else the record's own), alpha on the water the material byte (the
+// water's opacity), on the ground how readily rain pools there (`pools`: the sector's per ground record, WorkOutGround;
+// terrain_ground.hlsl's puddles); the specular word as the game keeps it (the edge fade), on the water with its
+// material (255: none or past the waves' table) and its column and row in the sector in the colour bytes
+// (terrain_water.hlsl's `waved`).
+static ColourPair Colours(const SectorData* sector, int index, const float* pools) {
     const SectorVertex& record = sector->records[index];
     Vector3 colour = record.materialColour;
     if (const SectorVertex* water = WaterAbove(sector, index)) colour = Max(water->materialColour, colour);
     std::uint32_t specular = record.specular;
+    std::uint32_t alpha = record.materialByte;
+    if (index < kWaterRecords) alpha = Byte(pools[index]);
     if (index >= kWaterRecords) {
         const int vertex = index - kWaterRecords;
         const std::uint32_t material = record.waterMaterial < terrain::Terrain::kWaveMaterials ? record.waterMaterial : 0xFF;
         specular = (specular & 0xFF000000u) | material << 16 | static_cast<std::uint32_t>(vertex % terrain::kSectorRow) << 8 |
                    static_cast<std::uint32_t>(vertex / terrain::kSectorRow);
     }
-    return ColourPair{static_cast<std::uint32_t>(record.materialByte) << 24 | Byte(colour.x) << 16 |
+    return ColourPair{alpha << 24 | Byte(colour.x) << 16 |
                           Byte(colour.y) << 8 | Byte(colour.z),
                       specular};
 }
 
-// --- The ground's own ambient occlusion ------------------------------------------------------------------
+// --- The ground's own ambient occlusion, and where the rain pools ------------------------------------------
 
 // How much of the sky a ground vertex's surroundings hide, from the height field (the ground records' heights, a
 // cell a unit): in each of the grid's eight directions the highest rise of the ground within kOcclusionReach cells
@@ -194,14 +198,78 @@ static std::uint8_t HeldNeighbours(const SectorData* sector) {
     return held;
 }
 
-// The occlusion per ground record into `out`, reading the neighbours of `neighbours` (bit k: kNeighbours[k]) that are
-// held.
-static void WorkOutOcclusion(const SectorData* sector, std::uint8_t neighbours, std::vector<float>& out) {
+// How readily rain pools at a ground vertex (0 .. 1; terrain_ground.hlsl's puddles): the mean of the tiles around it by
+// their texture's class (kClassPools), times how flat the ground is over a few cells (kPoolFlat: the rise per unit
+// over kPoolSlopeReach cells either way, from all of it to none), times how far it lies below the ground around it
+// (the mean height within kPoolReach cells less its own: half on even or evenly sloping ground, all from
+// kPoolHollow units under it, none from as far over it). Water gathers in hollows and on flat ground, not on slopes,
+// ridges or rock.
+constexpr float kClassPools[terrain::Terrain::kSoundClasses] = {
+    0.85f,   // grass
+    1.0f,    // ground (earth)
+    0.3f,    // stone
+    0.4f,    // sand
+    0.0f,    // rock
+    1.0f,    // field
+    1.0f,    // water (a shore's tiles)
+    1.0f,    // road
+    0.0f,    // none
+    0.0f,    // snow
+    0.0f,    // ice
+    0.7f,    // dry grass
+    0.0f,    // snowballs
+    0.0f,    // lava
+    1.0f,    // swamp
+    0.0f,    // high rock
+};
+constexpr int kPoolReach = 4;
+constexpr int kPoolSlopeReach = 2;
+constexpr float kPoolFlat[2] = {0.04f, 0.12f};
+constexpr float kPoolHollow = 0.2f;
+constexpr int kPoolBlur = 2;
+
+// How readily rain pools on ground tile (tx, ty) of the sector (kClassPools); a tile past its side is the neighbour
+// sector's when the landscape holds it built, else the nearest of its own.
+static float TilePool(const SectorData* sector, int tx, int ty) {
+    using terrain::kLayerTiles, terrain::kSectorTiles;
+    const terrain::Terrain* owner = sector->owner;
+    const int sideX = tx < 0 ? -1 : tx >= kSectorTiles ? 1 : 0, sideY = ty < 0 ? -1 : ty >= kSectorTiles ? 1 : 0;
+    const SectorData* from = sector;
+    if ((sideX != 0 || sideY != 0) && owner) {
+        const int nx = sector->sx + sideX, ny = sector->sy + sideY;
+        const SectorData* neighbour = nx >= 0 && ny >= 0 && nx < owner->sectorsX && ny < owner->sectorsY
+                                          ? owner->CachedSector(nx, ny) : nullptr;
+        if (neighbour && std::ssize(neighbour->tileTextures) >= kLayerTiles) {
+            from = neighbour;
+            tx -= sideX * kSectorTiles;
+            ty -= sideY * kSectorTiles;
+        }
+    }
+    tx = std::clamp(tx, 0, kSectorTiles - 1);
+    ty = std::clamp(ty, 0, kSectorTiles - 1);
+    if (!owner || std::ssize(from->tileTextures) < kLayerTiles) return 0.0f;
+    const int texture = from->tileTextures[static_cast<std::size_t>(ty * kSectorTiles + tx)];
+    if (texture < 0 || texture >= std::ssize(owner->textureClass)) return 0.0f;
+    const int textureClass = owner->textureClass[static_cast<std::size_t>(texture)];
+    return textureClass >= 0 && textureClass < terrain::Terrain::kSoundClasses ? kClassPools[textureClass] : 0.0f;
+}
+
+static float SmoothStep(float edge0, float edge1, float x) {
+    const float t = std::clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t);
+}
+
+// The occlusion and the pools per ground record into `occlusion` and `pools`, reading the neighbours of `neighbours`
+// (bit k: kNeighbours[k]) that are held.
+static void WorkOutGround(const SectorData* sector, std::uint8_t neighbours, std::vector<float>& occlusion,
+                          std::vector<float>& pools) {
     using terrain::kLastVertex, terrain::kSectorCells, terrain::kSectorRow;
     constexpr int kReach = kOcclusionReach, kRow = kSectorRow + 2 * kReach;
+    static_assert(kPoolBlur + std::max(kPoolReach, kPoolSlopeReach) <= kReach);
     ++g_occlusionMade;
     if (std::ssize(sector->vertices) < kWaterRecords) {
-        out.assign(static_cast<std::size_t>(kWaterRecords), 1.0f);
+        occlusion.assign(static_cast<std::size_t>(kWaterRecords), 1.0f);
+        pools.assign(static_cast<std::size_t>(kWaterRecords), 0.0f);
         return;
     }
     // The heights from kReach cells before the sector's first vertex to kReach after its last.
@@ -229,7 +297,8 @@ static void WorkOutOcclusion(const SectorData* sector, std::uint8_t neighbours, 
             heights[static_cast<std::size_t>((y + kReach) * kRow + x + kReach)] = from[ly * kSectorRow + lx].z;
         }
     auto height = [&](int x, int y) { return heights[static_cast<std::size_t>((y + kReach) * kRow + x + kReach)]; };
-    out.resize(static_cast<std::size_t>(kWaterRecords));
+    occlusion.resize(static_cast<std::size_t>(kWaterRecords));
+    pools.resize(static_cast<std::size_t>(kWaterRecords));
     constexpr float kReachSquared = static_cast<float>(kReach * kReach);
     for (int y = 0; y < kSectorRow; ++y)
         for (int x = 0; x < kSectorRow; ++x) {
@@ -251,7 +320,47 @@ static void WorkOutOcclusion(const SectorData* sector, std::uint8_t neighbours, 
                 }
                 hidden += horizon;
             }
-            out[static_cast<std::size_t>(y * kSectorRow + x)] = 1.0f - kGroundOcclusion * std::min(1.0f, hidden / 8.0f);
+            occlusion[static_cast<std::size_t>(y * kSectorRow + x)] =
+                1.0f - kGroundOcclusion * std::min(1.0f, hidden / 8.0f);
+        }
+    // The pools raw over the sector and kPoolBlur cells around it, then each vertex the tent-weighted mean of those
+    // within kPoolBlur cells: the tiles' classes step from tile to tile and the slope's cut is sharp, and a puddle's
+    // edge followed the steps in straight lines along the triangles.
+    constexpr int kRawRow = kSectorRow + 2 * kPoolBlur;
+    std::vector<float> raw(static_cast<std::size_t>(kRawRow) * kRawRow, 0.0f);
+    for (int y = -kPoolBlur; y <= kLastVertex + kPoolBlur; ++y)
+        for (int x = -kPoolBlur; x <= kLastVertex + kPoolBlur; ++x) {
+            // A vertex at an even column or row lies on the edge of two tiles, an odd one inside one.
+            const float tiles = (TilePool(sector, (x - 1) >> 1, (y - 1) >> 1) + TilePool(sector, x >> 1, (y - 1) >> 1) +
+                                 TilePool(sector, (x - 1) >> 1, y >> 1) + TilePool(sector, x >> 1, y >> 1)) * 0.25f;
+            const float h = height(x, y);
+            float sum = 0.0f;
+            int count = 0;
+            for (int j = -kPoolReach; j <= kPoolReach; ++j)
+                for (int i = -kPoolReach; i <= kPoolReach; ++i)
+                    if (i * i + j * j <= kPoolReach * kPoolReach) {
+                        sum += height(x + i, y + j);
+                        ++count;
+                    }
+            const float under = sum / static_cast<float>(count) - h;
+            constexpr float kSpan = 2.0f * kPoolSlopeReach;
+            const float riseX = (height(x + kPoolSlopeReach, y) - height(x - kPoolSlopeReach, y)) / kSpan;
+            const float riseY = (height(x, y + kPoolSlopeReach) - height(x, y - kPoolSlopeReach)) / kSpan;
+            const float flat = 1.0f - SmoothStep(kPoolFlat[0], kPoolFlat[1], std::sqrt(LengthSquared2D(riseX, riseY)));
+            const float low = std::clamp(0.5f + 0.5f * under / kPoolHollow, 0.0f, 1.0f);
+            raw[static_cast<std::size_t>((y + kPoolBlur) * kRawRow + x + kPoolBlur)] = tiles * flat * low;
+        }
+    for (int y = 0; y < kSectorRow; ++y)
+        for (int x = 0; x < kSectorRow; ++x) {
+            float sum = 0.0f, weights = 0.0f;
+            for (int j = -kPoolBlur; j <= kPoolBlur; ++j)
+                for (int i = -kPoolBlur; i <= kPoolBlur; ++i) {
+                    const int tent = (kPoolBlur + 1 - std::abs(i)) * (kPoolBlur + 1 - std::abs(j));
+                    const float weight = static_cast<float>(tent);
+                    sum += weight * raw[static_cast<std::size_t>((y + j + kPoolBlur) * kRawRow + x + i + kPoolBlur)];
+                    weights += weight;
+                }
+            pools[static_cast<std::size_t>(y * kSectorRow + x)] = sum / weights;
         }
 }
 
@@ -293,6 +402,7 @@ struct Slot {
     ShadowCasterSphere sphere{};
     bool casts = false;
     std::vector<float> occlusion;   // per ground record
+    std::vector<float> pools;       // per ground record: how readily rain pools there (WorkOutGround)
     std::uint8_t neighbours = 0;    // the neighbours whose heights it read (bit k: kNeighbours[k])
     std::uint8_t writes = 0;        // Write
     bool moved = false;             // WaterMoved: the water level changed since it was read
@@ -508,6 +618,7 @@ static void BuildSlot(int k, const SectorData* held) {
     BuildCaster(held, slot);
     slot.moved = false;
     slot.occlusion.clear();
+    slot.pools.clear();
     AddPending(k);
     slot.writes = kWriteAll;
     ++g_built;
@@ -579,7 +690,7 @@ static void Refresh(const terrain::Terrain& t) {
         Slot& slot = g_zone.slots[static_cast<std::size_t>(k)];
         if (!slot.sector) continue;
         slot.neighbours = HeldNeighbours(slot.sector);
-        WorkOutOcclusion(slot.sector, slot.neighbours, slot.occlusion);
+        WorkOutGround(slot.sector, slot.neighbours, slot.occlusion, slot.pools);
     }
     for (int k : built) {
         const int sx = k / g_zone.sectorsY, sy = k % g_zone.sectorsY;
@@ -591,7 +702,7 @@ static void Refresh(const terrain::Terrain& t) {
             const std::uint8_t held = HeldNeighbours(slot.sector);
             if ((held & ~slot.neighbours) == 0) continue;
             slot.neighbours |= held;
-            WorkOutOcclusion(slot.sector, slot.neighbours, slot.occlusion);
+            WorkOutGround(slot.sector, slot.neighbours, slot.occlusion, slot.pools);
             AddPending(n);
             slot.writes |= kWriteAll;
         }
@@ -754,7 +865,7 @@ static void WriteSlot(int k) {
         }
         if (all) {
             colours.resize(n);
-            for (std::uint32_t i = 0; i < n; ++i) colours[i] = Colours(sector, l.records[i]);
+            for (std::uint32_t i = 0; i < n; ++i) colours[i] = Colours(sector, l.records[i], slot.pools.data());
             WriteBytes(mesh.streams[kColours], at(kColours, 0), colours.data(), n * sizeof(ColourPair), kBytes);
             rest.resize(n);
             for (std::uint32_t i = 0; i < n; ++i) rest[i] = MakeRest(sector, l.records[i], slot.occlusion.data());

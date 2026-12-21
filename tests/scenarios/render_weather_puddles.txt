@@ -1,0 +1,60 @@
+# GH17: the puddles (docs/notes/renderer.md section 13, item 11b, "Puddles") on zone1 by day at 1920x1080 after about
+# 80 seconds of rain (the puddles near their full share), without the rain's particles: the path between the rocks by
+# the start from above and from a low pitch (the hollows hold water, the rocks' slopes and ridges none; seen from above
+# the ground shows through, the far ones reflect the sky), the dirt path by the shore; then half a minute after the
+# rain stopped (the puddles shrink to the deepest hollows, the soaked band around them). Frames only (goldens hold
+# none): compare a run before and after a change by eye.
+# installs: vanilla
+render checkall
+resolution 1920x1080
+reject Script error
+timeout 120
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitfor 15 IsUnitBlocked(GetLeader())
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+console @FixWorldTime(12)
+move 400 20
+# A script's weather holds for 10 checks (about 30 s), so it is asked for again every 20 seconds.
+console @SetWeather("rain")
+wait 20000
+console @SetWeather("rain")
+wait 20000
+console @SetWeather("rain")
+wait 20000
+console @SetWeather("rain")
+wait 20000
+console @SetWeather("rain")
+frames 3
+weathercheck 0.9 1 0 0
+weatherparticles off
+camera 60 60 45 30 60
+frames 3
+freeze
+capture puddles_above
+unfreeze
+camera 60 60 225 20 35
+frames 3
+freeze
+capture puddles_low
+unfreeze
+camera 90 40 90 16 45
+frames 3
+freeze
+capture puddles_path
+unfreeze
+console @SetWeather("clear")
+wait 30000
+frames 3
+weathercheck 0.4 0.95 0 0
+camera 60 60 225 20 35
+frames 3
+freeze
+capture puddles_drying
+unfreeze
+weatherparticles on
+report
+quit

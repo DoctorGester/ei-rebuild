@@ -118,8 +118,10 @@ void FlyingHitPoints::Draw(SceneRenderer* renderer) {
 
     const float width = static_cast<float>(screen.right), height = static_cast<float>(screen.bottom);
     // Sizes, offsets and the drift are the original's pixels, kept up to a 1200-high 4:3 area (1600x1200; the
-    // user found 800x600's scale twice too large at 4K) and grown with the 4:3 part's height above it (1.8 at 4K).
-    const float scale = std::max(1.0f, screen_layout::Get().height43 / 1200.0f);
+    // user found 800x600's scale twice too large at 4K) and grown with the 4:3 part's height above it (1.8 at 4K),
+    // times the options' FlyingHPScale.
+    const float scale = std::max(1.0f, screen_layout::Get().height43 / 1200.0f) *
+                        options::SizeFactor(options::g_options.flyingHpScale);
     const float digitWidth = kDigitWidth * scale, digitHeight = kDigitHeight * scale;
     const float labelWidth = kLabelWidth * scale, labelHeight = kLabelHeight * scale;
     for (const FlyingHitPoint& point : points) {

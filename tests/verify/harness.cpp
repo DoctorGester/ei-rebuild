@@ -1625,8 +1625,11 @@ std::string CursorCheck(const std::string& argument) {
         const Size frame = image::FrameInWindow().value_or(Size{});
         const Size placed = image::FramePlaced().value_or(Size{});
         const int fw = frame.w, fh = frame.h, pw = placed.w, ph = placed.h;
-        const int width = fw > 0 ? (std::max)(1, (game.width * pw + fw / 2) / fw) : 0;
-        const int height = fh > 0 ? (std::max)(1, (game.height * ph + fh / 2) / fh) : 0;
+        // The window's scale times the cursor's own (render_cursor.cpp: at most 256 pixels a side).
+        const int sw = static_cast<int>(std::lround(static_cast<float>(pw) * game.scale));
+        const int sh = static_cast<int>(std::lround(static_cast<float>(ph) * game.scale));
+        const int width = fw > 0 ? std::clamp((game.width * sw + fw / 2) / fw, 1, 256) : 0;
+        const int height = fh > 0 ? std::clamp((game.height * sh + fh / 2) / fh, 1, 256) : 0;
         int opaque = 0, clear = 0;
         for (std::size_t i = 3; i < shown.rgba.size(); i += 4) {
             opaque += shown.rgba[i] == 255;
@@ -2035,6 +2038,17 @@ std::string SkinStep(const std::string& argument) {
     if (std::sscanf(argument.c_str(), "%63s %63s %63s", unit, first, second) < 2) return "skin needs <unit> <first> [<second>]";
     g_pendingSkins.push_back({UnitIdOf(unit), unit, first, second});
     ApplyPendingSkins();
+    return "";
+}
+
+// questlight <unit> [0|1]: the client's object glows as a quest marks it (its quest variable at 1; 0 takes the glow
+// off), through MapObject::SetVisibilityLevel as a quest variable reaches it. Only the client draws it.
+std::string QuestLightStep(const std::string& argument) {
+    char unit[64] = "";
+    int on = 1;
+    if (std::sscanf(argument.c_str(), "%63s %d", unit, &on) < 1) return "questlight needs <unit> [0|1]";
+    if (!image::SetObjectQuestLight(UnitIdOf(unit), on != 0)) return std::string("questlight: no client object ") + unit;
+    Log("harness: questlight %s %d", unit, on);
     return "";
 }
 
@@ -3675,6 +3689,9 @@ void RunSteps() {
             Log("harness: %s", text);
             g_capturedFrames.push_back(text);
             if (ratio < least || ratio > most) g_failures.push_back(text);
+        } else if (s.verb == "questlight") {
+            std::string error = QuestLightStep(s.argument);
+            if (!error.empty()) g_failures.push_back(error);
         } else if (s.verb == "blink") {
             std::string error = BlinkStep(s.argument);
             if (!error.empty()) g_failures.push_back(error);

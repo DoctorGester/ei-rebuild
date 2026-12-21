@@ -1,0 +1,21 @@
+# GitHub issue 15: a save in gz15h on Suslanger (tests/saves/suslanger_cage), the concubine (Nalo) about to open the
+# hero's cage (lever 338795): zone15.mob's VCheck#0#13 sees the lever, the quest q61h ends, the party becomes
+# HeroAlone and leaves for the base bz13h. The game hung there. The save is
+# paused, so Space first.
+# prepare: copy_save.py tests/saves/suslanger_cage save2
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+load save2
+waitwindow 30 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+check IsEqual(GSGetVar(0,"q.gz15h.q61h"),1)
+key space
+frames 5
+console @SwitchLeverState(GetObjectByID("338795"),1)
+waitzone 20 bz13h
+waitfor 10 IsEqual(GSGetVar(0,"b.Nalo.Kr61"),1)
+digest
+report
+quit

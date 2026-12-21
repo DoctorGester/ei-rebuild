@@ -1,0 +1,60 @@
+# GH7: the cursor's and the damage numbers' sizes by window size (docs/notes/ui.md, "Flying hit points"; renderer.md,
+# "The cursor"). A new game in zone1, windowed at 640x480, 1024x768, 1920x1080 and 3840x2160 (the harness's window
+# is always the size asked for): at each, the leader takes a blow (its number floats up over it) and "cursorcheck
+# shown" checks the cursor's shape against the game's image at the window's scale and writes the frame with the
+# cursor drawn in (frames for the eye: build/gh7_captures).
+# installs: vanilla
+timeout 60
+resolution 640x480
+fullscreen 0
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+climate 0
+console @FixWorldTime(12)
+
+windowsize 640 480
+waitpresent 10
+frames 10
+move 360 300
+frames 5
+cursormark
+hit leader none 3
+wait 400
+cursorcheck size_640 shown 1
+
+windowsize 1024 768
+waitpresent 10
+frames 10
+move 360 300
+frames 5
+cursormark
+hit leader none 3
+wait 400
+cursorcheck size_1024 shown 1
+
+windowsize 1920 1080
+waitpresent 10
+frames 10
+move 360 300
+frames 5
+cursormark
+hit leader none 3
+wait 400
+cursorcheck size_1920 shown 1
+
+windowsize 3840 2160
+waitpresent 10
+frames 10
+move 360 300
+frames 5
+cursormark
+hit leader none 3
+wait 400
+cursorcheck size_3840 shown 1
+report
+quit

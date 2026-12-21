@@ -562,8 +562,9 @@ The cursor is the system's with the game's pictures (render_cursor.cpp):
   the frame handed none over: the movie players, the loading screens and frames with the image hidden (the original hid
   it there too). Between frames the system moves the cursor: the frame rate no longer limits it.
 - A shape is the picture's frame (RGBA, alpha 255 where the mask is zero) scaled to the window as the present scales the
-  frame (bilinear on texel centres over the opaque texels, so the edges come out partly transparent as the present's
-  filter blended them), then through the gamma ramp, made with `platform::MakeCursor` at its first show and kept: one per
+  frame, times the options' cursor size (`FrameCursor::scale`, ui.md "Cursor in the frame"; at most 256 pixels a side;
+  bilinear on texel centres over the opaque texels, so the edges come out partly transparent as the present's filter
+  blended them), then through the gamma ramp, made with `platform::MakeCursor` at its first show and kept: one per
   picture frame, so an animated cursor is a set of cached shapes. Shapes of another window scale or ramp are let go once
   another is shown, those of a picture when its holder goes (`ForgetCursor`).
 - The hold (the camera turned with the right button; the global map's drag): `platform::HoldCursor` at the game's
@@ -636,8 +637,10 @@ depth a step at d is about d^2 / near x 6e-8 units: 0.0006 at 100, 0.0054 at 300
 - The distance fog (`render::DistanceFog`, render_state.h; `distance_fog.hlsli`): a world draw's point at depth d
   along the view keeps exp(-((d - start) x density)^2) of its colour past `start`, the rest is the fog's colour, a haze
   that thickens smoothly with distance (nothing up to `start`, flat at first, near full far away). `WorldClient::
-  UpdateLighting` sets it by the hour: from 40 units, half at 130 (89% at 200), by day (6 to 18); from 25, half at 90,
-  at night (before 2 and from 22); linear between; a cave has the day's. Per vertex, as the fog factor in the specular
+  UpdateLighting` sets it by the hour: from 90 units, half at 180 (89% at 250), by day (6 to 18); from 50, half at
+  115, at night (before 2 and from 22); linear between; a cave has the day's. The starts are the original's
+  (FogDayStartDistance 90, FogNightStartDistance 50; its fog then ended at the far clip, 100 units); R62's 40 and 25
+  hazed the hills near the camera, a wrong light at dusk (GitHub issue 8; render_far_ground's far_dusk frame). Per vertex, as the fog factor in the specular
   alpha (the smallest of it and the vertex's own is kept): the terrain's vertex shader, the meshes' (`MeshFog::Distance`)
   and the pre-transformed draws' (`FogVertices`, the depth from 1 / w). The world's draws after the sky take it
   (`TextureDevice::fog`), the hit points and the interface do not.
@@ -814,7 +817,8 @@ All in `src/game`:
   scenario turns either on.
 
 **Weather** (our own draw, not the game's). The particles are a field (`weather_field.h`) without
-state: a box of 80 x 80 x 40 units that repeats over the world, 20000 raindrops or 16000 snowflakes in it, each one's
+state: a box of 80 x 80 x 40 units that repeats over the world, 8000 raindrops or 7000 snowflakes in it (20000 and
+16000 read as a downpour and a blizzard in any rain or snow: GitHub issue 10), each one's
 point, fall group, size, shade (and a flake's drift, spin and picture) from a hash of its index, worked out once into a
 table. Its anchor at a frame is that point carried by the wind so far (`RainSnow::carry`, summed from the world's time
 between frames, so a change of wind changes the speed, never the place) and by its fall over the world's time (tick +
@@ -837,9 +841,9 @@ Inside as planes in the world), then each particle's anchor (with the drift or t
 only then places it; the ground under it comes from `RainSnow::ground`, the terrain's heights at whole units in a
 128 x 128 table that wraps over the world, kept across frames (emptied when the terrain changes), blended between the
 four around the point. The snow on gz11k at 1920x1080 (`render_weather_cost`: `renderstats` gives the weather's own
-time and vertices, `FrameStats` WeatherMs / WeatherVertices): of 16000 flakes the bins in view hold about 5700, 1300
-are on the screen, 700 above the ground are drawn; 0.22 ms a frame (placing every flake and looking up the ground under
-each cost about 4 ms).
+time and vertices, `FrameStats` WeatherMs / WeatherVertices): with 16000 flakes the bins in view held about 5700, 1300
+were on the screen, 700 above the ground were drawn, 0.22 ms a frame (placing every flake and looking up the ground under
+each cost about 4 ms); the cost goes with the count.
 
 The draw (`weather_particles.cpp`) projects each particle that shows with the clip stack's top and builds it on the
 screen, so its shape in pixels is the same at any aspect: a raindrop is a streak from where it was 1.6 ticks ago to
@@ -858,7 +862,7 @@ at the first snow drawn). Drawn as pre-transformed triangles in batches of up to
 Soft discs did not look like snowflakes (the user), hence the pictures. Checked for the look by `render_weather` and
 `render_weather_particles` (rain on zone1, snow on gz11k at 1440x1080, 1920x1080 and 2520x1080: frozen frames against
 the same without the particles, bursts of four 16 ms frames, close up at 21:9 and 16:9, a night frame and 3840x2160;
-rain about 2.5% of the frame, snow about 0.9%); the goldens do not see it (client-only).
+rain about 1% of the frame, snow about 0.4%); the goldens do not see it (client-only).
 
 The game's weather comes and goes by itself: WorldServer::RollWeather (every 64 ticks) stops rain or snow with a
 chance of 1 in 31 and starts it with 1 in 101, so a minute after `SetWeather("rain")` the rain has often stopped. A
@@ -1062,7 +1066,14 @@ colours and ranges); what they light is done per pixel.
 - **The ground.** The world's draw hands over the frame's light (`render::SceneLighting`: the sun, the ambient, the
   landscape's point lights, the camera); the terrain shader lights each pixel by the game's vertex lighting rules
   (ambient times one less the water's loss, the sun's facing over the material's colour, each point light's falloff, its
-  specular part) from the vertex normals and material colours. None of the game's vertex lighting runs on the CPU: the
+  specular part) from the vertex normals and material colours. A point light's falloff is the one the vertices took,
+  interpolated (`point_lights.hlsli`'s ground_falloff: worked out at the corners of the pixel's one-unit cell and
+  blended bilinearly; the light's edge runs out over the cell past its range, up to `kGroundReach`, 1.5 units, which the
+  lights' grid and view test add to the range). Worked out per pixel instead, the falloff (1 - d² / r², steep where it
+  reaches 0) ended in a hard rim: the quest light's glow (GH3, scenario `render_quest_light`; its radial profile at a
+  quarter, half, three quarters and nine tenths of its reach measured 0.88 / 0.74 / 0.44 / 0.21 per pixel, 0.89 / 0.70 /
+  0.35 / 0.13 now, the original's screenshot 0.88 / 0.66 / 0.31 / 0.13). The original drew farther sectors at coarser
+  levels (every second vertex past the LOD1 distance), so its glows there were softer still. None of the game's vertex lighting runs on the CPU: the
   landscape keeps only the table of shown point lights (`Terrain::lights`, by id: AddLight / RemoveLight), which the
   hand-over reads. `SectorData::Build` writes each vertex's edge fade into its specular word (the fog factor,
   `Terrain::EdgeFade`, rounded to nearest); on the water Animate writes the wave crests over the colour bytes. A sector's
@@ -1086,13 +1097,25 @@ colours and ranges); what they light is done per pixel.
   the ground's lights, `Terrain::lights` (the lights shown); no CPU walk over the lights per object.
 - **Shadows in the light.** On the ground a shadow takes away the sun's part: lit = the smaller of the light with the sun
   hidden (the ambient plus the material's own) and the sunlit light x (1 - hidden x strength x the normal's turn towards
-  the map's sun), so never lighter than half the sunlit light; the point lights' light is darkened alike (the towns'
-  lamps burn by day too, and their unshadowed light hid the units' shadows). Every other mesh is darkened by (1 - hidden x
-  strength) on faces turned to the map's sun by their face normal (`shadow_facing`; not by the smoothed vertex normals,
-  which can lean far from their faces). Receivers look up the map at their point moved 1.5 map texels along the normal.
-  The ground casts into the map: each grid place's 33 x 33 ground vertices kept in a buffer of their own, one draw for
-  the zone; the vertex shader drops the sectors that do not cast this frame (a bit per sector in a uniform, read by
-  `SV_VertexID / 1089`), so the casters and the map's near plane stay the game's walk's (depth only, so in any order).
+  the map's sun, `sun_turn`: none turned away, all from a cosine of 0.35, smoothstep), so never lighter than half the
+  sunlit light (a face the sun grazes has little sun light to lose, and what is cast on it is drawn out by 1 / cosine:
+  the cliffs' faces took streaks and acne, GH4); the point lights' light is darkened alike (the towns'
+  lamps burn by day too, and their unshadowed light hid the units' shadows). A mesh lit on the GPU (figure_light) takes
+  the same rule with its normal's turn to the sun: the shadow takes only the sun's light, so a face turned away from the
+  sun keeps its light (the main menu's signpost, lit from behind and under the hill's shadow, was darkened to 0.72 of
+  its light: its letters read dark, GH9, scenario `render_menu_sign`). A mesh the game lit is darkened by (1 - hidden x
+  strength). Static meshes take the shadow on faces turned to the map's sun by their face normal (`shadow_facing`; not
+  by the smoothed vertex normals, which can lean far from their faces). Receivers look up the map at their point moved 1.5 map texels along the normal.
+  The ground casts into a map of its own (`g_ground`, 1024 x 1024 over the map's area; the original's ground cast no
+  shadow): each grid place's 33 x 33 ground vertices kept in a buffer of their own, one draw for the zone; the vertex
+  shader drops the sectors that do not cast this frame (a bit per sector in a uniform, read by `SV_VertexID / 1089`),
+  so the casters and the map's near plane stay the game's walk's (depth only, so in any order). The range pass keeps
+  its nearest depth per range cell (`w`; four by four of its texels, about 0.4 to 0.6 units), and a receiver compares
+  against the 4 x 4 cells around it weighed by a tent two cells wide (`ground_hidden`, from 0.3 units behind),
+  taking the larger of that and the map's. In the map at full size a low sun drew the small steps of a crest (its
+  triangles' heights) out into long spikes on the ground below it (GitHub issue 4: Ingos's gorges, Suslanger's
+  canyon; scenario `render_ground_shadows`); the cells smooth them into a soft edge about a unit wide. Lost: a ground
+  feature thinner than a cell casts less.
 - **Units take no shadow of their own** (a low-poly creature flipped triangle by triangle between shadowed and lit). The
   meshes of a unit's draw (`render::BeginCaster(object, true)`) compare from the unit's nearest depth in the map
   (`FigureFronts`: the least over its meshes of their model-space box corners through their light matrices;
@@ -1360,10 +1383,29 @@ option). Client side only: driven by the weather the world's light hands over (`
   cloud map at 1/11 a unit and a little sooner higher up; a dusting, not a blanket (the user: the first look was too
   harsh): at most 0.62 .. 0.87 of the ground by the same noise, the albedo towards a grey white (0.74, 0.76, 0.81),
   0.72 .. 1.08 of it by the texture's light, so the texture shows through. Wet
-  ground: the albedo down to 0.6 and a sheen of the sun (Blinn-Phong 40, 0.12). Puddles: on flat ground (n.z 0.86 ..
-  0.96), where the cloud map at 1/7 a unit and the ground's own occlusion (low ground: valleys, the foot of slopes) sum
-  above an edge falling with the puddles' share; the ground under them darker again (0.55), the sky reflected (the sky
-  dome as on the water, Schlick's term plus 0.15) and a sharp glint, on the normal the rain's rings turn.
+  ground: the albedo down to 0.6 and a sheen of the sun (Blinn-Phong 40, 0.12).
+- **Puddles** (GH17; the first look, everywhere on flat ground by a cloud-map noise repeating every 7 units, with a
+  sharp edge and 0.15 of the sky reflected at any angle, read as spilt paint and a flood after any rain): few, in hollows
+  and on flat earth.
+  - Where (render_terrain.cpp `WorkOutGround`, with the ground's occlusion, per ground record; the ground's colour
+    alpha byte, `pool`): how readily rain pools there, 0 .. 1: the mean of the four tiles around the vertex by their
+    texture's class (`kClassPools`: earth, fields, roads, swamps and a shore's tiles 1, grass 0.85, dry grass 0.7, sand
+    0.4, stone 0.3, rock, high rock, snow, ice and lava 0), times its flatness (the rise per unit over two cells either
+    way, all of it to 0.04, none from 0.12), times how far it lies below the ground within 4 cells (half on even ground,
+    all 0.2 units under it, none 0.2 over: hollows and the foot of slopes, not ridges); then a tent filter over 2 cells
+    either way (the tiles step and the slope's cut is sharp: without it a puddle's edge ran in straight lines along the
+    triangles). The neighbours' heights and tiles where the landscape holds them. The classes are the map makers'
+    footstep sounds: zone1 has no rock class at all (its rocks are grass and earth), so the shape does most of it.
+  - The shape (terrain_ground.hlsl `ground_weather`): the pool times the pixel's flatness (n.z 0.93 .. 0.985), plus
+    0.9 of a pattern (the cloud map at 1/61 a unit, 0.7, and turned at 1/17, 0.3; -0.5 .. 0.5), against a level falling
+    from 1.45 to 0.72 with the puddles' share: the water from the level up over 0.05, and below it a band of 0.18
+    soaked as in full rain (the soft edge as the ground around dries). The deepest hollows fill first and dry last.
+  - The look (`wet_ground`): the ground under the water at 0.7 of the wet ground's; the sky (as on the water) by
+    Schlick's term alone times 2.5 (the sky is far brighter than the ground its image sits beside), times the open
+    sky's share (the ground's and the screen's ambient occlusion: among rocks and under slopes little), so seen from
+    above the ground shows and at a low pitch the far puddles shine; a sharp glint and the rain's rings.
+  - Check: scratch captures in build/gh17_captures (before / after, zone1 in rain from above and at 35-45 degrees,
+    vanilla and Rebirth); no scenario measures the share.
 - **Rings and splashes** (`rain_rings`): two layers of cells 0.8 units across, a drop in the share of the cells the rain's
   strength gives, each cell's ring at its own place and phase on the client's clock (`TerrainGroundFsParams::rain`, the client
   ticks modulo a whole number of both periods: 16 and 21 ticks), its centre anywhere in the middle half of the cell,
@@ -1377,7 +1419,12 @@ option). Client side only: driven by the weather the world's light hands over (`
 - **Meshes** (mesh.hlsl, `weathered_mesh`): the world's meshes that receive the shadow map (`MeshBatch::light`) get
   `MeshFsParams::weather` (wetness, snow) and the sun; from the face normal (the map's clip space's derivatives taken to
   the landscape's space, turned to the camera): snow on faces turned up (n.z from 1.1 .. 1.3 down to 0.6 .. 0.85 with the
-  cover; at most 0.85 of the face, full cover from a third of it; (0.76, 0.78, 0.83), as grey as the ground's), wet faces down to 0.65 with a sheen of the sun. Without a fitted map (no shadow space) none.
+  cover; at most 0.85 of the face, full cover from a third of it; (0.76, 0.78, 0.83), as grey as the ground's), wet faces
+  darker (`wet_darkened`: a black texel down to 0.65, a white one to 0.85, as water in a porous surface darkens a dark
+  one more; units from 0.6: the signpost's pale letters on dark wood read only dry) with a sheen of the sun by the
+  smoothed vertex normal (`mapNormal`, turned to the camera; none on a mesh without normals: the trees' foliage cards).
+  By the face normal the sheen lit whole faces at once: pale triangles on the firs after rain (GH10). Without a fitted
+  map (no shadow space) none.
 - **Units** (mesh.hlsl, `weathered_unit`): a unit's figure part lit on the GPU (`MeshBatch::figure`,
   `MeshFsParams::weather.z`) takes the weather per pixel from its interpolated vertex normal instead (a low-poly figure's
   faces are too few and large for a face normal: a face's sheen flips on and off as it turns). The vertex shader takes the
@@ -1387,7 +1434,7 @@ option). Client side only: driven by the weather the world's light hands over (`
   from 0.95 .. 1.25 to 0.4 .. 0.9 with the cover; its most from half the cover): the heads, shoulders, backs and the tops
   of armour dusted, at most 0.45 .. 0.8 of the part by the noise so its texture shows through (a wolf's back reads as
   dusted, not a white blanket: the user), the meshes' snow colour times the pixel's light, 0.7 .. 1.0 of it by the
-  texture's light and +-0.04 by the noise. Wet: down to 0.6, and a sheen: the sky the normal reflects (upward reflections only, so on the same tops; the
+  texture's light and +-0.04 by the noise. Wet: down to 0.6 (a white texel 0.85, `wet_darkened`), and a sheen: the sky the normal reflects (upward reflections only, so on the same tops; the
   ambient light's colour plus 0.1, (r.z)^3 x (0.3 + Schlick's term) x 0.35) and the sun's highlight (Blinn-Phong 30,
   0.4, as hidden by the map and the clouds). A unit drawn without the GPU's lighting (none known) keeps the face path,
   only darker.
@@ -2081,8 +2128,8 @@ faces do not overlap), then each face's casters through `CasterDraws` (render_sh
 
 Section 13, item 10. Once a frame, before the world draws, PrepareShadows fits an orthographic view from the sun around
 the visible ground and gives every receiving batch the matrix from its model space to the map; DrawShadowMap draws the
-casters' meshes into the map (depth only; alpha-tested and blended passes cut out by their texture's alpha), then the
-map's depth range per cell. Objects the game does not draw whose shadow can reach the visible ground cast too
+casters' meshes into the map (depth only; alpha-tested and blended passes cut out by their texture's alpha), the
+ground's casters into the ground's map, then the map's depth range per cell with the ground's nearest depth. Objects the game does not draw whose shadow can reach the visible ground cast too
 (CasterMesh, tested against the map's fit made right then). PrepareShadows prepares the point lights' shadows
 (render_point_shadows.cpp); the frame's draw (render.cpp's DrawPending) draws the sun map, the roof map and the point
 lights' faces in that order. The per-frame lookups are lists kept from frame to frame (the drawn parts sorted once for
@@ -2299,7 +2346,9 @@ colour, at most 1. The point lights are those of the cell of `land` (the point i
 taken there by the part's landscape rows), in the world only; the ambient colour times `occlusion`
 (section 13, item 11a; 1 outside the world). The crown: pulled towards its average colour,
 taken as the average over every direction a normal can face (the mean of max(ambient, sun x cosine) for a cosine spread
-evenly over -1 .. 1; 0.6 of the way). The shadow map darkens it after (mesh_fs). A light with a point shadow adds only what
+evenly over -1 .. 1; 0.6 of the way). `hidden` (the shadow map's and the clouds' share of the sun) takes the sun's
+light away as on the ground (towards the ambient light, never lighter than the sunlit light times 1 - strength x the
+normal's turn to the sun), the point lights' alike. A light with a point shadow adds only what
 reaches `land` (the point in the landscape's space; `face`: its face normal there, turned to the camera): a unit's mesh
 compares from the unit's nearest distance to the light, on every face; any other only on faces turned to the light (by
 `face`), looked up moved along `face`.
@@ -2324,7 +2373,7 @@ above it), `hidden` how much of the sun the shadow map hides at the point, `stre
 ambient colour is multiplied by it, 1 on the water). In the sun max(material + facing x sun, ambient), in the shade
 ambient + material, as the game lit them; but a shadow is never lighter than the sunlit light times 1 - strength (where the ambient light is nearly
 the sun's, as in the towns, the game's shade alone hardly shows), on faces turned to the map's light (a face turned away
-keeps its light). The point lights (those of `p`'s cell, point_lights.hlsli; each material + its light, at most 1 per channel, by its falloff and facing, dimmed
+keeps its light). The point lights (those of `p`'s cell, point_lights.hlsli; each material + its light, at most 1 per channel, by its falloff (ground_falloff: as the vertices took it, interpolated over the unit cell) and facing, dimmed
 under the water by the light's vertical part) take the largest per channel, darkened by the same shade, the specular ones
 apart (`spec`, added after the texture as the specular word was). A light with a point shadow adds only what reaches the
 point; the ground casts none, so the point is looked up moved along its own normal.

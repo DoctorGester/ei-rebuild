@@ -123,6 +123,12 @@ float3 map_to_landscape(float3 m) {
     float along = m.z - d.x * m.x - d.y * m.y;
     return float3(m.x + d.x * along, m.y + d.y * along, d.z * along);
 }
+// How much of the sun's shadow a surface takes whose cosine to the map's sun is `c`: none turned away, all from
+// kSunTurnFull. The sun grazing a face gives it little light, and what is cast on it is drawn out by 1 / c: on steep
+// ground under a low sun the ground's own shadows had come out as long spikes from the crests' triangles and as acne
+// where the sunlit light they darkened was mostly the ambient light.
+static const float kSunTurnFull = 0.35;
+float sun_turn(float c) { return smoothstep(0.0, kSunTurnFull, c); }
 // A face's turn to the sun from its face normal (the derivatives, turned towards the camera): 1 facing it, 0 turned
 // away.
 float shadow_facing(float3 s, float3 dsx, float3 dsy) {
@@ -131,7 +137,7 @@ float shadow_facing(float3 s, float3 dsx, float3 dsy) {
     if (len <= 1e-20) return 1.0;
     n /= len;
     if (dot(n, map_to_landscape((shadow.camera - s) * shadow.scale)) < 0.0) n = -n;
-    return saturate(dot(n, -shadow.sun) * 6.0);
+    return sun_turn(dot(n, -shadow.sun));
 }
 // One pixel's share hidden, with `grad` its slope and `radius` the filter's (0 when decided without it), across the
 // light. `least`: the narrowest filter.
@@ -171,6 +177,31 @@ float shadow_pixel(float2 uv, float z, float2 slope, float least, float2 turn, f
     int taps = radius * shadow.texels < 4.0 ? kFewTaps : kFilterTaps;
     return shadow_filter(uv, z, slope, radius, turn2, quad, taps, grad);
 }
+// The share of the sun the ground hides at map depth `z` (render_shadows.cpp, kGroundSize): the receiver against the
+// ground's nearest depth of each range cell around it (from kGroundBias behind it, `slope` its plane across the map),
+// weighed by a tent two cells wide each way: coarse and soft, so the small steps of a crest cast no spikes.
+static const float kGroundBias = 0.3;
+float ground_hidden(float2 uv, float z, float2 slope) {
+    uint w, h;
+    shadow_range.GetDimensions(w, h);
+    int2 size = int2(w, h);
+    float2 p = uv * float2(size) - 0.5;
+    float2 base = floor(p);
+    float zb = z - kGroundBias / shadow.scale.z;
+    float sum = 0.0, weight = 0.0;
+    [unroll] for (int j = -1; j <= 2; ++j) {
+        [unroll] for (int i = -1; i <= 2; ++i) {
+            float2 at = base + float2(i, j);
+            float2 t = max(0.0, 2.0 - abs(at - p));
+            float k = t.x * t.y;
+            float2 o = (at - p) / float2(size);
+            float ground = shadow_range.Load(int3(clamp(int2(at), 0, size - 1), 0)).w;
+            sum += k * (ground < zb + dot(slope, o) ? 1.0 : 0.0);
+            weight += k;
+        }
+    }
+    return sum / weight;
+}
 // The share of the sun hidden at a pixel. A filter wider than a few pixels takes the taps of the pixel's whole 2 x 2
 // quad (each neighbour's result moved to this pixel's centre by its own gradient), four times as many for the cost of
 // the gradient: the grain of a few taps on a wide disc, which changes as the shadow moves over it, is that much finer.
@@ -197,10 +228,12 @@ float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front)
     uint2 at = uint2(pixel);
     float quad = float((at.x & 1u) + 2u * (at.y & 1u));
     float2 turn = pixel_turn(floor(pixel * 0.5));
-    float h = 0.0, radius = 0.0;
+    float h = 0.0, radius = 0.0, ground = 0.0;
     float2 grad = 0.0;
-    if (all(uv >= 0.0) && all(uv <= 1.0) && s.z <= 1.0)
+    if (all(uv >= 0.0) && all(uv <= 1.0) && s.z <= 1.0) {
         h = shadow_pixel(uv, z, slope, min(max(shadow.narrowest, foot * 0.5), shadow.searchRadius), turn, quad, grad, radius);
+        ground = ground_hidden(uv, z, slope);
+    }
     // The quad's neighbours, each extrapolated to this pixel (fine derivatives: the pixel and its neighbour in the
     // quad's row or column).
     float sx = (at.x & 1u) != 0u ? -1.0 : 1.0, sy = (at.y & 1u) != 0u ? -1.0 : 1.0;
@@ -216,6 +249,7 @@ float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front)
                  clamp(fromXY - h, -kQuadReach, kQuadReach);
     float quadMean = saturate(h + pull * 0.25);
     float hidden = lerp(h, quadMean, saturate(radius / max(foot, 1e-20) * (2.0 / 3.0) - 1.0));   // 0 up to 1.5 pixels, 1 from 3
+    hidden = max(hidden, ground);
     if (shadow.fadeLength > 0.0) {
         float away = length(map_to_landscape((s - shadow.camera) * shadow.scale));
         hidden *= saturate((shadow.fadeFrom + shadow.fadeLength - away) / shadow.fadeLength);

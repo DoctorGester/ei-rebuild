@@ -174,6 +174,7 @@ CursorState Cursor() {
         state.hotY = image->hot.y;
 
     }
+    state.scale = options::SizeFactor(options::g_options.cursorScale);
     state.held = cursor->held;
     state.x = cursor->position.x;
     state.y = cursor->position.y;
@@ -356,6 +357,15 @@ bool SetObjectSkins(int id, const char* first, const char* second) {
         if (!half) return false;
         const std::string secondName = second ? std::string(second) : half->secondSkinName;
         half->SetSkins(std::string_view(first), std::string_view(secondName));
+        return true;
+    }
+    return false;
+}
+
+bool SetObjectQuestLight(int id, bool on) {
+    for (MapObject* object : g_clientWorld.objects) {
+        if (!object || object->id != id) continue;
+        object->SetVisibilityLevel(on ? 1.0f : 2.0f);   // 2: the light dropped (0 leaves it)
         return true;
     }
     return false;

@@ -1,0 +1,18 @@
+# GitHub issue 14: a save in gz15h on Suslanger (tests/saves/suslanger_arena) whose quest q60h ends at the arena's
+# exit: zone15.mob's VCheck#0#106 sees the hero there, completes the quest and leaves for the base bz13h. The game
+# hung there. The step the place takes (q60h to 2) is made by its variable; the rest is the mission's own script.
+# prepare: copy_save.py tests/saves/suslanger_arena save2
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+load save2
+waitwindow 30 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+check IsEqual(GSGetVar(0,"q.gz15h.q60h"),1)
+console @GSSetVarMax(0,"q.gz15h.q60h",2)
+waitzone 20 bz13h
+waitfor 10 IsEqual(GSGetVar(0,"b.Nalo.Kr60"),1)
+digest
+report
+quit

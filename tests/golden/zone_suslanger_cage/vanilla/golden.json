@@ -1,0 +1,13 @@
+{
+  "scenario": "zone_suslanger_cage",
+  "install": "vanilla",
+  "recorded": "2026-12-20",
+  "commit": "438596b27",
+  "digest_period": 20,
+  "left_out": null,
+  "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
+  "repeated_in": 2,
+  "reason": "New scenarios for GitHub issues 14 and 15: the way back to the base bz13h from zone gz15h",
+  "source": "image",
+  "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs"
+}

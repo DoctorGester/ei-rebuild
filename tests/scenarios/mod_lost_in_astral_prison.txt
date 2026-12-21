@@ -1,0 +1,41 @@
+# GitHub issue 16: Lost in Astral, the prison. In gz3h the quest q13h's lever (1013009) sends the party to the prison
+# gz3d1 (zone3.mob's VCheck#0#1 .. #0#4a: q13h 1, the captain 1013001 dead, lever 45750, then LeaveToZone); leaving
+# the prison restores gz3h from saves\current. The reporter's game hung half way through that load (no save). The
+# prison's quest is set done by its variables (q13oh 2, the exit z.gz3h opened, as zone3dun1.mob's VCheck#0#5 does);
+# the way out is the zone's exit. gz3h's file, written by the lever's LeaveToZone, holds no player, so this is not
+# the loop of GitHub issues 14 and 15 (zone_suslanger_arena); it loads. The mod's zone3plen.mob declares VCheck#1#1
+# again and stops at line 8, as in the original (mod_lost_in_astral_addmob_error): Script error lines are allowed.
+# installs: rebirth
+timeout 60
+mod starter\Mods\LostInAstral
+waitmenu
+rebirth console thingamabob
+rebirth newgame
+rebirth waitfor 20 IsGreater(HP(GetLeader()),0)
+rebirth waitline 20 Saved savea
+
+rebirth zone gz3h 0
+rebirth waitzone 25 gz3h
+rebirth waitfor 15 IsGreater(HP(GetLeader()),0)
+rebirth console @GodMode(0,1)
+rebirth console @GSSetVar(0,"q.gz3h.q13h",1)
+rebirth wait 1500
+rebirth console @KillUnit(GetObject(1013001))
+rebirth waitfor 10 IsEqual(GSGetVar(0,"q.gz3h.q13h.2"),1)
+rebirth console @SwitchLeverState(GetObject(45750),1)
+rebirth waitfor 10 IsEqual(GSGetVar(0,"q.gz3h.q13h.3"),1)
+rebirth console @SwitchLeverState(GetObject(1013009),1)
+rebirth waitzone 25 gz3d1
+rebirth waitfor 15 IsGreater(HP(GetLeader()),0)
+rebirth console @GodMode(0,1)
+rebirth waitfor 10 IsEqual(GSGetVar(0,"q.gz3d1.q13oh"),1)
+rebirth console @GSSetVarMax(0,"q.gz3d1.q13oh",2)
+rebirth console @GSSetVar(0,"z.gz3h",2)
+rebirth wait 500
+rebirth zone gz3h 0
+rebirth waitzone 25 gz3h
+rebirth waitfor 15 IsGreater(HP(GetLeader()),0)
+rebirth check IsEqual(GSGetVar(0,"q.gz3h.q13h.3"),2)
+rebirth digest
+report
+quit

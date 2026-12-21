@@ -15,11 +15,18 @@ struct Entry {
     std::string setting;   // [game] Mod for it (as app::UseMod reads it), empty for none
 };
 
-// The entries, "no mod" first, then every mod by its folder's or zip's name. A mod whose config.reg says it is for one kind of
-// game only (Single or Multi present and 0 for the other) has "(single player)" or "(multiplayer)" after its title.
-// The mod being played (`current`: platform::ModFolder, empty for none) is among them, as a folder outside starter\Mods
-// too: its title is the folder's name then.
-std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current);
+// The list's own texts (UTF-8), in the game's language (the menu picks them: GameTextsInRussian).
+struct Texts {
+    std::string noMod;          // the entry for the game without a mod
+    std::string singlePlayer;   // after the title of a mod for single player games only, with a space before it
+    std::string multiplayer;    // after the title of a mod for multiplayer games only
+};
+
+// The entries, `texts.noMod` first, then every mod by its folder's or zip's name. A mod whose config.reg says it is for
+// one kind of game only (Single or Multi present and 0 for the other) has `texts.singlePlayer` or `texts.multiplayer`
+// after its title. The mod being played (`current`: platform::ModFolder, empty for none) is among them, as a folder
+// outside starter\Mods too: its title is the folder's name then.
+std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts);
 
 // The entry of `entries` for the mod played now (`current` as Scan's); 0 for none or a folder not in the list.
 int IndexOf(const std::vector<Entry>& entries, const std::string& current);

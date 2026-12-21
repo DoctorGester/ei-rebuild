@@ -9,6 +9,7 @@
 #include "game/objects/object3d.h"
 #include "game/sound/sound.h"
 #include "game/terrain/terrain.h"
+#include "game/ui/camera_trace.h"
 #include "game/world/world.h"
 #include "engine/scene/scene_renderer.h"
 
@@ -391,6 +392,7 @@ void Camera::Update(float dt) {
         focus.x = ClampToMap(stepX + focus.x, width);
         float height = g_clientWorld.terrain->height;
         float y = ClampToMap(stepY + focus.y, height);
+        if (targetId != -1) camera_trace::Unlocked(velocity.x, velocity.y);
         targetId = -1;
         flags &= ~kFollowing;
         camera::ShrinkSettle(0.0f, false);

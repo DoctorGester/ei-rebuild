@@ -45,13 +45,15 @@ constexpr int kNoon = 12;                        // the daylight colours' hour (
 constexpr float kDawnStart = 2.0f, kDayStart = 6.0f;
 constexpr float kDayEnd = 18.0f, kNightStart = 22.0f;
 // The distance fog (render::DistanceFog): the depth along the view it starts at and the depth where it hides half a
-// colour, by day and (thicker) by night, linear between them at dawn and dusk; a cave has the day's.
+// colour, by day and (thicker) by night, linear between them at dawn and dusk; a cave has the day's. It starts where
+// the original's fog did (its FogDayStartDistance 90, FogNightStartDistance 50; GitHub issue 8); the original's ended
+// at its far clip, 100 units, and the view with it, ours thins out to the map's edge.
 struct FogRange {
     float start = 0.0f;
     float half = 0.0f;
 };
-constexpr FogRange kDayFog = {40.0f, 130.0f};
-constexpr FogRange kNightFog = {25.0f, 90.0f};
+constexpr FogRange kDayFog = {90.0f, 180.0f};
+constexpr FogRange kNightFog = {50.0f, 115.0f};
 constexpr float kHalfHidden = 0.83255461f;   // sqrt(ln 2): exp(-x^2) is 1/2 there
 // The sun's elevation (degrees): 30 at hours 4 and 20, 90 at noon (a tent in between), and from
 // 30 to 75 over the night (falling from hour 0 to 4, rising from 20 to 24).

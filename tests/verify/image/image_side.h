@@ -114,6 +114,7 @@ struct CursorState {
     bool image = false;    // it has an image: a frame's size, its frames, the hot spot
     int width = 0, height = 0, frames = 0;
     int hotX = 0, hotY = 0;
+    float scale = 1.0f;    // the options' cursor size as a factor (options::SizeFactor of CursorScale)
     bool held = false;     // the cursor held at its position (game points)
     int x = 0, y = 0;
 };
@@ -188,6 +189,9 @@ bool SetObjectSkins(int id, const char* first, const char* second);
 // The "unitskins" step: the texture names the client world's object `id` was given (the client half's skinName and
 // secondSkinName). False when the client world has no such object.
 bool ObjectSkins(int id, std::string* first, std::string* second);
+// The "questlight" step: the client world's object `id` takes the visibility level a quest variable gives it
+// (MapObject::SetVisibilityLevel: 1 the quest light on, 2 dropped). False when the client world has no such object.
+bool SetObjectQuestLight(int id, bool on);
 // The client world's object `id` (the MapObject its meshes are drawn with, render::BeginCaster's), else null.
 const Object3D* ClientObject(int id);
 // The window's regions (null ones too) and region `index`'s rectangle, hit offset and enabled flag; false for none.

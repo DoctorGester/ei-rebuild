@@ -1,0 +1,155 @@
+# GH4: the ground's own shadows on steep ground (the ground casts into the sun's shadow map): frozen frames of
+# Suslanger's canyon by the north gate (gz15h, arrival 1), Ingos's cliffs (gz11k) and gorge (gz14k), the sun low and
+# high, each with the shadow alone ("shadowview on": white lit, black shadowed) and with no shadows. Frames only (image).
+render checkall
+timeout 170
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+zone gz15h 1
+waitzone 20 gz15h
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+climate 0
+console @SetWeather("clear")
+move 400 20
+console @FixWorldTime(9)
+wait 1500
+camera 79 200 0 30 60
+frames 3
+freeze
+capture suslanger_79_200_9
+shadowview on
+capture suslanger_79_200_9_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture suslanger_79_200_9_off
+unfreeze
+shadows 1
+camera 120 156 0 30 60
+frames 3
+freeze
+capture suslanger_120_156_9
+shadowview on
+capture suslanger_120_156_9_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture suslanger_120_156_9_off
+unfreeze
+shadows 1
+camera 120 200 0 30 60
+frames 3
+freeze
+capture suslanger_120_200_9
+shadowview on
+capture suslanger_120_200_9_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture suslanger_120_200_9_off
+unfreeze
+shadows 1
+console @FixWorldTime(17)
+wait 1500
+camera 79 200 0 30 60
+frames 3
+freeze
+capture suslanger_79_200_17
+shadowview on
+capture suslanger_79_200_17_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture suslanger_79_200_17_off
+unfreeze
+shadows 1
+camera 120 156 0 30 60
+frames 3
+freeze
+capture suslanger_120_156_17
+shadowview on
+capture suslanger_120_156_17_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture suslanger_120_156_17_off
+unfreeze
+shadows 1
+camera 120 200 0 30 60
+frames 3
+freeze
+capture suslanger_120_200_17
+shadowview on
+capture suslanger_120_200_17_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture suslanger_120_200_17_off
+unfreeze
+shadows 1
+zone gz11k 0
+waitzone 20 gz11k
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+climate 0
+console @SetWeather("clear")
+move 400 20
+console @FixWorldTime(8)
+wait 1500
+camera 492 337 270 45 55
+frames 3
+freeze
+capture ingos_8_h270
+shadowview on
+capture ingos_8_h270_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture ingos_8_h270_off
+unfreeze
+shadows 1
+zone gz14k 0
+waitzone 20 gz14k
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+climate 0
+console @SetWeather("clear")
+move 400 20
+console @FixWorldTime(16)
+wait 1500
+camera 114.6 20.8 0 30 60
+frames 3
+freeze
+capture gorge_16_h0
+shadowview on
+capture gorge_16_h0_shadow
+shadowview off
+unfreeze
+shadows 0
+frames 3
+freeze
+capture gorge_16_h0_off
+unfreeze
+shadows 1
+report
+quit

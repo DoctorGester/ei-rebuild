@@ -212,7 +212,7 @@ struct SoundManager : EngineObject {
     DeferredMap deferred;
     bool enabled = false;
     bool reverbOn = false;
-    bool panDirect = false;                 // false: pans are mirrored
+    bool panReversed = false;               // left and right swapped (the Reverse Stereo option)
     float reverb[3] = {};                   // room type / level / reflect time
     std::int32_t effectsVolume = kFullVolume;  // 0..100
     std::int32_t speechVolume = kFullVolume;  // 0..100

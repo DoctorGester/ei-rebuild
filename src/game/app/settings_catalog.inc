@@ -200,6 +200,14 @@ EI_SETTING(kGame, "ToolTip Time", Float(0.5f), kLeftOut, "seconds",
            "How long the pointer must rest on a control before its tooltip shows. 0: no tooltips.")
 EI_SETTING(kGame, "SwitchFilters", Bool(true), kLeftOut, "true / false",
            "In the camp's screens the item lists jump to the tab that fits the page or item you pick.")
+EI_SETTING(kGame, "CursorScale", Int(100), kLeftOut, "50 .. 400 (percent)",
+           "The mouse cursor's size: percent of its picture's 32 pixels, which grow with the picture when it is "
+           "scaled to the screen (full screen at a resolution below the monitor's). The options screen's cursor "
+           "size row sets it (50, 75, 100, 125, 150, 200, 250, 300 or 400).")
+EI_SETTING(kGame, "FlyingHPScale", Int(100), kLeftOut, "50 .. 400 (percent)",
+           "The damage numbers' size: percent of their size at the screen's height (the original's 8 x 12 pixel "
+           "digits up to a 1200-pixel-high picture, larger above it). The options screen's damage numbers size "
+           "row sets it (50, 75, 100, 125, 150, 200, 250, 300 or 400).")
 EI_SETTING(kGame, "Difficulty Level", Int(0), kLeftOut, "0 or 1",
            "1 Easy, 0 Hard, as the new game's question names them: scales the monsters' attack, defence and "
            "armour. Network games always play at 0.")

@@ -99,6 +99,8 @@ constexpr Value kGameValues[] = {
     {kGame, "Autosave", &GameOptions::autosave, kFlag},
     {kGame, "ToolTip Time", &GameOptions::toolTipTime},
     {kGame, "SwitchFilters", &GameOptions::switchFilters, kFlag},
+    {kGame, "CursorScale", &GameOptions::cursorScale},
+    {kGame, "FlyingHPScale", &GameOptions::flyingHpScale},
 };
 
 // One string option: section, value name, field.

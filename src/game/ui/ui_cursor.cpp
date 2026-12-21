@@ -4,6 +4,7 @@
 #include "game/ui/ui_cursor.h"
 
 #include "game/ui/camera_trace.h"
+#include "game/app/options.h"
 #include "game/app/singletons.h"
 #include "engine/scene/device.h"
 #include "engine/scene/scene_renderer.h"
@@ -135,6 +136,7 @@ void CursorDrawFrame(Cursor* self) {
     frame.mask = image->saved.data();
     frame.from = Rect{image->frame * image->width, 0, (image->frame + 1) * image->width, image->height};
     frame.hot = image->hot;
+    frame.scale = options::SizeFactor(options::g_options.cursorScale);
     frame.held = self->held;
     frame.heldAt = self->position;
     render::Cursor(frame);

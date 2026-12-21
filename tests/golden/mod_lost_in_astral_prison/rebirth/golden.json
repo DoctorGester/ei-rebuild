@@ -1,0 +1,13 @@
+{
+  "scenario": "mod_lost_in_astral_prison",
+  "install": "rebirth",
+  "recorded": "2026-12-21",
+  "commit": "23766da9e",
+  "digest_period": 20,
+  "left_out": null,
+  "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
+  "repeated_in": 2,
+  "reason": "New scenario for GitHub issue 16: Lost in Astral's prison gz3d1 and back to gz3h",
+  "source": "image",
+  "saves": "12 decoded saves (tools/savefile.py), the same in 2 runs"
+}

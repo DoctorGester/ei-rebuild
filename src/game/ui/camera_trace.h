@@ -21,4 +21,11 @@ void Drag(Point drag, float layoutX, float layoutY);
 // The global map took a turning drag: `drag` the counts, `layoutX` in layout units, `angle` the map's angle after it.
 void MapDrag(Point drag, float layoutX, float angle);
 
+// The right button let go after a turn: the pointer put back at `at` (the event was at `event`).
+void Released(Point at, Point event);
+// A move right after a turn, away from where the pointer was put back: not taken as an edge pan.
+void StaleMove(Point at);
+// The camera let go of the unit it followed: a pan moved the focus (`velocity` the pan's speed).
+void Unlocked(float velocityX, float velocityY);
+
 } // namespace camera_trace
