@@ -814,7 +814,8 @@ All in `src/game`:
   scenario turns either on.
 
 **Weather** (our own draw, not the game's). The particles are a field (`weather_field.h`) without
-state: a box of 80 x 80 x 40 units that repeats over the world, 20000 raindrops or 16000 snowflakes in it, each one's
+state: a box of 80 x 80 x 40 units that repeats over the world, 8000 raindrops or 7000 snowflakes in it (20000 and
+16000 read as a downpour and a blizzard in any rain or snow: GitHub issue 10), each one's
 point, fall group, size, shade (and a flake's drift, spin and picture) from a hash of its index, worked out once into a
 table. Its anchor at a frame is that point carried by the wind so far (`RainSnow::carry`, summed from the world's time
 between frames, so a change of wind changes the speed, never the place) and by its fall over the world's time (tick +
@@ -837,9 +838,9 @@ Inside as planes in the world), then each particle's anchor (with the drift or t
 only then places it; the ground under it comes from `RainSnow::ground`, the terrain's heights at whole units in a
 128 x 128 table that wraps over the world, kept across frames (emptied when the terrain changes), blended between the
 four around the point. The snow on gz11k at 1920x1080 (`render_weather_cost`: `renderstats` gives the weather's own
-time and vertices, `FrameStats` WeatherMs / WeatherVertices): of 16000 flakes the bins in view hold about 5700, 1300
-are on the screen, 700 above the ground are drawn; 0.22 ms a frame (placing every flake and looking up the ground under
-each cost about 4 ms).
+time and vertices, `FrameStats` WeatherMs / WeatherVertices): with 16000 flakes the bins in view held about 5700, 1300
+were on the screen, 700 above the ground were drawn, 0.22 ms a frame (placing every flake and looking up the ground under
+each cost about 4 ms); the cost goes with the count.
 
 The draw (`weather_particles.cpp`) projects each particle that shows with the clip stack's top and builds it on the
 screen, so its shape in pixels is the same at any aspect: a raindrop is a streak from where it was 1.6 ticks ago to
@@ -858,7 +859,7 @@ at the first snow drawn). Drawn as pre-transformed triangles in batches of up to
 Soft discs did not look like snowflakes (the user), hence the pictures. Checked for the look by `render_weather` and
 `render_weather_particles` (rain on zone1, snow on gz11k at 1440x1080, 1920x1080 and 2520x1080: frozen frames against
 the same without the particles, bursts of four 16 ms frames, close up at 21:9 and 16:9, a night frame and 3840x2160;
-rain about 2.5% of the frame, snow about 0.9%); the goldens do not see it (client-only).
+rain about 1% of the frame, snow about 0.4%); the goldens do not see it (client-only).
 
 The game's weather comes and goes by itself: WorldServer::RollWeather (every 64 ticks) stops rain or snow with a
 chance of 1 in 31 and starts it with 1 in 101, so a minute after `SetWeather("rain")` the rain has often stopped. A
@@ -1396,7 +1397,10 @@ option). Client side only: driven by the weather the world's light hands over (`
 - **Meshes** (mesh.hlsl, `weathered_mesh`): the world's meshes that receive the shadow map (`MeshBatch::light`) get
   `MeshFsParams::weather` (wetness, snow) and the sun; from the face normal (the map's clip space's derivatives taken to
   the landscape's space, turned to the camera): snow on faces turned up (n.z from 1.1 .. 1.3 down to 0.6 .. 0.85 with the
-  cover; at most 0.85 of the face, full cover from a third of it; (0.76, 0.78, 0.83), as grey as the ground's), wet faces down to 0.65 with a sheen of the sun. Without a fitted map (no shadow space) none.
+  cover; at most 0.85 of the face, full cover from a third of it; (0.76, 0.78, 0.83), as grey as the ground's), wet faces down to 0.65 with a sheen of the sun by the
+  smoothed vertex normal (`mapNormal`, turned to the camera; none on a mesh without normals: the trees' foliage cards).
+  By the face normal the sheen lit whole faces at once: pale triangles on the firs after rain (GH10). Without a fitted
+  map (no shadow space) none.
 - **Units** (mesh.hlsl, `weathered_unit`): a unit's figure part lit on the GPU (`MeshBatch::figure`,
   `MeshFsParams::weather.z`) takes the weather per pixel from its interpolated vertex normal instead (a low-poly figure's
   faces are too few and large for a face normal: a face's sheen flips on and off as it turns). The vertex shader takes the
