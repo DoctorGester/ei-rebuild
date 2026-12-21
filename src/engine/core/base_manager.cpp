@@ -80,7 +80,7 @@ void ForgetPosition(BaseManager* m, int id) {
     if (found == m->positions.end()) return;
     std::list<EngineObject*>::iterator node = found->second;
     m->positions.erase(found);
-    if (node != std::list<EngineObject*>::iterator{}) m->objectList.erase(node);
+    m->objectList.erase(node);    // every entry is a node of objectList (a default iterator can't be compared)
 }
 
 } // namespace
@@ -245,8 +245,7 @@ int BaseManager::RemoveObject(EngineObject* object) {
     if (found != objects.end() && found->second == object) {
         if (objects.contains(static_cast<unsigned>(objectId))) {    // Lookup
             idtable::RemoveKey(objects, static_cast<unsigned>(objectId));
-            if (auto position = idtable::RemoveKey(positions, objectId); position != std::list<EngineObject*>::iterator{})
-                objectList.erase(position);
+            ForgetPosition(this, objectId);
         }
     }
     idtable::Entry(spares, maxSpareType, objectType).push_back(object);
