@@ -1360,10 +1360,29 @@ option). Client side only: driven by the weather the world's light hands over (`
   cloud map at 1/11 a unit and a little sooner higher up; a dusting, not a blanket (the user: the first look was too
   harsh): at most 0.62 .. 0.87 of the ground by the same noise, the albedo towards a grey white (0.74, 0.76, 0.81),
   0.72 .. 1.08 of it by the texture's light, so the texture shows through. Wet
-  ground: the albedo down to 0.6 and a sheen of the sun (Blinn-Phong 40, 0.12). Puddles: on flat ground (n.z 0.86 ..
-  0.96), where the cloud map at 1/7 a unit and the ground's own occlusion (low ground: valleys, the foot of slopes) sum
-  above an edge falling with the puddles' share; the ground under them darker again (0.55), the sky reflected (the sky
-  dome as on the water, Schlick's term plus 0.15) and a sharp glint, on the normal the rain's rings turn.
+  ground: the albedo down to 0.6 and a sheen of the sun (Blinn-Phong 40, 0.12).
+- **Puddles** (GH17; the first look, everywhere on flat ground by a cloud-map noise repeating every 7 units, with a
+  sharp edge and 0.15 of the sky reflected at any angle, read as spilt paint and a flood after any rain): few, in hollows
+  and on flat earth.
+  - Where (render_terrain.cpp `WorkOutGround`, with the ground's occlusion, per ground record; the ground's colour
+    alpha byte, `pool`): how readily rain pools there, 0 .. 1: the mean of the four tiles around the vertex by their
+    texture's class (`kClassPools`: earth, fields, roads, swamps and a shore's tiles 1, grass 0.85, dry grass 0.7, sand
+    0.4, stone 0.3, rock, high rock, snow, ice and lava 0), times its flatness (the rise per unit over two cells either
+    way, all of it to 0.04, none from 0.12), times how far it lies below the ground within 4 cells (half on even ground,
+    all 0.2 units under it, none 0.2 over: hollows and the foot of slopes, not ridges); then a tent filter over 2 cells
+    either way (the tiles step and the slope's cut is sharp: without it a puddle's edge ran in straight lines along the
+    triangles). The neighbours' heights and tiles where the landscape holds them. The classes are the map makers'
+    footstep sounds: zone1 has no rock class at all (its rocks are grass and earth), so the shape does most of it.
+  - The shape (terrain_ground.hlsl `ground_weather`): the pool times the pixel's flatness (n.z 0.93 .. 0.985), plus
+    0.9 of a pattern (the cloud map at 1/61 a unit, 0.7, and turned at 1/17, 0.3; -0.5 .. 0.5), against a level falling
+    from 1.45 to 0.72 with the puddles' share: the water from the level up over 0.05, and below it a band of 0.18
+    soaked as in full rain (the soft edge as the ground around dries). The deepest hollows fill first and dry last.
+  - The look (`wet_ground`): the ground under the water at 0.7 of the wet ground's; the sky (as on the water) by
+    Schlick's term alone times 2.5 (the sky is far brighter than the ground its image sits beside), times the open
+    sky's share (the ground's and the screen's ambient occlusion: among rocks and under slopes little), so seen from
+    above the ground shows and at a low pitch the far puddles shine; a sharp glint and the rain's rings.
+  - Check: scratch captures in build/gh17_captures (before / after, zone1 in rain from above and at 35-45 degrees,
+    vanilla and Rebirth); no scenario measures the share.
 - **Rings and splashes** (`rain_rings`): two layers of cells 0.8 units across, a drop in the share of the cells the rain's
   strength gives, each cell's ring at its own place and phase on the client's clock (`TerrainGroundFsParams::rain`, the client
   ticks modulo a whole number of both periods: 16 and 21 ticks), its centre anywhere in the middle half of the cell,
