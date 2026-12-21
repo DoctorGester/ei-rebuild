@@ -1,5 +1,6 @@
 // The landscape's ground (render_terrain.cpp: the zone's ground mesh), lit here (scene_lighting.hlsli): the vertices
-// carry the normal, the material colour (colour word), the light lost under the water (`loss`, 0 or more; `rest.x`) and
+// carry the normal, the material colour (colour word) and how readily rain pools there (its alpha: `pool`, the
+// puddles'), the light lost under the water (`loss`, 0 or more; `rest.x`) and
 // the ground's own occlusion of the ambient light (`extra`, 1 none: render_terrain.cpp's height field; `rest.w`), which
 // the screen's (ambient_occlusion.hlsli) darkens more. `depth` (`rest.y`) is the depth of a swamp over the ground (-1
 // where there is none near), for the swamps' muddy rim, and `otherWater` (`rest.z`) 1 where it lies under water that is
@@ -32,6 +33,7 @@ struct VsOut {
     [[vk::location(8)]] float occlusion : TEXCOORD8;
     [[vk::location(9)]] float otherWater : TEXCOORD9;
     [[vk::location(10)]] nointerpolation float layer : TEXCOORD10;   // the page's in the texture array
+    [[vk::location(11)]] float pool : TEXCOORD11;
     float4 pos : SV_Position;
 };
 
@@ -65,6 +67,7 @@ VsOut vs_main(VsIn i) {
     VsOut o;
     o.pos = clip_position(i.pos);
     o.col = i.col.zyx;                  // D3DCOLOR bytes are B, G, R, A
+    o.pool = i.col.w;
     o.fog = fog_factor(i.spec.w, i.pos.xy, o.pos.w);
     o.uv = tile_uv(i);
     o.layer = i.uv.z;
@@ -82,10 +85,23 @@ VsOut vs_main(VsIn i) {
 #ifdef EI_FRAGMENT
 #include "ambient_occlusion.hlsli"
 static const float kSnowScale = 1.0 / 11.0;     // the snow's edge pattern's repeats per landscape unit
-static const float kPuddleScale = 1.0 / 7.0;    // the puddles' pattern's
 static const float kWetDark = 0.6;              // wet ground's albedo, of the dry
-static const float kPuddleDark = 0.55;          // a puddle's ground under the water, of the wet
+static const float kPuddleDark = 0.7;           // a puddle's ground under the water, of the wet
+static const float kSkyGain = 2.5;              // the sky's light over what its image holds (clipped at white)
 static const float3 kSnow = float3(0.74, 0.76, 0.81);
+
+// The puddles: where the rain pools (the vertices' `pool`, render_terrain.cpp's WorkOutGround: flat and low ground of
+// earth, grass, fields, roads, swamps) moved up or down by a pattern, two layers of the cloud map (the large patches
+// at 1/61 a unit, their shapes at 1/17, turned), against a level falling with the puddles' share. The water from the
+// level up over kPuddleEdge, the ground soaked (as wet as in full rain) over kSoakBand under it.
+static const float kPuddleScaleA = 1.0 / 61.0;
+static const float kPuddleScaleB = 1.0 / 17.0;
+static const float kPuddleSpread = 0.9;         // the pattern's reach, -0.5 .. 0.5 of it
+static const float kPuddleEdge = 0.05;
+static const float kSoakBand = 0.18;
+static const float kPuddleFirst = 1.45;         // the level as the puddles begin (none reach it)
+static const float kPuddleFull = 0.72;          // the level at the puddles' full share
+static const float kPuddleFlat[2] = {0.93, 0.985};   // the pixel's n.z from none to all of the pool
 
 // The rise per landscape unit of ground with the normal `n` (unit length).
 float ground_slope(float3 n) {
@@ -115,14 +131,17 @@ GroundWeather ground_weather(VsOut i, float3 n, float open) {
         float edge = lerp(1.15, 0.55, fs.snow);
         g.snow = smoothstep(edge - 0.15, edge + 0.15, up) * (0.62 + 0.25 * noise) * dry * open;
     }
-    g.wet = fs.wet * dry * (1.0 - g.snow) * open;
-    if (fs.puddles > 0.0) {
-        // Puddles: in flat ground, more where the ground lies low (its own occlusion), patchy.
-        float low = saturate((1.0 - i.occlusion) * 3.0);
-        float flat = smoothstep(0.86, 0.96, n.z);
-        float noise = cloud_map.Sample(cloud_smp, i.world.xy * kPuddleScale);
-        float edge = lerp(1.35, 0.75, fs.puddles);
-        g.puddle = smoothstep(edge, edge + 0.05, noise * 0.75 + low * 0.5) * flat * g.wet;
+    float exposed = dry * (1.0 - g.snow) * open;
+    g.wet = fs.wet * exposed;
+    if (fs.puddles > 0.0 && i.pool > 0.0) {
+        float2 p = i.world.xy;
+        float2 turned = float2(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y);
+        float shape = 0.7 * cloud_map.Sample(cloud_smp, p * kPuddleScaleA) +
+                      0.3 * cloud_map.Sample(cloud_smp, turned * kPuddleScaleB);
+        float field = i.pool * smoothstep(kPuddleFlat[0], kPuddleFlat[1], n.z) + (shape - 0.5) * kPuddleSpread;
+        float level = lerp(kPuddleFirst, kPuddleFull, fs.puddles);
+        g.puddle = smoothstep(level, level + kPuddleEdge, field) * exposed;
+        g.wet = max(g.wet, smoothstep(level - kSoakBand, level, field) * exposed);
     }
     if (i.depth > -0.99) {
         // Where a swamp meets other water both under it, the depth runs to the other's -1 and crosses 0 under the
@@ -144,8 +163,11 @@ float3 weathered(float3 albedo, GroundWeather g) {
 }
 
 // The lit ground `c` with the wet ground's sheen of the sun, and in a puddle the sky and the sun reflected by its
-// rippled water and the drops' rings and splashes (rain_dimples).
-float3 wet_ground(float3 c, VsOut i, float3 n, GroundWeather g, float hidden, float4 rings) {
+// rippled water and the drops' rings and splashes (rain_dimples). The water is clear and shallow: seen from above it
+// reflects little (Schlick's term, times kSkyGain: the sky is far brighter than the ground its image is drawn
+// beside), so the ground under it shows; the sky it reflects is the open sky's share of it, `open` (the ambient
+// occlusion: little among rocks, in a hollow under a slope).
+float3 wet_ground(float3 c, VsOut i, float3 n, GroundWeather g, float hidden, float4 rings, float open) {
     if (g.wet <= 0.0) return c;
     float3 toEye = scene.camera - i.world;
     float3 v = toEye * rsqrt(max(dot(toEye, toEye), 1e-12));
@@ -156,8 +178,8 @@ float3 wet_ground(float3 c, VsOut i, float3 n, GroundWeather g, float hidden, fl
     if (g.puddle <= 0.0) return saturate(c);
     float3 pn = normalize(float3(-rings.xy, 1.0));
     float fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(pn, v)), 5.0);
-    float3 sky = reflected_sky(i.world, upwards(reflect(-v, pn)));
-    c = lerp(c, sky, saturate(0.15 + fresnel) * g.puddle);
+    float3 sky = reflected_sky(i.world, upwards(reflect(-v, pn))) * open;
+    c = lerp(c, sky, saturate(fresnel * kSkyGain) * g.puddle);
     c += sun * pow(saturate(dot(pn, h)), 300.0) * 0.6 * g.puddle;
     c = lerp(c, rain_dimples(c, sky, rings), g.puddle);
     return saturate(c);
@@ -185,7 +207,7 @@ float4 Shade(VsOut i) {
     GroundWeather g = ground_weather(i, n, open);
     float4 rings = 0.0;
     if (g.puddle > 0.0) rings = rain_rings(i.world.xy, fs.rain, footprint);
-    float3 c = wet_ground(saturate(weathered(t.rgb, g) * lit + spec), i, n, g, hidden, rings);
+    float3 c = wet_ground(saturate(weathered(t.rgb, g) * lit + spec), i, n, g, hidden, rings, occlusion);
     if (fs.fogOn != 0) c = lerp(fs.fog, c, i.fog);
     return float4(c, t.a);
 }

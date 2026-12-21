@@ -259,10 +259,13 @@ float4 combine(int op, float4 a1, float4 a2, float4 current, float4 diffuse, flo
 // The weather on a world mesh's pixel of colour `rgb` lit by `light`, from its face (the map's clip space's derivatives
 // `dsx`, `dsy` at `s` taken to the landscape's space and turned to the camera): snow on faces turned up (not on a
 // unit), wet faces darker with a sheen of the sun (a unit only darker: its faces are few and large); none under a roof
-// (roof_open; a unit has its own shelter). `hidden`: the share of the sun the map and the clouds hide. Without the
-// map's space (no fit: `shadow.scale` 0) none.
+// (roof_open; a unit has its own shelter). The sheen follows the smoothed vertex normal the mesh's light follows
+// (`mapNormal`, as weathered_unit's), turned to the camera: by the face's own it lit whole faces at once, the cards of a
+// fir's foliage as pale triangles. `hidden`: the share of the sun the map and the clouds hide. Without the map's space
+// (no fit: `shadow.scale` 0) none.
 static const float3 kSnow = float3(0.76, 0.78, 0.83);
-float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy, bool unit, float hidden) {
+float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy, float3 mapNormal, bool unit,
+                      float hidden) {
     float3 n = cross(map_to_landscape(dsx * shadow.scale), map_to_landscape(dsy * shadow.scale));
     float len = length(n);
     if (len <= 1e-20) return rgb;
@@ -277,10 +280,13 @@ float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy
     rgb = lerp(rgb, kSnow * saturate(light), snow);
     float wet = draw.weather.x * (1.0 - snow) * open;
     rgb *= lerp(1.0, 0.65, wet);
-    if (!unit) {
+    float3 smooth = map_to_landscape(mapNormal * shadow.scale);
+    if (!unit && dot(smooth, smooth) > 1e-12) {
+        smooth = normalize(smooth);
+        if (dot(smooth, v) < 0.0) smooth = -smooth;
         float3 h = normalize(fs.weatherSun + v);
         float sunUp = saturate(fs.weatherSun.z * 4.0) * (1.0 - hidden);
-        rgb += fs.weatherSunColour * sunUp * pow(saturate(dot(n, h)), 40.0) * 0.2 * wet;
+        rgb += fs.weatherSunColour * sunUp * pow(saturate(dot(smooth, h)), 40.0) * 0.2 * wet;
     }
     return saturate(rgb);
 }
@@ -418,7 +424,7 @@ float4 Shade(VsOut i) {
         else if (draw.kinds.z == kUnitWeather && draw.lit.x != 0)
             rgb = weathered_unit(rgb, diffuse.rgb, i.shadow.xyz, i.mapNormal, i.model, hidden);
         else
-            rgb = weathered_mesh(rgb, diffuse.rgb, i.shadow.xyz, dsx, dsy, unit, hidden);
+            rgb = weathered_mesh(rgb, diffuse.rgb, i.shadow.xyz, dsx, dsy, i.mapNormal, unit, hidden);
     }
     if (groundPrint) {
         float3 up = face.z < 0.0 ? -face : face;   // the ground's, turned up

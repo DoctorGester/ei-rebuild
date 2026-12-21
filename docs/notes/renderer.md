@@ -817,7 +817,8 @@ All in `src/game`:
   scenario turns either on.
 
 **Weather** (our own draw, not the game's). The particles are a field (`weather_field.h`) without
-state: a box of 80 x 80 x 40 units that repeats over the world, 20000 raindrops or 16000 snowflakes in it, each one's
+state: a box of 80 x 80 x 40 units that repeats over the world, 8000 raindrops or 7000 snowflakes in it (20000 and
+16000 read as a downpour and a blizzard in any rain or snow: GitHub issue 10), each one's
 point, fall group, size, shade (and a flake's drift, spin and picture) from a hash of its index, worked out once into a
 table. Its anchor at a frame is that point carried by the wind so far (`RainSnow::carry`, summed from the world's time
 between frames, so a change of wind changes the speed, never the place) and by its fall over the world's time (tick +
@@ -840,9 +841,9 @@ Inside as planes in the world), then each particle's anchor (with the drift or t
 only then places it; the ground under it comes from `RainSnow::ground`, the terrain's heights at whole units in a
 128 x 128 table that wraps over the world, kept across frames (emptied when the terrain changes), blended between the
 four around the point. The snow on gz11k at 1920x1080 (`render_weather_cost`: `renderstats` gives the weather's own
-time and vertices, `FrameStats` WeatherMs / WeatherVertices): of 16000 flakes the bins in view hold about 5700, 1300
-are on the screen, 700 above the ground are drawn; 0.22 ms a frame (placing every flake and looking up the ground under
-each cost about 4 ms).
+time and vertices, `FrameStats` WeatherMs / WeatherVertices): with 16000 flakes the bins in view held about 5700, 1300
+were on the screen, 700 above the ground were drawn, 0.22 ms a frame (placing every flake and looking up the ground under
+each cost about 4 ms); the cost goes with the count.
 
 The draw (`weather_particles.cpp`) projects each particle that shows with the clip stack's top and builds it on the
 screen, so its shape in pixels is the same at any aspect: a raindrop is a streak from where it was 1.6 ticks ago to
@@ -861,7 +862,7 @@ at the first snow drawn). Drawn as pre-transformed triangles in batches of up to
 Soft discs did not look like snowflakes (the user), hence the pictures. Checked for the look by `render_weather` and
 `render_weather_particles` (rain on zone1, snow on gz11k at 1440x1080, 1920x1080 and 2520x1080: frozen frames against
 the same without the particles, bursts of four 16 ms frames, close up at 21:9 and 16:9, a night frame and 3840x2160;
-rain about 2.5% of the frame, snow about 0.9%); the goldens do not see it (client-only).
+rain about 1% of the frame, snow about 0.4%); the goldens do not see it (client-only).
 
 The game's weather comes and goes by itself: WorldServer::RollWeather (every 64 ticks) stops rain or snow with a
 chance of 1 in 31 and starts it with 1 in 101, so a minute after `SetWeather("rain")` the rain has often stopped. A
@@ -1363,10 +1364,29 @@ option). Client side only: driven by the weather the world's light hands over (`
   cloud map at 1/11 a unit and a little sooner higher up; a dusting, not a blanket (the user: the first look was too
   harsh): at most 0.62 .. 0.87 of the ground by the same noise, the albedo towards a grey white (0.74, 0.76, 0.81),
   0.72 .. 1.08 of it by the texture's light, so the texture shows through. Wet
-  ground: the albedo down to 0.6 and a sheen of the sun (Blinn-Phong 40, 0.12). Puddles: on flat ground (n.z 0.86 ..
-  0.96), where the cloud map at 1/7 a unit and the ground's own occlusion (low ground: valleys, the foot of slopes) sum
-  above an edge falling with the puddles' share; the ground under them darker again (0.55), the sky reflected (the sky
-  dome as on the water, Schlick's term plus 0.15) and a sharp glint, on the normal the rain's rings turn.
+  ground: the albedo down to 0.6 and a sheen of the sun (Blinn-Phong 40, 0.12).
+- **Puddles** (GH17; the first look, everywhere on flat ground by a cloud-map noise repeating every 7 units, with a
+  sharp edge and 0.15 of the sky reflected at any angle, read as spilt paint and a flood after any rain): few, in hollows
+  and on flat earth.
+  - Where (render_terrain.cpp `WorkOutGround`, with the ground's occlusion, per ground record; the ground's colour
+    alpha byte, `pool`): how readily rain pools there, 0 .. 1: the mean of the four tiles around the vertex by their
+    texture's class (`kClassPools`: earth, fields, roads, swamps and a shore's tiles 1, grass 0.85, dry grass 0.7, sand
+    0.4, stone 0.3, rock, high rock, snow, ice and lava 0), times its flatness (the rise per unit over two cells either
+    way, all of it to 0.04, none from 0.12), times how far it lies below the ground within 4 cells (half on even ground,
+    all 0.2 units under it, none 0.2 over: hollows and the foot of slopes, not ridges); then a tent filter over 2 cells
+    either way (the tiles step and the slope's cut is sharp: without it a puddle's edge ran in straight lines along the
+    triangles). The neighbours' heights and tiles where the landscape holds them. The classes are the map makers'
+    footstep sounds: zone1 has no rock class at all (its rocks are grass and earth), so the shape does most of it.
+  - The shape (terrain_ground.hlsl `ground_weather`): the pool times the pixel's flatness (n.z 0.93 .. 0.985), plus
+    0.9 of a pattern (the cloud map at 1/61 a unit, 0.7, and turned at 1/17, 0.3; -0.5 .. 0.5), against a level falling
+    from 1.45 to 0.72 with the puddles' share: the water from the level up over 0.05, and below it a band of 0.18
+    soaked as in full rain (the soft edge as the ground around dries). The deepest hollows fill first and dry last.
+  - The look (`wet_ground`): the ground under the water at 0.7 of the wet ground's; the sky (as on the water) by
+    Schlick's term alone times 2.5 (the sky is far brighter than the ground its image sits beside), times the open
+    sky's share (the ground's and the screen's ambient occlusion: among rocks and under slopes little), so seen from
+    above the ground shows and at a low pitch the far puddles shine; a sharp glint and the rain's rings.
+  - Check: scratch captures in build/gh17_captures (before / after, zone1 in rain from above and at 35-45 degrees,
+    vanilla and Rebirth); no scenario measures the share.
 - **Rings and splashes** (`rain_rings`): two layers of cells 0.8 units across, a drop in the share of the cells the rain's
   strength gives, each cell's ring at its own place and phase on the client's clock (`TerrainGroundFsParams::rain`, the client
   ticks modulo a whole number of both periods: 16 and 21 ticks), its centre anywhere in the middle half of the cell,
@@ -1380,7 +1400,10 @@ option). Client side only: driven by the weather the world's light hands over (`
 - **Meshes** (mesh.hlsl, `weathered_mesh`): the world's meshes that receive the shadow map (`MeshBatch::light`) get
   `MeshFsParams::weather` (wetness, snow) and the sun; from the face normal (the map's clip space's derivatives taken to
   the landscape's space, turned to the camera): snow on faces turned up (n.z from 1.1 .. 1.3 down to 0.6 .. 0.85 with the
-  cover; at most 0.85 of the face, full cover from a third of it; (0.76, 0.78, 0.83), as grey as the ground's), wet faces down to 0.65 with a sheen of the sun. Without a fitted map (no shadow space) none.
+  cover; at most 0.85 of the face, full cover from a third of it; (0.76, 0.78, 0.83), as grey as the ground's), wet faces down to 0.65 with a sheen of the sun by the
+  smoothed vertex normal (`mapNormal`, turned to the camera; none on a mesh without normals: the trees' foliage cards).
+  By the face normal the sheen lit whole faces at once: pale triangles on the firs after rain (GH10). Without a fitted
+  map (no shadow space) none.
 - **Units** (mesh.hlsl, `weathered_unit`): a unit's figure part lit on the GPU (`MeshBatch::figure`,
   `MeshFsParams::weather.z`) takes the weather per pixel from its interpolated vertex normal instead (a low-poly figure's
   faces are too few and large for a face normal: a face's sheen flips on and off as it turns). The vertex shader takes the
