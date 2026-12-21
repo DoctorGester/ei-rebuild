@@ -636,8 +636,10 @@ depth a step at d is about d^2 / near x 6e-8 units: 0.0006 at 100, 0.0054 at 300
 - The distance fog (`render::DistanceFog`, render_state.h; `distance_fog.hlsli`): a world draw's point at depth d
   along the view keeps exp(-((d - start) x density)^2) of its colour past `start`, the rest is the fog's colour, a haze
   that thickens smoothly with distance (nothing up to `start`, flat at first, near full far away). `WorldClient::
-  UpdateLighting` sets it by the hour: from 40 units, half at 130 (89% at 200), by day (6 to 18); from 25, half at 90,
-  at night (before 2 and from 22); linear between; a cave has the day's. Per vertex, as the fog factor in the specular
+  UpdateLighting` sets it by the hour: from 90 units, half at 180 (89% at 250), by day (6 to 18); from 50, half at
+  115, at night (before 2 and from 22); linear between; a cave has the day's. The starts are the original's
+  (FogDayStartDistance 90, FogNightStartDistance 50; its fog then ended at the far clip, 100 units); R62's 40 and 25
+  hazed the hills near the camera, a wrong light at dusk (GitHub issue 8; render_far_ground's far_dusk frame). Per vertex, as the fog factor in the specular
   alpha (the smallest of it and the vertex's own is kept): the terrain's vertex shader, the meshes' (`MeshFog::Distance`)
   and the pre-transformed draws' (`FogVertices`, the depth from 1 / w). The world's draws after the sky take it
   (`TextureDevice::fog`), the hit points and the interface do not.
