@@ -38,7 +38,8 @@ The main menu at night in the rain (GOG data).
 
 - **One exe, no installer.** Drop `ei-rebuild.exe` into a GOG or Rebirth install and start it. It needs no
   `game.exe`, no `binkw32.dll`, no `mss32.dll` and no registry entries.
-- **Your saves and multiplayer still work.** Saves are in the original's format, so your old saves load. Hosting and
+- **Your saves and multiplayer still work.** Your old saves load. Saves written by the rebuild are in its own format
+  and do not load in the original `game.exe`, so keep a copy of your saves folder before switching. Hosting and
   joining network games work as before.
 - **A new renderer** on Direct3D 12, Vulkan or Metal (SDL3's GPU API): per-pixel lighting, soft sun and moon shadows,
   MSAA and anisotropic filtering, a smooth camera, vsync, and an optional performance overlay. The interface is drawn
@@ -59,8 +60,7 @@ The main menu at night in the rain (GOG data).
 - **The Rebirth edition's fixes built in**, including its bug fixes and options, on both the GOG and Rebirth data.
 - **New sound and video code:** sound plays through SDL3 with our own mixer, caves get their reverb back, and the
   game's Bink movies play through our own decoder.
-- **Unicode throughout.** Names and text are UTF-8 inside the game; saves and the network stay in the original's
-  encoding.
+- **Unicode throughout.** Names and text are UTF-8 inside the game; the network stays in the original's encoding.
 
 ## Differences from the original
 
