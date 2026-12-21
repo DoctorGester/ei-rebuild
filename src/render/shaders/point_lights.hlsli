@@ -41,6 +41,26 @@ uint2 cell_lights(float3 p) {
     uint cell = uint(c.y) * uint(points.gridSize.x) + uint(c.x);
     return uint2(grid_word(cell * 2), grid_word(cell * 2 + 1));
 }
+// A point light's falloff on the ground at the landscape point `p` (unit normal `n`), as the original's vertex lighting
+// gave it (SectorData::LightVertex): worked out at the vertices, one landscape unit apart, and interpolated
+// between them as the device interpolated the vertices' colours. Here the four corners of the unit cell holding `p`
+// (on the plane through `p` with the normal `n`), bilinearly; a corner out of the light's reach takes none of it, so
+// the light's edge runs out over the cell past its reach instead of stopping where the falloff reaches 0 (the light
+// lies up to kGroundReach past its range). `at`: the light, `inverseRange2`: 1 / its range squared.
+static const float kGroundReach = 1.5;   // a cell's diagonal, rounded up
+float ground_falloff(float3 at, float inverseRange2, float3 p, float3 n) {
+    float2 cell = floor(p.xy);
+    float2 w = p.xy - cell;
+    float2 rise = -n.xy / max(n.z, 0.2);   // the plane's height per unit along x and y
+    float4 f;
+    [unroll] for (int k = 0; k < 4; ++k) {
+        float2 corner = cell + float2(k & 1, k >> 1);
+        float3 d = at - float3(corner, p.z + dot(corner - p.xy, rise));
+        f[k] = max(0.0, 1.0 - dot(d, d) * inverseRange2);
+    }
+    return lerp(lerp(f.x, f.y, w.x), lerp(f.z, f.w, w.x), w.y);
+}
+
 static const int kPointTaps = 8;
 static const float kPointRadius = 1.5;         // the filter's radius, texels
 static const float kPointNormalOffset = 1.5;   // the receiver's point moved along its normal, texels

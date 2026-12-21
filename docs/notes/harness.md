@@ -172,6 +172,8 @@ A scenario line `# prepare: <tool> [args]` runs `python tools\<tool> <harness_sa
     <bottom>]]` that they differ in that share of the pixels.
   - `printlight <with> <without> <least> <most>` bounds the brightness of what one capture draws over the other (the
     ground prints, `decals off`) over that of what it covers (render_shadows_decals).
+  - `questlight <unit> [0|1]` makes the client's object glow as a quest marks it (MapObject::SetVisibilityLevel 1, as
+    its quest variable would; 0 drops the light; `render_quest_light`).
   - `blink faces|open|close` loads the units' faces or shows every face's open / closed state (render_blink).
   - `skin <unit> <first> [<second>]` gives a spawned unit's client figure the textures a map placement names
     (AddUnitToServer names none: untextured, world.md); `unitskins <unit> <first> <second>` requires the client unit's

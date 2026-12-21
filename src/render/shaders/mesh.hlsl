@@ -216,8 +216,8 @@ float3 ground_shade(float3 p, float3 n, float hidden, float2 turn, out float3 sp
         PointLight l = pointLights[grid_word(span.x + k)];
         float3 d = l.at.xyz - p;
         float distance2 = dot(d, d);
-        float falloff = 1.0 - distance2 * l.at.w;
-        if (falloff < 0.0) continue;
+        float falloff = ground_falloff(l.at.xyz, l.at.w, p, n);
+        if (falloff <= 0.0) continue;
         float c = dot(n, d * rsqrt(max(distance2, 1e-12)));
         float3 v = (c <= 0.0 ? c + 1.0 : 1.0) * falloff * l.colour.rgb;
         float seen = l.shadow.x >= 0 ? point_seen(l.shadow.x, p, n, kNoPointFront, turn) : 1.0;

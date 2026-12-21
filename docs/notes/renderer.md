@@ -1062,7 +1062,14 @@ colours and ranges); what they light is done per pixel.
 - **The ground.** The world's draw hands over the frame's light (`render::SceneLighting`: the sun, the ambient, the
   landscape's point lights, the camera); the terrain shader lights each pixel by the game's vertex lighting rules
   (ambient times one less the water's loss, the sun's facing over the material's colour, each point light's falloff, its
-  specular part) from the vertex normals and material colours. None of the game's vertex lighting runs on the CPU: the
+  specular part) from the vertex normals and material colours. A point light's falloff is the one the vertices took,
+  interpolated (`point_lights.hlsli`'s ground_falloff: worked out at the corners of the pixel's one-unit cell and
+  blended bilinearly; the light's edge runs out over the cell past its range, up to `kGroundReach`, 1.5 units, which the
+  lights' grid and view test add to the range). Worked out per pixel instead, the falloff (1 - d² / r², steep where it
+  reaches 0) ended in a hard rim: the quest light's glow (GH3, scenario `render_quest_light`; its radial profile at a
+  quarter, half, three quarters and nine tenths of its reach measured 0.88 / 0.74 / 0.44 / 0.21 per pixel, 0.89 / 0.70 /
+  0.35 / 0.13 now, the original's screenshot 0.88 / 0.66 / 0.31 / 0.13). The original drew farther sectors at coarser
+  levels (every second vertex past the LOD1 distance), so its glows there were softer still. None of the game's vertex lighting runs on the CPU: the
   landscape keeps only the table of shown point lights (`Terrain::lights`, by id: AddLight / RemoveLight), which the
   hand-over reads. `SectorData::Build` writes each vertex's edge fade into its specular word (the fog factor,
   `Terrain::EdgeFade`, rounded to nearest); on the water Animate writes the wave crests over the colour bytes. A sector's
@@ -2324,7 +2331,7 @@ above it), `hidden` how much of the sun the shadow map hides at the point, `stre
 ambient colour is multiplied by it, 1 on the water). In the sun max(material + facing x sun, ambient), in the shade
 ambient + material, as the game lit them; but a shadow is never lighter than the sunlit light times 1 - strength (where the ambient light is nearly
 the sun's, as in the towns, the game's shade alone hardly shows), on faces turned to the map's light (a face turned away
-keeps its light). The point lights (those of `p`'s cell, point_lights.hlsli; each material + its light, at most 1 per channel, by its falloff and facing, dimmed
+keeps its light). The point lights (those of `p`'s cell, point_lights.hlsli; each material + its light, at most 1 per channel, by its falloff (ground_falloff: as the vertices took it, interpolated over the unit cell) and facing, dimmed
 under the water by the light's vertical part) take the largest per channel, darkened by the same shade, the specular ones
 apart (`spec`, added after the texture as the specular word was). A light with a point shadow adds only what reaches the
 point; the ground casts none, so the point is looked up moved along its own normal.
