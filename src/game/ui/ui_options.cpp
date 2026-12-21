@@ -95,6 +95,8 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"msaa", 3, 0, 0, 11},
     {"anisotropy", 3, 0, 0, 12},
     {"perf_overlay", 1, 2, 0, 13},
+    {"cursor_scale", 3, 0, 0, 1},
+    {"flying_hp_scale", 3, 0, 0, 5},
 };
 
 // A choice row's steps (kind 3): each one's text key (else the text itself) and the value it stands for, ascending.
@@ -105,10 +107,14 @@ struct Choice {
 constexpr Choice kDisplayModes[] = {{"option_window", 0}, {"option_full_screen", 1}};
 constexpr Choice kMsaaLevels[] = {{kTextOptionOff, 1}, {"2x", 2}, {"4x", 4}, {"8x", 8}};
 constexpr Choice kAnisotropyLevels[] = {{kTextOptionOff, 1}, {"2x", 2}, {"4x", 4}, {"8x", 8}, {"16x", 16}};
+// The cursor's and the damage numbers' sizes (options::GameOptions' cursorScale, flyingHpScale), percent.
+constexpr Choice kScalePercents[] = {{"50%", 50},   {"75%", 75},   {"100%", 100}, {"125%", 125}, {"150%", 150},
+                                     {"200%", 200}, {"250%", 250}, {"300%", 300}, {"400%", 400}};
 
 std::span<const Choice> ChoicesOf(OptionId setting) {
     if (setting == OptionId::Msaa) return kMsaaLevels;
     if (setting == OptionId::Anisotropy) return kAnisotropyLevels;
+    if (setting == OptionId::CursorScale || setting == OptionId::FlyingHpScale) return kScalePercents;
     return kDisplayModes;
 }
 
@@ -149,6 +155,14 @@ constexpr AddedText kAddedTexts[] = {
     {"option_perf_overlay", "Счётчик производительности", "Performance overlay"},
     {"tip option_perf_overlay", "Кадры в секунду, время кадра и число отрисовок поверх игры",
      "Frames per second, frame times and draw counts over the game"},
+    {"option_cursor_scale", "Размер курсора", "Cursor size"},
+    {"tip option_cursor_scale", "Размер указателя мыши: 100% - его картинка как есть (больше, когда изображение "
+     "растянуто на экран)",
+     "The mouse cursor's size: 100% is its picture as it is (larger when the picture is stretched to the screen)"},
+    {"option_flying_hp_scale", "Размер чисел урона", "Damage numbers size"},
+    {"tip option_flying_hp_scale", "Размер чисел урона над бойцами: 100% - как в оригинале (больше на очень высоких "
+     "разрешениях)",
+     "The size of the damage numbers over units: 100% is the original's (larger at very high resolutions)"},
 };
 
 std::optional<std::string> FindAddedText(std::string_view key) {
@@ -473,6 +487,8 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::Msaa].value = ChoiceIndex(kMsaaLevels, render::Msaa());
     s[OptionId::Anisotropy].value = ChoiceIndex(kAnisotropyLevels, render::Anisotropy());
     s[OptionId::PerfOverlay].value = render::PerfOverlay() ? 1 : 0;
+    s[OptionId::CursorScale].value = ChoiceIndex(kScalePercents, o.cursorScale);
+    s[OptionId::FlyingHpScale].value = ChoiceIndex(kScalePercents, o.flyingHpScale);
 
     for (OptionSetting& setting : settings) {
         if (setting.bar)
@@ -510,6 +526,8 @@ void OptionsWindow::Apply() {
     options::g_options.selectionType = s[OptionId::SelectType].value;
     options::g_options.drawPath = s[OptionId::ShowPath].value;
     options::g_options.drawFlyingHp = s[OptionId::ShowFlyingHp].value;
+    options::g_options.flyingHpScale = kScalePercents[s[OptionId::FlyingHpScale].value].value;
+    options::g_options.cursorScale = kScalePercents[s[OptionId::CursorScale].value].value;
     options::g_options.showTutorial = s[OptionId::ShowTutorial].value;
     options::g_options.autosave = s[OptionId::Autosave].value;
     options::g_options.switchFilters = s[OptionId::SwitchFilters].value;

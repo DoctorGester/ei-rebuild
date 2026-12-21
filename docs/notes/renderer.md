@@ -562,8 +562,9 @@ The cursor is the system's with the game's pictures (render_cursor.cpp):
   the frame handed none over: the movie players, the loading screens and frames with the image hidden (the original hid
   it there too). Between frames the system moves the cursor: the frame rate no longer limits it.
 - A shape is the picture's frame (RGBA, alpha 255 where the mask is zero) scaled to the window as the present scales the
-  frame (bilinear on texel centres over the opaque texels, so the edges come out partly transparent as the present's
-  filter blended them), then through the gamma ramp, made with `platform::MakeCursor` at its first show and kept: one per
+  frame, times the options' cursor size (`FrameCursor::scale`, ui.md "Cursor in the frame"; at most 256 pixels a side;
+  bilinear on texel centres over the opaque texels, so the edges come out partly transparent as the present's filter
+  blended them), then through the gamma ramp, made with `platform::MakeCursor` at its first show and kept: one per
   picture frame, so an animated cursor is a set of cached shapes. Shapes of another window scale or ramp are let go once
   another is shown, those of a picture when its holder goes (`ForgetCursor`).
 - The hold (the camera turned with the right button; the global map's drag): `platform::HoldCursor` at the game's

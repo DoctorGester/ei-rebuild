@@ -1,0 +1,68 @@
+# GH7: the options' cursor size and damage numbers size (CursorScale, FlyingHPScale; docs/notes/ui.md, "Flying hit
+# points"). In the main menu at 1920x1080, the options window's display group: row 1 the cursor size and row 5 the
+# damage numbers size (regions 13 + row), each from 100% three steps right to 200%; OK applies and saves them (the file
+# after the run compared with settings/ui_cursor_hp_scale_options.ini). The menu's cursor is checked at twice the
+# picture, then a new game at 1920x1080 and 3840x2160 as ui_cursor_hp_scale: the leader takes a blow, "cursorcheck
+# shown" checks the shape at the window's scale times 2 and writes the frame with the cursor drawn in.
+# installs: vanilla
+# settings-file: settings/ui_cursor_hp_scale_options.ini
+timeout 60
+settingsfile writable
+resolution 1920x1080
+fullscreen 0
+reject Script error
+waitmenu
+clickregion 3
+waitwindow 10 options
+frames 5
+clickregion 14
+key right
+key right
+key right
+clickregion 18
+key right
+key right
+key right
+frames 5
+move 400 20
+frames 5
+freeze
+capture options_scales
+unfreeze
+clickregion 0
+frames 5
+waitmenu
+move 400 300
+frames 10
+cursormark
+frames 5
+cursorcheck menu_200 shown 1
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+climate 0
+console @FixWorldTime(12)
+
+windowsize 1920 1080
+waitpresent 10
+frames 10
+move 360 300
+frames 5
+cursormark
+hit leader none 3
+wait 400
+cursorcheck size_1920_200 shown 1
+
+windowsize 3840 2160
+waitpresent 10
+frames 10
+move 360 300
+frames 5
+cursormark
+hit leader none 3
+wait 400
+cursorcheck size_3840_200 shown 1
+report
+quit

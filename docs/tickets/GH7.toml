@@ -1,5 +1,7 @@
 id = "GH7"
 title = "Damage numbers and cursor size by resolution"
 group = "native-ui"
-note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/7 (user approved filing 2026-12-20). FlyingHitPoints::Draw scales only above a 1200-high area (the user's earlier choice): ask before changing it. The issue wants 1024x768's proportions everywhere. Check the cursor's scale at 4K."
+note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/7 (user approved filing 2026-12-20). FlyingHitPoints::Draw scales only above a 1200-high area (the user's earlier choice): ask before changing it. The issue wants 1024x768's proportions everywhere. Check the cursor's scale at 4K. Measured (frame px, windowed 1:1, DPI aware): cursor 32 at every size (6.7/4.2/3.0/1.5% of the height at 640x480/1024x768/1920x1080/3840x2160), digits 8x12, 8x12, 8x12, 14.4x21.6; full screen below the monitor's size scales both by monitor/frame height. Options rows CursorScale and FlyingHPScale (50-400%, 100 default) added; 1200 rule unchanged."
 order = 1436
+status = "review"
+started = "2026-12-21"

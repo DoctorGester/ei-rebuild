@@ -39,6 +39,8 @@ enum class OptionId : int {
     Msaa,
     Anisotropy,
     PerfOverlay,
+    CursorScale,
+    FlyingHpScale,
     Count,
 };
 

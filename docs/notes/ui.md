@@ -141,7 +141,8 @@ reads the same.
 - Flying hit points (`ui_flying_hit_points.cpp`): `Add` with flag 8 starts 0.5 s later; numbers need option 17. Their
   sizes (8x12 digits, 64x10 label rows, the 32x10 marker), offsets and drift are 800x600 layout pixels scaled by
   max(1, height43 / 1200) (the original's pixels up to a 1600x1200 screen, grown above it; 1.8 at 4K; height43 / 600 was
-  twice too large at 4K for the user); the 8x12 texture is magnified, so at 4K the digits are soft.
+  twice too large at 4K for the user), times the options' damage numbers size (`FlyingHPScale`, 50-400%, 100 by
+  default: GitHub issue 7); the 8x12 texture is magnified, so at 4K the digits are soft.
 - Chat overlay (`ui_chat_overlay.cpp`; multiplayer only, no scenario): `Update` erases lines older than 20 s, `AddLine`
   wraps at 780 px, "^<digit>" colours, at most 12 lines; Enter sends a `net::SayMessage` kept 60 s.
 - Camera input (`ui_camera_input.cpp`, `ui/ui_camera_input.h`): `RightDown` / `RightUp` turn with the cursor held,
@@ -693,6 +694,27 @@ The frame function draws the software cursor after the scene and the interface, 
 option's software cursor bit is set. It hands the image's current frame, its mask, its hot spot and the hold to the renderer
 (render::Cursor), whose present shows it as the system's cursor (renderer.md section 9). The system moves the cursor; a frame
 that hands none over (the movie players and the loading screens hide the image) hides it.
+
+**Sizes by window (GitHub issue 7).** The cursor's picture is 32x32 (24 frames side by side); the damage numbers' digits
+8x12, a label row 64x10. In frame pixels (the window's, physical: the game's window is DPI aware, so a 200% desktop
+does not enlarge it), at the defaults:
+
+| window | cursor | digits | cursor / height |
+|---|---|---|---|
+| 640x480 | 32 | 8x12 | 6.7% |
+| 1024x768 | 32 | 8x12 | 4.2% |
+| 1920x1080 | 32 | 8x12 | 3.0% |
+| 3840x2160 | 32 | 14.4x21.6 (1.8) | 1.5% |
+
+Full screen at a resolution below the monitor's the frame is scaled up (renderer.md, "Full screen"), and the cursor
+with it: on a 3840x2160 monitor 640x480 shows a 144-pixel cursor and 36x54 digits, 1024x768 90 and 22.5x33.75,
+1920x1080 64 and 16x24, the monitor's own size 32 and 14.4x21.6, so the lower the resolution, the larger both (the
+issue: "too big at 640x480, right at 1024x768, tiny at 4K"; at 200% the system's own cursor is 64). The options'
+display group sets both on top (`OptionId::CursorScale`, row 1, and `FlyingHpScale`, row 5: 50, 75, 100, 125, 150,
+200, 250, 300 or 400%; [game] CursorScale and FlyingHPScale, 100 by default, `options::SizeFactor` clamps them):
+1024x768's proportions at 4K are about 300% and 150%. The cursor's shape is at most 256 pixels a side
+(render_cursor.cpp). Scenarios `ui_cursor_hp_scale` (the four windows at the defaults) and
+`ui_cursor_hp_scale_options` (both set to 200% through the window, saved, checked at 1920x1080 and 3840x2160).
 
 ## Camera mouse turn
 

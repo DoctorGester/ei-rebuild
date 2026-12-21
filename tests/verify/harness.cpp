@@ -1625,8 +1625,11 @@ std::string CursorCheck(const std::string& argument) {
         const Size frame = image::FrameInWindow().value_or(Size{});
         const Size placed = image::FramePlaced().value_or(Size{});
         const int fw = frame.w, fh = frame.h, pw = placed.w, ph = placed.h;
-        const int width = fw > 0 ? (std::max)(1, (game.width * pw + fw / 2) / fw) : 0;
-        const int height = fh > 0 ? (std::max)(1, (game.height * ph + fh / 2) / fh) : 0;
+        // The window's scale times the cursor's own (render_cursor.cpp: at most 256 pixels a side).
+        const int sw = static_cast<int>(std::lround(static_cast<float>(pw) * game.scale));
+        const int sh = static_cast<int>(std::lround(static_cast<float>(ph) * game.scale));
+        const int width = fw > 0 ? std::clamp((game.width * sw + fw / 2) / fw, 1, 256) : 0;
+        const int height = fh > 0 ? std::clamp((game.height * sh + fh / 2) / fh, 1, 256) : 0;
         int opaque = 0, clear = 0;
         for (std::size_t i = 3; i < shown.rgba.size(); i += 4) {
             opaque += shown.rgba[i] == 255;
