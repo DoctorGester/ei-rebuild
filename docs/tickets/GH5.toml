@@ -3,3 +3,5 @@ title = "Localise the mod chooser: No mod, (single player), (multiplayer)"
 group = "native-ui"
 note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/5 (user approved filing 2026-12-20). English constants in src/engine/mods/mod_list.cpp."
 order = 1435
+status = "review"
+started = "2026-12-21"

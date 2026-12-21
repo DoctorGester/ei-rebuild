@@ -98,9 +98,17 @@ void MainMenu::AddVersionLine() {
 
 // --- The list of mods ----------------------------------------------------------------
 
+namespace {
+// The list's texts, which the game's texts lack: in Russian where the game's are (GameTextsInRussian), else in English.
+modlist::Texts ModListTexts() {
+    if (GameTextsInRussian()) return {"Нет мода", "(одиночная игра)", "(сетевая игра)"};
+    return {"No mod", "(single player)", "(multiplayer)"};
+}
+} // namespace
+
 void MainMenu::AddModList() {
     modList = nullptr;
-    mods = modlist::Scan(app::GameFolder(), platform::ModFolder());
+    mods = modlist::Scan(app::GameFolder(), platform::ModFolder(), ModListTexts());
     if (mods.size() < 2) return;
     modList = AddChild(std::make_unique<UiDropList>(this, kModRow));
     for (const modlist::Entry& mod : mods) modList->AddText(mod.title);

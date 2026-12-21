@@ -15,7 +15,7 @@ resolution 1280x720
 fullscreen 0
 reject Script error
 waitmenu
-rebirth droplist expect No mod
+rebirth droplist expect Нет мода
 rebirth droplist open
 rebirth frames 3
 rebirth droplist isopen 1
@@ -29,7 +29,7 @@ rebirth expectlog (its saves in saves\LostInAstral)
 rebirth expectlog mod: loading screen step 0 drawn
 rebirth expectlog mod: loading screen step 5 drawn
 waitmenu
-rebirth droplist expect Lost in Astral (single player)
+rebirth droplist expect Lost in Astral (одиночная игра)
 rebirth droplist isopen 0
 rebirth droplist open
 rebirth frames 3
@@ -39,12 +39,12 @@ rebirth unfreeze
 rebirth droplist pick 0
 rebirth frames 20
 waitmenu
-rebirth droplist expect No mod
+rebirth droplist expect Нет мода
 rebirth droplist open
 rebirth frames 3
 rebirth droplist pick 3
 rebirth frames 20
 waitmenu
-rebirth droplist expect Lost in Astral (single player)
+rebirth droplist expect Lost in Astral (одиночная игра)
 report
 quit

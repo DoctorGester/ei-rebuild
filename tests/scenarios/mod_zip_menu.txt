@@ -10,7 +10,7 @@ resolution 1280x720
 fullscreen 0
 reject Script error
 waitmenu
-droplist expect No mod
+droplist expect Нет мода
 droplist open
 frames 3
 droplist pick 1
