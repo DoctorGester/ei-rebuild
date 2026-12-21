@@ -164,11 +164,16 @@ SamplerState smp2 : FS_SAMPLER(2);
 // A figure part's colour as 3DfpFPU's LightMesh lit it (render.h, MeshLighting). See docs/notes/renderer.md, "The
 // renderer's source files". `n`: the model-space normal; `land`: the point in the landscape's space, where the point
 // lights are (in the world only: MeshRecord::kinds.x). `occlusion`: how much of the ambient light reaches the pixel (1
-// all).
-float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlusion) {
+// all). `hidden`: the share of the sun the map and the clouds hide, which takes the sun's light away as on the ground
+// (ground_light): towards the ambient light, never lighter than the sunlit light times 1 - strength, on the faces
+// turned to the sun only (a face turned away has none of its light to lose: the signpost of the main menu, lit from
+// behind, was darkened by half again).
+float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlusion, float hidden) {
     float3 ambient = part.ambient.rgb * occlusion;
     float facing = dot(part.sun.xyz, n);
-    float3 lit = max(ambient, part.sunColour.rgb * facing);
+    float3 sunlit = max(ambient, part.sunColour.rgb * facing);
+    float shade = 1.0 - hidden * shadow.strength * saturate(facing * 6.0);
+    float3 lit = min(lerp(sunlit, ambient, hidden), sunlit * shade);
     // The normal taken to the landscape's space (the part's matrix there turns and moves only).
     float3 ln = float3(dot(draw.landscape[0].xyz, n), dot(draw.landscape[1].xyz, n), dot(draw.landscape[2].xyz, n));
     uint2 span = draw.kinds.x != 0 ? cell_lights(land) : uint2(0, 0);
@@ -190,7 +195,7 @@ float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlu
                 if (lightFacing > 0.0) seen = lerp(1.0, point_seen(slot, land, face, kNoPointFront, turn), lightFacing);
             }
         }
-        lit = max(lit, part.pointTint.rgb * l.colour.rgb * c * falloff * seen);
+        lit = max(lit, part.pointTint.rgb * l.colour.rgb * c * falloff * seen * shade);
     }
     float3 c = min(1.0, lit + part.emissive.rgb);
     return c;
@@ -262,6 +267,14 @@ float4 combine(int op, float4 a1, float4 a2, float4 current, float4 diffuse, flo
 // (roof_open; a unit has its own shelter). `hidden`: the share of the sun the map and the clouds hide. Without the
 // map's space (no fit: `shadow.scale` 0) none.
 static const float3 kSnow = float3(0.76, 0.78, 0.83);
+// A wet surface's colour `rgb` (lit by `light`): water in a porous surface traps light inside it, which darkens a dark
+// surface more than a pale one, so the share kept runs from `darkest` for a black texel to kWetPale for a white one
+// (the main menu's signpost: its pale letters on dark wood stayed readable only dry).
+static const float kWetPale = 0.85;
+float3 wet_darkened(float3 rgb, float3 light, float wet, float darkest) {
+    float albedo = saturate(dot(rgb, 1.0 / 3.0) / max(dot(light, 1.0 / 3.0), 0.05));
+    return rgb * lerp(1.0, lerp(darkest, kWetPale, albedo), wet);
+}
 float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy, bool unit, float hidden) {
     float3 n = cross(map_to_landscape(dsx * shadow.scale), map_to_landscape(dsy * shadow.scale));
     float len = length(n);
@@ -276,7 +289,7 @@ float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy
     snow *= open;
     rgb = lerp(rgb, kSnow * saturate(light), snow);
     float wet = draw.weather.x * (1.0 - snow) * open;
-    rgb *= lerp(1.0, 0.65, wet);
+    rgb = wet_darkened(rgb, light, wet, 0.65);
     if (!unit) {
         float3 h = normalize(fs.weatherSun + v);
         float sunUp = saturate(fs.weatherSun.z * 4.0) * (1.0 - hidden);
@@ -308,7 +321,7 @@ float3 unit_snow_and_wet(float3 rgb, float3 light, float up0, float3 model, out 
     float albedo = saturate(dot(rgb, 1.0 / 3.0) / max(dot(light, 1.0 / 3.0), 0.05));
     rgb = lerp(rgb, kSnow * saturate(light) * (0.7 + 0.3 * albedo + 0.08 * grain), snow);
     wet = draw.weather.x * (1.0 - snow);
-    return rgb * lerp(1.0, 0.6, wet);
+    return wet_darkened(rgb, light, wet, 0.6);
 }
 // The weather on a unit's figure part lit on the GPU, per pixel from its interpolated vertex normal (`mapNormal`, in the
 // map's clip space, taken to the landscape's; a low-poly figure's faces are too few and large for a face normal):
@@ -378,9 +391,8 @@ float4 Shade(VsOut i) {
     // How much of the sun the shadow map hides. A unit's mesh: the shadows other objects cast, on every face (none of
     // its own: its sun side is shaded by the lighting's N.L; by face it flipped triangle by triangle on a low-poly
     // creature). Any other mesh: on faces turned to the sun only, by their face normal (the smoothed vertex normals of
-    // many static meshes lean far from their faces: a plank's top read sideways). The clouds' alike. Every mesh is
-    // darkened by it alike, the colour lit here or by the game, the lamps' light and the ambient light with the sun's
-    // (as before: in the towns the ambient light is nearly the sun's).
+    // many static meshes lean far from their faces: a plank's top read sideways). The clouds' alike. A mesh lit here
+    // loses the sun's light in it (figure_light), the lamps' with it; a mesh the game lit is darkened by it whole.
     // A ground print takes it as the ground does (ground_shade).
     bool unit = draw.flags.w != 0;
     bool groundPrint = draw.lit.y != 0;
@@ -391,7 +403,7 @@ float4 Shade(VsOut i) {
     float occlusion = ambient_occlusion(i.pos.xy, i.pos.z, draw.kinds.w, fs.occlusionDepthOffset,
                                         fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
     if (draw.lit.x != 0) {
-        diffuse.rgb = figure_light(i.normal, i.land, face, pixel_turn(i.pos.xy), occlusion) *
+        diffuse.rgb = figure_light(i.normal, i.land, face, pixel_turn(i.pos.xy), occlusion, hidden) *
                       occlusion_direct(occlusion);
     }
     float4 current = diffuse;
@@ -425,7 +437,7 @@ float4 Shade(VsOut i) {
         float3 spec;
         float3 shade = ground_shade(i.land, up, hidden, pixel_turn(i.pos.xy), spec);
         rgb = saturate(rgb * shade + spec);
-    } else {
+    } else if (draw.lit.x == 0) {
         rgb *= 1.0 - hidden * shadow.strength;
     }
     if (fs.fog != 0) rgb = lerp(fs.fogColour, rgb, i.spec.a);
