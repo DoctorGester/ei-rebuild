@@ -3,5 +3,6 @@ title = "Main menu: brighter sign text"
 group = "renderer"
 note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/9 (user approved filing 2026-12-20). The signpost's text is darker than the original's, worse in rain. Cause: the signpost (a unit, lit from behind) lay in the hill's sun shadow (0.55 hidden), and a mesh lit on the GPU was darkened by (1 - hidden x 0.5) whole, its ambient light too: 0.72 of its light; in the rain the units' wetness took it to 0.6 again. Fix: figure_light takes the shadow as the ground does (only the sun's light, by the normal's turn to the sun: a face turned away keeps its light); wet darkening by the texel's lightness (wet_darkened: black to 0.6/0.65, white to 0.85). Sign letters: noon 133 -> 179, rain 83 -> 140 (vanilla, 1280x720). Scenario render_menu_sign."
 order = 1434
-status = "review"
+status = "done"
 started = "2026-12-21"
+done = "2026-12-21"

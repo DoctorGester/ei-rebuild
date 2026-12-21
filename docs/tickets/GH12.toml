@@ -3,4 +3,5 @@ title = "The camera lets go of its unit while turning"
 group = "cleanup"
 note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/12 (user approved filing 2026-12-20). Any pan clears the follow target (Camera::Update); Ctrl or Alt with a right-drag pans. The unlock in a plain turn is not explained: check the edge pan around RightUp. Found: any pan unlocks (Camera::Update clears targetId). A plain turn: RightUp puts the pointer back, but a move queued before the warp lands sits where the relative motion took the pointer (often an edge) and edge-pans for a frame. Guard: no edge pan until a move arrives at the point or 250 ms. Not reproducible in the harness (synthetic input); EI_CAMERA_TRACE=1 now logs releases, stale moves and unlocks. Alt/Ctrl + right drag pans by design (the original's); not changed."
 order = 1437
-status = "review"
+status = "done"
+done = "2026-12-21"

@@ -3,5 +3,6 @@ title = "Quest glow: a softer edge"
 group = "renderer"
 note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/3 (user approved filing 2026-12-20). kQuestLight (radius 5); the point light's falloff on the ground. Cause: the original lit the ground per vertex (one unit apart) and the device interpolated the colours, so a light's edge ran out linearly over the cell past its reach; ours took the falloff 1 - d2/r2 per pixel, which ends in a steep rim. Fix: ground_falloff (point_lights.hlsli) works the falloff at the cell's corners and interpolates bilinearly, for every point light on the ground, the water and the prints. Profile at 1/4, 1/2, 3/4, 9/10 of the reach: before 0.88/0.74/0.44/0.21, now 0.89/0.70/0.35/0.13, the original's screenshot 0.88/0.66/0.31/0.13. Scenario render_quest_light (harness step questlight)."
 order = 1433
-status = "review"
+status = "done"
 started = "2026-12-21"
+done = "2026-12-21"

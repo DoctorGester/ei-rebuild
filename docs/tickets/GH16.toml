@@ -3,4 +3,5 @@ title = "Lost in Astral: leaving the prison gz3d1 hangs half way through the loa
 group = "cleanup"
 note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/16 (user asked 2026-12-21 to test it). No save: gz3h, q.gz3h.q13h=1, the lever, gz3d1, finish the quest, leave. Probably the GH14 base-file loop. Tested 2026-12-21 (mod_lost_in_astral_prison): gz3h, the lever, gz3d1 with q13oh 2 by variable, back to gz3h through the exit: loads. gz3h's file is written by the lever's LeaveToZone and holds no player, so it is not GH14's loop; the prison quest itself could not be played by console (the key item opens a dialogue; the run then stayed in gz3d1). Not reproduced without the reporter's save."
 order = 1439
-status = "review"
+status = "done"
+done = "2026-12-21"
