@@ -401,7 +401,7 @@ int EnterZone(Party* records) {
     if (lib::Truncate(variables->Get(kMovieVariable)) == 1) {
         if (str::Compare(zone,
                             kMovieZone) != 0) {
-            PlayMovie(g_dataFolder + kMovieFile, true, true, true);
+            PlayMovie(g_dataFolder + kMovieFile, true, true);
             variables->Remove(kMovieVariable);
         }
     } else {

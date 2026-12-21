@@ -85,9 +85,9 @@ unsigned BinkVideo::Frame() {
 // --- The movie players outside the frame -----------------------------------
 
 // Plays the movie at its own rate (SetPlayedMoviesPaced) in a message loop of its own, each frame into its letterboxed
-// rectangle. Esc / Space end it (`keysEnd`); the screen is filled black first (`clearScreen`), a loading screen step
-// first (`loadingStep`). Returns false when Esc ended it.
-bool PlayMovie(const std::string& name, bool keysEnd, bool clearScreen, bool loadingStep) {
+// rectangle on a black screen (the bars too: the frame's own clear would be the menu's sky colour). Esc / Space end it
+// (`keysEnd`); a loading screen step first (`loadingStep`). Returns false when Esc ended it.
+bool PlayMovie(const std::string& name, bool keysEnd, bool loadingStep) {
     if (!options::g_options.video) return true;
     if (loadingStep) g_clientWorld.sounds->StopAll(true);
     video::Movie* movie = OpenMovie(name);
@@ -97,8 +97,6 @@ bool PlayMovie(const std::string& name, bool keysEnd, bool clearScreen, bool loa
     }
     video::SetVolume(movie, options::g_options.audioStreaming * 127 / 100);
     g_cursor.ShowImage(0);
-    // (The game fills the primary black and clears the render target when `clearScreen`: the new
-    // frames fill the screen themselves, render::Fill below.)
     int width = video::Width(movie), height = video::Height(movie);
     // Mode 2 as large as fits, otherwise centred at its size.
     const bool centred = options::g_options.video != 2;
@@ -122,7 +120,7 @@ bool PlayMovie(const std::string& name, bool keysEnd, bool clearScreen, bool loa
         if (!video::Pump(movie) && g_playedMoviesPaced) continue;
         video::DecodeFrame(movie);
         render::MovieFrame(&g_movieKey, video::FramePixels(movie), width, height);
-        if (clearScreen) render::Fill(g_sceneRenderer.device->screen, 0);
+        render::Fill(g_sceneRenderer.device->screen, 0);
         render::MovieBlit(&g_movieKey, MovieRect(width, height, centred));
         PresentMovieFrame();
         if (!Ended(movie)) video::Advance(movie);

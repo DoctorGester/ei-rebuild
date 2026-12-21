@@ -380,7 +380,7 @@ go through `ClearUiDepth` (ui.h) to `render::ClearDepth`.
 
 | Function | What ours does |
 |---|---|
-| `PlayMovie` (`app/movies.cpp`): the blocking movie player with its own message loop (Esc / Space end or skip a frame) | each frame to `render::MovieFrame`, then `render::Fill` (black) + `MovieBlit`, presented through the present; result 0 / 1 (1 with movies off) |
+| `PlayMovie` (`app/movies.cpp`): the blocking movie player with its own message loop (Esc / Space end or skip a frame) | each frame to `render::MovieFrame`, then `render::Fill` (black, always: the movie.ini lists such as the credits' Crdtfin once kept the frame's clear, the menu's sky colour, in the bars, GH18) + `MovieBlit`, presented through the present; result 0 / 1 (1 with movies off) |
 | `ShowLoadingMovie`: the loading movie (progres*.bik per zone) stretched over the screen; hides the cursor on every call and never shows it again | its last frame blitted and presented as above |
 | The cursor | the system's cursor (section 9, "The cursor") |
 

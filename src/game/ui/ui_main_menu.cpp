@@ -196,10 +196,10 @@ void MainMenu::MessageResult(std::uint32_t result) {
     g_gameFlow.UseResources(false);
     g_serverWorld.SetServerPaused(0);
     if (result == BoxResult(MessageQuestion::First, MessageAnswer::Ok)) {
-        PlayMovie(g_dataFolder + kExitMovie, false, true, true);
+        PlayMovie(g_dataFolder + kExitMovie, false, true);
         platform::PostQuit(0);
     } else if (result == BoxResult(MessageQuestion::Second, MessageAnswer::Ok)) {
-        PlayMovie(g_dataFolder + kIntroMovie, true, true, true);
+        PlayMovie(g_dataFolder + kIntroMovie, true, true);
         app::g_interfaceHasScreen = 0;
         g_gameFlow.RequestState3();
     } else if (result == 0xCCCCCCCC) {

@@ -142,7 +142,7 @@ void MainMenu::LeftDown(UiEvent& event) {
         break;
     }
     case kExit: {
-        PlayMovie(g_dataFolder + "Movies\\Exit.bik", false, true, true);
+        PlayMovie(g_dataFolder + "Movies\\Exit.bik", false, true);
         platform::PostQuit(0);
         break;
     }

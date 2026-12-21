@@ -25,7 +25,7 @@ constexpr const char* kExitMovie = "Movies\\Exit.bik";
 constexpr std::size_t kEditTextSize = 0x80;
 
 void PlayExitMovieAndQuit() {
-    PlayMovie(g_dataFolder + kExitMovie, false, true, true);
+    PlayMovie(g_dataFolder + kExitMovie, false, true);
     platform::PostQuit(0);
 }
 

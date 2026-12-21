@@ -153,7 +153,7 @@ void CopyLoot(ScriptArgs args, bool replace) {
 void PlayMovie(ScriptArgs args) {
     std::string path = g_dataFolder + "Movies\\";
     std::string file = path + args.Text();
-    ::PlayMovie(file, true, true, true);
+    ::PlayMovie(file, true, true);
 }
 
 // CastSpellPoint(spell, x, y, x2, y2) / CastSpellUnit(spell, x, y, target).
