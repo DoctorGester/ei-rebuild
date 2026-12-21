@@ -344,6 +344,7 @@ struct FrameCursor {
     const void* mask = nullptr;          // over the whole picture, the surface's pixel format: texels where it is not 0 left out
     Rect from{0, 0, 0, 0};               // the frame shown
     Point hot;                           // the hot spot, texels into `from`
+    float scale = 1.0f;                  // the size shown over the picture's at the window's scale (CursorScale)
     bool held = false;                   // the game keeps its cursor at `heldAt`, a game point, while the mouse
     Point heldAt;                        // turns the camera
 };

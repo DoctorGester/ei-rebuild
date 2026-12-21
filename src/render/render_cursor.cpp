@@ -8,14 +8,15 @@
 #include "render_internal.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <vector>
 
 namespace render {
 
-// A shape made: `from` of the picture `holder` with `mask`, at `scale` (the frame's placed size) through ramp
-// `ramp` (GammaRampChanges).
+// A shape made: `from` of the picture `holder` with `mask`, at `scale` (the frame's placed size times the cursor's
+// scale) through ramp `ramp` (GammaRampChanges).
 struct Made {
     const Surface* holder = nullptr;
     const void* mask = nullptr;
@@ -28,6 +29,7 @@ struct Made {
 static std::vector<Made> g_made;
 static Made g_shown{};                              // the shape shown (one of g_made's); none: hidden
 static int g_placedWidth = 0, g_placedHeight = 0;   // the scale the last shape was looked up at
+constexpr int kMostPixels = 256;                    // a shape's largest side (the systems' cursors stay below it)
 static FrameCursor g_frameCursor{};
 static bool g_wanted = false;   // the frame being built called Cursor
 static CursorInfo g_info;
@@ -81,14 +83,14 @@ static std::vector<std::uint8_t> Pixels(const Picture& picture, const std::uint8
     return out;
 }
 
-// The shape for the frame's cursor at the window's scale and the current ramp, made at its first use; null when there
-// is no picture or no window.
+// The shape for the frame's cursor at the window's scale times its own and the current ramp, made at its first use;
+// null when there is no picture or no window.
 static const Made* ShapeFor(const FrameCursor& cursor) {
     const std::optional<FramePlacement> shown = FrameInWindow();
     if (!shown || shown->frame.w <= 0 || shown->frame.h <= 0) return nullptr;
     const int frameWidth = shown->frame.w, frameHeight = shown->frame.h;
-    g_placedWidth = shown->placed.Width();
-    g_placedHeight = shown->placed.Height();
+    g_placedWidth = static_cast<int>(std::lround(static_cast<float>(shown->placed.Width()) * cursor.scale));
+    g_placedHeight = static_cast<int>(std::lround(static_cast<float>(shown->placed.Height()) * cursor.scale));
     const std::uint32_t ramp = GammaRampChanges();
     for (const Made& m : g_made)
         if (m.holder == cursor.imageHolder && m.mask == cursor.mask && m.from == cursor.from &&
@@ -104,8 +106,8 @@ static const Made* ShapeFor(const FrameCursor& cursor) {
         return nullptr;
     const int sw = from.Width(), sh = from.Height();
     Made m{cursor.imageHolder, cursor.mask, from, g_placedWidth, g_placedHeight, ramp};
-    m.width = std::max(1, (sw * g_placedWidth + frameWidth / 2) / frameWidth);
-    m.height = std::max(1, (sh * g_placedHeight + frameHeight / 2) / frameHeight);
+    m.width = std::clamp((sw * g_placedWidth + frameWidth / 2) / frameWidth, 1, kMostPixels);
+    m.height = std::clamp((sh * g_placedHeight + frameHeight / 2) / frameHeight, 1, kMostPixels);
     m.hotX = std::clamp((cursor.hot.x * m.width + sw / 2) / sw, 0, m.width - 1);
     m.hotY = std::clamp((cursor.hot.y * m.height + sh / 2) / sh, 0, m.height - 1);
     const std::vector<std::uint8_t> rgba = Pixels(*picture, static_cast<const std::uint8_t*>(cursor.mask), maskBytes,

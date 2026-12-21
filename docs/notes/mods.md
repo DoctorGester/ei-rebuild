@@ -1207,13 +1207,15 @@ The main menu has a drop-down list (`UiDropList`, ui-native.md "The drop-down li
 because the options window is on top of the menu when it is open and a switch is taken only with the menu's window
 on top (`ModSwitchAllowed`), and because the mod decides the menu's own zone and music, so the choice belongs where
 the change shows. `MainMenu::AddModList` makes it at every `CreateScreen` (a switch makes the menu again) from
-`modlist::Scan(app::GameFolder(), platform::ModFolder())`:
-- the entries: "No mod" (the game's own files), then each folder or .zip of the game folder's `starter\Mods` with a
-  `config.reg` (`platform::ModRoot`: at its root or in its one top folder; "Zip mods"), by name, titled by `[MOD]
-  Title` (the folder's name when it has none; a mod for one kind of game, `Single` 1 and `Multi` 0 or the reverse,
-  has " (single player)" or " (multiplayer)" after it: Lost in Astral and the other Rebirth mods are single player;
-  the shipped "Standard" is Nival's title "Без модов", a mod folder of its own with its own saves, not the same as
-  "No mod"). The mod played now that is not in `starter\Mods` is added, titled by its folder.
+`modlist::Scan(app::GameFolder(), platform::ModFolder(), texts)`, its texts in the game's language (`ModListTexts`:
+Russian where `GameTextsInRussian`, else English; GitHub issue 5):
+- the entries: "No mod" ("Нет мода"; the game's own files), then each folder or .zip of the game folder's
+  `starter\Mods` with a `config.reg` (`platform::ModRoot`: at its root or in its one top folder; "Zip mods"), by name,
+  titled by `[MOD] Title` (the folder's name when it has none; a mod for one kind of game, `Single` 1 and `Multi` 0 or
+  the reverse, has " (single player)" or " (multiplayer)" after it ("(одиночная игра)", "(сетевая игра)"): Lost in
+  Astral and the other Rebirth mods are single player; the shipped "Standard" is Nival's title "Без модов", a mod
+  folder of its own with its own saves, not the same as "No mod"). The mod played now that is not in `starter\Mods` is
+  added, titled by its folder.
 - no list (and nothing drawn) when no mod is found and none is played: the vanilla look is unchanged.
 - the entry of the mod played is the chosen one. A pick (`UiDropList::TakeChanged` in `MainMenu::Update`) calls
   `app::RequestModSwitch(entry.setting)`; the switch writes `[game] Mod` to the settings and `settings::Save` puts it in

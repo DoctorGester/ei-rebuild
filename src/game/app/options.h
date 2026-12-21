@@ -5,6 +5,7 @@
 
 #include "lib/scales.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -105,6 +106,8 @@ public:
     int drawVisibleOnly = 1;         // not a setting: 1 draws only the units the party sees (the spectator switch turns it off)
     int drawPath = 0;
     int drawFlyingHp = 0;            // DrawFlyingHP
+    int flyingHpScale = 100;         // FlyingHPScale: the damage numbers' size, percent of their size at the window's
+    int cursorScale = 100;           // CursorScale: the cursor's size, percent of its picture at the window's scale
     int showTutorial = 0;
     int autosave = 0;
     float toolTipTime = 0.0f;        // "ToolTip Time"
@@ -115,5 +118,8 @@ public:
 };
 // The game's options (app/options.cpp).
 extern GameOptions g_options;
+
+// A size setting (GameOptions' cursorScale, flyingHpScale) as a factor: its percent within 50 .. 400.
+inline float SizeFactor(int percent) { return static_cast<float>(std::clamp(percent, 50, 400)) * 0.01f; }
 
 } // namespace options

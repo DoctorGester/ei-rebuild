@@ -114,6 +114,7 @@ struct CursorState {
     bool image = false;    // it has an image: a frame's size, its frames, the hot spot
     int width = 0, height = 0, frames = 0;
     int hotX = 0, hotY = 0;
+    float scale = 1.0f;    // the options' cursor size as a factor (options::SizeFactor of CursorScale)
     bool held = false;     // the cursor held at its position (game points)
     int x = 0, y = 0;
 };

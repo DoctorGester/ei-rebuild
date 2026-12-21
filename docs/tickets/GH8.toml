@@ -3,3 +3,5 @@ title = "Distance haze starts farther away"
 group = "renderer"
 note = "GitHub issue https://github.com/DoctorGester/ei-rebuild/issues/8 (user approved filing 2026-12-20). By day it starts at 40 units, half at 130 (R62); the original's FogDayStartDistance was 90, night 50. Keep the map's edge free of a hard line (render_far_ground)."
 order = 1431
+status = "review"
+started = "2026-12-21"

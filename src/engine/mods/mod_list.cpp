@@ -14,7 +14,6 @@ namespace modlist {
 namespace {
 
 constexpr const char* kModsFolder = "starter\\Mods";
-constexpr const char* kNoMod = "No mod";
 
 std::string WithoutSlash(std::string folder) {
     while (folder.size() > 3 && (folder.back() == '\\' || folder.back() == '/')) folder.pop_back();
@@ -30,8 +29,8 @@ bool SameFolder(const std::string& a, const std::string& b) {
 }
 
 // The entry for the mod at `path` (a folder or a .zip: platform::ModRoot), titled `name` when its config.reg has no
-// title; false when it has no config.reg.
-bool ModEntry(const std::string& path, const std::string& name, Entry* entry) {
+// title (with `texts`' kind of game after it); false when it has no config.reg.
+bool ModEntry(const std::string& path, const std::string& name, const Texts& texts, Entry* entry) {
     const std::string root = platform::ModRoot(path);
     FileRegistry registry;
     if (root.empty() || !registry.Open(root + "\\config.reg")) return false;
@@ -42,16 +41,16 @@ bool ModEntry(const std::string& path, const std::string& name, Entry* entry) {
     if (!title.empty()) entry->title = title;
     const int single = registry.GetInt("MOD", "Single", -1);
     const int multi = registry.GetInt("MOD", "Multi", -1);
-    if (single == 1 && multi == 0) entry->title += " (single player)";
-    else if (single == 0 && multi == 1) entry->title += " (multiplayer)";
+    if (single == 1 && multi == 0) entry->title += " " + texts.singlePlayer;
+    else if (single == 0 && multi == 1) entry->title += " " + texts.multiplayer;
     return true;
 }
 
 } // namespace
 
-std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current) {
+std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts) {
     std::vector<Entry> entries;
-    entries.push_back(Entry{kNoMod, {}, {}});
+    entries.push_back(Entry{texts.noMod, {}, {}});
     std::vector<platform::FolderEntry> mods;
     for (platform::FolderEntry& found : platform::FolderEntries(WithoutSlash(gameFolder) + "\\" + kModsFolder + "\\*"))
         if (found.folder ? !found.IsDots() : IsZip(found.name)) mods.push_back(std::move(found));
@@ -60,13 +59,13 @@ std::vector<Entry> Scan(const std::string& gameFolder, const std::string& curren
     });
     for (const platform::FolderEntry& mod : mods) {
         Entry entry;
-        if (ModEntry(mod.path, mod.folder ? mod.name : mod.Title(), &entry)) entries.push_back(std::move(entry));
+        if (ModEntry(mod.path, mod.folder ? mod.name : mod.Title(), texts, &entry)) entries.push_back(std::move(entry));
     }
     if (!current.empty() && IndexOf(entries, current) == 0) {
         const std::string folder = WithoutSlash(current);
         const std::string name = folder.substr(folder.find_last_of('\\') + 1);
         Entry entry;
-        if (!ModEntry(folder, name, &entry)) {
+        if (!ModEntry(folder, name, texts, &entry)) {
             entry.folder = platform::FullGamePath(folder);
             entry.setting = SettingOf(entry.folder);
             entry.title = name;

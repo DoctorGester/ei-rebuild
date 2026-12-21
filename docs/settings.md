@@ -110,6 +110,8 @@ ignores them): [video] VideoZBufferDepthInBits, VideoRefreshRate, Antialiasing, 
 | `Autosave` | `true` | true / false | The game saves itself on entering a zone (savea) and on arriving at the world map (saveb). |
 | `ToolTip Time` | `0.5` | seconds | How long the pointer must rest on a control before its tooltip shows. 0: no tooltips. |
 | `SwitchFilters` | `true` | true / false | In the camp's screens the item lists jump to the tab that fits the page or item you pick. |
+| `CursorScale` | `100` | 50 .. 400 (percent) | The mouse cursor's size: percent of its picture's 32 pixels, which grow with the picture when it is scaled to the screen (full screen at a resolution below the monitor's). The options screen's cursor size row sets it (50, 75, 100, 125, 150, 200, 250, 300 or 400). |
+| `FlyingHPScale` | `100` | 50 .. 400 (percent) | The damage numbers' size: percent of their size at the screen's height (the original's 8 x 12 pixel digits up to a 1200-pixel-high picture, larger above it). The options screen's damage numbers size row sets it (50, 75, 100, 125, 150, 200, 250, 300 or 400). |
 | `Difficulty Level` | `0` | 0 or 1 | 1 Easy, 0 Hard, as the new game's question names them: scales the monsters' attack, defence and armour. Network games always play at 0. |
 | `Mod` |  | a folder | The mod to play (docs/notes/mods.md): its folder, relative to the exe's folder (Rebirth's starter\Mods\LostInAstral) or in full. Its files take the place of the game's, its config.reg's archives are combined with the game's, and its saves are kept apart (saves\<the folder's name>). Read at the start. Empty: the game without a mod. |
 
