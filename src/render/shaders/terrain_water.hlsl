@@ -216,6 +216,7 @@ static const float kSwampLayer = 0.8;            // ... by this
 static const float kSwampEdge = 0.25;            // a swamp fades in over this distance from its shore line
 static const float kSwampClear = 1.2;            // ... and is opaque from this distance
 static const float kLeastReflection = 0.12;      // the least share of the water's colour its reflection is
+static const float kShadowDepth = 6.0;           // the depth to which the water's shadow follows the ground's (light_entry)
 static const float kShadedReflection = 0.3;      // the share of the reflection a full shadow takes away
 
 // The ripple map at `uv` (its gradients `dx`, `dy`) in patch `k`: each whole k shifts the map elsewhere, so the
@@ -315,12 +316,26 @@ float3 Water(VsOut i, float3 base, float opacity, float3 n, float hidden, float 
     return lerp(colour, game, lava);
 }
 
+// Where the sunlight that falls on the ground seen through the water at the pixel came in at the surface, in the shadow
+// map's clip space (`s` at the pixel, its gradients `dsx`, `dsy`): from the pixel along the view down to the ground
+// (`depth` below) and back up along the sun. The water takes its shadow there, so it lies on the shadow the ground
+// under it already has; taken at the pixel's own place, an object's shadow showed twice.
+float3 light_entry(float3 s, float3 dsx, float3 dsy, float3 world, float depth) {
+    float3 down = world - scene.camera;
+    float2 shift = (down.xy / min(down.z, -1e-3) - scene.sun.xy / min(scene.sun.z, -0.2)) * -min(depth, kShadowDepth);
+    float2 dx = ddx(world.xy), dy = ddy(world.xy);
+    float det = dx.x * dy.y - dx.y * dy.x;
+    if (abs(det) < 1e-10) return s;
+    return s + (dsx * (shift.x * dy.y - shift.y * dy.x) + dsy * (shift.y * dx.x - shift.x * dx.y)) / det;
+}
+
 float4 Shade(VsOut i) {
     float3 dsx = ddx(i.shadow.xyz), dsy = ddy(i.shadow.xyz);
     float4 t = tex.Sample(smp, float3(i.uv, i.layer));
     // How much of the sun the map and the clouds hide (Water takes its glints and part of its reflection away there
     // too).
-    float hidden = shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, 2.0);
+    float3 entry = i.kind < 1.0 ? light_entry(i.shadow.xyz, dsx, dsy, i.world, max(i.depth, 0.0) * (1.0 - i.kind)) : i.shadow.xyz;
+    float hidden = shadow_amount(entry, dsx, dsy, i.pos.xy, 2.0);
     hidden = with_clouds(hidden, i.shadow.xy);
     if (shadow.shadowView != 0) return float4((1.0 - hidden).xxx, 1.0);   // the harness's shadowview
     float3 n = surface_normal(i.normal);

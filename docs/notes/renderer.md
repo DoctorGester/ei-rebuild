@@ -2289,6 +2289,10 @@ then, per pixel:
   over its first quarter (kMudOther), so it ends near the swamp's vertices, under the swamp's own near-opaque water;
   only triangles with both a swamp vertex and ground under other water change (every other ground vertex has 0). Check:
   looks_swamp_river (no olive band under the river by the bridge); the real shores are the same to the pixel.
+- **One shadow** (`light_entry`, GitHub issue 20): the water is see-through, so the ground's own shadow shows under it.
+  The water looks its shadow up where the light on the ground seen at the pixel came in (down the view by the
+  vertex's depth, at most kShadowDepth, and back up along the sun), so both shadows lie on each other. Looked up at the
+  pixel's own place, a bridge's shadow showed twice. A swamp, opaque, keeps its own place.
 - **Lava** keeps the game's look (its texture lit by its own colour, the material's opacity).
 
 The depth is per vertex (one unit apart), so the foam's band follows the triangles near the shore. Cost (3840x2009,
