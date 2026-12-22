@@ -15,7 +15,7 @@
 #define OCCLUSION_DEPTH_SLOT 6
 #define ROOF_MAP_SLOT 7
 #define SKY_IMAGE_SLOT 8
-#define SCENE_COLOUR_SLOT 9   // the last frame's world view (render_water.cpp)
+#define SCENE_COLOUR_SLOT 9   // the frame before its water (render_water.cpp)
 #define POINT_LIGHTS_SLOT 10   // the storage buffers after the textures
 #define POINT_GRID_SLOT 11
 #include "terrain_common.hlsli"
@@ -53,11 +53,10 @@ struct TerrainWaterFsParams {
     TERRAIN_FS_MEMBERS
     float4 ripples;        // the two ripple layers' offsets at the client time (render_water.cpp): xy, zw
     float4 slowRipples;    // ... the swamps' slower ones
-    // The water's reflections (render_water.cpp): the camera's clip matrix (the landscape's space to the frame's), the
-    // last frame's (its copy's), the depth's map to clip w (w = sceneDepthScale / (depth - sceneDepthOffset)), whether
-    // the rays are marched (0: the water reflects the sky alone) and the half-size images' size in pixels.
+    // The frame before its water (render_water.cpp): the camera's clip matrix (the landscape's space to the frame's),
+    // the depth's map to clip w (w = sceneDepthScale / (depth - sceneDepthOffset)), whether the copy and that depth
+    // are there (0: the water reflects the sky alone and bends nothing) and the half-size images' size in pixels.
     row_major float4x4 view;
-    row_major float4x4 sceneView;
     float sceneDepthOffset;
     float sceneDepthScale;
     int sceneOn;
@@ -76,6 +75,7 @@ static const float kRiseScale = 0.25;
 static const float kCircleScale = 3.0;
 static const float kFullTurn = 6.28318548;
 static const float kSectorCells = 32.0;
+static const float kWaveDepth = 0.75;                 // the waves reach their height at this depth
 // The game's sine table's entry at `phase` radians: phase * 256 / pi rounded half away from zero, mod 512.
 float wave_sine(float phase) {
     float k = phase * kSineIndex;
@@ -87,7 +87,8 @@ float wave_sine(float phase) {
 // the wave is the table's sine at the phase along the wave direction from its sector's first vertex (mod 2 pi) plus its
 // material's turn and its offset; it lifts the vertex by a quarter of the material's lift, and circles it by three
 // times the lift with the time (the entries at its column and row a quarter turn apart); a material that keeps the
-// ground's x, y only has the crest.
+// ground's x, y only has the crest. Towards the shore a wave dies down with the depth (`rest.y`): at full height it
+// carried the water's edge over the bank, where it ended in the triangles' straight lines.
 float3 waved(VsIn i, out float3 crest) {
     crest = 0.0;
     float3 p = i.pos;
@@ -101,9 +102,10 @@ float3 waved(VsIn i, out float3 crest) {
     float wave = wave_sine(start + m.x + row * vs.waveDirection.y + column * vs.waveDirection.x + i.rest.x);
     if (wave >= 0.0) crest = fmod(floor(wave * vs.waveCrests[material].xyz + 0.5), 256.0) / 255.0;
     if (m.z != 0.0) return p;
-    p.z += wave * m.y * kRiseScale;
-    p.x += wave_sine(column * kQuarterTurn + vs.waveTime) * m.y * kCircleScale;
-    p.y += wave_sine(row * kQuarterTurn + vs.waveTime) * m.y * kCircleScale;
+    float lift = m.y * smoothstep(0.0, kWaveDepth, i.rest.y);
+    p.z += wave * lift * kRiseScale;
+    p.x += wave_sine(column * kQuarterTurn + vs.waveTime) * lift * kCircleScale;
+    p.y += wave_sine(row * kQuarterTurn + vs.waveTime) * lift * kCircleScale;
     return p;
 }
 VsOut vs_main(VsIn i) {
@@ -125,8 +127,8 @@ VsOut vs_main(VsIn i) {
 #endif
 
 #ifdef EI_FRAGMENT
-// The last frame's world view at half size (render_water.cpp; bilinear, clamped); the rays are marched through this
-// frame's depth before the water, the ambient occlusion's (occlusion_depth, read with Load).
+// The frame before its water at half size (render_water.cpp; bilinear, clamped) and its depth, the ambient
+// occlusion's (occlusion_depth, read with Load): what the reflected rays meet and what shows through the water.
 Texture2D<float4> scene_colour : FS_TEXTURE(SCENE_COLOUR_SLOT);
 SamplerState scene_smp : FS_SAMPLER(SCENE_COLOUR_SLOT);
 Texture2D<float> occlusion_depth : FS_TEXTURE(OCCLUSION_DEPTH_SLOT);
@@ -136,9 +138,8 @@ SamplerState rippleSmp : FS_SAMPLER(4);
 // The screen-space reflection: the ray from `p` along `r` marched through the frame's depth before the water (the
 // ambient occlusion's: the ground and the models), kMarchSteps steps over kMarchLength landscape units from a start
 // moved per pixel, then refined by halving; it hits where it passes behind that depth by less than kThickness (clip w,
-// landscape units). Returns the colour there (rgb), the hit point looked up in the last frame's world view through
-// that frame's camera, and how much of it to take (a): less towards either frame's edges and the ray's end, 0 for no
-// hit.
+// landscape units). Returns the frame's colour there (rgb) and how much of it to take (a): less towards the frame's
+// edges and the ray's end, 0 for no hit.
 static const int kMarchSteps = 10;
 static const int kRefineSteps = 3;
 static const float kMarchLength = 12.0;
@@ -176,11 +177,9 @@ float4 screen_reflection(float3 p, float3 r, float2 pixel) {
         else before = t;
     }
     float2 uv = clip_uv(lerp(a, b, at));
-    float4 seen = project(fs.sceneView, p + r * (kMarchLength * end * at));
-    float2 last = seen.w > 1e-4 ? clip_uv(seen) : -1.0;
-    float2 edge = min(min(uv, 1.0 - uv), min(last, 1.0 - last));
+    float2 edge = min(uv, 1.0 - uv);
     float weight = saturate(min(edge.x, edge.y) * 12.0) * (1.0 - smoothstep(0.6, 1.0, at * end));
-    return float4(scene_colour.SampleLevel(scene_smp, last, 0.0).rgb, weight);
+    return float4(scene_colour.SampleLevel(scene_smp, uv, 0.0).rgb, weight);
 }
 
 // The water (docs/notes/renderer.md, "shaders/terrain_water.hlsl: the water"): the game's textured and lit layer `base`
@@ -206,7 +205,13 @@ static const float kRippleSlope = 0.165;         // the slope at the map's steep
 static const float kSwampSlope = 0.2;            // a swamp's ripples, of the water's
 static const float kRippleShade = 2.0;           // how much the ripples' turn to the sun lightens or darkens
 static const float kClearDepth = 0.5;            // the depth's look reached at depth d: 1 - e^(-0.5 d)
-static const float kFoamDepth = 0.5;             // the foam's band, from the shore
+static const float kFoam = 0.4;                  // the thickest foam's share
+static const float kBendScaleA = 1.0 / 15.0;     // the bending waves' two layers: the map's repeats per landscape unit
+static const float kBendScaleB = 1.0 / 9.0;
+static const float kBendSmooth = 2.2;            // ... the map read this much coarser, so its fine ripples drop out
+static const float kBend = 0.5;                  // how far they move what lies under the water (landscape units)
+static const float kShoreClear = 1.8;            // the water is clearer up to this depth ...
+static const float kShoreBody = 0.1;             // ... from this share of its body at the shore line
 static const float kShoreFade = 0.25;            // the depth over which the water fades in from the shore line
 static const float kScumScale = 1.0 / 17.0;      // the swamps' scum patches' repeats per landscape unit
 static const float3 kScum = float3(0.24, 0.27, 0.12);
@@ -241,7 +246,48 @@ float3 ripple_layers(float2 xy, float2 dx, float2 dy, float4 offsets, float nois
     return float3(a.xy + b.xy * 0.45, a.z * 0.6 + b.z * 0.4);
 }
 
-float3 Water(VsOut i, float3 base, float opacity, float3 n, float hidden, float footprint, float rain, out float alpha) {
+// How far the point under the water seen at `xy` moves with the waves (landscape units): two coarse layers of the
+// ripple map (its gradients `dx`, `dy`), none at the shore's edge. From CursedLandsUE's water (third_party/cursedlands).
+float2 water_bend(float2 xy, float2 dx, float2 dy, float depth) {
+    float a = kBendScaleA, b = kBendScaleB;
+    float2 one = ripples.SampleGrad(rippleSmp, xy * a + fs.ripples.xy, dx * a * kBendSmooth, dy * a * kBendSmooth).xy;
+    float2 two = ripples.SampleGrad(rippleSmp, turned(kRippleTurnB, xy) * b + fs.ripples.zw,
+                                    turned(kRippleTurnB, dx) * b * kBendSmooth, turned(kRippleTurnB, dy) * b * kBendSmooth).xy;
+    return ((one * 0.6 + two * 0.4) * 2.0 - 1.0) * kBend * smoothstep(0.0, 0.85, depth);
+}
+
+// What shows through the water at `p`, moved by `bend`: the frame before its water there. Where that is off the frame
+// or stands before the water (a rock in it), less of the move, then none.
+float3 under_water(float3 p, float2 bend) {
+    float4 here = project(fs.view, p);
+    float2 uv = clip_uv(here);
+    [unroll] for (int k = 0; k < 2; ++k) {
+        float2 to = clip_uv(project(fs.view, p + float3(bend * (k == 0 ? 1.0 : 0.45), 0.0)));
+        if (all(to > 0.0) && all(to < 1.0) && scene_w(to) > here.w + 0.05) {
+            uv = to;
+            break;
+        }
+    }
+    return scene_colour.SampleLevel(scene_smp, uv, 0.0).rgb;
+}
+
+// The foam at the shore (0 .. 1): a bubbly pattern in a band along it, broken up by coarse patches, more of it on a
+// steep bank (`slope`, the ground's) than on a flat beach, and moved with the waves (`bend`). From CursedLandsUE's.
+float shore_foam(float2 xy, float2 dx, float2 dy, float depth, float2 bend, float slope) {
+    float band = 1.0 - smoothstep(0.08, 0.78, depth);
+    if (band <= 0.0) return 0.0;
+    float2 p = xy + bend, q = turned(kRippleTurnB, p);
+    float a = ripples.SampleGrad(rippleSmp, p / 5.0 + fs.ripples.xy, dx / 5.0, dy / 5.0).b;
+    float b = ripples.SampleGrad(rippleSmp, q / 2.8 + fs.ripples.zw, turned(kRippleTurnB, dx) / 2.8, turned(kRippleTurnB, dy) / 2.8).b;
+    float patches = ripples.SampleGrad(rippleSmp, p / 20.0 + fs.ripples.xy * 0.3, dx / 20.0, dy / 20.0).b;
+    float lace = smoothstep(0.4, 0.73, a * 0.55 + b * 0.45 + band * 0.18);
+    return lace * band * lerp(0.35, 1.0, smoothstep(0.18, 0.85, slope)) * lerp(0.15, 1.0, smoothstep(0.35, 0.7, patches)) *
+           smoothstep(0.0, 0.22, depth);
+}
+
+// `alpha`: how much of what lies under it the water hides; `edge`: its fade to the shore line.
+float3 Water(VsOut i, float3 base, float opacity, float3 n, float hidden, float footprint, float rain, float2 bend, out float alpha,
+             out float edge) {
     const float3 game = base;
     float depth = max(i.depth, 0.0);
     float lava = saturate(i.kind - 1.0);
@@ -289,17 +335,17 @@ float3 Water(VsOut i, float3 base, float opacity, float3 n, float hidden, float 
     float3 light = saturate(scene.ambient + saturate(toSun.z) * (1.0 - hidden) * scene.sunColour);
     float deep = 1.0 - exp(-kClearDepth * depth);
     // A swamp: see-through at its very edge, opaque a little way in; the water by its depth.
-    float edge = swamp > 0.0 ? shore_distance(i.depth, i.slope) : 0.0;
-    float swampBody = lerp(0.35, 0.97, max(smoothstep(0.0, kSwampClear, edge), smoothstep(0.0, 0.5, depth)));
-    float body = lerp(saturate(opacity * lerp(0.5, 1.15, deep)), swampBody, swamp);
+    float bank = swamp > 0.0 ? shore_distance(i.depth, i.slope) : 0.0;
+    float swampBody = lerp(0.35, 0.97, max(smoothstep(0.0, kSwampClear, bank), smoothstep(0.0, 0.5, depth)));
+    float body = lerp(saturate(opacity * lerp(0.5, 1.15, deep)) * lerp(kShoreBody, 1.0, smoothstep(0.0, kShoreClear, depth)),
+                      swampBody, swamp);
     float3 transmitted = lerp(base * lerp(1.0, 0.85, deep), lerp(base * kSwampLayer, light * kSwampBody, kSwampMurk),
                               swamp);
 
     // Over the ground: the transmitted layer under the reflection, then the foam (a swamp's scum) over both.
     float3 colour = transmitted * body * (1.0 - fresnel) + reflected * fresnel + glint;
     alpha = 1.0 - (1.0 - body) * (1.0 - fresnel);
-    float shore = 1.0 - smoothstep(0.0, kFoamDepth, depth);
-    float foam = shore * smoothstep(0.4, 0.75, layers.z) * 0.35 * (1.0 - swamp);
+    float foam = shore_foam(xy, dx, dy, depth, bend, i.slope) * kFoam * (1.0 - swamp);
     colour = lerp(colour, light * 0.9, foam);
     alpha = lerp(alpha, 1.0, foam);
     float scum = 0.0;
@@ -311,7 +357,7 @@ float3 Water(VsOut i, float3 base, float opacity, float3 n, float hidden, float 
     alpha = lerp(alpha, 1.0, scum);
     colour = saturate(colour / max(alpha, 1e-3));
     colour = rain_dimples(colour, sky, rings);
-    alpha *= lerp(smoothstep(0.0, kShoreFade, i.depth), smoothstep(0.0, kSwampEdge, edge), swamp);
+    edge = lerp(lerp(smoothstep(0.0, kShoreFade, i.depth), smoothstep(0.0, kSwampEdge, bank), swamp), 1.0, lava);
     alpha = lerp(alpha, opacity, lava);
     return lerp(colour, game, lava);
 }
@@ -319,10 +365,11 @@ float3 Water(VsOut i, float3 base, float opacity, float3 n, float hidden, float 
 // Where the sunlight that falls on the ground seen through the water at the pixel came in at the surface, in the shadow
 // map's clip space (`s` at the pixel, its gradients `dsx`, `dsy`): from the pixel along the view down to the ground
 // (`depth` below) and back up along the sun. The water takes its shadow there, so it lies on the shadow the ground
-// under it already has; taken at the pixel's own place, an object's shadow showed twice.
-float3 light_entry(float3 s, float3 dsx, float3 dsy, float3 world, float depth) {
+// under it already has, moved with it by the waves (`bend`); taken at the pixel's own place, an object's shadow showed
+// twice.
+float3 light_entry(float3 s, float3 dsx, float3 dsy, float3 world, float depth, float2 bend) {
     float3 down = world - scene.camera;
-    float2 shift = (down.xy / min(down.z, -1e-3) - scene.sun.xy / min(scene.sun.z, -0.2)) * -min(depth, kShadowDepth);
+    float2 shift = (down.xy / min(down.z, -1e-3) - scene.sun.xy / min(scene.sun.z, -0.2)) * -min(depth, kShadowDepth) + bend;
     float2 dx = ddx(world.xy), dy = ddy(world.xy);
     float det = dx.x * dy.y - dx.y * dy.x;
     if (abs(det) < 1e-10) return s;
@@ -334,7 +381,15 @@ float4 Shade(VsOut i) {
     float4 t = tex.Sample(smp, float3(i.uv, i.layer));
     // How much of the sun the map and the clouds hide (Water takes its glints and part of its reflection away there
     // too).
-    float3 entry = i.kind < 1.0 ? light_entry(i.shadow.xyz, dsx, dsy, i.world, max(i.depth, 0.0) * (1.0 - i.kind)) : i.shadow.xyz;
+    float clear = 1.0 - saturate(i.kind);   // a swamp and lava bend nothing and keep their shadow on them
+    float2 wx = ddx(i.world.xy), wy = ddy(i.world.xy);
+    float depth = max(i.depth, 0.0) * clear;
+    float2 bend = 0.0;
+    float3 entry = i.shadow.xyz;
+    if (clear > 0.0) {
+        if (fs.sceneOn != 0) bend = water_bend(i.world.xy, wx, wy, depth);
+        entry = light_entry(i.shadow.xyz, dsx, dsy, i.world, depth, bend);
+    }
     float hidden = shadow_amount(entry, dsx, dsy, i.pos.xy, 2.0);
     hidden = with_clouds(hidden, i.shadow.xy);
     if (shadow.shadowView != 0) return float4((1.0 - hidden).xxx, 1.0);   // the harness's shadowview
@@ -344,10 +399,17 @@ float4 Shade(VsOut i) {
     // Lit as the ground, the crests or the specular lights over it; the alpha is the vertex colour's.
     float3 spec;
     float3 lit = ground_light(i.world, n, i.col.rgb, i.col.rgb, 0.0, hidden, shadow.strength, false, 0.0, 1.0, spec);
-    float alpha;
-    float3 c = Water(i, saturate(t.rgb * lit + max(spec, i.crest)), i.col.a, n, hidden, footprint, fs.rain * open, alpha);
+    float alpha, edge;
+    float3 c = Water(i, saturate(t.rgb * lit + max(spec, i.crest)), i.col.a, n, hidden, footprint, fs.rain * open, bend, alpha,
+                     edge);
     if (fs.fogOn != 0) c = lerp(fs.fog, c, i.fog);
-    return float4(c, alpha);
+    // What lies under the water, bent, in place of the frame's own (already fogged).
+    if (clear > 0.0 && fs.sceneOn != 0) {
+        float whole = lerp(alpha, 1.0, clear);
+        c = lerp(under_water(i.world, bend) * clear, c, alpha) / max(whole, 1e-3);
+        alpha = whole;
+    }
+    return float4(c, alpha * edge);
 }
 
 DepthCopyOut ps_main(VsOut i) { return WithDepthCopy(Shade(i), i.pos.z); }

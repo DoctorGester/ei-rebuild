@@ -4,6 +4,7 @@
 #include "game/ui/ui_cursor.h"
 
 #include "game/ui/camera_trace.h"
+#include "game/ui/screen_layout.h"
 #include "game/app/options.h"
 #include "game/app/singletons.h"
 #include "engine/scene/device.h"
@@ -125,6 +126,10 @@ CursorImage::CursorImage(std::string_view name, int hotSpotX, int hotSpotY) {
 // the primary between frames, and the DirectDraw background saves are gone: the system moves the cursor. See
 // docs/notes/ui.md, "Cursor", and docs/notes/renderer.md section 9.
 
+float CursorScale() {
+    return std::max(1.0f, screen_layout::Get().height43 / 768.0f) * options::SizeFactor(options::g_options.cursorScale);
+}
+
 void CursorDrawFrame(Cursor* self) {
     if (!g_sceneRenderer.running) return;
     if (!self->enabled) return;
@@ -136,7 +141,7 @@ void CursorDrawFrame(Cursor* self) {
     frame.mask = image->saved.data();
     frame.from = Rect{image->frame * image->width, 0, (image->frame + 1) * image->width, image->height};
     frame.hot = image->hot;
-    frame.scale = options::SizeFactor(options::g_options.cursorScale);
+    frame.scale = CursorScale();
     frame.held = self->held;
     frame.heldAt = self->position;
     render::Cursor(frame);

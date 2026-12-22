@@ -1,5 +1,5 @@
 // The water's small ripples (the map the water's look samples, shaders/terrain_water.hlsl's Water, and its two layers'
-// motion) and its reflections (the sky dome mirrored in the water's plane, the last frame's world view).
+// motion), the sky dome mirrored in its plane and the frame before the water, which it reflects and shows bent.
 // See docs/notes/renderer.md, "The renderer's source files".
 #include "render_internal.h"
 
@@ -167,8 +167,7 @@ constexpr int kSkyScale = 4;
 constexpr float kSkyMargin = 1.25f;
 
 static gpu::Texture g_skyImage, g_skyDepth;
-// The world view at half its size (CopyFrameForWater, shaders/scene_copy.hlsl): the last frame's at its end, or this
-// frame's before the water when the last frame left none.
+// The frame before its water at half its size (CopyFrameForWater, shaders/scene_copy.hlsl).
 static gpu::Texture g_sceneColour;
 static gpu::Pipeline g_copyPipeline;
 static bool g_copyTried = false;
@@ -179,8 +178,6 @@ static Matrix4 g_skyView{};   // the landscape's space to the sky image's clip s
 static Vector3 g_domeCentre{};
 static float g_domeRadius = 1000.0f, g_domeHeight = 1000.0f;
 static std::uint32_t g_copyFrame = ~0u;   // the frame (FrameNumber) CopyFrameForWater last copied
-static Matrix4 g_waterView{};   // the clip matrix of the terrain drawn last (BindWaterReflections)
-static Matrix4 g_copyView{};    // the copied frame's (the landscape's space to its clip space)
 
 static gpu::PipelineDesc CopyDesc() {
     gpu::PipelineDesc p;
@@ -314,7 +311,6 @@ void CopyFrameForWater(const gpu::Texture& colour) {
     gpu::Draw(0, 3);
     gpu::EndPass();
     g_copyFrame = FrameNumber();
-    g_copyView = g_waterView;
 }
 
 bool WaterCopyTaken() { return g_copyFrame == FrameNumber(); }
@@ -326,15 +322,9 @@ static bool CopyFitsFrame() {
            g_sceneColour.height == (frame->h + 1) / 2;
 }
 
-bool LastWaterCopyKept() { return g_copyFrame + 1 == FrameNumber() && CopyFitsFrame(); }
-
 WaterReflections BindWaterReflections(const Matrix4& view, int skySlot, bool scene) {
     WaterReflections out;
     out.view = view;
-    g_waterView = view;
-    // A copy of this frame (before its water) is seen through this frame's camera.
-    if (WaterCopyTaken()) g_copyView = view;
-    out.sceneView = g_copyView;
     out.skyView = g_skyView;
     out.dome = g_domeCentre;
     out.domeRadius = g_domeRadius;
@@ -343,11 +333,10 @@ WaterReflections BindWaterReflections(const Matrix4& view, int skySlot, bool sce
     DepthMap(view, depthMap);
     out.sceneDepthOffset = depthMap[0];
     out.sceneDepthScale = depthMap[1];
-    // The rays are marched through this frame's depth (the ambient occlusion's) and take the colour from the copy,
-    // this frame's or the last one's, at this frame's half size.
+    // The depth is the ambient occlusion's, at the copy's half size.
     const std::optional<Size> frame = FrameSize();
     const int width = frame ? (frame->w + 1) / 2 : 0, height = frame ? (frame->h + 1) / 2 : 0;
-    const bool copied = (WaterCopyTaken() || LastWaterCopyKept()) && CopyFitsFrame() && OcclusionOf(true).on;
+    const bool copied = WaterCopyTaken() && CopyFitsFrame() && OcclusionOf(true).on;
     out.sceneOn = copied ? 1 : 0;
     out.sceneSize[0] = static_cast<float>(width);
     out.sceneSize[1] = static_cast<float>(height);
