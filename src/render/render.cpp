@@ -444,10 +444,8 @@ static void DrawCommands(std::size_t from, std::size_t to, int width, int height
     }
 }
 
-// Where the frame is copied for the water's reflections (render_water.cpp): the end of its first world view that
-// draws water (the copy the next frame's water reads), or, when the last frame left no copy (the first frame after a
-// load), before the water's first draw (the copy this frame's water reads); SIZE_MAX: no such point is drawn yet,
-// or this frame's copy was taken.
+// Where the frame is copied for its water (render_water.cpp: what shows through it and in it): before the water's
+// first draw; SIZE_MAX: no water is drawn yet, or this frame's copy was taken.
 static std::size_t WaterCopyPoint() {
     if (WaterCopyTaken()) return SIZE_MAX;
     for (const Frame::Range& r : g_frame.worldRanges) {
@@ -455,16 +453,15 @@ static std::size_t WaterCopyPoint() {
             const Command& c = g_frame.commands[k];
             if (c.kind != Command::Kind::Terrain || !g_frame.terrainBatches[static_cast<std::size_t>(c.index)].water)
                 continue;
-            if (!LastWaterCopyKept()) return k;
-            return r.end <= g_frame.commands.size() ? r.end : SIZE_MAX;
+            return k;
         }
     }
     return SIZE_MAX;
 }
 
 // Draws the frame's commands not drawn yet into the off-screen target: one pass, the frame's first clearing
-// it. A frame is drawn in more than one pass when a copy of it is taken in its middle (CopyFrameTo), at the end of
-// a world view with water (the copy the next frame's reflections read), and with multisampling one pass per run of
+// it. A frame is drawn in more than one pass when a copy of it is taken in its middle (CopyFrameTo), before its
+// first water (the copy the water reads), and with multisampling one pass per run of
 // world and other commands. The copies waiting for the interface's pictures go first.
 static bool DrawPending() {
     perf::BeginDraws();

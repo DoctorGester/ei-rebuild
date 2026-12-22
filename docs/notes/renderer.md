@@ -2174,21 +2174,14 @@ terrain_water.hlsl's `screen_reflection`:
   dome in view. About 0.02 ms.
 - **The rays' depth and colour**: the rays are marched through this frame's depth before the water, the ambient
   occlusion's half-size depth (render_occlusion.cpp: the ground and the models that write the depth, no water; drawn
-  before the frame's first pass, terrain_water.hlsl's `occlusion_depth`), and take the colour where they hit from the last
-  frame's world view: CopyFrameForWater (shaders/scene_copy.hlsl) copies the frame target's colour at half size (per
-  2 x 2 pixels the mean) where a world view with water ends, after its resolve, and keeps that frame's water clip
-  matrix; the hit point is looked up through it (`sceneView`), so the camera's motion moves nothing; what moved in the
-  frame shows where it was one frame before. When the last frame left no copy at this size (the first frame after a
-  load or a resolution change, or with water again after frames without) the copy is taken before the water's first
-  draw instead (one more resolve, that frame only), so the reflections start with the first frame
-  (render_load_first_frame: its first frame against a later one). Without the occlusion (`occlusion off`) the water
-  reflects the sky alone.
-  Why: SDL_GPU samples no multisampled texture, so a copy of the frame before the water needs the world's pass split
-  there and resolved once more, about 0.2-0.25 ms at 3840x2009, msaa 8. The copy at the world's end reuses its resolve,
-  and the depth before the water was already there. Not the world's depth at its end: the water writes it and its waves
-  rise up to 0.3 units, so a ray at a grazing angle would pass behind the next crest and hit the water itself. The last
-  frame's colour holds the water, the effects and the rain drawn after it: a ray hits only above the water, where they
-  differ only at its edges and under an effect.
+  before the frame's first pass, terrain_water.hlsl's `occlusion_depth`), and take the colour where they hit from the
+  frame before its water: CopyFrameForWater (shaders/scene_copy.hlsl) copies the frame target's colour at half size (per
+  2 x 2 pixels the mean) before the water's first draw. The water shows the same copy bent under it (`under_water`), so
+  it must hold no water: the last frame's copy, used before, held some. Without the occlusion (`occlusion off`) the
+  water reflects the sky alone and bends nothing. Check: render_load_first_frame (the first frame after a load).
+  Cost: SDL_GPU samples no multisampled texture, so the copy splits the world's pass there and resolves it once more,
+  about 0.2 ms at 3840x2160, msaa 8. The depth is not the world's at its end: the water writes it and its waves rise up
+  to 0.3 units, so a ray at a grazing angle would pass behind the next crest and hit the water itself.
 - **BindWaterReflections**: every terrain batch's part of TerrainFsParams (the camera's clip matrix, the sky image's,
   the dome, the depth's map to clip w: render_occlusion.cpp's DepthMap, the copied frame's clip matrix, whether the
   rays are marched) and the two images at terrain slots 9 and 10 (a white image where one is missing). The fields sit in TerrainFsParams because a stage
@@ -2246,8 +2239,7 @@ then, per pixel:
 - **Sun glints**: a sharp (0.25) and a broad Blinn-Phong lobe of the sun's colour on the rippled normal, gone as the sun
   sets and in a shadow: the water receives the objects' shadows from the sun's map and the clouds' as the ground does,
   and its layer is lit by that shade.
-- **Foam**: within half a unit of the shore, the ripple map's foam pattern above a threshold, lit by the ambient and sun
-  light, at most 0.35 opaque.
+- **Foam** (`shore_foam`, "The shore" below): lit by the ambient and sun light, at most kFoam opaque.
 - **The shore line**: the water fades in over the first 0.25 units of depth, so no hard line runs along the triangles
   where the ground rises out of it (not the shore's seams: next item). The water layer's tiles themselves never end
   over ground under the water (zone1: of 1203 vertices on the edge of the water tiles, 3 lie under it, by at most
@@ -2289,6 +2281,20 @@ then, per pixel:
   over its first quarter (kMudOther), so it ends near the swamp's vertices, under the swamp's own near-opaque water;
   only triangles with both a swamp vertex and ground under other water change (every other ground vertex has 0). Check:
   looks_swamp_river (no olive band under the river by the bridge); the real shores are the same to the pixel.
+- **What lies under it bends** (GitHub issue 23; from CursedLandsUE's water, third_party/cursedlands): `water_bend`
+  moves the point seen through the water by two coarse layers of the ripple map (at most about kBend units, none at the
+  shore line), `under_water` reads the frame before its water there (less of the move, then none, where that point is
+  off the frame or stands before the water), and the water is drawn opaque over the frame's own bottom, fading out only
+  at the shore line. A swamp bends nothing. The copy is half size, so the bottom is a little softer than the ground.
+- **The shore**: the waves die down with the depth below kWaveDepth (`waved`; the game's height queries do not follow, up
+  to 0.3 units): at full height they carried the water over the bank, where it ended in the triangles' straight lines.
+  The water is clearer below kShoreClear. `shore_foam`: a bubbly pattern in a band along the shore line, broken up by
+  coarse patches, more on a steep bank than on a beach. Left out of the issue's patch: its light lines on the bottom
+  (they show as a net on open water), its weaker sun glints and sky, and its swamp.
+- **One shadow** (`light_entry`, GitHub issue 20): the water is see-through, so the ground's own shadow shows under it.
+  The water looks its shadow up where the light on the ground seen at the pixel came in (down the view by the
+  vertex's depth, at most kShadowDepth, and back up along the sun), so both shadows lie on each other. Looked up at the
+  pixel's own place, a bridge's shadow showed twice. A swamp, opaque, keeps its own place.
 - **Lava** keeps the game's look (its texture lit by its own colour, the material's opacity).
 
 The depth is per vertex (one unit apart), so the foam's band follows the triangles near the shore. Cost (3840x2009,

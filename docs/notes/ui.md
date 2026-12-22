@@ -703,16 +703,15 @@ does not enlarge it), at the defaults:
 |---|---|---|---|
 | 640x480 | 32 | 8x12 | 6.7% |
 | 1024x768 | 32 | 8x12 | 4.2% |
-| 1920x1080 | 32 | 8x12 | 3.0% |
-| 3840x2160 | 32 | 14.4x21.6 (1.8) | 1.5% |
+| 1920x1080 | 45 | 8x12 | 4.2% |
+| 3840x2160 | 90 | 14.4x21.6 (1.8) | 4.2% |
 
 Full screen at a resolution below the monitor's the frame is scaled up (renderer.md, "Full screen"), and the cursor
 with it: on a 3840x2160 monitor 640x480 shows a 144-pixel cursor and 36x54 digits, 1024x768 90 and 22.5x33.75,
-1920x1080 64 and 16x24, the monitor's own size 32 and 14.4x21.6, so the lower the resolution, the larger both (the
-issue: "too big at 640x480, right at 1024x768, tiny at 4K"; at 200% the system's own cursor is 64). The options'
+1920x1080 90 and 16x24, the monitor's own size 90 and 14.4x21.6. The cursor keeps 1024x768's share of the height above
+it (`CursorScale`, ui_cursor.cpp; GitHub issue 19: it stayed 32 pixels, tiny at 4K). The options'
 display group sets both on top (`OptionId::CursorScale`, row 1, and `FlyingHpScale`, row 5: 50, 75, 100, 125, 150,
-200, 250, 300 or 400%; [game] CursorScale and FlyingHPScale, 100 by default, `options::SizeFactor` clamps them):
-1024x768's proportions at 4K are about 300% and 150%. The cursor's shape is at most 256 pixels a side
+200, 250, 300 or 400%; [game] CursorScale and FlyingHPScale, 100 by default, `options::SizeFactor` clamps them). The cursor's shape is at most 256 pixels a side
 (render_cursor.cpp). Scenarios `ui_cursor_hp_scale` (the four windows at the defaults) and
 `ui_cursor_hp_scale_options` (both set to 200% through the window, saved, checked at 1920x1080 and 3840x2160).
 

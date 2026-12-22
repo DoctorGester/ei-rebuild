@@ -750,18 +750,16 @@ void RippleOffsets(float water[4], float swamp[4]);
 // The water's reflections (render_water.cpp; shaders/terrain_stages.hlsli's reflected_sky and terrain_water.hlsl's
 // screen_reflection).
 // DrawSkyReflection, once a frame before its first pass on the world: the sky dome (the world's meshes before its
-// first ground) drawn mirrored in the water's plane into the sky image. CopyFrameForWater, outside a pass at the end
-// of a world view that drew water (or before the water's first draw when !LastWaterCopyKept: the last frame left
-// none at this size): the frame's colour (resolved) at half size, the colour the water's rays take where they hit
-// the frame's depth (the ambient occlusion's); WaterCopyTaken: this frame's was taken. BindWaterReflections: every
+// first ground) drawn mirrored in the water's plane into the sky image. CopyFrameForWater, outside a pass before the
+// water's first draw: the frame's colour (resolved) at half size, which the water shows bent under it and its rays
+// take where they hit the frame's depth (the ambient occlusion's); WaterCopyTaken: this frame's was taken. BindWaterReflections: every
 // terrain batch's values for them (`view`: its clip matrix) and the sky image bound at `skySlot`, with the copy of the
 // frame at the slot after it when `scene` (the water's). ListWaterPipelines: the copy's.
 void DrawSkyReflection(Frame& frame);
 void CopyFrameForWater(const gpu::Texture& colour);
 bool WaterCopyTaken();
-bool LastWaterCopyKept();
 struct WaterReflections {
-    Matrix4 view, sceneView, skyView;
+    Matrix4 view, skyView;
     Vector3 dome;
     float domeRadius = 0.0f, domeHeight = 0.0f;
     float sceneDepthOffset = 0.0f, sceneDepthScale = 0.0f;

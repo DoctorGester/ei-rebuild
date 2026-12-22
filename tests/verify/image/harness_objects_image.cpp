@@ -174,7 +174,7 @@ CursorState Cursor() {
         state.hotY = image->hot.y;
 
     }
-    state.scale = options::SizeFactor(options::g_options.cursorScale);
+    state.scale = CursorScale();
     state.held = cursor->held;
     state.x = cursor->position.x;
     state.y = cursor->position.y;

@@ -102,7 +102,8 @@ float AboveGround(float water, float ground) {
     return ground + depth;
 }
 
-// The waves (Terrain::WaterVertex; terrain_water.hlsl's `waved` mirrors these).
+// The waves (Terrain::WaterVertex; terrain_water.hlsl's `waved` mirrors these, and lets them die down at the
+// shore, which only the eye sees).
 constexpr float kFullTurn = kPi + kPi;
 constexpr float kSineIndex = 256.0f / 3.14159265f;   // sine table entries per radian
 constexpr float kQuarterTurn = 0.785398126f;         // between the circling's columns (and rows)

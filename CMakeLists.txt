@@ -461,7 +461,7 @@ add_dependencies(ei-convert ei_examples)
 set(EI_NOTICES)
 foreach(part fonts/README.txt fonts/LICENSE SDL/README.txt SDL/LICENSE.txt dr_libs/README.txt dr_libs/LICENSE stb/README.txt
              miniz/README.txt miniz/LICENSE tomlc17/README.txt tomlc17/LICENSE cgltf/README.txt cgltf/LICENSE
-             wuffs/README.txt wuffs/LICENSE
+             wuffs/README.txt wuffs/LICENSE cursedlands/README.txt cursedlands/LICENSE
              eris/README.txt eris/LICENSE imgui/README.txt imgui/LICENSE.txt)
     file(READ ${CMAKE_SOURCE_DIR}/third_party/${part} text)
     string(APPEND EI_NOTICES "==== third_party/${part}\n\n${text}\n")

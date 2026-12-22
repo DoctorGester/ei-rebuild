@@ -1,6 +1,7 @@
 id = "GH23"
 title = "The reporter's new water (a patch for 1.3.1)"
 group = "renderer"
-note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/23. ei-water-v1.3.1-for-author.zip (23 KB) and saves.zip (5.2 MB), neither downloaded yet. Written with AI models, 'based on Unreal's water' by the reporter: check where the code comes from before any of it enters this public repository (Unreal's source licence). Bent shadows under the water, no crumpled look, shore waves, other opacity. May settle GH20."
+note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/23. ei-water-v1.3.1-for-author.zip (23 KB) and saves.zip (5.2 MB), neither downloaded yet. Written with AI models, 'based on Unreal's water' by the reporter: check where the code comes from before any of it enters this public repository (Unreal's source licence). Bent shadows under the water, no crumpled look, shore waves, other opacity. May settle GH20. Done: the bending of what lies under the water, the shore foam and the softer bank, in our own water, from the issue's patch and CursedLandsUE (Apache 2.0, third_party/cursedlands). Not taken: its light lines, weaker sun and sky, and swamp (user 2026-12-22)."
 order = 1445
-status = "later"
+status = "done"
+done = "2026-12-22"

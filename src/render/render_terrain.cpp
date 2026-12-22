@@ -1206,7 +1206,6 @@ static void DrawWaterBatch(const Frame& f, const TerrainBatch& batch, const Mesh
     CommonFs(fs, f, SurfaceUniforms(), sky);
     RippleOffsets(fs.ripples, fs.slowRipples);
     fs.view = sky.view;
-    fs.sceneView = sky.sceneView;
     fs.sceneDepthOffset = sky.sceneDepthOffset;
     fs.sceneDepthScale = sky.sceneDepthScale;
     fs.sceneOn = sky.sceneOn;

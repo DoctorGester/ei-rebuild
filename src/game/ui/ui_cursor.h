@@ -145,6 +145,9 @@ private:
 };
 // The frame's cursor handed to the renderer before the present, which shows it as the system's.
 void CursorDrawFrame(Cursor* self);
+// The cursor's size, of its 32-pixel picture in the window's pixels: 1 up to 1024x768, from there with the 4:3 part's
+// height (2.8 at 3840x2160), times the options' CursorScale.
+float CursorScale();
 
 extern Cursor g_cursor;
 

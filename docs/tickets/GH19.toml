@@ -1,6 +1,7 @@
 id = "GH19"
 title = "Cursor and damage numbers sized by the resolution by default"
 group = "native-ui"
-note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/19 (follows 7). The reporter wants both to keep their share of the screen by default (as Warcraft III), the cursor size kept as an extra option, the damage numbers' option gone. Now: cursor 32 px at every window size; numbers grow above a 1200-high screen (1.8 at 4K; height/600 was twice too large for the user). Proposed: cursor x max(1, height/768), numbers as they are. Waits for the user's choice."
+note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/19 (follows 7). The reporter wants both to keep their share of the screen by default (as Warcraft III), the cursor size kept as an extra option, the damage numbers' option gone. Now: cursor 32 px at every window size; numbers grow above a 1200-high screen (1.8 at 4K; height/600 was twice too large for the user). Proposed: cursor x max(1, height/768), numbers as they are. Waits for the user's choice. Done: the cursor keeps 1024x768's share of the screen's height; the damage numbers and their option stay (user 2026-12-22)."
 order = 1441
-status = "later"
+status = "done"
+done = "2026-12-22"

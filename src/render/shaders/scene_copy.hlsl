@@ -1,5 +1,5 @@
-// The world view at its end (render_water.cpp's CopyFrameForWater) at half its size, the colour the next frame's water
-// reflections take: per 2 x 2 pixels their mean colour.
+// The frame before its water (render_water.cpp's CopyFrameForWater) at half its size, the colour the water reflects and
+// shows under it: per 2 x 2 pixels their mean colour.
 #include "fullscreen.hlsli"
 #ifdef EI_FRAGMENT
 Texture2D<float4> colour : FS_TEXTURE(0);
