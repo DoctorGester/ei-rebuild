@@ -1,0 +1,6 @@
+id = "GH21"
+title = "Multiplayer screen: choose the master server"
+group = "native-ui"
+note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/21. The original master (a3master.nival.com) is long dead by the reporter; [network] SecondMaster already asks a second one and announces to it (EI_Plugin's is hat.gipath.org:28004), empty by default and in no screen. Wants a chooser on the multiplayer screen (official, the City of the Djunns) with players online. Waits for the user: a default that contacts a community server."
+order = 1443
+status = "later"

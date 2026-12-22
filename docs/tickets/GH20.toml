@@ -1,0 +1,5 @@
+id = "GH20"
+title = "Water: an object's shadow shows twice, on the surface and on the bottom"
+group = "renderer"
+note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/20. terrain_water.hlsl takes the sun map's shadow at the surface (hidden: the layer's light, sky reflection x 0.7, glints), and the ground seen through the water has its own shadow at the bottom, shifted by the depth. See also GH23, the reporter's own water, which bends the bottom's shadow."
+order = 1442
