@@ -1203,7 +1203,7 @@ anything else of the pass) the game stops and starts again with the new mod. The
 ### The menu's list
 
 The main menu has a drop-down list (`UiDropList`, ui-native.md "The drop-down list") at its bottom left, layout (16,
-566)-(256, 582), the native interface's own control, no GDI. It is in the main menu rather than the options window
+566)-(256, 582), with the gold arrow before the text, the native interface's own control, no GDI. It is in the main menu rather than the options window
 because the options window is on top of the menu when it is open and a switch is taken only with the menu's window
 on top (`ModSwitchAllowed`), and because the mod decides the menu's own zone and music, so the choice belongs where
 the change shows. `MainMenu::AddModList` makes it at every `CreateScreen` (a switch makes the menu again) from

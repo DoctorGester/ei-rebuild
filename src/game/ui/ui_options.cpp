@@ -400,7 +400,7 @@ void OptionsWindow::BuildSettings() {
         } else if (definition->kind == kResolutionKind) {
             resolutions = platform::DisplaySizes(g_sceneRenderer.device->window);
             platform::AddSize(resolutions, ScreenSize());
-            setting.list = AddChild(std::make_unique<UiDropList>(this, Rect{530, top + 160, 690, top + 176}));
+            setting.list = AddChild(std::make_unique<UiDropList>(this, Rect{530, top + 160, 690, top + 176}, UiDropList::Arrow::Button));
             for (const Size size : resolutions) setting.list->AddText(str::Format("%d x %d", size.w, size.h));
         } else if (definition->kind == kChoiceKind) {
             const std::span<const Choice> choices = ChoicesOf(optionId);

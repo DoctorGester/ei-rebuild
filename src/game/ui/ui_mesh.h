@@ -81,6 +81,8 @@ public:
     // bits).
     void Place(float x, float y, float depth);
     void SetScale(float scale);
+    // The scale at which one mesh unit spans `scale` layout pixels for a sprite at `depth`.
+    void SetLayoutScale(float depth, float scale);
     void SetScaleYBits(std::uint32_t bits);
     // When visible.
     void Draw(SceneRenderer* renderer);
