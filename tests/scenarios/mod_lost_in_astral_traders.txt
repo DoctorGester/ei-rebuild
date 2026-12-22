@@ -1,0 +1,60 @@
+# GH13: Lost in Astral's traders have the campaign's five classes, though the mod names Rebirth's fixshops.plg, which
+# built a network game's four (docs/notes/mods.md, "The mods' plugins"). A save made with the four gets the five when
+# it is loaded. The camps opened by their traders' own dialogue lines: Stark of Jigran's base (class 5, "b.Stark.constr_5"
+# in bz31j) sells items and spells for money, where vanilla's class 5 is free (trader_prices); the chief Urk-Tar of the
+# orc base (class 1, "b.OrcC.constr_1" in bz8g) sells items only.
+# Only on Rebirth's data: the vanilla install has no mod.
+# installs: rebirth
+mod starter\Mods\LostInAstral
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 20 IsGreater(HP(GetLeader()),0)
+waitline 20 Saved savea
+waitwindow 15 battle
+traderclasses 1 items, 2 spells, 3 both, 4 both, 5 both
+
+# A save with the four classes.
+traderclasses network
+traderclasses 1 both, 3 both, 4 both, 5 both
+key esc
+waitwindow 10 escmenu
+click 395 120
+waitwindow 10 saveload
+clickregion 0
+waitline 15 Saved save1
+wait 300
+load save1
+waitwindow 30 battle
+waitfor 20 IsGreater(HP(GetLeader()),0)
+traderclasses 1 items, 2 spells, 3 both, 4 both, 5 both
+
+zone bz31j 0
+waitzone 25 bz31j
+waitwindow 20 briefing
+console @GSSetVar(0,"b.Stark.constr_5",1)
+frames 100
+waitunit 10 Stark
+clickunit Stark
+waitdialogue 10 1
+clickregion 0
+waitwindow 15 camp
+camptrader 5 both priced
+key esc
+waitwindow 15 briefing
+
+zone bz8g 0
+waitzone 25 bz8g
+waitwindow 20 briefing
+console @GSSetVar(0,"b.OrcC.constr_1",1)
+frames 100
+waitunit 10 OrcC
+clickunit OrcC
+waitdialogue 10 1
+clickregion 0
+waitwindow 15 camp
+camptrader 1 items priced
+report
+quit

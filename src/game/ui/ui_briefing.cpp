@@ -213,6 +213,7 @@ void BriefingScreen::FindTopics(int personId) {
     std::string name;
     std::string constructor;
     std::vector<std::string> found;
+    constructorPerson.clear();
     for (const auto& parts : OpenTopicNames(kTopicPrefix)) {
         if (TextKeyFromName(parts[1]) != personId) continue;
         name = parts[2];
@@ -224,6 +225,7 @@ void BriefingScreen::FindTopics(int personId) {
         }
         if (isConstructor) {
             constructor = name;
+            constructorPerson = parts[1];
             continue;
         }
         found.push_back(name);

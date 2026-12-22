@@ -13,6 +13,7 @@ struct PartyManager;
 
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 #include <vector>
 
 class ClassTemplate : public RefCounted {
@@ -28,6 +29,10 @@ public:
     ArchiveClass ArchiveType() const override { return kArchiveClass; }
     // Both stocks take the kSchoolCount base and scroll levels.
     void SetLevels(const float (&base)[kSchoolCount], const float (&scroll)[kSchoolCount]);
+
+    // The price weights the trader `person` (its script name) asks: the template's, but the campaign's free class 5 is
+    // free with vanilla's cave trader alone; another trader of it (Lost in Astral's Stark) asks the default weights.
+    const float (&WeightsOf(std::string_view person) const)[9];
 
     Party* ItemsParty() { return &items; }
     Party* SpellsParty() { return &spells; }
@@ -48,9 +53,9 @@ public:
 // The class templates (counted pointers).
 class TemplateTable {
 public:
-    // Releases the templates, then builds new ones: four (classes 1, 3, 4, 5) when `fourClasses` (low byte) is
-    // set, else five (1 to 5, the fifth with zero weights).
-    void Build(unsigned fourClasses);
+    // Releases the templates, then builds new ones: a network game's four (1, 3, 4, 5, each selling items and spells),
+    // or the campaign's five (1 items, 2 spells, 3 to 5 both, the fifth with zero weights).
+    void Build(bool network);
     ClassTemplate* Find(int type) const;
     const std::vector<HeldRef<ClassTemplate>>& All() const { return templates; }
     // Chunk `id` holding the templates as object references (field 1 per chunk 1); loading replaces them.

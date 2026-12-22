@@ -179,7 +179,7 @@ StepKind Classify(const std::string& verb) {
     static const std::set<std::string> kSkip = {
         "wait", "frames", "waitmenu", "waitwindow", "waitdialogue", "talk", "waitunit", "waitidle", "walkto", "waitdead",
         "waitaward", "awardfrom", "waitline", "waitexpect", "waitfor", "waitzone", "waitpresent", "check", "expect",
-        "reject", "allow", "report", "groundview", "hudstate", "campstock", "clientbolts", "clienthurt", "unitpart",
+        "reject", "allow", "report", "groundview", "hudstate", "campstock", "camptrader", "traderclasses", "clientbolts", "clienthurt", "unitpart",
         "figurealone", "minimap", "consoleline", "recordcut", "recordpart", "origin", "selected", "unitnear", "topichover"};
     static const std::set<std::string> kKept = {
         "newgame", "load", "console", "zone", "screen", "speed", "frametime", "focus", "windowsize", "chat", "campputon",

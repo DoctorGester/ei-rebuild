@@ -1,6 +1,5 @@
 // The class templates a new game builds and the item and spell lists each template gets from the databases.
-// See docs/notes/world.md ("Party records and class templates"). The build makes five templates or, with
-// `fourClasses`, four.
+// See docs/notes/world.md ("Party records and class templates").
 #include "game/players/class_templates.h"
 
 #include "game/console/console.h"
@@ -15,6 +14,7 @@
 #include "game/spells/spell.h"
 
 #include "lib/crt.h"
+#include "lib/text_case.h"
 
 #include <cstring>
 #include <vector>
@@ -32,6 +32,8 @@ ItemStock* MagicList(ClassTemplate* t) { return &t->magic; }
 
 constexpr float kDefaultWeights[9] = {1.0f, 0.5f, 0.2f, 0.1f, 1.0f, 0.5f, 0.2f, 0.1f, 0.2f};
 constexpr float kZeroWeights[9] = {};
+constexpr int kFreeClass = 5;
+constexpr const char* kFreeTrader = "Rick";   // "b.Rick.constr_5" in bz7g
 
 // One template, appended to the vector through a temporary counted pointer.
 void AddTemplate(std::vector<HeldRef<ClassTemplate>>* v, int type, std::uint8_t sellsItems, std::uint8_t sellsSpells,
@@ -108,10 +110,10 @@ void ClassTemplateFill(ClassTemplate* t) {
 
 // ---- Building the templates ------------------------------------------------------------------
 
-void TemplateTable::Build(unsigned fourClasses) {
+void TemplateTable::Build(bool network) {
     std::vector<HeldRef<ClassTemplate>>* v = &templates;
     v->clear();
-    if (static_cast<std::uint8_t>(fourClasses)) {
+    if (network) {
         AddTemplate(v, 1, 1, 1, kDefaultWeights);
         AddTemplate(v, 3, 1, 1, kDefaultWeights);
         AddTemplate(v, 4, 1, 1, kDefaultWeights);
@@ -121,8 +123,12 @@ void TemplateTable::Build(unsigned fourClasses) {
         AddTemplate(v, 2, 0, 1, kDefaultWeights);
         AddTemplate(v, 3, 1, 1, kDefaultWeights);
         AddTemplate(v, 4, 1, 1, kDefaultWeights);
-        AddTemplate(v, 5, 1, 1, kZeroWeights);
+        AddTemplate(v, kFreeClass, 1, 1, kZeroWeights);
     }
+}
+
+const float (&ClassTemplate::WeightsOf(std::string_view person) const)[9] {
+    return type == kFreeClass && text::CompareIgnoringCase(person, kFreeTrader) != 0 ? kDefaultWeights : weights;
 }
 
 // ---- Small members ----------------------------------------------------------------------------------

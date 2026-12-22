@@ -44,7 +44,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <cstring>
 #include <format>
 #include <initializer_list>
 #include <optional>
@@ -159,7 +158,6 @@ int FindHero(int start, Step step) {
 }
 
 constexpr SkillAnimation kIdleAnimation = SkillAnimation::Special14;    // what the heroes play in the camp
-constexpr int kPriceWeights = 9;
 
 // The pages (CampPages::page) and the strips' action modes.
 constexpr int kPageEquipment = 0;
@@ -1219,7 +1217,7 @@ void CampPages::BuildPages() {
         }
         spellConstructor = constructor->sellsSpells != 0;
         itemConstructor = constructor->sellsItems != 0;
-        std::memcpy(priceWeights, constructor->weights, kPriceWeights * sizeof(float));     // the dwords as they are
+        std::ranges::copy(constructor->WeightsOf(g_interface.campTrader), priceWeights);
         spellParts[0] = constructor->SpellsParty();
         itemParts[0] = constructor->ItemsParty();
     }

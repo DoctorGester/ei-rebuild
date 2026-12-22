@@ -1984,8 +1984,9 @@ is (and can still be replaced by a loose file of the same name in the archive's 
 - Text is shown in code page 1251.
 - A zone's `.lua` stands for its whole script; it cannot add to the `.mob`'s script (copy ei-convert's file and add to
   it).
-- Rebirth's mod plugins (`.plg` DLLs) are never loaded. Lost in Astral's shop fix is built in; IronMod's plugin is not
-  supported.
+- Rebirth's mod plugins (`.plg` DLLs) are never loaded. Lost in Astral's shop fix (fixshops.plg) is not needed: every
+  single player game has the campaign's five trader classes (1 sells items, 2 spells, 3 to 5 both), and class 5 is free
+  only with vanilla's cave trader Rick (`b.Rick.constr_5`). IronMod's plugin is not supported.
 - Something does not show up? Read `ei-rebuild.log`: every TOML, PNG, glTF or map file that was not read, and every key
   that was not understood, is a `warning:` line with the file and the line. Check the file's place: the archive's folder
   (`Res\textures\` for textures.res), the name of the original plus `.toml`, `.png`, `.glb`.

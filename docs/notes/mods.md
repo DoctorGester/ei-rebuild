@@ -17,7 +17,6 @@ side.
 | `src/engine/mods/mod_list.h`, `.cpp` | the main menu's list of mods: `Scan` (starter\Mods\*\config.reg), `IndexOf`, `SettingOf` |
 | `src/game/ui/ui_main_menu.cpp` | `MainMenu::AddModList` (the list's drop-down control) and the pick's `RequestModSwitch` (in `Update`) |
 | `src/engine/mods/mod_folders.cpp` | Rebirth's mod-folder patches (rebirth.md, "Resources and paths"), whenever a mod is played: `ModPath()` is the Mod folder, `Active()` whether there is one; `Reset` at a switch |
-| `src/engine/mods/mod_plugins.h`, `.cpp` | the mods' plugins carried as code ("The mods' plugins"): `modplugins::FourShopClasses` |
 | `src/engine/mods/mod_hash.h`, `.cpp`, `mod_identity.h`, `.cpp` | the mod's content hash and the mod a game plays as our peers tell it at login, the refusal texts ("Mods in multiplayer"; network.md, "Mods") |
 | `src/engine/particles/particle_data.h`, `.cpp`, `particle_record.*`, `particle_expr.*` | the data effects, `Res\effects\<name>.effect.toml` merged through the layers (effects.md, "Data effects") |
 | `src/game/script/script_spell_host.h`, `.cpp` | the scripted spells, `Res\spells\<file>.lua` through the layers (items_spells.md, "Scripted spells") |
@@ -1115,8 +1114,7 @@ mods:
   `ai.reg`). In every shipped mod each value is where the game folder has the file of that name (`config\`, the
   resources' `res\`), so the mod's layer gives the mod's file; the section itself is not read.
 - `[DEV] Plugin`: a DLL that patches game.exe (Lost in Astral's fixshops.plg, IronMod's fixfslpatei.plg), which the
-  starter loads; never loaded by our exe. The ones that matter are code, on while the mod names them ("The mods'
-  plugins").
+  starter loads; neither loaded nor read by our exe ("The mods' plugins").
 
 Rebirth's own Maps, CameraPatch, MoviesPatch and StreamPatch look in `ModPath()` too; with the layer they find the
 same files.
@@ -1124,18 +1122,19 @@ same files.
 ## The mods' plugins
 
 A `.plg` is a DLL the starter loads into game.exe (1.06) when the mod's config.reg names it; it writes bytes into
-the code. Read with a disassembler, never loaded. `src/engine/mods/mod_plugins.cpp` reads the mod's config.reg
-(`ModPath()`) at each question, so a plugin's change is on exactly while the chosen mod names it.
+the code. Read with a disassembler, never loaded, and nothing in our exe reads the key: what a plugin was for is the
+game's own behaviour, with or without the plugin named.
 
-- Lost in Astral's `fixshops.plg` (`modplugins::FourShopClasses`, used by party_manager.cpp) makes two changes:
-  - a new game (`PartyManagerNewGame`) builds the trader class templates as a network game does (`Build(1)`: classes
-    1, 3, 4 and 5, each selling items and spells with the default weights) instead of the campaign's `Build(0)`
-    (five classes: 1 items only, 2 spells only, 5 zero weights). The mod's bases name classes 1 (OrcC, OrcPyr), 3
-    (Trader), 4 (YCF, Zaku) and 5 (Stark), never 2: with the campaign's five its class 1 traders sold no spells and
-    class 5 nothing.
-  - `PartyManager::Load` builds them again after reading the save: the saved templates and their stock are dropped,
-    so a loaded game restocks at the next camp visit.
-  Checked by every Lost in Astral scenario's autosave (four templates).
+- Lost in Astral's `fixshops.plg` gave a new game a network game's four trader classes (1, 3, 4 and 5, each selling items
+  and spells with the default weights) and built them again after every load. It was there for one thing: the campaign's
+  class 5 has zero price weights, for vanilla's cave trader, and Jigran's Stark (class 5) gave everything away. Its
+  author calls it and what it led to a crutch (GitHub issue 13): with no class 2 the mod moved OrcPyr (Tynachey), a
+  spell trader, to class 1, copied class 2's spells and runes to class 1 in its database, and so the chief Urk-Tar
+  (OrcC, class 1) sold them too. In our exe every single player game, any mod's too, has the campaign's five classes,
+  and class 5 is free only with vanilla's Rick (items_spells.md, "Trader stock"): Stark has prices, Urk-Tar sells items
+  only. With the mod as it is installed (bz8g.mob: "b.OrcPyr.constr_1") OrcPyr sells items only too, until the mod gives
+  him class 2 back. A save made with the four classes gets the five when it is loaded (`PartyManager::Load`: a table
+  without class 2). Checked by `mod_lost_in_astral_traders` and `trader_prices`.
 - IronMod's `fixfslpatei.plg`: not supported (below).
 
 ### IronMod's fixfslpatei.plg
@@ -1174,11 +1173,6 @@ from every script, which also stops the game's own zone scripts that call them).
 
 Not supported (the user's choice): our exe does not carry fixfslpatei.plg; IronMod played from our exe runs with its
 data but none of these four changes. The reading above is for when the mod matters.
-
-Lost in Astral's fixshops.plg, read the same way, writes a call (`E8` and a rel32 into
-the plugin) over 0x4A84F3, the call of the list clear 0x4A9650 near the end of `PartyManager::Load`, to a stub that
-makes that call and then `TemplateTable::Build(this + 0x38, 1)`; and the byte 0x4A88AC, the `push 0` before
-`PartyManagerNewGame`'s Build call, becomes 1.
 
 ## Checks
 
@@ -1535,7 +1529,7 @@ What the expansion's data asks of the game that the base game's never did, and h
   logged as Rebirth's addon.log does, `GiveItem: can't find prototype ...`; the unit record adds no carried item for
   it, where both games crashed); bz15g and mov1 name mobs (bz15g.mob, 1mov.mob) that neither the mod nor the game has,
   so they load nowhere (entering one leaves the world broken in both games).
-- The mod's `fixshops.plg` (its shops' patch) is code ("The mods' plugins").
+- The mod's `fixshops.plg` (its shops' patch) is not needed ("The mods' plugins").
 - On Linux CI the stub data keeps the Rebirth mods whole (linux.md, "The stub data"): starter\Mods\LostInAstral's
   Camera, Config, Maps, Movies, Res, Stream, config.reg, fixshops.plg and readme.txt are all in the pack, so the
   mod's scenarios run there as on Windows.

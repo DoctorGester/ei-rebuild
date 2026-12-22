@@ -656,8 +656,18 @@ section and key (mods.md, "Records as TOML").
 `ItemStock` lists on a class template: "allowed" and "magic", with base and scroll levels. The camp's Create generates
 only when the camp has a constructor record ("constr.current" > 0) whose flag is set (by the template's constructor and
 again by quest completion); the flag is cleared after generating. A base's dialogue answer "constrN" sets
-"constr.current" = N and asks for screen 5; the harness step `screen 5 <N>` does the same. A new game has templates 1,
-3, 4, 5 ("b.smith.constr.1", "b.Shopper.constr.3", "b.kuzn.constr.4", "b.golem.constr.5"). GenerateItems (on
+"constr.current" = N and asks for screen 5; the harness step `screen 5 <N>` does the same. A single
+player game has templates 1 (items only), 2 (spells only), 3, 4 and 5 (both), opened in vanilla by "b.smith.constr_1",
+"b.witch.constr_2", "b.Shopper.constr_3", "b.Kuzn.constr_4" and "b.Rick.constr_5"; a network game has 1, 3, 4, 5, all both
+("b.golem.constr_5" is its cave base's trader, set by the game type: `GameFlow::UpdateFromServer`).
+
+Template 5 of the campaign has zero price weights, saved with it: vanilla's cave trader Rick gives everything away. They
+are his alone (`ClassTemplate::WeightsOf`): another trader of class 5 (Lost in Astral's Stark) asks the default prices.
+The dialogue that asks for the camp says who the trader is (`BriefingScreen::constructorPerson`, the "<person>" of the
+"b.<person>.constr_N" topic, kept in `Interface3D::campTrader` for the camp's `BuildPages`). Harness steps `camptrader`
+and `traderclasses`.
+
+GenerateItems (on
 "allowed") copies the magic, resets the material units, runs the item generators, their instructions (1, 3) and the
 materials; on "magic" (when the template's flag is set): GenerateScrolls (40, 50), GenerateSpellInstructions (1, 3) and
 GenerateModifierInstructions (20, 50) into a list handed to the party.

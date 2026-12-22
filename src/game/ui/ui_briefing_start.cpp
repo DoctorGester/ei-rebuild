@@ -79,6 +79,7 @@ void BriefingScreen::StartDialogue(bool newImmediate, bool remember) {
         int constructor = str::ToInt(str::Mid(topic, kConstructorNumber));
         if (g_partyManager.templates.Find(constructor)) {
             g_serverWorld.SetConstructionVariable(static_cast<float>(constructor));
+            g_interface.campTrader = constructorPerson;
             g_interface.closeAll = 1;
             g_clientWorld.LocalView()->RequestGameState(kCampScreen);
         }

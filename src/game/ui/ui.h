@@ -285,6 +285,9 @@ public:
     BriefingScreen* briefing = nullptr;
     ExchangeScreen* exchange = nullptr;
     CampPages* camp = nullptr;
+    // The script name of the base's person whose dialogue last asked for the camp ("Rick"): whose prices its
+    // constructor has (ClassTemplate::WeightsOf).
+    std::string campTrader;
     bool closeAll = false;
     std::uint32_t pendingValue = 0;
     bool pendingFlag = false;
