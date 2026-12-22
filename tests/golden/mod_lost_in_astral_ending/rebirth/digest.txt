@@ -1765,7 +1765,7 @@ cunit1000205 #vitals 42557372
 cunit1000206 #place 0581AB39
 cunit1000206 #unit 39D43514
 cunit1000206 #vitals 75BE0BF3
-@ 1 update 250 frame 50 tick 250 zone gz36j hash 9C095CC7 n 630
+@ 1 update 250 frame 50 tick 250 zone gz36j hash 5680421E n 630
 world tick 250
 world updates 250
 world timeBase 5.95666695
@@ -1789,7 +1789,7 @@ world hostile0 0x0000000E
 world hostile1 0x00000001
 world hostile2 0x00000001
 world hostile3 0x00000001
-random isaac.count 58
+random isaac.count 42
 random isaac.a 0x667BCD0B
 random isaac.b 0x097EDDC0
 random isaac.c 0x0000000C
@@ -1954,7 +1954,7 @@ obj666666 pos.y 102.5
 obj666666 pos.z 0.0
 obj666666 #ai 91DA03D8
 obj666666 #place 30835F8A
-obj666666 #unit 0C86F087
+obj666666 #unit 72AE9BED
 obj666666 #vitals 8EED8C57
 - obj736256
 + obj780072 84 stst56
@@ -2088,7 +2088,7 @@ obj1022001 pos.y 4.92372942
 obj1022001 pos.z 0.0
 obj1022001 #ai 485621C1
 obj1022001 #place A5AF81BB
-obj1022001 #unit 7C75BF4D
+obj1022001 #unit 2DDFCD6A
 obj1022001 #vitals E61D368B
 + obj1022002 80 unmosk2 ""
 obj1022002 dead 0
@@ -2099,7 +2099,7 @@ obj1022002 pos.y 5.07843304
 obj1022002 pos.z 0.0
 obj1022002 #ai 485621C1
 obj1022002 #place 3C966425
-obj1022002 #unit D16C1F60
+obj1022002 #unit FED38BD3
 obj1022002 #vitals E61D368B
 + obj1022003 80 unmosk2 ""
 obj1022003 dead 0
@@ -2110,7 +2110,7 @@ obj1022003 pos.y 4.96773577
 obj1022003 pos.z 0.0
 obj1022003 #ai 485621C1
 obj1022003 #place A5AF81BB
-obj1022003 #unit 3D9F173A
+obj1022003 #unit 6278217E
 obj1022003 #vitals E61D368B
 + obj1022004 80 unmosk2 ""
 obj1022004 dead 0
@@ -2121,7 +2121,7 @@ obj1022004 pos.y 4.79263926
 obj1022004 pos.z 0.0
 obj1022004 #ai 485621C1
 obj1022004 #place BC3AE160
-obj1022004 #unit 808A62D6
+obj1022004 #unit E0DE15E0
 obj1022004 #vitals E61D368B
 + obj1022005 80 unmosk2 ""
 obj1022005 dead 0
@@ -2132,7 +2132,7 @@ obj1022005 pos.y 4.61998081
 obj1022005 pos.z 0.0
 obj1022005 #ai 485621C1
 obj1022005 #place BC3AE160
-obj1022005 #unit 4DC7B5CD
+obj1022005 #unit B1386856
 obj1022005 #vitals E61D368B
 + obj1022006 80 unmosk2 ""
 obj1022006 dead 0
@@ -2143,7 +2143,7 @@ obj1022006 pos.y 4.77092457
 obj1022006 pos.z 0.0
 obj1022006 #ai 485621C1
 obj1022006 #place 9685400D
-obj1022006 #unit 6FD11798
+obj1022006 #unit 9ECBF374
 obj1022006 #vitals E61D368B
 + obj1022007 80 unmosk2 ""
 obj1022007 dead 0
@@ -2154,7 +2154,7 @@ obj1022007 pos.y 5.34011269
 obj1022007 pos.z 0.0
 obj1022007 #ai 485621C1
 obj1022007 #place 78F41CD5
-obj1022007 #unit 9ECBF374
+obj1022007 #unit 23928909
 obj1022007 #vitals E61D368B
 + obj1022008 80 unmosk2 ""
 obj1022008 dead 0
@@ -2165,7 +2165,7 @@ obj1022008 pos.y 5.19011497
 obj1022008 pos.z 0.0
 obj1022008 #ai 485621C1
 obj1022008 #place 2D8EFA19
-obj1022008 #unit BF752C35
+obj1022008 #unit B1386856
 obj1022008 #vitals E61D368B
 + obj1022009 80 unmosk2 ""
 obj1022009 dead 0
@@ -2176,7 +2176,7 @@ obj1022009 pos.y 5.43935204
 obj1022009 pos.z 0.0
 obj1022009 #ai 485621C1
 obj1022009 #place 2D8EFA19
-obj1022009 #unit 2DDFCD6A
+obj1022009 #unit 9E87FCE5
 obj1022009 #vitals E61D368B
 + obj1022010 80 unmosk2 ""
 obj1022010 dead 0
@@ -2187,7 +2187,7 @@ obj1022010 pos.y 4.90178585
 obj1022010 pos.z 0.0
 obj1022010 #ai 485621C1
 obj1022010 #place 9685400D
-obj1022010 #unit FED38BD3
+obj1022010 #unit 406E832B
 obj1022010 #vitals E61D368B
 + obj1022011 80 unmosk2 ""
 obj1022011 dead 0
@@ -2198,7 +2198,7 @@ obj1022011 pos.y 5.5542798
 obj1022011 pos.z 0.0
 obj1022011 #ai 485621C1
 obj1022011 #place C750DA09
-obj1022011 #unit 6278217E
+obj1022011 #unit 4D8BBA5C
 obj1022011 #vitals E61D368B
 + obj1022012 80 unmosk2 ""
 obj1022012 dead 0
@@ -2209,7 +2209,7 @@ obj1022012 pos.y 4.74924803
 obj1022012 pos.z 0.0
 obj1022012 #ai 485621C1
 obj1022012 #place BC3AE160
-obj1022012 #unit E0DE15E0
+obj1022012 #unit C12CC530
 obj1022012 #vitals E61D368B
 + obj1022101 93 stsi3
 obj1022101 hp 0.0
@@ -2304,7 +2304,7 @@ obj1025001 pos.y 5.16952991
 obj1025001 pos.z 0.0
 obj1025001 #ai 485621C1
 obj1025001 #place 1EA7585D
-obj1025001 #unit 7C39B0DC
+obj1025001 #unit 307A2E4D
 obj1025001 #vitals E61D368B
 + obj1025002 80 unmosk2 ""
 obj1025002 dead 0
@@ -2315,7 +2315,7 @@ obj1025002 pos.y 5.49033022
 obj1025002 pos.z 0.0
 obj1025002 #ai 485621C1
 obj1025002 #place 0FBFC661
-obj1025002 #unit B1386856
+obj1025002 #unit 1C21C87B
 obj1025002 #vitals E61D368B
 + obj1025003 80 unmosk2 ""
 obj1025003 dead 0
@@ -2326,7 +2326,7 @@ obj1025003 pos.y 5.12706995
 obj1025003 pos.z 0.0
 obj1025003 #ai 485621C1
 obj1025003 #place 2D8EFA19
-obj1025003 #unit 1C6DC7EA
+obj1025003 #unit FED38BD3
 obj1025003 #vitals E61D368B
 + obj1025004 80 unmosk2 ""
 obj1025004 dead 0
@@ -2337,7 +2337,7 @@ obj1025004 pos.y 5.27601004
 obj1025004 pos.z 0.0
 obj1025004 #ai 485621C1
 obj1025004 #place 0FBFC661
-obj1025004 #unit 7238FB2E
+obj1025004 #unit FED38BD3
 obj1025004 #vitals E61D368B
 + obj1025005 80 unmosk2 ""
 obj1025005 dead 0
@@ -2348,7 +2348,7 @@ obj1025005 pos.y 5.40437984
 obj1025005 pos.z 0.0
 obj1025005 #ai 485621C1
 obj1025005 #place 3C966425
-obj1025005 #unit 9E87FCE5
+obj1025005 #unit B1386856
 obj1025005 #vitals E61D368B
 + obj1025006 80 unmosk2 ""
 obj1025006 dead 0
@@ -2359,7 +2359,7 @@ obj1025006 pos.y 4.97902012
 obj1025006 pos.z 0.0
 obj1025006 #ai 485621C1
 obj1025006 #place BC3AE160
-obj1025006 #unit 2DDFCD6A
+obj1025006 #unit 6FD11798
 obj1025006 #vitals E61D368B
 + obj1026001 93 stst27
 obj1026001 hp 0.0
@@ -5908,34 +5908,34 @@ obj44432444 # 04B99E66
 obj44478757 dead 0
 obj44478757 hp 600.0
 obj44478757 mana 82.0
-obj44478757 pos.x 33.4180984
-obj44478757 pos.y 35.3595963
+obj44478757 pos.x 32.5084763
+obj44478757 pos.y 35.9607124
 obj44478757 pos.z 0.0
-obj44478757 #ai C485756B
-obj44478757 #place C167837C
-obj44478757 #unit 006D3AE4
+obj44478757 #ai EC9DF99B
+obj44478757 #place DE0112CE
+obj44478757 #unit 949A8507
 obj44478757 #vitals 378DF1AA
 + obj44478785 80 unmozo0 ""
 obj44478785 dead 0
 obj44478785 hp 600.0
 obj44478785 mana 82.0
-obj44478785 pos.x 30.3550091
-obj44478785 pos.y 36.0071411
+obj44478785 pos.x 29.0282383
+obj44478785 pos.y 36.0420609
 obj44478785 pos.z 0.0
-obj44478785 #ai 586951F8
-obj44478785 #place B84CC458
+obj44478785 #ai 287D9F8A
+obj44478785 #place C55EE74A
 obj44478785 #unit 3FE693F4
 obj44478785 #vitals 378DF1AA
 + obj44478786 80 unmozo0 ""
 obj44478786 dead 0
 obj44478786 hp 600.0
 obj44478786 mana 82.0
-obj44478786 pos.x 36.1716118
-obj44478786 pos.y 26.3291836
+obj44478786 pos.x 34.8904152
+obj44478786 pos.y 27.1176739
 obj44478786 pos.z 0.0
-obj44478786 #ai 10F8F9F0
-obj44478786 #place 0340915D
-obj44478786 #unit 802BAB04
+obj44478786 #ai 39B2C636
+obj44478786 #place 67B0AEA9
+obj44478786 #unit 5564197B
 obj44478786 #vitals 378DF1AA
 + obj44478787 80 unmozo0 ""
 obj44478787 dead 0
@@ -5946,18 +5946,18 @@ obj44478787 pos.y 54.2049828
 obj44478787 pos.z 0.0
 obj44478787 #ai 262AA4C1
 obj44478787 #place D506BD92
-obj44478787 #unit 23251919
+obj44478787 #unit E0258A61
 obj44478787 #vitals 2DA71A68
 + obj44478788 80 unmozo1 ""
 obj44478788 dead 0
 obj44478788 hp 600.0
 obj44478788 mana 82.0
-obj44478788 pos.x 32.0991707
-obj44478788 pos.y 25.6491604
+obj44478788 pos.x 32.8783112
+obj44478788 pos.y 26.0190544
 obj44478788 pos.z 0.0
-obj44478788 #ai 82D8ADE9
-obj44478788 #place 17896036
-obj44478788 #unit 10166EA4
+obj44478788 #ai 9B9959AC
+obj44478788 #place FF3C3749
+obj44478788 #unit F50FB3F8
 obj44478788 #vitals 378DF1AA
 + obj44478789 80 unmozo1 ""
 obj44478789 dead 0
@@ -5968,7 +5968,7 @@ obj44478789 pos.y 54.1369514
 obj44478789 pos.z 0.0
 obj44478789 #ai 262AA4C1
 obj44478789 #place C3B105BE
-obj44478789 #unit 6D906C87
+obj44478789 #unit 002122C6
 obj44478789 #vitals 2DA71A68
 + obj44478790 80 unmozo1 ""
 obj44478790 dead 0
@@ -5979,7 +5979,7 @@ obj44478790 pos.y 62.7636642
 obj44478790 pos.z 0.0
 obj44478790 #ai 262AA4C1
 obj44478790 #place B8C7661A
-obj44478790 #unit 607555F0
+obj44478790 #unit DD2C2F8D
 obj44478790 #vitals 2DA71A68
 + obj44478791 80 unmozo0 ""
 obj44478791 dead 0
@@ -5990,7 +5990,7 @@ obj44478791 pos.y 62.7350883
 obj44478791 pos.z 0.0
 obj44478791 #ai 262AA4C1
 obj44478791 #place 33E09BEE
-obj44478791 #unit 5331B47F
+obj44478791 #unit A2675F02
 obj44478791 #vitals 2DA71A68
 + obj1000011214 80 unhuma ""
 obj1000011214 dead 0
@@ -6001,7 +6001,7 @@ obj1000011214 pos.y 9.75
 obj1000011214 pos.z 0.0
 obj1000011214 #ai 525FD634
 obj1000011214 #place C1755BC5
-obj1000011214 #unit 0375CC2D
+obj1000011214 #unit EA1C59C5
 obj1000011214 #vitals 88A79684
 - timed156
 - timed157
@@ -6174,40 +6174,40 @@ client synchronised 34
 - cunit30908
 + cunit666666 80 unhuma ""
 cunit666666 #place 24A547AE
-cunit666666 #unit 6CC9381A
+cunit666666 #unit DA6BB769
 cunit666666 #vitals E6BD30A8
 - cunit1000205
 - cunit1000206
 + cunit44478786 80 unmozo0 ""
-cunit44478786 #place 76649F21
-cunit44478786 #unit 4D217EAB
+cunit44478786 #place 0D50A09D
+cunit44478786 #unit DABFBA96
 cunit44478786 #vitals F118C314
 + cunit44478788 80 unmozo1 ""
-cunit44478788 #place DA32784E
-cunit44478788 #unit ADEEF91F
+cunit44478788 #place F7E27BA5
+cunit44478788 #unit BA5F8C57
 cunit44478788 #vitals F118C314
 + cunit1000011214 80 unhuma ""
 cunit1000011214 #place F31056A6
-cunit1000011214 #unit D2A70B8D
+cunit1000011214 #unit B08052DA
 cunit1000011214 #vitals 4CF313FE
-@ 2 update 590 frame 118 tick 590 zone gz36j hash FD85E8AC n 663
-world tick 590
-world updates 590
+@ 2 update 580 frame 116 tick 580 zone gz36j hash E17AC2E3 n 665
+world tick 580
+world updates 580
 world occluderReplanTime 533
 world objects 550
 world mapObjects 91
 world timedObjects 81
 world updateMap 76
 world projectiles 6
-random isaac.count 77
-random isaac.a 0x2122C5A0
-random isaac.b 0x0934734D
-random isaac.c 0x00000036
-random isaac.results 0xE91DE839
-random isaac.memory 0x76F836E6
-random crt.rand 0x31FD12EE
+random isaac.count 106
+random isaac.a 0x80F8F3AB
+random isaac.b 0xD1103D30
+random isaac.c 0x00000038
+random isaac.results 0x0567B6B2
+random isaac.memory 0x2973057E
+random crt.rand 0x271BEC8D
 player0 lastTick 579
-player0 objects 83
+player0 objects 85
 player0 var.gtime 6.5977788
 player0 var.q.gz36j.q22j.1 2.0
 player0 var.q.gz36j.q22j.2 2.0
@@ -6217,77 +6217,69 @@ player0 var.q.gz36j.q22j.5 1.0
 obj666666 pos.x 48.0
 obj666666 pos.y 100.0
 obj666666 #place C1234E46
-obj1022001 pos.x 46.0993423
-obj1022001 pos.y 39.5032921
-obj1022001 #ai 583C0EE9
-obj1022001 #place C7148EF3
-obj1022001 #unit 70D48FDC
-obj1022001 #vitals 974CA9FE
-obj1022002 pos.x 48.9200401
-obj1022002 pos.y 40.8198433
-obj1022002 #ai E6468AE8
-obj1022002 #place 9CE764D2
-obj1022002 #unit 4F6CECA7
-obj1022002 #vitals 974CA9FE
-obj1022003 pos.x 46.2932968
-obj1022003 pos.y 54.9134102
-obj1022003 #ai 45AD9825
-obj1022003 #place 536F4486
-obj1022003 #unit AF889751
-obj1022003 #vitals 974CA9FE
-obj1022004 pos.x 49.6398392
-obj1022004 pos.y 45.6781425
-obj1022004 #ai 293F3362
-obj1022004 #place 3CAAB6CD
-obj1022004 #unit 468D3C63
-obj1022004 #vitals 974CA9FE
-obj1022005 pos.x 44.9337006
-obj1022005 pos.y 42.5228806
-obj1022005 #ai D8255F7E
-obj1022005 #place BA1563FB
-obj1022005 #unit 86D811D0
-obj1022005 #vitals 974CA9FE
-obj1022006 pos.x 48.4372406
-obj1022006 pos.y 48.1379547
-obj1022006 #ai D2476A49
-obj1022006 #place 0011A7C9
-obj1022006 #unit 1D9E6994
-obj1022006 #vitals 974CA9FE
-obj1022007 pos.x 44.4352608
-obj1022007 pos.y 50.3884583
-obj1022007 #ai DD466467
-obj1022007 #place D43EA291
-obj1022007 #unit 1D590337
-obj1022007 #vitals 974CA9FE
-obj1022008 pos.x 50.1527481
-obj1022008 pos.y 48.6945038
-obj1022008 #ai AC3E9F28
-obj1022008 #place 83B255C2
-obj1022008 #unit 9D26ECED
-obj1022008 #vitals 974CA9FE
-obj1022009 pos.x 45.2866592
-obj1022009 pos.y 44.6918602
-obj1022009 #ai FC1F849A
-obj1022009 #place 8FD27DD5
-obj1022009 #unit DBA08223
+obj1022001 pos.x 46.8778915
+obj1022001 pos.y 40.9884338
+obj1022001 #ai 93405400
+obj1022001 #place B4350AA4
+obj1022001 #unit FDA9B65A
+obj1022002 pos.x 44.9063683
+obj1022002 pos.y 46.0917664
+obj1022002 #ai 2FB4BB57
+obj1022002 #place AB48EA6C
+obj1022002 #unit 413D91DB
+obj1022003 pos.x 47.499382
+obj1022003 pos.y 44.001236
+obj1022003 #ai 39249A1D
+obj1022003 #place 9BB8E05E
+obj1022003 #unit 9395A65E
+obj1022004 pos.x 48.1378098
+obj1022004 pos.y 46.2243805
+obj1022004 #ai C762A866
+obj1022004 #place E054E706
+obj1022004 #unit 959E0FBF
+obj1022005 pos.x 44.6132355
+obj1022005 pos.y 44.6132355
+obj1022005 #ai 0ACA493C
+obj1022005 #place 74E45260
+obj1022005 #unit 8DB85232
+obj1022006 pos.x 49.4047546
+obj1022006 pos.y 50.0952454
+obj1022006 #ai 1660E22F
+obj1022006 #place CB24CA4F
+obj1022006 #unit 85F40F9A
+obj1022007 pos.x 50.7226562
+obj1022007 pos.y 47.2773438
+obj1022007 #ai 312269CD
+obj1022007 #place A9E68FE7
+obj1022007 #unit EA21DC7B
+obj1022008 pos.x 48.6404114
+obj1022008 pos.y 48.7191772
+obj1022008 #ai 26A729FB
+obj1022008 #place A7DC8DF3
+obj1022008 #unit CB4EFAAE
+obj1022009 pos.x 45.7503242
+obj1022009 pos.y 45.2496758
+obj1022009 #ai 4C753726
+obj1022009 #place 61419FDC
+obj1022009 #unit 4988FC9E
 obj1022009 #vitals E04B9968
-obj1022010 pos.x 46.3881836
-obj1022010 pos.y 49.2236328
-obj1022010 #ai 233512B2
-obj1022010 #place D15D13B9
-obj1022010 #unit EBDAA70B
+obj1022010 pos.x 46.3864212
+obj1022010 pos.y 48.2271614
+obj1022010 #ai 611A64D2
+obj1022010 #place 0C6A428B
+obj1022010 #unit 9CF1DD96
 obj1022010 #vitals 7942C8D2
-obj1022011 pos.x 44.6277695
-obj1022011 pos.y 48.7444572
-obj1022011 #ai CC430537
-obj1022011 #place F1DDA96C
-obj1022011 #unit EC42B71B
+obj1022011 pos.x 44.751091
+obj1022011 pos.y 48.4978218
+obj1022011 #ai 2C579113
+obj1022011 #place CB91EA19
+obj1022011 #unit 3094FC4B
 obj1022011 #vitals 0E45F844
-obj1022012 pos.x 47.9188957
-obj1022012 pos.y 50.1622047
-obj1022012 #ai E5E2A71D
-obj1022012 #place 552C1B95
-obj1022012 #unit F5B3DBED
+obj1022012 pos.x 45.2142296
+obj1022012 pos.y 51.5715408
+obj1022012 #ai 1881974B
+obj1022012 #place F5138ACA
+obj1022012 #unit 2D5705BF
 obj1022012 #vitals 90216DE7
 obj1022101 # D05CC3A9
 obj1022102 # 8B344AE6
@@ -6297,82 +6289,73 @@ obj1022104 # 4C71CAE5
 obj1022116 pos.z -0.200000003
 obj1025001 #ai 30B43679
 obj1025001 #place 192F1E00
-obj1025001 #unit 043251FB
+obj1025001 #unit 4871CF6A
 obj1025001 #vitals 911A061D
 obj1025002 #ai 93FF6804
 obj1025002 #place 9772CC2C
-obj1025002 #unit C9338971
+obj1025002 #unit 642A295C
 obj1025002 #vitals 081357A7
-obj1025003 #ai 91634AC3
-obj1025003 #place 613606A1
-obj1025003 #unit 646626CD
+obj1025003 #ai 7FA7F0C6
+obj1025003 #place 5D90B4B2
+obj1025003 #unit 86D86AF4
 obj1025003 #vitals 7F146731
 obj1025004 #ai B7F8DCC7
 obj1025004 #place 3A8FE597
-obj1025004 #unit 0A331A09
+obj1025004 #unit 86D86AF4
 obj1025004 #vitals E170F292
 obj1025005 #ai 93C45F2F
 obj1025005 #place 12F4B11F
-obj1025005 #unit E68C1DC2
+obj1025005 #unit C9338971
 obj1025005 #vitals 9677C204
-obj1025006 #ai 5FB150B7
+obj1025006 #ai 0A8CE5AA
 obj1025006 #place FE7D2D00
-obj1025006 #unit 55D42C4D
+obj1025006 #unit 17DAF6BF
 obj1025006 #vitals 0F7E93BE
-obj44478757 pos.x 43.6756058
-obj44478757 pos.y 45.6219864
-obj44478757 #ai 598E7293
-obj44478757 #place F740FA33
-obj44478757 #unit 4BC97EEA
-obj44478757 #vitals 237C925A
-obj44478785 pos.x 48.5595055
-obj44478785 pos.y 39.0325203
-obj44478785 #ai 452B6FEE
-obj44478785 #place 3F19DD02
-obj44478785 #unit 3985891D
-obj44478785 #vitals 237C925A
-obj44478786 pos.x 47.4825439
-obj44478786 pos.y 37.5174561
-obj44478786 #ai CB403EE7
-obj44478786 #place A8A4C81D
-obj44478786 #unit 8C5AFC77
-obj44478786 #vitals 237C925A
-obj44478787 pos.x 44.1101723
-obj44478787 pos.y 57.9998856
-obj44478787 #ai 26425739
-obj44478787 #place 638B3FF3
-obj44478787 #unit 46D3FAC3
-obj44478787 #vitals AE84A010
-obj44478788 pos.x 47.4775276
-obj44478788 pos.y 42.6865692
-obj44478788 #ai A942DF73
-obj44478788 #place FC4DAAA1
-obj44478788 #unit 6473C9C6
-obj44478788 #vitals 237C925A
-obj44478789 pos.x 41.6818886
-obj44478789 pos.y 58.2150764
-obj44478789 #ai CC433471
-obj44478789 #place 10EC36C6
-obj44478789 #unit 5315DC79
-obj44478789 #vitals AE84A010
-obj44478790 pos.x 65.1427689
-obj44478790 pos.y 65.788826
-obj44478790 #ai 74BFAC87
-obj44478790 #place 36C87011
-obj44478790 #unit 435815CF
-obj44478790 #vitals AE84A010
-obj44478791 pos.x 60.412384
-obj44478791 pos.y 65.1495285
-obj44478791 #ai 1294F95F
-obj44478791 #place 6E69D423
-obj44478791 #unit AAE269FF
-obj44478791 #vitals AE84A010
+obj44478757 pos.x 50.4841537
+obj44478757 pos.y 45.5316963
+obj44478757 #ai 2393FE2A
+obj44478757 #place 55EE512B
+obj44478757 #unit E03C9350
+obj44478785 pos.x 54.7711868
+obj44478785 pos.y 34.9152565
+obj44478785 #ai 8B63275B
+obj44478785 #place 2689A6C3
+obj44478785 #unit 3EABF4A0
+obj44478786 pos.x 49.5863152
+obj44478786 pos.y 39.3273697
+obj44478786 #ai 2D7926C7
+obj44478786 #place 568AE394
+obj44478786 #unit 694CEDA0
+obj44478787 pos.x 41.4337769
+obj44478787 pos.y 58.0
+obj44478787 #ai 2240E339
+obj44478787 #place B7571ADF
+obj44478787 #unit 57440ABB
+obj44478788 pos.x 50.1852684
+obj44478788 pos.y 41.9441872
+obj44478788 #ai 69182665
+obj44478788 #place 8F0F8419
+obj44478788 #unit 37775A23
+obj44478789 pos.x 43.0821838
+obj44478789 pos.y 57.0206604
+obj44478789 #ai E79DAC26
+obj44478789 #place 949232B1
+obj44478789 #unit A0E6C633
+obj44478790 pos.x 39.2504463
+obj44478790 pos.y 59.5
+obj44478790 #ai 8A11D964
+obj44478790 #place 70EEB323
+obj44478790 #unit 60149024
+obj44478791 pos.x 36.4676247
+obj44478791 pos.y 58.0
+obj44478791 #ai 47FB8265
+obj44478791 #place 4CCF4ED0
+obj44478791 #unit 8E0CE299
 obj1000011214 pos.x 32.9998322
 obj1000011214 pos.y 57.6900101
-obj1000011214 #ai 190D6F34
+obj1000011214 #ai 07DB3F0C
 obj1000011214 #place B0865252
-obj1000011214 #unit A82A47BA
-obj1000011214 #vitals D97AAA69
+obj1000011214 #unit 88B28352
 - timed44432459
 - timed44432460
 - timed44432461
@@ -6380,7 +6363,7 @@ obj1000011214 #vitals D97AAA69
 - timed44432463
 - timed44432464
 + timed44432466 75 CEffectPointLight
-timed44432466 # EC167222
+timed44432466 # 0E042660
 + timed44432468 77 CEffectLightning
 timed44432468 # 6048E38E
 + timed44432469 75 CEffectPointLight
@@ -6388,35 +6371,35 @@ timed44432469 # F7DEFC5F
 + timed44432470 99 CEffectSoundSeq
 timed44432470 # F5CAAD69
 + timed44432476 74 CEffectParticle
-timed44432476 # D4B59214
+timed44432476 # 3E34DDA7
 + timed44432477 99 CEffectSoundSeq
-timed44432477 # 1C49EA88
+timed44432477 # 8B25C3FA
 + timed44432478 75 CEffectPointLight
-timed44432478 # 76CD49C7
+timed44432478 # 0708D5DC
 + timed44432479 74 CEffectParticle
-timed44432479 # 3A2A394A
+timed44432479 # 0EAE7BED
 + timed44432480 99 CEffectSoundSeq
-timed44432480 # 89787133
+timed44432480 # 09E403B7
 + timed44432481 75 CEffectPointLight
-timed44432481 # 4A6438DE
+timed44432481 # 8BE631BA
 + timed44432482 74 CEffectParticle
-timed44432482 # 45BB6F1F
+timed44432482 # D2873BED
 + timed44432483 99 CEffectSoundSeq
-timed44432483 # 584EB1BF
+timed44432483 # A86EBEF0
 + timed44432484 75 CEffectPointLight
-timed44432484 # DC4EC50C
+timed44432484 # F14E0E7F
 + timed44432485 74 CEffectParticle
-timed44432485 # DE5D5E8F
-+ timed44432486 99 CEffectSoundSeq
-timed44432486 # A4D90219
-+ timed44432487 75 CEffectPointLight
-timed44432487 # E9D801AD
+timed44432485 # E3271933
++ timed44432486 74 CEffectParticle
+timed44432486 # 65EA2EE2
++ timed44432487 74 CEffectParticle
+timed44432487 # FCF71C1F
 + timed44432488 74 CEffectParticle
-timed44432488 # 871D7FE9
-+ timed44432489 74 CEffectParticle
-timed44432489 # 01D04838
-+ timed44432490 74 CEffectParticle
-timed44432490 # 98CD7AC5
+timed44432488 # 67817C8C
++ timed44432489 99 CEffectSoundSeq
+timed44432489 # D33B6A78
++ timed44432490 75 CEffectPointLight
+timed44432490 # D87C81E6
 missile0 # 58645792
 + missile1 spell 7
 missile1 # 52A08D7F
@@ -6428,94 +6411,102 @@ missile3 # B98ECE3A
 missile4 # 6BF7479E
 + missile5 spell 3
 missile5 # BDA773AF
-aievents tick 590
+aievents tick 580
 script #global 396DB1F8
-script #inst 482F41DC
-script #instances B5EE19DD
-script #part 84DCAB01
-script #run 7FDF47C1
-script #runs 6100715B
-client tick 591
-client ticksRun 353
+script #inst F7365022
+script #instances 2CE74867
+script #part 0C45AC68
+script #run 0C2842E4
+script #runs 160741CD
+client tick 581
+client ticksRun 343
 client tickFraction 0.0
 client partyDanger 2
-client objects 542
-client units 20
-client synchronised 50
+client objects 544
+client units 22
+client synchronised 52
 cunit666666 #place CD1B5638
 + cunit1022001 80 unmosk2 ""
-cunit1022001 #place 5B44ED28
-cunit1022001 #unit F57454A9
+cunit1022001 #place C2526D66
+cunit1022001 #unit 6A30FB21
 cunit1022001 #vitals 89F8FF0B
 + cunit1022002 80 unmosk2 ""
-cunit1022002 #place 475F48B4
-cunit1022002 #unit CD3CB4E5
+cunit1022002 #place 64B6E3B0
+cunit1022002 #unit 96A6E8A9
 cunit1022002 #vitals 89F8FF0B
 + cunit1022003 80 unmosk2 ""
-cunit1022003 #place 984CA285
-cunit1022003 #unit 7B3BB120
+cunit1022003 #place 8B989A1D
+cunit1022003 #unit DFE9FF96
 cunit1022003 #vitals 89F8FF0B
 + cunit1022004 80 unmosk2 ""
-cunit1022004 #place 828B7005
-cunit1022004 #unit 4E9ACDF8
+cunit1022004 #place 68AAEA91
+cunit1022004 #unit BC9EC920
 cunit1022004 #vitals 89F8FF0B
 + cunit1022005 80 unmosk2 ""
-cunit1022005 #place CE06F093
-cunit1022005 #unit 1DD647CA
+cunit1022005 #place 102F16F9
+cunit1022005 #unit 96BD9224
 cunit1022005 #vitals 89F8FF0B
 + cunit1022006 80 unmosk2 ""
-cunit1022006 #place C2C92926
-cunit1022006 #unit FBE643F9
+cunit1022006 #place 70F56C77
+cunit1022006 #unit 23F20147
 cunit1022006 #vitals 89F8FF0B
 + cunit1022007 80 unmosk2 ""
-cunit1022007 #place 363D16E5
-cunit1022007 #unit AF634583
+cunit1022007 #place 4E7A1F8E
+cunit1022007 #unit 4D6CAB65
 cunit1022007 #vitals 89F8FF0B
 + cunit1022008 80 unmosk2 ""
-cunit1022008 #place DA62F94D
-cunit1022008 #unit CD3CB4E5
+cunit1022008 #place F6FDAECF
+cunit1022008 #unit 2EEC1ECE
 cunit1022008 #vitals 89F8FF0B
 + cunit1022009 80 unmosk2 ""
-cunit1022009 #place 6EAE279C
-cunit1022009 #unit CD14D30A
+cunit1022009 #place ADFAA8C2
+cunit1022009 #unit B23FC312
 cunit1022009 #vitals 89F8FF0B
 + cunit1022010 80 unmosk2 ""
-cunit1022010 #place 6E533044
-cunit1022010 #unit 1B1F6BBD
+cunit1022010 #place 775B5A68
+cunit1022010 #unit C043BFA5
 cunit1022010 #vitals 89F8FF0B
 + cunit1022011 80 unmosk2 ""
-cunit1022011 #place 9EDC75D1
-cunit1022011 #unit BC9EC920
+cunit1022011 #place B09C64E9
+cunit1022011 #unit 8193C4EB
 cunit1022011 #vitals 89F8FF0B
 + cunit1022012 80 unmosk2 ""
-cunit1022012 #place 5D17D2EE
-cunit1022012 #unit 6A189CCE
+cunit1022012 #place C0E46AE0
+cunit1022012 #unit 43FEBC35
 cunit1022012 #vitals 89F8FF0B
 + cunit44478757 80 unmozo1 ""
-cunit44478757 #place F15195AF
-cunit44478757 #unit 47342DA8
+cunit44478757 #place 7DC18A21
+cunit44478757 #unit FFA13F3D
 cunit44478757 #vitals F118C314
 + cunit44478785 80 unmozo0 ""
-cunit44478785 #place F49A9D5B
-cunit44478785 #unit 9F4475E7
+cunit44478785 #place FF7270FD
+cunit44478785 #unit 92021900
 cunit44478785 #vitals F118C314
-cunit44478786 #place E86C59FE
-cunit44478786 #unit 8AF794B5
+cunit44478786 #place 4BF51C50
+cunit44478786 #unit 00874DF3
 + cunit44478787 80 unmozo0 ""
-cunit44478787 #place 114F242B
-cunit44478787 #unit 275ECE1B
+cunit44478787 #place CCE662BC
+cunit44478787 #unit B0CCD6E1
 cunit44478787 #vitals F118C314
-cunit44478788 #place 59215B03
-cunit44478788 #unit 13994C3D
+cunit44478788 #place 98A661AA
+cunit44478788 #unit B3E6C65D
 + cunit44478789 80 unmozo1 ""
-cunit44478789 #place BA0FD32B
-cunit44478789 #unit C73E80C5
+cunit44478789 #place 0CE7B3DC
+cunit44478789 #unit A16ACAD7
 cunit44478789 #vitals F118C314
++ cunit44478790 80 unmozo1 ""
+cunit44478790 #place 4E1419D6
+cunit44478790 #unit FDF5C7CD
+cunit44478790 #vitals F118C314
++ cunit44478791 80 unmozo0 ""
+cunit44478791 #place 9FF15FD7
+cunit44478791 #unit E0F2726A
+cunit44478791 #vitals F118C314
 cunit1000011214 #place 816143D8
-cunit1000011214 #unit 5C8180A1
-@ 3 update 625 frame 125 tick 625 zone gz36j hash 113D5590 n 465
-world tick 625
-world updates 625
+cunit1000011214 #unit 6A731052
+@ 3 update 615 frame 123 tick 615 zone gz36j hash 7D21D730 n 465
+world tick 615
+world updates 615
 world zoneLoaded 0
 world sessionKind 8
 world objects 459
@@ -6527,23 +6518,23 @@ world hostile0 0x00000000
 world hostile1 0x00000000
 world hostile2 0x00000000
 world hostile3 0x00000000
-random isaac.count 138
-random isaac.a 0x87574FD2
-random isaac.b 0x88D7E03B
-random isaac.c 0x00000039
-random isaac.results 0xB5E4D7E7
-random isaac.memory 0xFFA0248F
-random crt.rand 0x0D2F004E
+random isaac.count 109
+random isaac.a 0x6303E388
+random isaac.b 0xCEC4F047
+random isaac.c 0x0000003B
+random isaac.results 0x85268DAF
+random isaac.memory 0xCB772AB9
+random crt.rand 0xC4E0AC2E
 player0 sessionKind 8
 player0 godMode 0
 player0 lastTick -1
 player0 units 0
 player0 objects 0
-player0 var.gtime 6.62777901
+player0 var.gtime 6.61666775
 player0 var.q.gz36j.q22j 2.0
 player0 var.q.gz36j.q22j.5 2.0
 player0 var.zs.gz36j 1.0
-player0 var.zt.gz36j 6.62777901
+player0 var.zt.gz36j 6.61666775
 - obj1925
 - obj4523
 - obj533085
@@ -6722,7 +6713,7 @@ player0 var.zt.gz36j 6.62777901
 - missile3
 - missile4
 - missile5
-aievents tick 625
+aievents tick 615
 script #files EF21A749
 script #globals AAEC1519
 script #instances 46BBAC38
@@ -6734,8 +6725,8 @@ script #gobject -
 script #inst -
 script #part -
 script #run -
-client tick 626
-client ticksRun 385
+client tick 616
+client ticksRun 375
 client tickFraction 0.909090936
 client objects 0
 client units 0
@@ -6759,4 +6750,6 @@ client synchronised 0
 - cunit44478787
 - cunit44478788
 - cunit44478789
+- cunit44478790
+- cunit44478791
 - cunit1000011214

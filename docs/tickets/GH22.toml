@@ -3,5 +3,6 @@ title = "Mod chooser: the arrow before the text, not at the far right"
 group = "native-ui"
 note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/22, picture in the issue. Drop the small arrow button at the right end; draw the interface's gold arrow (battle00 in textures.res) before the mod's name."
 order = 1444
-status = "review"
+status = "done"
 started = "2026-12-22"
+done = "2026-12-22"

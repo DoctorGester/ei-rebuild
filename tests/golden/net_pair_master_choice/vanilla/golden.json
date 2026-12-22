@@ -1,0 +1,12 @@
+{
+  "scenario": "net_pair_master_choice",
+  "install": "vanilla",
+  "recorded": "2026-12-22",
+  "commit": "63a78b74c",
+  "digest_period": 20,
+  "left_out": null,
+  "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
+  "repeated_in": 2,
+  "reason": "GH13 and GH21: new scenarios for trader prices and the master server chooser",
+  "source": "image"
+}

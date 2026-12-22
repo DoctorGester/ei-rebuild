@@ -1,0 +1,12 @@
+LostInAstral/current/bz31j.sav 78d2227ec3e86564
+LostInAstral/current/bz31j.visuals.sav eb05945b1c62fb78
+LostInAstral/current/gz1g.sav 2a7d115fef87a6aa
+LostInAstral/current/gz1g.visuals.sav 1e27f7a96e12c6ed
+LostInAstral/save1/info.sav c3d384da05ff0fa7
+LostInAstral/save1/mission.sav b838329a4402c356
+LostInAstral/save1/scenario.sav ca7a17dcd01d5876
+LostInAstral/save1/visuals.sav 4b92ca6b4a98d707
+LostInAstral/savea/info.sav 0ebede8d85983c70
+LostInAstral/savea/mission.sav 0d29404bbbd35b16
+LostInAstral/savea/scenario.sav 839df1cb9f9bde08
+LostInAstral/savea/visuals.sav 227c63c651170d3b

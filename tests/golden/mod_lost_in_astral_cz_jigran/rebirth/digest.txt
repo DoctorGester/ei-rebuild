@@ -1765,7 +1765,7 @@ cunit1000205 #vitals 42557372
 cunit1000206 #place 0581AB39
 cunit1000206 #unit 39D43514
 cunit1000206 #vitals 75BE0BF3
-@ 1 update 85 frame 17 tick 85 zone cz2j hash C080FA90 n 535
+@ 1 update 85 frame 17 tick 85 zone cz2j hash 10BA66DA n 535
 world tick 85
 world updates 85
 world timeBase 5.96444464
@@ -1782,7 +1782,7 @@ world sentObjects 506
 world timedObjects 1
 world updateMap 17
 world projectiles 1
-random isaac.count 243
+random isaac.count 241
 random isaac.a 0xBF01EE41
 random isaac.b 0xEC7AF5D6
 random isaac.c 0x00000004

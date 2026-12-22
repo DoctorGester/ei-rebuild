@@ -3,5 +3,6 @@ title = "Multiplayer screen: choose the master server"
 group = "native-ui"
 note = "Filed 2026-12-22 at triage. https://github.com/DoctorGester/ei-rebuild/issues/21. The original master (a3master.nival.com) is long dead by the reporter; [network] SecondMaster already asks a second one and announces to it (EI_Plugin's is hat.gipath.org:28004), empty by default and in no screen. Wants a chooser on the multiplayer screen (official, the City of the Djunns) with players online. Waits for the user: a default that contacts a community server. Done 2026-12-22: a chooser above the connection screen's list (official, the City of the Djunns at hat.gipat.ru:28004, hosts written by hand); [network] SecondMaster is the choice, OtherMaster keeps a hand-written host. The request asks the chosen one alone; announcements go to the official one and the chosen one. Checked by net_master_choice and net_pair_master_choice (loopback). Player totals not shown."
 order = 1443
-status = "review"
+status = "done"
 started = "2026-12-22"
+done = "2026-12-22"

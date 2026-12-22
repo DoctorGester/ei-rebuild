@@ -1,0 +1,13 @@
+{
+  "scenario": "mod_lost_in_astral_traders",
+  "install": "rebirth",
+  "recorded": "2026-12-22",
+  "commit": "63a78b74c",
+  "digest_period": 20,
+  "left_out": null,
+  "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
+  "repeated_in": 2,
+  "reason": "GH13: a new game has the campaign's five trader classes, one more in the save and two more random draws at the start",
+  "source": "image",
+  "saves": "12 decoded saves (tools/savefile.py), the same in 2 runs"
+}

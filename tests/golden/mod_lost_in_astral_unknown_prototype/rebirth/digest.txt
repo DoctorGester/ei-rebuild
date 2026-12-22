@@ -1765,7 +1765,7 @@ cunit1000205 #vitals 42557372
 cunit1000206 #place 0581AB39
 cunit1000206 #unit 39D43514
 cunit1000206 #vitals 75BE0BF3
-@ 1 update 40 frame 7 tick 40 zone gz1g hash 7EEE0E35 n 828
+@ 1 update 40 frame 7 tick 40 zone gz1g hash D841DF5D n 828
 world tick 40
 world updates 40
 world timeBase 5.97222233
@@ -1788,7 +1788,7 @@ world hostile3 0x00000001
 world hostile4 0x00000001
 world hostile6 0x0000003F
 world hostile8 0x00000001
-random isaac.count 71
+random isaac.count 69
 random isaac.a 0xE413B414
 random isaac.b 0xE17CADAA
 random isaac.c 0x00000002
@@ -7781,7 +7781,7 @@ client synchronised 4
 cunit1000011214 #place E827DE63
 cunit1000011214 #unit C6081760
 cunit1000011214 #vitals 4CF313FE
-@ 2 update 60 frame 11 tick 60 zone gz17g hash 8A77BF0D n 2613
+@ 2 update 60 frame 11 tick 60 zone gz17g hash F27C9655 n 2613
 world tick 60
 world updates 60
 world timeBase 5.96444511
@@ -7813,13 +7813,13 @@ world allied16 0x00010800
 world hostile16 0x00000001
 world hostile17 0x00000001
 world hostile20 0x00000001
-random isaac.count 133
+random isaac.count 131
 random isaac.a 0x5F7DD785
 random isaac.b 0x008F1E1D
 random isaac.c 0x00000005
 random isaac.results 0x59587943
 random isaac.memory 0xC59A1130
-random crt.rand 0xC24E6340
+random crt.rand 0x6FBFBC74
 player0 lastTick 52
 player0 objects 11
 player0 var.gtime 6.02000046
@@ -22468,7 +22468,7 @@ obj47223 pos.y 166.291
 obj47223 pos.z 0.0
 obj47223 #ai 91DA03D8
 obj47223 #place 893DB917
-obj47223 #unit F46B8690
+obj47223 #unit C1A945D9
 obj47223 #vitals 5151B000
 + obj47224 80 unhuma ""
 obj47224 dead 0
@@ -22479,7 +22479,7 @@ obj47224 pos.y 161.022003
 obj47224 pos.z 0.0
 obj47224 #ai 91DA03D8
 obj47224 #place 4AF5C805
-obj47224 #unit C1A945D9
+obj47224 #unit 59BFD573
 obj47224 #vitals 5151B000
 + obj47225 80 unhuma ""
 obj47225 dead 0
@@ -22490,7 +22490,7 @@ obj47225 pos.y 211.057999
 obj47225 pos.z 0.0
 obj47225 #ai 91DA03D8
 obj47225 #place 0BCC6BBF
-obj47225 #unit C1A945D9
+obj47225 #unit 90A01C1F
 obj47225 #vitals 5151B000
 + obj47226 80 unhuma ""
 obj47226 dead 0
@@ -22501,7 +22501,7 @@ obj47226 pos.y 210.386993
 obj47226 pos.z 0.0
 obj47226 #ai 91DA03D8
 obj47226 #place 07E256BD
-obj47226 #unit 59BFD573
+obj47226 #unit C1A945D9
 obj47226 #vitals 5151B000
 + obj47230 80 unhuma ""
 obj47230 dead 0
@@ -22512,7 +22512,7 @@ obj47230 pos.y 203.143005
 obj47230 pos.z 0.0
 obj47230 #ai 91DA03D8
 obj47230 #place 25C46A20
-obj47230 #unit 90A01C1F
+obj47230 #unit 49AAA0D9
 obj47230 #vitals 5151B000
 + obj47231 80 unhuma ""
 obj47231 dead 0
@@ -22523,7 +22523,7 @@ obj47231 pos.y 183.751999
 obj47231 pos.z 0.0
 obj47231 #ai 91DA03D8
 obj47231 #place 4EC498AD
-obj47231 #unit C1A945D9
+obj47231 #unit 2D613A56
 obj47231 #vitals 5151B000
 + obj47232 80 unhuma ""
 obj47232 dead 0
@@ -22534,7 +22534,7 @@ obj47232 pos.y 145.814606
 obj47232 pos.z 0.0
 obj47232 #ai 91DA03D8
 obj47232 #place 9E31E5B7
-obj47232 #unit 49AAA0D9
+obj47232 #unit F0F125AE
 obj47232 #vitals 5151B000
 + obj47233 80 unhuma ""
 obj47233 dead 0
@@ -22545,7 +22545,7 @@ obj47233 pos.y 118.448997
 obj47233 pos.z 0.0
 obj47233 #ai 91DA03D8
 obj47233 #place 2AC50CC6
-obj47233 #unit 2D613A56
+obj47233 #unit 9C3005F4
 obj47233 #vitals 5151B000
 + obj47234 80 unhuma ""
 obj47234 dead 0
@@ -22556,7 +22556,7 @@ obj47234 pos.y 99.5876007
 obj47234 pos.z 0.0
 obj47234 #ai 91DA03D8
 obj47234 #place A81BE462
-obj47234 #unit F0F125AE
+obj47234 #unit 7D87616B
 obj47234 #vitals 5151B000
 + obj47240 80 unhuma ""
 obj47240 dead 0
@@ -22567,7 +22567,7 @@ obj47240 pos.y 81.2684021
 obj47240 pos.z 0.0
 obj47240 #ai 91DA03D8
 obj47240 #place 227994CC
-obj47240 #unit 9C3005F4
+obj47240 #unit 6908B7FF
 obj47240 #vitals 5151B000
 + obj47241 80 unhuma ""
 obj47241 dead 0
@@ -22578,7 +22578,7 @@ obj47241 pos.y 63.4339981
 obj47241 pos.z 0.0
 obj47241 #ai 91DA03D8
 obj47241 #place B8F32BC9
-obj47241 #unit 7D87616B
+obj47241 #unit 49AAA0D9
 obj47241 #vitals 5151B000
 + obj47242 80 unhuma ""
 obj47242 dead 0
@@ -22589,7 +22589,7 @@ obj47242 pos.y 47.6092987
 obj47242 pos.z 0.0
 obj47242 #ai 91DA03D8
 obj47242 #place D5B3C113
-obj47242 #unit 6908B7FF
+obj47242 #unit 36F76BC3
 obj47242 #vitals 5151B000
 + obj47243 80 unhuma ""
 obj47243 dead 0
@@ -22600,7 +22600,7 @@ obj47243 pos.y 43.6464005
 obj47243 pos.z 0.0
 obj47243 #ai 91DA03D8
 obj47243 #place B7459BD5
-obj47243 #unit 49AAA0D9
+obj47243 #unit B577AAFC
 obj47243 #vitals 5151B000
 + obj47244 80 unhuma ""
 obj47244 dead 0
@@ -22611,7 +22611,7 @@ obj47244 pos.y 40.3466988
 obj47244 pos.z 0.0
 obj47244 #ai 91DA03D8
 obj47244 #place 7D3B4D0B
-obj47244 #unit 36F76BC3
+obj47244 #unit BB812F06
 obj47244 #vitals 5151B000
 + obj47245 80 unhuma ""
 obj47245 dead 0
@@ -22622,7 +22622,7 @@ obj47245 pos.y 42.1787987
 obj47245 pos.z 0.0
 obj47245 #ai 91DA03D8
 obj47245 #place BF30BBE3
-obj47245 #unit B577AAFC
+obj47245 #unit D1BC3073
 obj47245 #vitals 5151B000
 + obj47246 80 unhuma ""
 obj47246 dead 0
@@ -22633,7 +22633,7 @@ obj47246 pos.y 49.1268997
 obj47246 pos.z 0.0
 obj47246 #ai 91DA03D8
 obj47246 #place D83B8C06
-obj47246 #unit BB812F06
+obj47246 #unit 36F76BC3
 obj47246 #vitals 5151B000
 + obj47248 80 unhuma ""
 obj47248 dead 0
@@ -22644,7 +22644,7 @@ obj47248 pos.y 80.8097992
 obj47248 pos.z 0.0
 obj47248 #ai 91DA03D8
 obj47248 #place F8A929B0
-obj47248 #unit D1BC3073
+obj47248 #unit F46B8690
 obj47248 #vitals 5151B000
 + obj47249 80 unhuma ""
 obj47249 dead 0
@@ -22655,7 +22655,7 @@ obj47249 pos.y 85.0767975
 obj47249 pos.z 0.0
 obj47249 #ai 91DA03D8
 obj47249 #place 1E32B617
-obj47249 #unit 36F76BC3
+obj47249 #unit C1A945D9
 obj47249 #vitals 5151B000
 + obj47250 80 unhuma ""
 obj47250 dead 0
@@ -22677,7 +22677,7 @@ obj47251 pos.y 93.4929962
 obj47251 pos.z 0.0
 obj47251 #ai 91DA03D8
 obj47251 #place 385ACA29
-obj47251 #unit C1A945D9
+obj47251 #unit 3D744FFC
 obj47251 #vitals 5151B000
 + obj47252 80 unhuma ""
 obj47252 dead 0
@@ -22688,7 +22688,7 @@ obj47252 pos.y 62.5205002
 obj47252 pos.z 0.0
 obj47252 #ai 91DA03D8
 obj47252 #place 54286882
-obj47252 #unit F46B8690
+obj47252 #unit A39EE079
 obj47252 #vitals 5151B000
 + obj47253 80 unhuma ""
 obj47253 dead 0
@@ -22699,7 +22699,7 @@ obj47253 pos.y 63.9841461
 obj47253 pos.z 0.0
 obj47253 #ai A7A2A4B3
 obj47253 #place F2DAC408
-obj47253 #unit 3D744FFC
+obj47253 #unit FC613C45
 obj47253 #vitals 5151B000
 + obj47254 80 unhuma ""
 obj47254 dead 0
@@ -22710,7 +22710,7 @@ obj47254 pos.y 98.2434998
 obj47254 pos.z 0.0
 obj47254 #ai 91DA03D8
 obj47254 #place 0BCE6B2E
-obj47254 #unit A39EE079
+obj47254 #unit 201E2146
 obj47254 #vitals 5151B000
 + obj47255 80 unhuma ""
 obj47255 dead 0
@@ -22721,7 +22721,7 @@ obj47255 pos.y 115.091003
 obj47255 pos.z 0.0
 obj47255 #ai 91DA03D8
 obj47255 #place 5447AA2F
-obj47255 #unit FC613C45
+obj47255 #unit AB945AAC
 obj47255 #vitals 5151B000
 + obj47256 80 unhuma ""
 obj47256 dead 0
@@ -22732,7 +22732,7 @@ obj47256 pos.y 136.184998
 obj47256 pos.z 0.0
 obj47256 #ai 91DA03D8
 obj47256 #place 10D28629
-obj47256 #unit 201E2146
+obj47256 #unit 6908B7FF
 obj47256 #vitals 5151B000
 + obj47257 80 unhuma ""
 obj47257 dead 0
@@ -22743,7 +22743,7 @@ obj47257 pos.y 155.261002
 obj47257 pos.z 0.0
 obj47257 #ai 91DA03D8
 obj47257 #place 7ABEC9EE
-obj47257 #unit AB945AAC
+obj47257 #unit A0177E93
 obj47257 #vitals 5151B000
 + obj47258 80 unhuma ""
 obj47258 dead 0
@@ -22754,7 +22754,7 @@ obj47258 pos.y 168.707993
 obj47258 pos.z 0.0
 obj47258 #ai 91DA03D8
 obj47258 #place 02A30AAE
-obj47258 #unit 6908B7FF
+obj47258 #unit 758DDBBE
 obj47258 #vitals 5151B000
 + obj47259 80 unhuma ""
 obj47259 dead 0
@@ -22765,7 +22765,7 @@ obj47259 pos.y 185.723999
 obj47259 pos.z 0.0
 obj47259 #ai 91DA03D8
 obj47259 #place 2A86F8B6
-obj47259 #unit A0177E93
+obj47259 #unit 0153349B
 obj47259 #vitals 5151B000
 + obj47260 80 unhuma ""
 obj47260 dead 0
@@ -22776,7 +22776,7 @@ obj47260 pos.y 205.929993
 obj47260 pos.z 0.0
 obj47260 #ai 91DA03D8
 obj47260 #place 664CA8C2
-obj47260 #unit 758DDBBE
+obj47260 #unit DCC32B63
 obj47260 #vitals 5151B000
 + obj47261 80 unhufe ""
 obj47261 dead 0
@@ -22787,7 +22787,7 @@ obj47261 pos.y 115.078003
 obj47261 pos.z 0.0
 obj47261 #ai CE7EE035
 obj47261 #place 92755F47
-obj47261 #unit 9BE706F1
+obj47261 #unit D31E92B3
 obj47261 #vitals 5151B000
 + obj47267 80 unhuma ""
 obj47267 dead 0
@@ -22798,7 +22798,7 @@ obj47267 pos.y 114.306725
 obj47267 pos.z 0.0
 obj47267 #ai 262AA4C1
 obj47267 #place F6B0EEF3
-obj47267 #unit 46771909
+obj47267 #unit 93EDBC24
 obj47267 #vitals 5151B000
 + obj47268 80 unhuma ""
 obj47268 dead 0
@@ -22809,7 +22809,7 @@ obj47268 pos.y 120.756111
 obj47268 pos.z 0.0
 obj47268 #ai 262AA4C1
 obj47268 #place 9B302EE9
-obj47268 #unit D31E92B3
+obj47268 #unit 6EDFB4FA
 obj47268 #vitals 5151B000
 + obj47269 80 unhuma ""
 obj47269 dead 0
@@ -22820,7 +22820,7 @@ obj47269 pos.y 119.461998
 obj47269 pos.z 0.0
 obj47269 #ai 262AA4C1
 obj47269 #place 6D325C7D
-obj47269 #unit 93EDBC24
+obj47269 #unit 55EBF249
 obj47269 #vitals 5151B000
 + obj47270 80 unhuma ""
 obj47270 dead 0
@@ -22831,7 +22831,7 @@ obj47270 pos.y 113.171997
 obj47270 pos.z 0.0
 obj47270 #ai 262AA4C1
 obj47270 #place 4CE1018E
-obj47270 #unit 6EDFB4FA
+obj47270 #unit 6A4517C4
 obj47270 #vitals 5151B000
 + obj47271 80 unhuma ""
 obj47271 dead 0
@@ -22842,7 +22842,7 @@ obj47271 pos.y 107.951767
 obj47271 pos.z 0.0
 obj47271 #ai 262AA4C1
 obj47271 #place 4C302026
-obj47271 #unit 55EBF249
+obj47271 #unit 0E8E8D4B
 obj47271 #vitals 5151B000
 + obj47272 80 unhuma ""
 obj47272 dead 0
@@ -22853,7 +22853,7 @@ obj47272 pos.y 108.899925
 obj47272 pos.z 0.0
 obj47272 #ai 262AA4C1
 obj47272 #place 756C2E81
-obj47272 #unit 6A4517C4
+obj47272 #unit 3AA34CF9
 obj47272 #vitals 5151B000
 + obj47273 80 unhufe ""
 obj47273 dead 0
@@ -22864,7 +22864,7 @@ obj47273 pos.y 184.996506
 obj47273 pos.z 0.0
 obj47273 #ai A7A2A4B3
 obj47273 #place 41FA4339
-obj47273 #unit 0E8E8D4B
+obj47273 #unit 6A4517C4
 obj47273 #vitals 5151B000
 + obj47274 80 unmozo0 ""
 obj47274 dead 0
@@ -22875,7 +22875,7 @@ obj47274 pos.y 185.108002
 obj47274 pos.z 0.0
 obj47274 #ai 262AA4C1
 obj47274 #place 3BEACE00
-obj47274 #unit ED41CCA1
+obj47274 #unit 19967C51
 obj47274 #vitals 5151B000
 + obj47275 80 unmozo0 ""
 obj47275 dead 0
@@ -22886,7 +22886,7 @@ obj47275 pos.y 180.718491
 obj47275 pos.z 0.0
 obj47275 #ai A7A2A4B3
 obj47275 #place 7C8A933B
-obj47275 #unit BDA7979C
+obj47275 #unit D166B7C6
 obj47275 #vitals 5151B000
 + obj47276 80 unmozo0 ""
 obj47276 dead 0
@@ -22897,7 +22897,7 @@ obj47276 pos.y 164.382996
 obj47276 pos.z 0.0
 obj47276 #ai 262AA4C1
 obj47276 #place F26809AF
-obj47276 #unit 19967C51
+obj47276 #unit C97978B9
 obj47276 #vitals 5151B000
 + obj47277 80 unmozo1 ""
 obj47277 dead 0
@@ -22908,7 +22908,7 @@ obj47277 pos.y 161.606003
 obj47277 pos.z 0.0
 obj47277 #ai 262AA4C1
 obj47277 #place CFFEC865
-obj47277 #unit D166B7C6
+obj47277 #unit 7022FDCE
 obj47277 #vitals 5151B000
 + obj47278 80 unmosp ""
 obj47278 dead 0
@@ -22919,7 +22919,7 @@ obj47278 pos.y 191.356003
 obj47278 pos.z 0.0
 obj47278 #ai 262AA4C1
 obj47278 #place DCFD17BC
-obj47278 #unit 83E7655F
+obj47278 #unit A7DFD147
 obj47278 #vitals 5151B000
 + obj47279 80 unmosp ""
 obj47279 dead 0
@@ -22930,7 +22930,7 @@ obj47279 pos.y 187.791
 obj47279 pos.z 0.0
 obj47279 #ai 80B3A6CC
 obj47279 #place B8025646
-obj47279 #unit 3ABCE028
+obj47279 #unit A4564FAD
 obj47279 #vitals 5151B000
 + obj47280 80 unmosp ""
 obj47280 dead 0
@@ -22941,7 +22941,7 @@ obj47280 pos.y 189.300003
 obj47280 pos.z 0.0
 obj47280 #ai 262AA4C1
 obj47280 #place DB1E5BB4
-obj47280 #unit A7DFD147
+obj47280 #unit CC0DCCC9
 obj47280 #vitals 5151B000
 + obj47281 80 unmosp ""
 obj47281 dead 0
@@ -22952,7 +22952,7 @@ obj47281 pos.y 186.203995
 obj47281 pos.z 0.0
 obj47281 #ai 80B3A6CC
 obj47281 #place 1492182B
-obj47281 #unit A4564FAD
+obj47281 #unit 5E777AA7
 obj47281 #vitals 5151B000
 + obj47282 80 unmosp ""
 obj47282 dead 0
@@ -22963,7 +22963,7 @@ obj47282 pos.y 175.167999
 obj47282 pos.z 0.0
 obj47282 #ai 80B3A6CC
 obj47282 #place C444F976
-obj47282 #unit CC0DCCC9
+obj47282 #unit 4E620F0D
 obj47282 #vitals 5151B000
 + obj47283 80 unmosp ""
 obj47283 dead 0
@@ -22974,7 +22974,7 @@ obj47283 pos.y 175.632004
 obj47283 pos.z 0.0
 obj47283 #ai 80B3A6CC
 obj47283 #place FE14383A
-obj47283 #unit 5E777AA7
+obj47283 #unit D6749FA7
 obj47283 #vitals 5151B000
 + obj47284 80 unmosp ""
 obj47284 dead 0
@@ -22985,7 +22985,7 @@ obj47284 pos.y 170.343994
 obj47284 pos.z 0.0
 obj47284 #ai 80B3A6CC
 obj47284 #place A1E65E30
-obj47284 #unit 4E620F0D
+obj47284 #unit 3ABCE028
 obj47284 #vitals 5151B000
 + obj47285 80 unmosp ""
 obj47285 dead 0
@@ -22996,7 +22996,7 @@ obj47285 pos.y 166.897003
 obj47285 pos.z 0.0
 obj47285 #ai 262AA4C1
 obj47285 #place 420A4CF5
-obj47285 #unit D6749FA7
+obj47285 #unit 313FC417
 obj47285 #vitals 5151B000
 + obj47287 80 unhufe ""
 obj47287 dead 0
@@ -23007,7 +23007,7 @@ obj47287 pos.y 81.8911972
 obj47287 pos.z 0.0
 obj47287 #ai 91DA03D8
 obj47287 #place 4FA7772B
-obj47287 #unit CA4A5C7A
+obj47287 #unit 778B7A33
 obj47287 #vitals 5151B000
 + obj47288 80 unmozo0 ""
 obj47288 dead 0
@@ -23018,7 +23018,7 @@ obj47288 pos.y 75.0847015
 obj47288 pos.z 0.0
 obj47288 #ai 91DA03D8
 obj47288 #place D8BD4AB4
-obj47288 #unit 7BA1D9F1
+obj47288 #unit 654229A1
 obj47288 #vitals 5151B000
 + obj47289 80 unmozo1 ""
 obj47289 dead 0
@@ -23029,7 +23029,7 @@ obj47289 pos.y 76.8985977
 obj47289 pos.z 0.0
 obj47289 #ai 91DA03D8
 obj47289 #place 679BB6E2
-obj47289 #unit CDE3DB87
+obj47289 #unit 9CEA8241
 obj47289 #vitals 5151B000
 + obj47290 80 unmozo1 ""
 obj47290 dead 0
@@ -23040,7 +23040,7 @@ obj47290 pos.y 121.004997
 obj47290 pos.z 0.0
 obj47290 #ai 262AA4C1
 obj47290 #place A1E33A66
-obj47290 #unit 654229A1
+obj47290 #unit F82118CE
 obj47290 #vitals 5151B000
 + obj47291 80 unmozo1 ""
 obj47291 dead 0
@@ -23051,7 +23051,7 @@ obj47291 pos.y 118.932999
 obj47291 pos.z 0.0
 obj47291 #ai 262AA4C1
 obj47291 #place 446B9D90
-obj47291 #unit 9CEA8241
+obj47291 #unit 7BA1D9F1
 obj47291 #vitals 5151B000
 + obj47292 80 unmozo1 ""
 obj47292 dead 0
@@ -23062,7 +23062,7 @@ obj47292 pos.y 112.797997
 obj47292 pos.z 0.0
 obj47292 #ai 262AA4C1
 obj47292 #place C5EF1F6C
-obj47292 #unit F82118CE
+obj47292 #unit E8346D64
 obj47292 #vitals 5151B000
 + obj47295 80 unmozo0 ""
 obj47295 dead 0
@@ -23073,7 +23073,7 @@ obj47295 pos.y 167.373001
 obj47295 pos.z 0.0
 obj47295 #ai 262AA4C1
 obj47295 #place 43457747
-obj47295 #unit 7BA1D9F1
+obj47295 #unit 921C07BB
 obj47295 #vitals 5151B000
 + obj47296 80 unmozo1 ""
 obj47296 dead 0
@@ -23084,7 +23084,7 @@ obj47296 pos.y 167.751007
 obj47296 pos.z 0.0
 obj47296 #ai 262AA4C1
 obj47296 #place 24618913
-obj47296 #unit E8346D64
+obj47296 #unit ED41CCA1
 obj47296 #vitals 5151B000
 + obj47297 80 unhufe ""
 obj47297 dead 0
@@ -23095,7 +23095,7 @@ obj47297 pos.y 163.968994
 obj47297 pos.z 0.0
 obj47297 #ai 91DA03D8
 obj47297 #place F5794A17
-obj47297 #unit 45FE87E3
+obj47297 #unit CE74FC09
 obj47297 #vitals 5151B000
 + obj47298 80 unhufe ""
 obj47298 dead 0
@@ -23106,7 +23106,7 @@ obj47298 pos.y 115.75
 obj47298 pos.z 0.0
 obj47298 #ai 91DA03D8
 obj47298 #place C441929F
-obj47298 #unit 3AA34CF9
+obj47298 #unit EF39E9D4
 obj47298 #vitals 5151B000
 + obj47299 80 unmozo1 ""
 obj47299 dead 0
@@ -23117,7 +23117,7 @@ obj47299 pos.y 118.697998
 obj47299 pos.z 0.0
 obj47299 #ai 262AA4C1
 obj47299 #place 7BA7321C
-obj47299 #unit 19967C51
+obj47299 #unit 0F7F36D4
 obj47299 #vitals 5151B000
 + obj47301 80 unhufe ""
 obj47301 dead 0
@@ -23128,7 +23128,7 @@ obj47301 pos.y 118.640999
 obj47301 pos.z 0.0
 obj47301 #ai 262AA4C1
 obj47301 #place 9D10CB05
-obj47301 #unit 01208B41
+obj47301 #unit E89D550B
 obj47301 #vitals 5151B000
 + obj47302 80 unmozo0 ""
 obj47302 dead 0
@@ -23139,7 +23139,7 @@ obj47302 pos.y 121.263
 obj47302 pos.z 0.0
 obj47302 #ai 91DA03D8
 obj47302 #place 71155453
-obj47302 #unit E1665441
+obj47302 #unit 2BF003C7
 obj47302 #vitals 5151B000
 + obj47303 80 unmozo1 ""
 obj47303 dead 0
@@ -23150,7 +23150,7 @@ obj47303 pos.y 117.578003
 obj47303 pos.z 0.0
 obj47303 #ai 91DA03D8
 obj47303 #place AE37152A
-obj47303 #unit 3F7FD553
+obj47303 #unit 7C05652E
 obj47303 #vitals 5151B000
 + obj47305 93 stst106
 obj47305 hp 0.0
@@ -23168,7 +23168,7 @@ obj47306 pos.y 162.779999
 obj47306 pos.z 0.0
 obj47306 #ai 91DA03D8
 obj47306 #place 0A51B4AB
-obj47306 #unit 817B96DD
+obj47306 #unit AA5AA5C4
 obj47306 #vitals 5151B000
 + obj47307 80 unhuma ""
 obj47307 dead 0
@@ -23179,7 +23179,7 @@ obj47307 pos.y 152.871994
 obj47307 pos.z 0.0
 obj47307 #ai 91DA03D8
 obj47307 #place 1A7B6B25
-obj47307 #unit D68EF034
+obj47307 #unit 24A57FEB
 obj47307 #vitals 5151B000
 + obj47308 80 unhuma ""
 obj47308 dead 0
@@ -23190,7 +23190,7 @@ obj47308 pos.y 118.456001
 obj47308 pos.z 0.0
 obj47308 #ai 262AA4C1
 obj47308 #place 065B2CAD
-obj47308 #unit AA5AA5C4
+obj47308 #unit 4BEDC15B
 obj47308 #vitals 5151B000
 + obj47309 80 unhuma ""
 obj47309 dead 0
@@ -23201,7 +23201,7 @@ obj47309 pos.y 161.224701
 obj47309 pos.z 0.0
 obj47309 #ai 91DA03D8
 obj47309 #place 556807A7
-obj47309 #unit 24A57FEB
+obj47309 #unit DD0DD40B
 obj47309 #vitals 5151B000
 + obj47310 80 unhuma ""
 obj47310 dead 0
@@ -23212,7 +23212,7 @@ obj47310 pos.y 156.677994
 obj47310 pos.z 0.0
 obj47310 #ai 91DA03D8
 obj47310 #place 9A13B3E1
-obj47310 #unit 4BEDC15B
+obj47310 #unit EDBAB687
 obj47310 #vitals 5151B000
 + obj47311 80 unhuma ""
 obj47311 dead 0
@@ -23223,7 +23223,7 @@ obj47311 pos.y 141.572998
 obj47311 pos.z 0.0
 obj47311 #ai 262AA4C1
 obj47311 #place F06493B9
-obj47311 #unit DD0DD40B
+obj47311 #unit EDBAB687
 obj47311 #vitals 5151B000
 + obj47312 80 unhuma ""
 obj47312 dead 0
@@ -23234,7 +23234,7 @@ obj47312 pos.y 115.225998
 obj47312 pos.z 0.0
 obj47312 #ai 91DA03D8
 obj47312 #place D3E2620A
-obj47312 #unit EDBAB687
+obj47312 #unit 34B00A41
 obj47312 #vitals 5151B000
 + obj47313 80 unhuma ""
 obj47313 dead 0
@@ -23245,7 +23245,7 @@ obj47313 pos.y 151.955994
 obj47313 pos.z 0.0
 obj47313 #ai B691C05A
 obj47313 #place 6D18ECB6
-obj47313 #unit EDBAB687
+obj47313 #unit ACA69AEB
 obj47313 #vitals 5151B000
 + obj47314 80 unhuma ""
 obj47314 dead 0
@@ -23256,7 +23256,7 @@ obj47314 pos.y 74.851799
 obj47314 pos.z 0.0
 obj47314 #ai 91DA03D8
 obj47314 #place 4F8F2155
-obj47314 #unit 34B00A41
+obj47314 #unit C69B859E
 obj47314 #vitals 5151B000
 + obj47315 80 unhuma ""
 obj47315 dead 0
@@ -23267,7 +23267,7 @@ obj47315 pos.y 65.7828979
 obj47315 pos.z 0.0
 obj47315 #ai 91DA03D8
 obj47315 #place 92E332E5
-obj47315 #unit ACA69AEB
+obj47315 #unit 4BEDC15B
 obj47315 #vitals 5151B000
 + obj47316 80 unhuma ""
 obj47316 dead 0
@@ -23278,7 +23278,7 @@ obj47316 pos.y 68.5065002
 obj47316 pos.z 0.0
 obj47316 #ai 91DA03D8
 obj47316 #place 6518DD34
-obj47316 #unit C69B859E
+obj47316 #unit 7C499E03
 obj47316 #vitals 5151B000
 + obj47317 80 unmozo0 ""
 obj47317 dead 0
@@ -23289,7 +23289,7 @@ obj47317 pos.y 91.3305969
 obj47317 pos.z 0.0
 obj47317 #ai 91DA03D8
 obj47317 #place 3C570F76
-obj47317 #unit 9C0F4103
+obj47317 #unit 978C653C
 obj47317 #vitals 5151B000
 + obj47320 80 unhuma ""
 obj47320 dead 0
@@ -23300,7 +23300,7 @@ obj47320 pos.y 56.2097015
 obj47320 pos.z 0.0
 obj47320 #ai 91DA03D8
 obj47320 #place C005B279
-obj47320 #unit 7C499E03
+obj47320 #unit 08977126
 obj47320 #vitals 5151B000
 + obj47321 80 unhuma ""
 obj47321 dead 0
@@ -23311,7 +23311,7 @@ obj47321 pos.y 53.6002998
 obj47321 pos.z 0.0
 obj47321 #ai 262AA4C1
 obj47321 #place 8415E318
-obj47321 #unit 406EE564
+obj47321 #unit 9DFEFA9C
 obj47321 #vitals 5151B000
 + obj47322 80 unhuma ""
 obj47322 dead 0
@@ -23322,7 +23322,7 @@ obj47322 pos.y 74.5345993
 obj47322 pos.z 0.0
 obj47322 #ai 262AA4C1
 obj47322 #place D41CA575
-obj47322 #unit 08977126
+obj47322 #unit B4B95594
 obj47322 #vitals 5151B000
 + obj47324 80 unmosp ""
 obj47324 dead 0
@@ -23333,7 +23333,7 @@ obj47324 pos.y 79.3043976
 obj47324 pos.z 0.0
 obj47324 #ai 6FA88CB0
 obj47324 #place 990B9AAD
-obj47324 #unit EE9B05B7
+obj47324 #unit 1BA3B7BC
 obj47324 #vitals 5151B000
 + obj47327 80 unmosp ""
 obj47327 dead 0
@@ -23344,7 +23344,7 @@ obj47327 pos.y 71.6399994
 obj47327 pos.z 0.0
 obj47327 #ai 6FA88CB0
 obj47327 #place 3C5B9C1A
-obj47327 #unit C7DCAABF
+obj47327 #unit B164D98B
 obj47327 #vitals 5151B000
 + obj47328 80 unmosp ""
 obj47328 dead 0
@@ -23355,7 +23355,7 @@ obj47328 pos.y 74.3867035
 obj47328 pos.z 0.0
 obj47328 #ai 6FA88CB0
 obj47328 #place 4CBC3E29
-obj47328 #unit 1BA3B7BC
+obj47328 #unit 57C080C0
 obj47328 #vitals 5151B000
 + obj47329 80 unmosh ""
 obj47329 dead 0
@@ -23366,7 +23366,7 @@ obj47329 pos.y 333.028992
 obj47329 pos.z 0.0
 obj47329 #ai DB527123
 obj47329 #place 7FDA7353
-obj47329 #unit B42B2775
+obj47329 #unit 03097EE3
 obj47329 #vitals 5151B000
 + obj47330 80 unmosh ""
 obj47330 dead 0
@@ -23377,7 +23377,7 @@ obj47330 pos.y 331.14801
 obj47330 pos.z 0.0
 obj47330 #ai DB527123
 obj47330 #place BC582902
-obj47330 #unit 55C31B34
+obj47330 #unit 63D044B7
 obj47330 #vitals 5151B000
 + obj47331 80 unmosp ""
 obj47331 dead 0
@@ -23388,7 +23388,7 @@ obj47331 pos.y 265.442993
 obj47331 pos.z 0.0
 obj47331 #ai 80B3A6CC
 obj47331 #place 6664A6F7
-obj47331 #unit 530861B7
+obj47331 #unit D6749FA7
 obj47331 #vitals 5151B000
 + obj47332 80 unmosp ""
 obj47332 dead 0
@@ -23399,7 +23399,7 @@ obj47332 pos.y 263.035004
 obj47332 pos.z 0.0
 obj47332 #ai 80B3A6CC
 obj47332 #place A5D8959C
-obj47332 #unit 3ABCE028
+obj47332 #unit 8F777CB4
 obj47332 #vitals 5151B000
 + obj47335 80 unhuma ""
 obj47335 dead 0
@@ -23410,7 +23410,7 @@ obj47335 pos.y 262.384338
 obj47335 pos.z 0.0
 obj47335 #ai 262AA4C1
 obj47335 #place 8C8BF3E1
-obj47335 #unit 6D5EED52
+obj47335 #unit CD25A464
 obj47335 #vitals 5151B000
 + obj47336 80 unhuma ""
 obj47336 dead 0
@@ -23421,7 +23421,7 @@ obj47336 pos.y 266.585999
 obj47336 pos.z 0.0
 obj47336 #ai E1F996A0
 obj47336 #place 8E088AAD
-obj47336 #unit E9B9AF6F
+obj47336 #unit A30E51AD
 obj47336 #vitals 5151B000
 + obj47337 80 unhuma ""
 obj47337 dead 0
@@ -23432,7 +23432,7 @@ obj47337 pos.y 277.937988
 obj47337 pos.z 0.0
 obj47337 #ai 262AA4C1
 obj47337 #place 5BC85495
-obj47337 #unit CD25A464
+obj47337 #unit 54788926
 obj47337 #vitals 5151B000
 + obj47338 80 unmozo0 ""
 obj47338 dead 0
@@ -23443,7 +23443,7 @@ obj47338 pos.y 256.372009
 obj47338 pos.z 0.0
 obj47338 #ai 91DA03D8
 obj47338 #place 4B301CFB
-obj47338 #unit 74ECD1F5
+obj47338 #unit 316E14C0
 obj47338 #vitals 5151B000
 + obj47339 80 unmozo0 ""
 obj47339 dead 0
@@ -23454,7 +23454,7 @@ obj47339 pos.y 255.542007
 obj47339 pos.z 0.0
 obj47339 #ai 91DA03D8
 obj47339 #place CFE25A86
-obj47339 #unit 839A097E
+obj47339 #unit 3F9CDB5D
 obj47339 #vitals 5151B000
 + obj47343 80 unmosp ""
 obj47343 dead 0
@@ -23465,7 +23465,7 @@ obj47343 pos.y 189.468994
 obj47343 pos.z 0.0
 obj47343 #ai 262AA4C1
 obj47343 #place E63C06E6
-obj47343 #unit BAB5BFFD
+obj47343 #unit DB0B84B7
 obj47343 #vitals 5151B000
 + obj47344 80 unmosp ""
 obj47344 dead 0
@@ -23476,7 +23476,7 @@ obj47344 pos.y 188.501999
 obj47344 pos.z 0.0
 obj47344 #ai 80B3A6CC
 obj47344 #place 9F679BC9
-obj47344 #unit 93F210F5
+obj47344 #unit 877DC661
 obj47344 #vitals 5151B000
 + obj47345 80 unmosp ""
 obj47345 dead 0
@@ -23487,7 +23487,7 @@ obj47345 pos.y 192.882996
 obj47345 pos.z 0.0
 obj47345 #ai 80B3A6CC
 obj47345 #place A27DFF57
-obj47345 #unit DB0B84B7
+obj47345 #unit BC4980D2
 obj47345 #vitals 5151B000
 + obj47346 80 unmosp ""
 obj47346 dead 0
@@ -23498,7 +23498,7 @@ obj47346 pos.y 190.893997
 obj47346 pos.z 0.0
 obj47346 #ai 262AA4C1
 obj47346 #place D0C6BE5B
-obj47346 #unit 877DC661
+obj47346 #unit BAB5BFFD
 obj47346 #vitals 5151B000
 + obj47347 80 unmozo1 ""
 obj47347 dead 0
@@ -23509,7 +23509,7 @@ obj47347 pos.y 198.283508
 obj47347 pos.z 0.0
 obj47347 #ai 262AA4C1
 obj47347 #place E317EE79
-obj47347 #unit 74A0B733
+obj47347 #unit 026F6A48
 obj47347 #vitals 5151B000
 + obj47348 80 unmozo1 ""
 obj47348 dead 0
@@ -23520,7 +23520,7 @@ obj47348 pos.y 204.756729
 obj47348 pos.z 0.0
 obj47348 #ai 262AA4C1
 obj47348 #place 7A1E97C2
-obj47348 #unit DF777655
+obj47348 #unit 026F6A48
 obj47348 #vitals 5151B000
 + obj47349 80 unmozo0 ""
 obj47349 dead 0
@@ -23531,7 +23531,7 @@ obj47349 pos.y 209.111893
 obj47349 pos.z 0.0
 obj47349 #ai 262AA4C1
 obj47349 #place 312E14C8
-obj47349 #unit 026F6A48
+obj47349 #unit 9AF5B360
 obj47349 #vitals 5151B000
 + obj47350 80 unmozo0 ""
 obj47350 dead 0
@@ -23542,7 +23542,7 @@ obj47350 pos.y 199.147003
 obj47350 pos.z 0.0
 obj47350 #ai 262AA4C1
 obj47350 #place 2575C557
-obj47350 #unit 026F6A48
+obj47350 #unit 29C65AB4
 obj47350 #vitals 5151B000
 + obj47352 80 unhuma ""
 obj47352 dead 0
@@ -23553,7 +23553,7 @@ obj47352 pos.y 227.414215
 obj47352 pos.z 0.0
 obj47352 #ai 262AA4C1
 obj47352 #place 2F86D1CF
-obj47352 #unit 4D173338
+obj47352 #unit 9140D8AA
 obj47352 #vitals 5151B000
 + obj47353 80 unhuma ""
 obj47353 dead 0
@@ -23564,7 +23564,7 @@ obj47353 pos.y 226.485687
 obj47353 pos.z 0.0
 obj47353 #ai 262AA4C1
 obj47353 #place BF44E2C6
-obj47353 #unit FE24DAEC
+obj47353 #unit C702BE98
 obj47353 #vitals 5151B000
 + obj47354 80 unhuma ""
 obj47354 dead 0
@@ -23575,7 +23575,7 @@ obj47354 pos.y 222.801437
 obj47354 pos.z 0.0
 obj47354 #ai 262AA4C1
 obj47354 #place 81F7D4BC
-obj47354 #unit 9140D8AA
+obj47354 #unit BBA61FD9
 obj47354 #vitals 5151B000
 + obj47359 80 unhuma ""
 obj47359 dead 0
@@ -23586,7 +23586,7 @@ obj47359 pos.y 256.645142
 obj47359 pos.z 0.0
 obj47359 #ai 262AA4C1
 obj47359 #place 12058538
-obj47359 #unit 5DB68CF2
+obj47359 #unit B3E388A1
 obj47359 #vitals 5151B000
 + obj47360 80 unhuma ""
 obj47360 dead 0
@@ -23597,7 +23597,7 @@ obj47360 pos.y 259.235199
 obj47360 pos.z 0.0
 obj47360 #ai 262AA4C1
 obj47360 #place 082EF040
-obj47360 #unit 21122DB3
+obj47360 #unit 39F60501
 obj47360 #vitals 5151B000
 + obj47361 80 unmozo1 ""
 obj47361 dead 0
@@ -23608,7 +23608,7 @@ obj47361 pos.y 255.730057
 obj47361 pos.z 0.0
 obj47361 #ai 262AA4C1
 obj47361 #place 7B36BE5D
-obj47361 #unit 640108F9
+obj47361 #unit 251A7E6B
 obj47361 #vitals 5151B000
 + obj47362 80 unmozo0 ""
 obj47362 dead 0
@@ -23619,7 +23619,7 @@ obj47362 pos.y 254.433395
 obj47362 pos.z 0.0
 obj47362 #ai 262AA4C1
 obj47362 #place 53C3BE26
-obj47362 #unit EE148559
+obj47362 #unit 25927D8E
 obj47362 #vitals 5151B000
 + obj47363 80 unmozo0 ""
 obj47363 dead 0
@@ -23630,7 +23630,7 @@ obj47363 pos.y 183.617004
 obj47363 pos.z 0.0
 obj47363 #ai A7A2A4B3
 obj47363 #place 28E152D5
-obj47363 #unit 251A7E6B
+obj47363 #unit 61D74CD1
 obj47363 #vitals 5151B000
 + obj47364 80 unmozo0 ""
 obj47364 dead 0
@@ -23641,7 +23641,7 @@ obj47364 pos.y 305.593994
 obj47364 pos.z 0.0
 obj47364 #ai 7E2E86AA
 obj47364 #place 82EC3487
-obj47364 #unit CB8B1F1B
+obj47364 #unit ABDA26AA
 obj47364 #vitals 5151B000
 + obj47365 80 unmozo0 ""
 obj47365 dead 0
@@ -23652,7 +23652,7 @@ obj47365 pos.y 316.712006
 obj47365 pos.z 0.0
 obj47365 #ai 7E2E86AA
 obj47365 #place 251B5338
-obj47365 #unit 8FCE2E44
+obj47365 #unit 20805C85
 obj47365 #vitals 5151B000
 + obj47368 80 unmozo0 ""
 obj47368 dead 0
@@ -23663,7 +23663,7 @@ obj47368 pos.y 294.415009
 obj47368 pos.z 0.0
 obj47368 #ai B691C05A
 obj47368 #place B2899636
-obj47368 #unit ABDA26AA
+obj47368 #unit CB031CFE
 obj47368 #vitals 5151B000
 + obj47370 80 unmozo0 ""
 obj47370 dead 0
@@ -23674,7 +23674,7 @@ obj47370 pos.y 294.942566
 obj47370 pos.z 0.0
 obj47370 #ai B691C05A
 obj47370 #place 135C7D74
-obj47370 #unit 20805C85
+obj47370 #unit C4BE24EC
 obj47370 #vitals 5151B000
 + obj47371 80 unmozo0 ""
 obj47371 dead 0
@@ -23685,7 +23685,7 @@ obj47371 pos.y 331.171997
 obj47371 pos.z 0.0
 obj47371 #ai E1F996A0
 obj47371 #place 600DD75C
-obj47371 #unit CB031CFE
+obj47371 #unit 18E9CF7E
 obj47371 #vitals 5151B000
 + obj47373 80 unmozo0 ""
 obj47373 dead 0
@@ -23696,7 +23696,7 @@ obj47373 pos.y 306.35199
 obj47373 pos.z 0.0
 obj47373 #ai 7E2E86AA
 obj47373 #place 75A7AE2C
-obj47373 #unit C4BE24EC
+obj47373 #unit 5DE309AE
 obj47373 #vitals 5151B000
 + obj47375 80 unmozo0 ""
 obj47375 dead 0
@@ -23707,7 +23707,7 @@ obj47375 pos.y 316.848999
 obj47375 pos.z 0.0
 obj47375 #ai 7E2E86AA
 obj47375 #place 00BDD62B
-obj47375 #unit 18E9CF7E
+obj47375 #unit 525E31BC
 obj47375 #vitals 5151B000
 + obj47376 80 unhuma ""
 obj47376 dead 0
@@ -23718,7 +23718,7 @@ obj47376 pos.y 294.709015
 obj47376 pos.z 0.0
 obj47376 #ai 262AA4C1
 obj47376 #place A13A5E98
-obj47376 #unit 8A0189F6
+obj47376 #unit 730D9D05
 obj47376 #vitals 5151B000
 + obj47377 80 unhuma ""
 obj47377 dead 0
@@ -23729,7 +23729,7 @@ obj47377 pos.y 288.087006
 obj47377 pos.z 0.0
 obj47377 #ai 262AA4C1
 obj47377 #place 511C5085
-obj47377 #unit 85BCB1E4
+obj47377 #unit 37C0AFBF
 obj47377 #vitals 5151B000
 + obj47378 80 unhuma ""
 obj47378 dead 0
@@ -23740,7 +23740,7 @@ obj47378 pos.y 269.306
 obj47378 pos.z 0.0
 obj47378 #ai 262AA4C1
 obj47378 #place B81EE927
-obj47378 #unit 730D9D05
+obj47378 #unit E1FC3817
 obj47378 #vitals 5151B000
 + obj47379 80 unhuma ""
 obj47379 dead 0
@@ -23751,7 +23751,7 @@ obj47379 pos.y 259.934998
 obj47379 pos.z 0.0
 obj47379 #ai 262AA4C1
 obj47379 #place 5178C66B
-obj47379 #unit 37C0AFBF
+obj47379 #unit C171835E
 obj47379 #vitals 5151B000
 + obj47380 80 unmozo0 ""
 obj47380 dead 0
@@ -23762,7 +23762,7 @@ obj47380 pos.y 253.662994
 obj47380 pos.z 0.0
 obj47380 #ai 6C17B8C9
 obj47380 #place F26ACB7C
-obj47380 #unit 42B3E8B0
+obj47380 #unit 94077CFD
 obj47380 #vitals 5151B000
 + obj47381 80 unmozo1 ""
 obj47381 dead 0
@@ -23773,7 +23773,7 @@ obj47381 pos.y 242.739441
 obj47381 pos.z 0.0
 obj47381 #ai A7A2A4B3
 obj47381 #place 2519C244
-obj47381 #unit 623E53F9
+obj47381 #unit B402C451
 obj47381 #vitals 5151B000
 + obj47382 80 unmozo1 ""
 obj47382 dead 0
@@ -23784,7 +23784,7 @@ obj47382 pos.y 241.62001
 obj47382 pos.z 0.0
 obj47382 #ai A7A2A4B3
 obj47382 #place 23887268
-obj47382 #unit 94077CFD
+obj47382 #unit D453FDE0
 obj47382 #vitals 5151B000
 + obj47383 93 stst92
 obj47383 hp 0.0
@@ -23802,7 +23802,7 @@ obj47384 pos.y 338.575989
 obj47384 pos.z 0.0
 obj47384 #ai ABA88124
 obj47384 #place 75075262
-obj47384 #unit EC31DE2B
+obj47384 #unit 1E914288
 obj47384 #vitals 5151B000
 + obj47387 80 unmobe1 ""
 obj47387 dead 0
@@ -23813,7 +23813,7 @@ obj47387 pos.y 354.113647
 obj47387 pos.z 0.0
 obj47387 #ai A7A2A4B3
 obj47387 #place 3DFE5A05
-obj47387 #unit A7BD6E74
+obj47387 #unit 354CCB66
 obj47387 #vitals 5151B000
 + obj47388 80 unmobe1 ""
 obj47388 dead 0
@@ -23824,7 +23824,7 @@ obj47388 pos.y 351.061859
 obj47388 pos.z 0.0
 obj47388 #ai A7A2A4B3
 obj47388 #place 84A5CB24
-obj47388 #unit 354CCB66
+obj47388 #unit 7FFB35A4
 obj47388 #vitals 5151B000
 + obj47389 80 unmobe1 ""
 obj47389 dead 0
@@ -23835,7 +23835,7 @@ obj47389 pos.y 321.891541
 obj47389 pos.z 0.0
 obj47389 #ai 032529F9
 obj47389 #place 806507B3
-obj47389 #unit 354CCB66
+obj47389 #unit 27C39FEE
 obj47389 #vitals 5151B000
 + obj47390 80 unmobe1 ""
 obj47390 dead 0
@@ -23846,7 +23846,7 @@ obj47390 pos.y 303.898987
 obj47390 pos.z 0.0
 obj47390 #ai 91DA03D8
 obj47390 #place AD4A6A63
-obj47390 #unit 7FFB35A4
+obj47390 #unit E761EC8C
 obj47390 #vitals 5151B000
 + obj47391 80 unmobe1 ""
 obj47391 dead 0
@@ -23857,7 +23857,7 @@ obj47391 pos.y 291.411011
 obj47391 pos.z 0.0
 obj47391 #ai 91DA03D8
 obj47391 #place D14481F4
-obj47391 #unit 27C39FEE
+obj47391 #unit E761EC8C
 obj47391 #vitals 5151B000
 + obj47392 80 unmobe1 ""
 obj47392 dead 0
@@ -23868,7 +23868,7 @@ obj47392 pos.y 327.359283
 obj47392 pos.z 0.0
 obj47392 #ai 032529F9
 obj47392 #place 553DF987
-obj47392 #unit E761EC8C
+obj47392 #unit 5AA0CAC5
 obj47392 #vitals 5151B000
 + obj47395 80 unmobe1 ""
 obj47395 dead 0
@@ -23879,7 +23879,7 @@ obj47395 pos.y 297.088989
 obj47395 pos.z 0.0
 obj47395 #ai 032529F9
 obj47395 #place DBFC9791
-obj47395 #unit E761EC8C
+obj47395 #unit 7109FA39
 obj47395 #vitals 5151B000
 + obj47448 84 stst97
 obj47448 hp 1000.0
@@ -23939,7 +23939,7 @@ obj47471 pos.y 299.863068
 obj47471 pos.z 0.0
 obj47471 #ai B691C05A
 obj47471 #place 90106285
-obj47471 #unit 3DC3F941
+obj47471 #unit EA389A83
 obj47471 #vitals 5151B000
 + obj47472 80 unmosh ""
 obj47472 dead 0
@@ -23950,7 +23950,7 @@ obj47472 pos.y 326.622986
 obj47472 pos.z 0.0
 obj47472 #ai DB527123
 obj47472 #place BB7A3DC1
-obj47472 #unit 4879744B
+obj47472 #unit 9ECDE006
 obj47472 #vitals 5151B000
 + obj47473 80 unmosp ""
 obj47473 dead 0
@@ -23961,7 +23961,7 @@ obj47473 pos.y 328.890991
 obj47473 pos.z 0.0
 obj47473 #ai 0A10830F
 obj47473 #place 0A87DA7A
-obj47473 #unit 5D71868B
+obj47473 #unit CE47D7F3
 obj47473 #vitals 5151B000
 + obj47474 80 unmosp ""
 obj47474 dead 0
@@ -23972,7 +23972,7 @@ obj47474 pos.y 341.229492
 obj47474 pos.z 0.0
 obj47474 #ai 0A10830F
 obj47474 #place 634E4213
-obj47474 #unit 779741F8
+obj47474 #unit BC11B92F
 obj47474 #vitals 5151B000
 + obj47475 80 unmosp ""
 obj47475 dead 0
@@ -23983,7 +23983,7 @@ obj47475 pos.y 331.541016
 obj47475 pos.z 0.0
 obj47475 #ai 0A10830F
 obj47475 #place 5B3DED40
-obj47475 #unit CE47D7F3
+obj47475 #unit A1ABD650
 obj47475 #vitals 5151B000
 + obj47476 80 unmosp ""
 obj47476 dead 0
@@ -23994,7 +23994,7 @@ obj47476 pos.y 320.089233
 obj47476 pos.z 0.0
 obj47476 #ai 0A10830F
 obj47476 #place E2AD557F
-obj47476 #unit BC11B92F
+obj47476 #unit CA5667B1
 obj47476 #vitals 5151B000
 + obj47477 80 unmosp ""
 obj47477 dead 0
@@ -24016,7 +24016,7 @@ obj47478 pos.y 344.80719
 obj47478 pos.z 0.0
 obj47478 #ai 0A10830F
 obj47478 #place 5F868571
-obj47478 #unit CA5667B1
+obj47478 #unit 13D7C80B
 obj47478 #vitals 5151B000
 + obj47480 80 unmosp ""
 obj47480 dead 0
@@ -24027,7 +24027,7 @@ obj47480 pos.y 337.019714
 obj47480 pos.z 0.0
 obj47480 #ai 0A10830F
 obj47480 #place 6919B504
-obj47480 #unit A1ABD650
+obj47480 #unit 5792F954
 obj47480 #vitals 5151B000
 + obj47481 80 unmosp ""
 obj47481 dead 0
@@ -24038,7 +24038,7 @@ obj47481 pos.y 313.415527
 obj47481 pos.z 0.0
 obj47481 #ai 0A10830F
 obj47481 #place EAC9A725
-obj47481 #unit 13D7C80B
+obj47481 #unit 5792F954
 obj47481 #vitals 5151B000
 + obj47482 80 unmosp ""
 obj47482 dead 0
@@ -24049,7 +24049,7 @@ obj47482 pos.y 302.654358
 obj47482 pos.z 0.0
 obj47482 #ai 0A10830F
 obj47482 #place 61272D57
-obj47482 #unit 5792F954
+obj47482 #unit 596036C9
 obj47482 #vitals 5151B000
 + obj47483 80 unmosp ""
 obj47483 dead 0
@@ -24060,7 +24060,7 @@ obj47483 pos.y 306.836304
 obj47483 pos.z 0.0
 obj47483 #ai 0A10830F
 obj47483 #place F8F049E7
-obj47483 #unit 5792F954
+obj47483 #unit F7E9B062
 obj47483 #vitals 5151B000
 + obj47484 80 unmosp ""
 obj47484 dead 0
@@ -24071,7 +24071,7 @@ obj47484 pos.y 310.681
 obj47484 pos.z 0.0
 obj47484 #ai 0A10830F
 obj47484 #place 3B0CF438
-obj47484 #unit 596036C9
+obj47484 #unit C1FAEFE1
 obj47484 #vitals 5151B000
 + obj47485 80 unmosp ""
 obj47485 dead 0
@@ -24082,7 +24082,7 @@ obj47485 pos.y 301.60321
 obj47485 pos.z 0.0
 obj47485 #ai 0A10830F
 obj47485 #place 38217663
-obj47485 #unit F7E9B062
+obj47485 #unit 7386F1BA
 obj47485 #vitals 5151B000
 + obj47486 80 unmosp ""
 obj47486 dead 0
@@ -24093,7 +24093,7 @@ obj47486 pos.y 296.47522
 obj47486 pos.z 0.0
 obj47486 #ai 0A10830F
 obj47486 #place F645E37C
-obj47486 #unit C1FAEFE1
+obj47486 #unit AFD11A28
 obj47486 #vitals 5151B000
 + obj47487 80 unmoba2 ""
 obj47487 dead 0
@@ -24104,7 +24104,7 @@ obj47487 pos.y 280.712006
 obj47487 pos.z 0.0
 obj47487 #ai 0A10830F
 obj47487 #place 92B68666
-obj47487 #unit 4DB5BCA3
+obj47487 #unit F1B36E80
 obj47487 #vitals 5151B000
 + obj47488 80 unmoba2 ""
 obj47488 dead 0
@@ -24115,7 +24115,7 @@ obj47488 pos.y 285.595734
 obj47488 pos.z 0.0
 obj47488 #ai 0A10830F
 obj47488 #place 6C2F8890
-obj47488 #unit 91E25731
+obj47488 #unit BAC36428
 obj47488 #vitals 5151B000
 + obj47489 80 unmoba2 ""
 obj47489 dead 0
@@ -24126,7 +24126,7 @@ obj47489 pos.y 270.402374
 obj47489 pos.z 0.0
 obj47489 #ai 0A10830F
 obj47489 #place 3B9DD5D6
-obj47489 #unit F1B36E80
+obj47489 #unit D4E891E1
 obj47489 #vitals 5151B000
 + obj47490 80 unmoba2 ""
 obj47490 dead 0
@@ -24137,7 +24137,7 @@ obj47490 pos.y 287.743927
 obj47490 pos.z 0.0
 obj47490 #ai 0A10830F
 obj47490 #place 3C63D43A
-obj47490 #unit BAC36428
+obj47490 #unit 6929B7A8
 obj47490 #vitals 5151B000
 + obj47491 80 unmoba2 ""
 obj47491 dead 0
@@ -24148,7 +24148,7 @@ obj47491 pos.y 274.05069
 obj47491 pos.z 0.0
 obj47491 #ai 0A10830F
 obj47491 #place 5DAC7EDE
-obj47491 #unit D4E891E1
+obj47491 #unit 42808754
 obj47491 #vitals 5151B000
 + obj47492 80 unmoba2 ""
 obj47492 dead 0
@@ -24159,7 +24159,7 @@ obj47492 pos.y 279.401276
 obj47492 pos.z 0.0
 obj47492 #ai 0A10830F
 obj47492 #place 68D4D5D7
-obj47492 #unit 6929B7A8
+obj47492 #unit 02D40649
 obj47492 #vitals 5151B000
 + obj47493 80 unmoba2 ""
 obj47493 dead 0
@@ -24170,7 +24170,7 @@ obj47493 pos.y 256.55246
 obj47493 pos.z 0.0
 obj47493 #ai 0A10830F
 obj47493 #place 53BF74A4
-obj47493 #unit 42808754
+obj47493 #unit 2C237178
 obj47493 #vitals 5151B000
 + obj47494 80 unmoba2 ""
 obj47494 dead 0
@@ -24181,7 +24181,7 @@ obj47494 pos.y 324.9711
 obj47494 pos.z 0.0
 obj47494 #ai 0A10830F
 obj47494 #place CAF6E402
-obj47494 #unit 02D40649
+obj47494 #unit 62853FF8
 obj47494 #vitals 5151B000
 + obj47495 80 unmoba2 ""
 obj47495 dead 0
@@ -24192,7 +24192,7 @@ obj47495 pos.y 335.104156
 obj47495 pos.z 0.0
 obj47495 #ai 0A10830F
 obj47495 #place 31EA032F
-obj47495 #unit 2C237178
+obj47495 #unit 09788E19
 obj47495 #vitals 5151B000
 + obj47496 80 unmoba2 ""
 obj47496 dead 0
@@ -24203,7 +24203,7 @@ obj47496 pos.y 342.45816
 obj47496 pos.z 0.0
 obj47496 #ai 0A10830F
 obj47496 #place 2D6A76F8
-obj47496 #unit 62853FF8
+obj47496 #unit BF152000
 obj47496 #vitals 5151B000
 + obj47497 80 unmoba2 ""
 obj47497 dead 0
@@ -24214,7 +24214,7 @@ obj47497 pos.y 356.258209
 obj47497 pos.z 0.0
 obj47497 #ai 0A10830F
 obj47497 #place 4D60B72A
-obj47497 #unit 09788E19
+obj47497 #unit 9F1098AC
 obj47497 #vitals 5151B000
 + obj47498 80 unmosp ""
 obj47498 dead 0
@@ -24225,7 +24225,7 @@ obj47498 pos.y 346.772644
 obj47498 pos.z 0.0
 obj47498 #ai 0A10830F
 obj47498 #place C6D642C2
-obj47498 #unit 81266D19
+obj47498 #unit BC11B92F
 obj47498 #vitals 5151B000
 + obj47499 80 unmosp ""
 obj47499 dead 0
@@ -24236,7 +24236,7 @@ obj47499 pos.y 342.941589
 obj47499 pos.z 0.0
 obj47499 #ai 0A10830F
 obj47499 #place 689D2F86
-obj47499 #unit A123D5B5
+obj47499 #unit CF802399
 obj47499 #vitals 5151B000
 + obj47500 80 unmosp ""
 obj47500 dead 0
@@ -24247,7 +24247,7 @@ obj47500 pos.y 353.550415
 obj47500 pos.z 0.0
 obj47500 #ai 0A10830F
 obj47500 #place 5BED5FE3
-obj47500 #unit BC11B92F
+obj47500 #unit F7E9B062
 obj47500 #vitals 5151B000
 + obj47501 80 unmosp ""
 obj47501 dead 0
@@ -24258,7 +24258,7 @@ obj47501 pos.y 323.719543
 obj47501 pos.z 0.0
 obj47501 #ai 0A10830F
 obj47501 #place 08CF83FB
-obj47501 #unit CF802399
+obj47501 #unit 58A7C2A3
 obj47501 #vitals 5151B000
 + obj47502 80 unmosp ""
 obj47502 dead 0
@@ -24269,7 +24269,7 @@ obj47502 pos.y 352.50116
 obj47502 pos.z 0.0
 obj47502 #ai 0A10830F
 obj47502 #place 48C00F53
-obj47502 #unit F7E9B062
+obj47502 #unit 724105D0
 obj47502 #vitals 5151B000
 + obj47503 80 unmosp ""
 obj47503 dead 0
@@ -24280,7 +24280,7 @@ obj47503 pos.y 298.038757
 obj47503 pos.z 0.0
 obj47503 #ai 0A10830F
 obj47503 #place 249CD926
-obj47503 #unit 58A7C2A3
+obj47503 #unit E4A11080
 obj47503 #vitals 5151B000
 + obj47505 80 unmosp ""
 obj47505 dead 0
@@ -24291,7 +24291,7 @@ obj47505 pos.y 300.880859
 obj47505 pos.z 0.0
 obj47505 #ai 0A10830F
 obj47505 #place 84CEE585
-obj47505 #unit 724105D0
+obj47505 #unit 374BC300
 obj47505 #vitals 5151B000
 + obj47506 80 unmosp ""
 obj47506 dead 0
@@ -24302,7 +24302,7 @@ obj47506 pos.y 298.912292
 obj47506 pos.z 0.0
 obj47506 #ai 0A10830F
 obj47506 #place C9A37714
-obj47506 #unit E4A11080
+obj47506 #unit A1ABD650
 obj47506 #vitals 5151B000
 + obj47507 80 unmosp ""
 obj47507 dead 0
@@ -24313,7 +24313,7 @@ obj47507 pos.y 295.78537
 obj47507 pos.z 0.0
 obj47507 #ai 0A10830F
 obj47507 #place 50D9CAD4
-obj47507 #unit 374BC300
+obj47507 #unit B32482D8
 obj47507 #vitals 5151B000
 + obj47508 80 unmosp ""
 obj47508 dead 0
@@ -24324,7 +24324,7 @@ obj47508 pos.y 287.971741
 obj47508 pos.z 0.0
 obj47508 #ai 0A10830F
 obj47508 #place 385E2F31
-obj47508 #unit A1ABD650
+obj47508 #unit 8A02E6AC
 obj47508 #vitals 5151B000
 + obj47509 80 unmosp ""
 obj47509 dead 0
@@ -24335,7 +24335,7 @@ obj47509 pos.y 286.176025
 obj47509 pos.z 0.0
 obj47509 #ai 0A10830F
 obj47509 #place C0FCADD3
-obj47509 #unit B32482D8
+obj47509 #unit 8A02E6AC
 obj47509 #vitals 5151B000
 + obj47510 80 unmosp ""
 obj47510 dead 0
@@ -24346,7 +24346,7 @@ obj47510 pos.y 286.670715
 obj47510 pos.z 0.0
 obj47510 #ai 0A10830F
 obj47510 #place 850BF4AD
-obj47510 #unit 8A02E6AC
+obj47510 #unit 8537DD5B
 obj47510 #vitals 5151B000
 + obj47511 80 unmosp ""
 obj47511 dead 0
@@ -24357,7 +24357,7 @@ obj47511 pos.y 275.30719
 obj47511 pos.z 0.0
 obj47511 #ai 0A10830F
 obj47511 #place 631FAFA2
-obj47511 #unit 8A02E6AC
+obj47511 #unit F7E9B062
 obj47511 #vitals 5151B000
 + obj47512 80 unmosp ""
 obj47512 dead 0
@@ -24368,7 +24368,7 @@ obj47512 pos.y 273.711182
 obj47512 pos.z 0.0
 obj47512 #ai 0A10830F
 obj47512 #place 8434EC89
-obj47512 #unit 8537DD5B
+obj47512 #unit 0F2250FB
 obj47512 #vitals 5151B000
 + obj47514 80 unmosp ""
 obj47514 dead 0
@@ -24379,7 +24379,7 @@ obj47514 pos.y 252.417999
 obj47514 pos.z 0.0
 obj47514 #ai 0A10830F
 obj47514 #place 30785EAB
-obj47514 #unit F7E9B062
+obj47514 #unit 374BC300
 obj47514 #vitals 5151B000
 + obj47515 80 unanwihy ""
 obj47515 dead 0
@@ -24390,7 +24390,7 @@ obj47515 pos.y 227.386322
 obj47515 pos.z 0.0
 obj47515 #ai 0A10830F
 obj47515 #place D022FC8C
-obj47515 #unit 75087A10
+obj47515 #unit C90EA833
 obj47515 #vitals 5151B000
 + obj47516 80 unanwihy ""
 obj47516 dead 0
@@ -24401,7 +24401,7 @@ obj47516 pos.y 227.34816
 obj47516 pos.z 0.0
 obj47516 #ai 0A10830F
 obj47516 #place 04880945
-obj47516 #unit 4D61E9EB
+obj47516 #unit 2DB8D3BF
 obj47516 #vitals 5151B000
 + obj47517 80 unanwihy ""
 obj47517 dead 0
@@ -24412,7 +24412,7 @@ obj47517 pos.y 224.490479
 obj47517 pos.z 0.0
 obj47517 #ai 0A10830F
 obj47517 #place 9745B8AC
-obj47517 #unit C90EA833
+obj47517 #unit DB09FF5E
 obj47517 #vitals 5151B000
 + obj47518 80 unanwihy ""
 obj47518 dead 0
@@ -24423,7 +24423,7 @@ obj47518 pos.y 221.702972
 obj47518 pos.z 0.0
 obj47518 #ai 0A10830F
 obj47518 #place 7771A6A4
-obj47518 #unit 2DB8D3BF
+obj47518 #unit 42DCD1F9
 obj47518 #vitals 5151B000
 + obj47519 80 unanwihy ""
 obj47519 dead 0
@@ -24434,7 +24434,7 @@ obj47519 pos.y 226.581482
 obj47519 pos.z 0.0
 obj47519 #ai 0A10830F
 obj47519 #place 0E68BE44
-obj47519 #unit DB09FF5E
+obj47519 #unit BB58C6EF
 obj47519 #vitals 5151B000
 + obj47520 80 unanwihy ""
 obj47520 dead 0
@@ -24456,7 +24456,7 @@ obj47521 pos.y 199.463562
 obj47521 pos.z 0.0
 obj47521 #ai 0A10830F
 obj47521 #place FEF2E4E8
-obj47521 #unit BB58C6EF
+obj47521 #unit C6B39021
 obj47521 #vitals 5151B000
 + obj47522 80 unanwihy ""
 obj47522 dead 0
@@ -24467,7 +24467,7 @@ obj47522 pos.y 200.699219
 obj47522 pos.z 0.0
 obj47522 #ai 0A10830F
 obj47522 #place D5769F15
-obj47522 #unit 42DCD1F9
+obj47522 #unit FF1DF7B0
 obj47522 #vitals 5151B000
 + obj47523 80 unanwihy ""
 obj47523 dead 0
@@ -24478,7 +24478,7 @@ obj47523 pos.y 190.62149
 obj47523 pos.z 0.0
 obj47523 #ai 0A10830F
 obj47523 #place 1890084A
-obj47523 #unit C6B39021
+obj47523 #unit 9E8B3A6B
 obj47523 #vitals 5151B000
 + obj47524 80 unanwihy ""
 obj47524 dead 0
@@ -24489,7 +24489,7 @@ obj47524 pos.y 188.53511
 obj47524 pos.z 0.0
 obj47524 #ai 0A10830F
 obj47524 #place 6FAFE2BE
-obj47524 #unit FF1DF7B0
+obj47524 #unit 90F1F613
 obj47524 #vitals 5151B000
 + obj47525 80 unanwihy ""
 obj47525 dead 0
@@ -24500,7 +24500,7 @@ obj47525 pos.y 190.502686
 obj47525 pos.z 0.0
 obj47525 #ai 0A10830F
 obj47525 #place 1C62994D
-obj47525 #unit 9E8B3A6B
+obj47525 #unit 086B2F3B
 obj47525 #vitals 5151B000
 + obj47526 80 unanwihy ""
 obj47526 dead 0
@@ -24511,7 +24511,7 @@ obj47526 pos.y 182.307159
 obj47526 pos.z 0.0
 obj47526 #ai 0A10830F
 obj47526 #place 578DC5CD
-obj47526 #unit 90F1F613
+obj47526 #unit D5FB30C3
 obj47526 #vitals 5151B000
 + obj47527 80 unanwihy ""
 obj47527 dead 0
@@ -24522,7 +24522,7 @@ obj47527 pos.y 182.479889
 obj47527 pos.z 0.0
 obj47527 #ai 0A10830F
 obj47527 #place AC59541D
-obj47527 #unit 086B2F3B
+obj47527 #unit 0699E0A6
 obj47527 #vitals 5151B000
 + obj47528 80 unmosp ""
 obj47528 dead 0
@@ -24533,7 +24533,7 @@ obj47528 pos.y 205.596222
 obj47528 pos.z 0.0
 obj47528 #ai 0A10830F
 obj47528 #place 233B855C
-obj47528 #unit AFD11A28
+obj47528 #unit AA075E00
 obj47528 #vitals 5151B000
 + obj47529 80 unmosp ""
 obj47529 dead 0
@@ -24544,7 +24544,7 @@ obj47529 pos.y 196.674316
 obj47529 pos.z 0.0
 obj47529 #ai 0A10830F
 obj47529 #place AFDABBB3
-obj47529 #unit 7CB3CA4D
+obj47529 #unit 38F6FB12
 obj47529 #vitals 5151B000
 + obj47530 80 unmosp ""
 obj47530 dead 0
@@ -24555,7 +24555,7 @@ obj47530 pos.y 186.037537
 obj47530 pos.z 0.0
 obj47530 #ai 0A10830F
 obj47530 #place BAF33E14
-obj47530 #unit AA075E00
+obj47530 #unit CF802399
 obj47530 #vitals 5151B000
 + obj47531 80 unmosp ""
 obj47531 dead 0
@@ -24566,7 +24566,7 @@ obj47531 pos.y 178.027496
 obj47531 pos.z 0.0
 obj47531 #ai 0A10830F
 obj47531 #place 382B5902
-obj47531 #unit 38F6FB12
+obj47531 #unit 39310F78
 obj47531 #vitals 5151B000
 + obj47532 80 unmosp ""
 obj47532 dead 0
@@ -24577,7 +24577,7 @@ obj47532 pos.y 175.939911
 obj47532 pos.z 0.0
 obj47532 #ai 0A10830F
 obj47532 #place 31BCC048
-obj47532 #unit CF802399
+obj47532 #unit 5CB672E1
 obj47532 #vitals 5151B000
 + obj47533 80 unmosp ""
 obj47533 dead 0
@@ -24588,7 +24588,7 @@ obj47533 pos.y 164.794952
 obj47533 pos.z 0.0
 obj47533 #ai 0A10830F
 obj47533 #place CF463E50
-obj47533 #unit 39310F78
+obj47533 #unit E566E4EA
 obj47533 #vitals 5151B000
 + obj47534 80 unmosp ""
 obj47534 dead 0
@@ -24599,7 +24599,7 @@ obj47534 pos.y 159.684021
 obj47534 pos.z 0.0
 obj47534 #ai 0A10830F
 obj47534 #place 239699C0
-obj47534 #unit 5CB672E1
+obj47534 #unit CF802399
 obj47534 #vitals 5151B000
 + obj47535 80 unmosp ""
 obj47535 dead 0
@@ -24610,7 +24610,7 @@ obj47535 pos.y 149.5625
 obj47535 pos.z 0.0
 obj47535 #ai 0A10830F
 obj47535 #place 6191D068
-obj47535 #unit E566E4EA
+obj47535 #unit 5792F954
 obj47535 #vitals 5151B000
 + obj47536 80 unmosp ""
 obj47536 dead 0
@@ -24621,7 +24621,7 @@ obj47536 pos.y 145.456207
 obj47536 pos.z 0.0
 obj47536 #ai 0A10830F
 obj47536 #place D2021088
-obj47536 #unit CF802399
+obj47536 #unit CA5667B1
 obj47536 #vitals 5151B000
 + obj47537 80 unmosp ""
 obj47537 dead 0
@@ -24632,7 +24632,7 @@ obj47537 pos.y 206.296234
 obj47537 pos.z 0.0
 obj47537 #ai 0A10830F
 obj47537 #place 300FB7DE
-obj47537 #unit 5792F954
+obj47537 #unit 9C140183
 obj47537 #vitals 5151B000
 + obj47538 80 unmosp ""
 obj47538 dead 0
@@ -24643,7 +24643,7 @@ obj47538 pos.y 199.013947
 obj47538 pos.z 0.0
 obj47538 #ai 0A10830F
 obj47538 #place FB127FDC
-obj47538 #unit CA5667B1
+obj47538 #unit 596036C9
 obj47538 #vitals 5151B000
 + obj47539 80 unmosp ""
 obj47539 dead 0
@@ -24654,7 +24654,7 @@ obj47539 pos.y 202.670197
 obj47539 pos.z 0.0
 obj47539 #ai 0A10830F
 obj47539 #place 4BEB3E20
-obj47539 #unit 9C140183
+obj47539 #unit 0F2250FB
 obj47539 #vitals 5151B000
 + obj47540 80 unmosp ""
 obj47540 dead 0
@@ -24665,7 +24665,7 @@ obj47540 pos.y 222.807007
 obj47540 pos.z 0.0
 obj47540 #ai 0A10830F
 obj47540 #place 51305D9E
-obj47540 #unit 596036C9
+obj47540 #unit 5792F954
 obj47540 #vitals 5151B000
 + obj47541 80 unmosp ""
 obj47541 dead 0
@@ -24676,7 +24676,7 @@ obj47541 pos.y 227.834503
 obj47541 pos.z 0.0
 obj47541 #ai 0A10830F
 obj47541 #place 4D83DC14
-obj47541 #unit 0F2250FB
+obj47541 #unit 7CB3CA4D
 obj47541 #vitals 5151B000
 + obj47542 80 unmosp ""
 obj47542 dead 0
@@ -24687,7 +24687,7 @@ obj47542 pos.y 217.123444
 obj47542 pos.z 0.0
 obj47542 #ai 0A10830F
 obj47542 #place 996ACAF0
-obj47542 #unit 5792F954
+obj47542 #unit F7E9B062
 obj47542 #vitals 5151B000
 + obj47543 80 unmoba2 ""
 obj47543 dead 0
@@ -24698,7 +24698,7 @@ obj47543 pos.y 232.88385
 obj47543 pos.z 0.0
 obj47543 #ai 0A10830F
 obj47543 #place 212E12D7
-obj47543 #unit 42808754
+obj47543 #unit BF152000
 obj47543 #vitals 5151B000
 + obj47544 80 unmoba2 ""
 obj47544 dead 0
@@ -24709,7 +24709,7 @@ obj47544 pos.y 233.170837
 obj47544 pos.z 0.0
 obj47544 #ai 0A10830F
 obj47544 #place 69024C40
-obj47544 #unit C9DAFD7B
+obj47544 #unit F4652AA8
 obj47544 #vitals 5151B000
 + obj47545 80 unmoba2 ""
 obj47545 dead 0
@@ -24720,7 +24720,7 @@ obj47545 pos.y 218.573639
 obj47545 pos.z 0.0
 obj47545 #ai 0A10830F
 obj47545 #place 32B3DBA9
-obj47545 #unit BF152000
+obj47545 #unit 02D40649
 obj47545 #vitals 5151B000
 + obj47546 80 unmoba2 ""
 obj47546 dead 0
@@ -24731,7 +24731,7 @@ obj47546 pos.y 220.403778
 obj47546 pos.z 0.0
 obj47546 #ai 0A10830F
 obj47546 #place E8D2AF71
-obj47546 #unit F4652AA8
+obj47546 #unit D4609204
 obj47546 #vitals 5151B000
 + obj47548 80 unmoba2 ""
 obj47548 dead 0
@@ -24742,7 +24742,7 @@ obj47548 pos.y 235.33783
 obj47548 pos.z 0.0
 obj47548 #ai 0A10830F
 obj47548 #place CB67CBF2
-obj47548 #unit 02D40649
+obj47548 #unit 29F53550
 obj47548 #vitals 5151B000
 + obj47549 80 unmoba2 ""
 obj47549 dead 0
@@ -24753,7 +24753,7 @@ obj47549 pos.y 223.109131
 obj47549 pos.z 0.0
 obj47549 #ai 0A10830F
 obj47549 #place 89FD232A
-obj47549 #unit D4609204
+obj47549 #unit F0749AEA
 obj47549 #vitals 5151B000
 + obj47550 80 unmoba2 ""
 obj47550 dead 0
@@ -24764,7 +24764,7 @@ obj47550 pos.y 221.390564
 obj47550 pos.z 0.0
 obj47550 #ai 0A10830F
 obj47550 #place 1AEF30FE
-obj47550 #unit 29F53550
+obj47550 #unit 02D40649
 obj47550 #vitals 5151B000
 + obj47551 80 unmoba2 ""
 obj47551 dead 0
@@ -24775,7 +24775,7 @@ obj47551 pos.y 245.043549
 obj47551 pos.z 0.0
 obj47551 #ai 0A10830F
 obj47551 #place 2A399191
-obj47551 #unit F0749AEA
+obj47551 #unit 9F1098AC
 obj47551 #vitals 5151B000
 + obj47552 80 unmoba2 ""
 obj47552 dead 0
@@ -24786,7 +24786,7 @@ obj47552 pos.y 209.922729
 obj47552 pos.z 0.0
 obj47552 #ai 0A10830F
 obj47552 #place 44749AC8
-obj47552 #unit 02D40649
+obj47552 #unit B4B9A850
 obj47552 #vitals 5151B000
 + obj47554 80 unanwihy ""
 obj47554 dead 0
@@ -24797,7 +24797,7 @@ obj47554 pos.y 215.943527
 obj47554 pos.z 0.0
 obj47554 #ai 0A10830F
 obj47554 #place FCC6824E
-obj47554 #unit DB09FF5E
+obj47554 #unit 6640DAF2
 obj47554 #vitals 5151B000
 + obj47555 80 unanwihy ""
 obj47555 dead 0
@@ -24808,7 +24808,7 @@ obj47555 pos.y 231.853195
 obj47555 pos.z 0.0
 obj47555 #ai 0A10830F
 obj47555 #place F5311B09
-obj47555 #unit F0A0CFA2
+obj47555 #unit 683A168A
 obj47555 #vitals 5151B000
 + obj47556 80 unanwihy ""
 obj47556 dead 0
@@ -24819,7 +24819,7 @@ obj47556 pos.y 223.202591
 obj47556 pos.z 0.0
 obj47556 #ai 0A10830F
 obj47556 #place 019F0771
-obj47556 #unit 6640DAF2
+obj47556 #unit 9B5D7E43
 obj47556 #vitals 5151B000
 + obj47557 80 unanwihy ""
 obj47557 dead 0
@@ -24830,7 +24830,7 @@ obj47557 pos.y 222.811142
 obj47557 pos.z 0.0
 obj47557 #ai 0A10830F
 obj47557 #place AEB6D3BD
-obj47557 #unit 683A168A
+obj47557 #unit FEDA03DA
 obj47557 #vitals 5151B000
 + obj47558 80 unanwihy ""
 obj47558 dead 0
@@ -24841,7 +24841,7 @@ obj47558 pos.y 227.199203
 obj47558 pos.z 0.0
 obj47558 #ai 0A10830F
 obj47558 #place 1DA9E085
-obj47558 #unit 9B5D7E43
+obj47558 #unit 275BAC60
 obj47558 #vitals 5151B000
 + obj47559 80 unanwihy ""
 obj47559 dead 0
@@ -24852,7 +24852,7 @@ obj47559 pos.y 246.293228
 obj47559 pos.z 0.0
 obj47559 #ai 0A10830F
 obj47559 #place 5D1C5D59
-obj47559 #unit FEDA03DA
+obj47559 #unit 75087A10
 obj47559 #vitals 5151B000
 + obj47560 80 unanwihy ""
 obj47560 dead 0
@@ -24863,7 +24863,7 @@ obj47560 pos.y 255.924057
 obj47560 pos.z 0.0
 obj47560 #ai 0A10830F
 obj47560 #place 9FB4012B
-obj47560 #unit 275BAC60
+obj47560 #unit 4D61E9EB
 obj47560 #vitals 5151B000
 + obj47561 80 unanwihy ""
 obj47561 dead 0
@@ -24874,7 +24874,7 @@ obj47561 pos.y 267.62384
 obj47561 pos.z 0.0
 obj47561 #ai 0A10830F
 obj47561 #place D82356C2
-obj47561 #unit 75087A10
+obj47561 #unit 0DBD6B13
 obj47561 #vitals 5151B000
 + obj47562 80 unanwihy ""
 obj47562 dead 0
@@ -24885,7 +24885,7 @@ obj47562 pos.y 267.010193
 obj47562 pos.z 0.0
 obj47562 #ai 0A10830F
 obj47562 #place 68F32FE7
-obj47562 #unit 4D61E9EB
+obj47562 #unit 086B2F3B
 obj47562 #vitals 5151B000
 + obj47563 80 unanwihy ""
 obj47563 dead 0
@@ -24896,7 +24896,7 @@ obj47563 pos.y 279.885254
 obj47563 pos.z 0.0
 obj47563 #ai 0A10830F
 obj47563 #place B9FDAA7E
-obj47563 #unit 0DBD6B13
+obj47563 #unit E63E2B68
 obj47563 #vitals 5151B000
 + obj47564 80 unanwihy ""
 obj47564 dead 0
@@ -24907,7 +24907,7 @@ obj47564 pos.y 274.532471
 obj47564 pos.z 0.0
 obj47564 #ai 0A10830F
 obj47564 #place 4CF1C2BA
-obj47564 #unit 086B2F3B
+obj47564 #unit 2D30D05A
 obj47564 #vitals 5151B000
 + obj47566 80 unmosp ""
 obj47566 dead 0
@@ -24918,7 +24918,7 @@ obj47566 pos.y 265.813599
 obj47566 pos.z 0.0
 obj47566 #ai 0A10830F
 obj47566 #place AC4E2EDA
-obj47566 #unit 9C140183
+obj47566 #unit E4A11080
 obj47566 #vitals 5151B000
 + obj47567 80 unmosp ""
 obj47567 dead 0
@@ -24929,7 +24929,7 @@ obj47567 pos.y 277.533813
 obj47567 pos.z 0.0
 obj47567 #ai 0A10830F
 obj47567 #place 0AA46F2E
-obj47567 #unit 571AFAB1
+obj47567 #unit AFD11A28
 obj47567 #vitals 5151B000
 + obj47568 80 unmosp ""
 obj47568 dead 0
@@ -24940,7 +24940,7 @@ obj47568 pos.y 274.72998
 obj47568 pos.z 0.0
 obj47568 #ai 0A10830F
 obj47568 #place A663F0D3
-obj47568 #unit E4A11080
+obj47568 #unit 13D7C80B
 obj47568 #vitals 5151B000
 + obj47569 80 unmosp ""
 obj47569 dead 0
@@ -24951,7 +24951,7 @@ obj47569 pos.y 261.39563
 obj47569 pos.z 0.0
 obj47569 #ai 6FA88CB0
 obj47569 #place D4F56FAF
-obj47569 #unit AFD11A28
+obj47569 #unit 8537DD5B
 obj47569 #vitals 5151B000
 + obj47570 80 unmosp ""
 obj47570 dead 0
@@ -24962,7 +24962,7 @@ obj47570 pos.y 292.766113
 obj47570 pos.z 0.0
 obj47570 #ai 0A10830F
 obj47570 #place 181663AD
-obj47570 #unit 13D7C80B
+obj47570 #unit 571AFAB1
 obj47570 #vitals 5151B000
 + obj47571 80 unmosp ""
 obj47571 dead 0
@@ -24973,7 +24973,7 @@ obj47571 pos.y 281.824951
 obj47571 pos.z 0.0
 obj47571 #ai 0A10830F
 obj47571 #place AAB57CA4
-obj47571 #unit 8537DD5B
+obj47571 #unit 8A8AE549
 obj47571 #vitals 5151B000
 + obj47572 80 unmosp ""
 obj47572 dead 0
@@ -24984,7 +24984,7 @@ obj47572 pos.y 251.934814
 obj47572 pos.z 0.0
 obj47572 #ai 0A10830F
 obj47572 #place 27141FEA
-obj47572 #unit 571AFAB1
+obj47572 #unit E4A11080
 obj47572 #vitals 5151B000
 + obj47573 80 unmosp ""
 obj47573 dead 0
@@ -24995,7 +24995,7 @@ obj47573 pos.y 288.131836
 obj47573 pos.z 0.0
 obj47573 #ai 0A10830F
 obj47573 #place 018E11E8
-obj47573 #unit 8A8AE549
+obj47573 #unit F8548870
 obj47573 #vitals 5151B000
 + obj47574 80 unmosp ""
 obj47574 dead 0
@@ -25006,7 +25006,7 @@ obj47574 pos.y 313.630981
 obj47574 pos.z 0.0
 obj47574 #ai 0A10830F
 obj47574 #place EF32FEAE
-obj47574 #unit E4A11080
+obj47574 #unit EA53DF1D
 obj47574 #vitals 5151B000
 + obj47575 80 unmosp ""
 obj47575 dead 0
@@ -25017,7 +25017,7 @@ obj47575 pos.y 329.288208
 obj47575 pos.z 0.0
 obj47575 #ai 0A10830F
 obj47575 #place 978FC7FD
-obj47575 #unit F8548870
+obj47575 #unit F761B387
 obj47575 #vitals 5151B000
 + obj47577 80 unmosp ""
 obj47577 dead 0
@@ -25028,7 +25028,7 @@ obj47577 pos.y 310.068237
 obj47577 pos.z 0.0
 obj47577 #ai 0A10830F
 obj47577 #place 30242E7D
-obj47577 #unit EA53DF1D
+obj47577 #unit E17754A8
 obj47577 #vitals 5151B000
 + obj47579 84 stbuho3
 obj47579 hp 1000.0
@@ -25046,7 +25046,7 @@ obj47580 pos.y 321.587006
 obj47580 pos.z 0.0
 obj47580 #ai 0A10830F
 obj47580 #place B9DF0751
-obj47580 #unit 05C0962B
+obj47580 #unit 33D3C9A8
 obj47580 #vitals 5151B000
 + obj47581 80 unanwihy ""
 obj47581 dead 0
@@ -25057,7 +25057,7 @@ obj47581 pos.y 104.008347
 obj47581 pos.z 0.0
 obj47581 #ai 0A10830F
 obj47581 #place 0B0159BD
-obj47581 #unit 9B5D7E43
+obj47581 #unit 0611E343
 obj47581 #vitals 5151B000
 + obj47582 80 unanwihy ""
 obj47582 dead 0
@@ -25068,7 +25068,7 @@ obj47582 pos.y 105.090134
 obj47582 pos.z 0.0
 obj47582 #ai 0A10830F
 obj47582 #place 5A77C60C
-obj47582 #unit BB58C6EF
+obj47582 #unit AD4E21C0
 obj47582 #vitals 5151B000
 + obj47583 80 unanwihy ""
 obj47583 dead 0
@@ -25079,7 +25079,7 @@ obj47583 pos.y 93.1702423
 obj47583 pos.z 0.0
 obj47583 #ai 0A10830F
 obj47583 #place DAA5FADB
-obj47583 #unit 0611E343
+obj47583 #unit DB81FCBB
 obj47583 #vitals 5151B000
 + obj47584 80 unanwihy ""
 obj47584 dead 0
@@ -25090,7 +25090,7 @@ obj47584 pos.y 90.4701385
 obj47584 pos.z 0.0
 obj47584 #ai 0A10830F
 obj47584 #place E27EC566
-obj47584 #unit AD4E21C0
+obj47584 #unit D5FB30C3
 obj47584 #vitals 5151B000
 + obj47585 80 unanwihy ""
 obj47585 dead 0
@@ -25101,7 +25101,7 @@ obj47585 pos.y 110.646774
 obj47585 pos.z 0.0
 obj47585 #ai 0A10830F
 obj47585 #place 867B5F58
-obj47585 #unit DB81FCBB
+obj47585 #unit 086B2F3B
 obj47585 #vitals 5151B000
 + obj47586 80 unanwihy ""
 obj47586 dead 0
@@ -25123,7 +25123,7 @@ obj47587 pos.y 104.516129
 obj47587 pos.z 0.0
 obj47587 #ai 0A10830F
 obj47587 #place 64F08202
-obj47587 #unit 086B2F3B
+obj47587 #unit B46DFD18
 obj47587 #vitals 5151B000
 + obj47588 80 unanwihy ""
 obj47588 dead 0
@@ -25134,7 +25134,7 @@ obj47588 pos.y 129.978561
 obj47588 pos.z 0.0
 obj47588 #ai 0A10830F
 obj47588 #place A68BEAE0
-obj47588 #unit D5FB30C3
+obj47588 #unit 09ACDB51
 obj47588 #vitals 5151B000
 + obj47589 80 unanwihy ""
 obj47589 dead 0
@@ -25145,7 +25145,7 @@ obj47589 pos.y 130.353439
 obj47589 pos.z 0.0
 obj47589 #ai 0A10830F
 obj47589 #place 3AE37F24
-obj47589 #unit B46DFD18
+obj47589 #unit 2DB8D3BF
 obj47589 #vitals 5151B000
 + obj47590 80 unanwihy ""
 obj47590 dead 0
@@ -25156,7 +25156,7 @@ obj47590 pos.y 122.311142
 obj47590 pos.z 0.0
 obj47590 #ai 0A10830F
 obj47590 #place DDF60E44
-obj47590 #unit 09ACDB51
+obj47590 #unit BBD0C50A
 obj47590 #vitals 5151B000
 + obj47591 80 unmosp ""
 obj47591 dead 0
@@ -25167,7 +25167,7 @@ obj47591 pos.y 160.564331
 obj47591 pos.z 0.0
 obj47591 #ai 0A10830F
 obj47591 #place A1690BF7
-obj47591 #unit 5792F954
+obj47591 #unit 1C6AF019
 obj47591 #vitals 5151B000
 + obj47592 80 unmosp ""
 obj47592 dead 0
@@ -25189,7 +25189,7 @@ obj47593 pos.y 152.085663
 obj47593 pos.z 0.0
 obj47593 #ai 0A10830F
 obj47593 #place 51D7B339
-obj47593 #unit 1C6AF019
+obj47593 #unit 58A7C2A3
 obj47593 #vitals 5151B000
 + obj47594 80 unmosp ""
 obj47594 dead 0
@@ -25200,7 +25200,7 @@ obj47594 pos.y 148.075745
 obj47594 pos.z 0.0
 obj47594 #ai 0A10830F
 obj47594 #place B81C24A4
-obj47594 #unit C1FAEFE1
+obj47594 #unit 3CE74B50
 obj47594 #vitals 5151B000
 + obj47595 80 unmosp ""
 obj47595 dead 0
@@ -25211,7 +25211,7 @@ obj47595 pos.y 142.798737
 obj47595 pos.z 0.0
 obj47595 #ai 0A10830F
 obj47595 #place 7E3349DE
-obj47595 #unit 58A7C2A3
+obj47595 #unit A123D5B5
 obj47595 #vitals 5151B000
 + obj47596 80 unmosp ""
 obj47596 dead 0
@@ -25222,7 +25222,7 @@ obj47596 pos.y 136.720596
 obj47596 pos.z 0.0
 obj47596 #ai 0A10830F
 obj47596 #place B836B2CB
-obj47596 #unit 3CE74B50
+obj47596 #unit E4A11080
 obj47596 #vitals 5151B000
 + obj47597 80 unmoba2 ""
 obj47597 dead 0
@@ -25233,7 +25233,7 @@ obj47597 pos.y 144.09726
 obj47597 pos.z 0.0
 obj47597 #ai 0A10830F
 obj47597 #place 1106CBD6
-obj47597 #unit 9F1098AC
+obj47597 #unit 06C5B60B
 obj47597 #vitals 5151B000
 + obj47598 80 unmoba2 ""
 obj47598 dead 0
@@ -25244,7 +25244,7 @@ obj47598 pos.y 117.311066
 obj47598 pos.z 0.0
 obj47598 #ai 7791162A
 obj47598 #place 09F03CCA
-obj47598 #unit DA925D99
+obj47598 #unit 94341319
 obj47598 #vitals 5151B000
 + obj47599 80 unmoba2 ""
 obj47599 dead 0
@@ -25266,7 +25266,7 @@ obj47601 pos.y 18.6103973
 obj47601 pos.z 0.0
 obj47601 #ai 0A10830F
 obj47601 #place A717DCA4
-obj47601 #unit 94341319
+obj47601 #unit 22D1BEE5
 obj47601 #vitals 5151B000
 + obj47602 80 unmoba2 ""
 obj47602 dead 0
@@ -25288,7 +25288,7 @@ obj47603 pos.y 16.5823517
 obj47603 pos.z 0.0
 obj47603 #ai 0A10830F
 obj47603 #place 272C761C
-obj47603 #unit 22D1BEE5
+obj47603 #unit 09F08DFC
 obj47603 #vitals 5151B000
 + obj47604 80 unmoba2 ""
 obj47604 dead 0
@@ -25310,7 +25310,7 @@ obj47605 pos.y 19.7840271
 obj47605 pos.z 0.0
 obj47605 #ai 0A10830F
 obj47605 #place 40F326D7
-obj47605 #unit 09F08DFC
+obj47605 #unit F0749AEA
 obj47605 #vitals 5151B000
 + obj47606 80 unmoba2 ""
 obj47606 dead 0
@@ -25343,7 +25343,7 @@ obj47609 pos.y 33.8944855
 obj47609 pos.z 0.0
 obj47609 #ai 0A10830F
 obj47609 #place 1AED839A
-obj47609 #unit 38F6FB12
+obj47609 #unit EADBDCF8
 obj47609 #vitals 5151B000
 + obj47611 80 unmosp ""
 obj47611 dead 0
@@ -25354,7 +25354,7 @@ obj47611 pos.y 22.4948425
 obj47611 pos.z 0.0
 obj47611 #ai 0A10830F
 obj47611 #place 05A1AA84
-obj47611 #unit A123D5B5
+obj47611 #unit 571AFAB1
 obj47611 #vitals 5151B000
 + obj47613 80 unmosp ""
 obj47613 dead 0
@@ -25365,7 +25365,7 @@ obj47613 pos.y 25.0154419
 obj47613 pos.z 0.0
 obj47613 #ai 0A10830F
 obj47613 #place 65542981
-obj47613 #unit EADBDCF8
+obj47613 #unit 58A7C2A3
 obj47613 #vitals 5151B000
 + obj47614 80 unmosp ""
 obj47614 dead 0
@@ -25376,7 +25376,7 @@ obj47614 pos.y 28.3486633
 obj47614 pos.z 0.0
 obj47614 #ai 0A10830F
 obj47614 #place 5B03059F
-obj47614 #unit 571AFAB1
+obj47614 #unit E4A11080
 obj47614 #vitals 5151B000
 + obj47616 80 unmosp ""
 obj47616 dead 0
@@ -25387,7 +25387,7 @@ obj47616 pos.y 26.9221344
 obj47616 pos.z 0.0
 obj47616 #ai 0A10830F
 obj47616 #place 9D1C93F4
-obj47616 #unit 58A7C2A3
+obj47616 #unit D7640B2B
 obj47616 #vitals 5151B000
 + obj47617 80 unmosp ""
 obj47617 dead 0
@@ -25398,7 +25398,7 @@ obj47617 pos.y 35.9398804
 obj47617 pos.z 0.0
 obj47617 #ai 0A10830F
 obj47617 #place 86F86C99
-obj47617 #unit E4A11080
+obj47617 #unit 39310F78
 obj47617 #vitals 5151B000
 + obj47618 80 unmosp ""
 obj47618 dead 0
@@ -25409,7 +25409,7 @@ obj47618 pos.y 26.6320724
 obj47618 pos.z 0.0
 obj47618 #ai 0A10830F
 obj47618 #place 8A3D033E
-obj47618 #unit D7640B2B
+obj47618 #unit 1CE2F3FC
 obj47618 #vitals 5151B000
 + obj47619 80 unanwihy ""
 obj47619 dead 0
@@ -25420,7 +25420,7 @@ obj47619 pos.y 68.0340424
 obj47619 pos.z 0.0
 obj47619 #ai 0A10830F
 obj47619 #place 7FA651F6
-obj47619 #unit 431B2593
+obj47619 #unit 9E8B3A6B
 obj47619 #vitals 5151B000
 + obj47620 80 unanwihy ""
 obj47620 dead 0
@@ -25431,7 +25431,7 @@ obj47620 pos.y 76.1225128
 obj47620 pos.z 0.0
 obj47620 #ai 0A10830F
 obj47620 #place 49B4AE08
-obj47620 #unit 66C8D917
+obj47620 #unit BB58C6EF
 obj47620 #vitals 5151B000
 + obj47621 80 unanwihy ""
 obj47621 dead 0
@@ -25442,7 +25442,7 @@ obj47621 pos.y 68.0310822
 obj47621 pos.z 0.0
 obj47621 #ai 0A10830F
 obj47621 #place E0361682
-obj47621 #unit 9E8B3A6B
+obj47621 #unit B5AA0972
 obj47621 #vitals 5151B000
 + obj47622 80 unanwihy ""
 obj47622 dead 0
@@ -25453,7 +25453,7 @@ obj47622 pos.y 60.4676819
 obj47622 pos.z 0.0
 obj47622 #ai 0A10830F
 obj47622 #place 566FFD6A
-obj47622 #unit BB58C6EF
+obj47622 #unit 9079F5F6
 obj47622 #vitals 5151B000
 + obj47623 80 unanwihy ""
 obj47623 dead 0
@@ -25464,7 +25464,7 @@ obj47623 pos.y 60.3204498
 obj47623 pos.z 0.0
 obj47623 #ai 0A10830F
 obj47623 #place 8FD2BBAA
-obj47623 #unit B5AA0972
+obj47623 #unit 9079F5F6
 obj47623 #vitals 5151B000
 + obj47624 80 unanwihy ""
 obj47624 dead 0
@@ -25475,7 +25475,7 @@ obj47624 pos.y 60.2059784
 obj47624 pos.z 0.0
 obj47624 #ai 0A10830F
 obj47624 #place 42F16989
-obj47624 #unit 9079F5F6
+obj47624 #unit AD4E21C0
 obj47624 #vitals 5151B000
 + obj47625 80 unanwihy ""
 obj47625 dead 0
@@ -25486,7 +25486,7 @@ obj47625 pos.y 55.6114349
 obj47625 pos.z 0.0
 obj47625 #ai 0A10830F
 obj47625 #place B6983777
-obj47625 #unit 9079F5F6
+obj47625 #unit 827EA29B
 obj47625 #vitals 5151B000
 + obj47626 80 unanwihy ""
 obj47626 dead 0
@@ -25497,7 +25497,7 @@ obj47626 pos.y 49.8091583
 obj47626 pos.z 0.0
 obj47626 #ai 0A10830F
 obj47626 #place 5F12B89F
-obj47626 #unit AD4E21C0
+obj47626 #unit C6B39021
 obj47626 #vitals 5151B000
 + obj47627 80 unanwihy ""
 obj47627 dead 0
@@ -25508,7 +25508,7 @@ obj47627 pos.y 43.4126282
 obj47627 pos.z 0.0
 obj47627 #ai 0A10830F
 obj47627 #place 3CFBD067
-obj47627 #unit 827EA29B
+obj47627 #unit 4D61E9EB
 obj47627 #vitals 5151B000
 + obj47628 80 unanwihy ""
 obj47628 dead 0
@@ -25519,7 +25519,7 @@ obj47628 pos.y 34.9957428
 obj47628 pos.z 0.0
 obj47628 #ai 0A10830F
 obj47628 #place 43B43D6E
-obj47628 #unit C6B39021
+obj47628 #unit E63E2B68
 obj47628 #vitals 5151B000
 + obj47629 80 unanwihy ""
 obj47629 dead 0
@@ -25530,7 +25530,7 @@ obj47629 pos.y 22.4219055
 obj47629 pos.z 0.0
 obj47629 #ai 0A10830F
 obj47629 #place ED961F42
-obj47629 #unit 4D61E9EB
+obj47629 #unit 827EA29B
 obj47629 #vitals 5151B000
 + obj47630 80 unanwihy ""
 obj47630 dead 0
@@ -25541,7 +25541,7 @@ obj47630 pos.y 31.5743866
 obj47630 pos.z 0.0
 obj47630 #ai 0A10830F
 obj47630 #place 7D17F92A
-obj47630 #unit E63E2B68
+obj47630 #unit B07C4D5A
 obj47630 #vitals 5151B000
 + obj47631 80 unanwihy ""
 obj47631 dead 0
@@ -25552,7 +25552,7 @@ obj47631 pos.y 14.8915176
 obj47631 pos.z 0.0
 obj47631 #ai 0A10830F
 obj47631 #place C614E567
-obj47631 #unit 827EA29B
+obj47631 #unit FB0C47F2
 obj47631 #vitals 5151B000
 + obj47632 80 unanwihy ""
 obj47632 dead 0
@@ -25563,7 +25563,7 @@ obj47632 pos.y 11.6316605
 obj47632 pos.z 0.0
 obj47632 #ai 0A10830F
 obj47632 #place F86A947C
-obj47632 #unit B07C4D5A
+obj47632 #unit F0A0CFA2
 obj47632 #vitals 5151B000
 + obj47633 80 unanwihy ""
 obj47633 dead 0
@@ -25574,7 +25574,7 @@ obj47633 pos.y 14.6763458
 obj47633 pos.z 0.0
 obj47633 #ai 0A10830F
 obj47633 #place 40791B25
-obj47633 #unit FB0C47F2
+obj47633 #unit 269C580A
 obj47633 #vitals 5151B000
 + obj47634 80 unanwihy ""
 obj47634 dead 0
@@ -25585,7 +25585,7 @@ obj47634 pos.y 22.4716034
 obj47634 pos.z 0.0
 obj47634 #ai 0A10830F
 obj47634 #place 7D067913
-obj47634 #unit F0A0CFA2
+obj47634 #unit C63B93C4
 obj47634 #vitals 5151B000
 + obj47635 80 unanwihy ""
 obj47635 dead 0
@@ -25596,7 +25596,7 @@ obj47635 pos.y 29.2198792
 obj47635 pos.z 0.0
 obj47635 #ai 0A10830F
 obj47635 #place DA076C91
-obj47635 #unit 269C580A
+obj47635 #unit F0A0CFA2
 obj47635 #vitals 5151B000
 + obj47636 80 unanwihy ""
 obj47636 dead 0
@@ -25607,7 +25607,7 @@ obj47636 pos.y 30.7193451
 obj47636 pos.z 0.0
 obj47636 #ai 0A10830F
 obj47636 #place 994E5BCF
-obj47636 #unit C63B93C4
+obj47636 #unit 683A168A
 obj47636 #vitals 5151B000
 + obj47637 80 unanwihy ""
 obj47637 dead 0
@@ -25618,7 +25618,7 @@ obj47637 pos.y 26.4740219
 obj47637 pos.z 0.0
 obj47637 #ai 0A10830F
 obj47637 #place DF30C6F3
-obj47637 #unit F0A0CFA2
+obj47637 #unit 9F4CCE01
 obj47637 #vitals 5151B000
 + obj47638 80 unanwihy ""
 obj47638 dead 0
@@ -25629,7 +25629,7 @@ obj47638 pos.y 15.2828827
 obj47638 pos.z 0.0
 obj47638 #ai 0A10830F
 obj47638 #place BCDDAC2D
-obj47638 #unit 683A168A
+obj47638 #unit 69FDE2E0
 obj47638 #vitals 5151B000
 + obj47639 80 unanwihy ""
 obj47639 dead 0
@@ -25640,7 +25640,7 @@ obj47639 pos.y 33.9363861
 obj47639 pos.z 0.0
 obj47639 #ai 0A10830F
 obj47639 #place 13184BEF
-obj47639 #unit 9F4CCE01
+obj47639 #unit D5FB30C3
 obj47639 #vitals 5151B000
 + obj47640 80 unanwihy ""
 obj47640 dead 0
@@ -25651,7 +25651,7 @@ obj47640 pos.y 18.6405029
 obj47640 pos.z 0.0
 obj47640 #ai 0A10830F
 obj47640 #place 34D6EAB5
-obj47640 #unit 69FDE2E0
+obj47640 #unit 9079F5F6
 obj47640 #vitals 5151B000
 + obj47641 80 unanwihy ""
 obj47641 dead 0
@@ -25662,7 +25662,7 @@ obj47641 pos.y 22.4497223
 obj47641 pos.z 0.0
 obj47641 #ai 0A10830F
 obj47641 #place 323F9A42
-obj47641 #unit D5FB30C3
+obj47641 #unit 0DBD6B13
 obj47641 #vitals 5151B000
 + obj47642 80 unanwihy ""
 obj47642 dead 0
@@ -25673,7 +25673,7 @@ obj47642 pos.y 14.470459
 obj47642 pos.z 0.0
 obj47642 #ai 0A10830F
 obj47642 #place 46271C71
-obj47642 #unit 9079F5F6
+obj47642 #unit AD4E21C0
 obj47642 #vitals 5151B000
 + obj47643 80 unanwihy ""
 obj47643 dead 0
@@ -25684,7 +25684,7 @@ obj47643 pos.y 19.6538315
 obj47643 pos.z 0.0
 obj47643 #ai 0A10830F
 obj47643 #place 9295CB59
-obj47643 #unit 0DBD6B13
+obj47643 #unit 3E7870B8
 obj47643 #vitals 5151B000
 + obj47644 80 unanwihy ""
 obj47644 dead 0
@@ -25695,7 +25695,7 @@ obj47644 pos.y 28.1130829
 obj47644 pos.z 0.0
 obj47644 #ai 0A10830F
 obj47644 #place B510506E
-obj47644 #unit AD4E21C0
+obj47644 #unit 90F1F613
 obj47644 #vitals 5151B000
 + obj47646 80 unmosp ""
 obj47646 dead 0
@@ -25706,7 +25706,7 @@ obj47646 pos.y 10.8200264
 obj47646 pos.z 0.0
 obj47646 #ai 0A10830F
 obj47646 #place FAAC9E8F
-obj47646 #unit 44525A53
+obj47646 #unit 571AFAB1
 obj47646 #vitals 5151B000
 + obj47647 80 unmosp ""
 obj47647 dead 0
@@ -25717,7 +25717,7 @@ obj47647 pos.y 20.095932
 obj47647 pos.z 0.0
 obj47647 #ai 0A10830F
 obj47647 #place F6968224
-obj47647 #unit EADBDCF8
+obj47647 #unit 81266D19
 obj47647 #vitals 5151B000
 + obj47648 80 unmosp ""
 obj47648 dead 0
@@ -25728,7 +25728,7 @@ obj47648 pos.y 14.7510414
 obj47648 pos.z 0.0
 obj47648 #ai 0A10830F
 obj47648 #place EC04F789
-obj47648 #unit 571AFAB1
+obj47648 #unit 38F6FB12
 obj47648 #vitals 5151B000
 + obj47649 80 unmosp ""
 obj47649 dead 0
@@ -25739,7 +25739,7 @@ obj47649 pos.y 24.3514633
 obj47649 pos.z 0.0
 obj47649 #ai 0A10830F
 obj47649 #place FDFC8C7F
-obj47649 #unit 81266D19
+obj47649 #unit B32482D8
 obj47649 #vitals 5151B000
 + obj47650 80 unmosp ""
 obj47650 dead 0
@@ -25750,7 +25750,7 @@ obj47650 pos.y 15.6526642
 obj47650 pos.z 0.0
 obj47650 #ai 0A10830F
 obj47650 #place CD79E4B7
-obj47650 #unit 38F6FB12
+obj47650 #unit 724105D0
 obj47650 #vitals 5151B000
 + obj47651 80 unmosp ""
 obj47651 dead 0
@@ -25761,7 +25761,7 @@ obj47651 pos.y 32.2395248
 obj47651 pos.z 0.0
 obj47651 #ai 0A10830F
 obj47651 #place FF800F27
-obj47651 #unit B32482D8
+obj47651 #unit 81266D19
 obj47651 #vitals 5151B000
 + obj47652 80 unmosp ""
 obj47652 dead 0
@@ -25772,7 +25772,7 @@ obj47652 pos.y 20.3052254
 obj47652 pos.z 0.0
 obj47652 #ai 0A10830F
 obj47652 #place 60D25EAC
-obj47652 #unit 724105D0
+obj47652 #unit AA075E00
 obj47652 #vitals 5151B000
 + obj47653 80 unmosp ""
 obj47653 dead 0
@@ -25783,7 +25783,7 @@ obj47653 pos.y 31.2659149
 obj47653 pos.z 0.0
 obj47653 #ai 0A10830F
 obj47653 #place F401AE55
-obj47653 #unit 81266D19
+obj47653 #unit E4A11080
 obj47653 #vitals 5151B000
 + obj47654 80 unmosp ""
 obj47654 dead 0
@@ -25794,7 +25794,7 @@ obj47654 pos.y 34.9364586
 obj47654 pos.z 0.0
 obj47654 #ai 0A10830F
 obj47654 #place 4D4D293D
-obj47654 #unit AA075E00
+obj47654 #unit BC11B92F
 obj47654 #vitals 5151B000
 + obj47655 80 unmosp ""
 obj47655 dead 0
@@ -25805,7 +25805,7 @@ obj47655 pos.y 24.9307632
 obj47655 pos.z 0.0
 obj47655 #ai 0A10830F
 obj47655 #place A8E9E009
-obj47655 #unit E4A11080
+obj47655 #unit 12103C61
 obj47655 #vitals 5151B000
 + obj47658 80 unmosp ""
 obj47658 dead 0
@@ -25816,7 +25816,7 @@ obj47658 pos.y 103.930519
 obj47658 pos.z 0.0
 obj47658 #ai 0A10830F
 obj47658 #place 93E80FC3
-obj47658 #unit BC11B92F
+obj47658 #unit 779741F8
 obj47658 #vitals 5151B000
 + obj47659 80 unmosp ""
 obj47659 dead 0
@@ -25827,7 +25827,7 @@ obj47659 pos.y 112.433723
 obj47659 pos.z 0.0
 obj47659 #ai 0A10830F
 obj47659 #place 4BB465BE
-obj47659 #unit 12103C61
+obj47659 #unit 571AFAB1
 obj47659 #vitals 5151B000
 + obj47660 80 unmosp ""
 obj47660 dead 0
@@ -25838,7 +25838,7 @@ obj47660 pos.y 98.9673843
 obj47660 pos.z 0.0
 obj47660 #ai 0A10830F
 obj47660 #place 1B4183E1
-obj47660 #unit 779741F8
+obj47660 #unit AA075E00
 obj47660 #vitals 5151B000
 + obj47661 80 unmosp ""
 obj47661 dead 0
@@ -25849,7 +25849,7 @@ obj47661 pos.y 121.309776
 obj47661 pos.z 0.0
 obj47661 #ai 0A10830F
 obj47661 #place AB19EF0F
-obj47661 #unit 571AFAB1
+obj47661 #unit 38F6FB12
 obj47661 #vitals 5151B000
 + obj47662 80 unmosp ""
 obj47662 dead 0
@@ -25860,7 +25860,7 @@ obj47662 pos.y 134.154633
 obj47662 pos.z 0.0
 obj47662 #ai 0A10830F
 obj47662 #place 9A1C6667
-obj47662 #unit AA075E00
+obj47662 #unit 8A8AE549
 obj47662 #vitals 5151B000
 + obj47663 80 unmosp ""
 obj47663 dead 0
@@ -25871,7 +25871,7 @@ obj47663 pos.y 95.3311996
 obj47663 pos.z 0.0
 obj47663 #ai 0A10830F
 obj47663 #place E7DEFA08
-obj47663 #unit 38F6FB12
+obj47663 #unit D7640B2B
 obj47663 #vitals 5151B000
 + obj47664 80 unmosp ""
 obj47664 dead 0
@@ -25882,7 +25882,7 @@ obj47664 pos.y 107.839943
 obj47664 pos.z 0.0
 obj47664 #ai 0A10830F
 obj47664 #place 1E42CC27
-obj47664 #unit 8A8AE549
+obj47664 #unit EADBDCF8
 obj47664 #vitals 5151B000
 + obj47665 80 unmosp ""
 obj47665 dead 0
@@ -25893,7 +25893,7 @@ obj47665 pos.y 129.603943
 obj47665 pos.z 0.0
 obj47665 #ai 0A10830F
 obj47665 #place 37AA98FE
-obj47665 #unit D7640B2B
+obj47665 #unit C1FAEFE1
 obj47665 #vitals 5151B000
 + obj47666 80 unmosp ""
 obj47666 dead 0
@@ -25904,7 +25904,7 @@ obj47666 pos.y 140.676727
 obj47666 pos.z 0.0
 obj47666 #ai 0A10830F
 obj47666 #place 081487F7
-obj47666 #unit EADBDCF8
+obj47666 #unit 81266D19
 obj47666 #vitals 5151B000
 + obj47667 80 unmosp ""
 obj47667 dead 0
@@ -25915,7 +25915,7 @@ obj47667 pos.y 140.480072
 obj47667 pos.z 0.0
 obj47667 #ai 0A10830F
 obj47667 #place 5A60C578
-obj47667 #unit C1FAEFE1
+obj47667 #unit 1C6AF019
 obj47667 #vitals 5151B000
 + obj47668 80 unmoba2 ""
 obj47668 dead 0
@@ -25926,7 +25926,7 @@ obj47668 pos.y 191.37149
 obj47668 pos.z 0.0
 obj47668 #ai 0A10830F
 obj47668 #place C76E03FC
-obj47668 #unit BF152000
+obj47668 #unit 42808754
 obj47668 #vitals 5151B000
 + obj47669 80 unmoba2 ""
 obj47669 dead 0
@@ -25937,7 +25937,7 @@ obj47669 pos.y 156.342621
 obj47669 pos.z 0.0
 obj47669 #ai 0A10830F
 obj47669 #place 92C77B2E
-obj47669 #unit 2259BD00
+obj47669 #unit 2C237178
 obj47669 #vitals 5151B000
 + obj47670 80 unmoba2 ""
 obj47670 dead 0
@@ -25948,7 +25948,7 @@ obj47670 pos.y 162.900604
 obj47670 pos.z 0.0
 obj47670 #ai 0A10830F
 obj47670 #place 17935704
-obj47670 #unit 42808754
+obj47670 #unit B431ABB5
 obj47670 #vitals 5151B000
 + obj47671 82 nafltr71
 obj47671 hp 1000.0
@@ -25973,7 +25973,7 @@ obj47673 pos.y 113.960632
 obj47673 pos.z 0.0
 obj47673 #ai 0A10830F
 obj47673 #place E8DF1134
-obj47673 #unit 12103C61
+obj47673 #unit 1C6AF019
 obj47673 #vitals 5151B000
 + obj47674 80 unmosp ""
 obj47674 dead 0
@@ -26006,7 +26006,7 @@ obj47676 pos.y 113.529587
 obj47676 pos.z 0.0
 obj47676 #ai 0A10830F
 obj47676 #place 280283EE
-obj47676 #unit A123D5B5
+obj47676 #unit CA5667B1
 obj47676 #vitals 5151B000
 + obj47694 83 nast9
 obj47694 hp 1000.0
@@ -26108,7 +26108,7 @@ obj47726 pos.y 176.070435
 obj47726 pos.z 0.0
 obj47726 #ai 0A10830F
 obj47726 #place 7B14110C
-obj47726 #unit 7C3BC9A8
+obj47726 #unit E17754A8
 obj47726 #vitals 5151B000
 + obj47727 80 unmosp ""
 obj47727 dead 0
@@ -26119,7 +26119,7 @@ obj47727 pos.y 179.043732
 obj47727 pos.z 0.0
 obj47727 #ai 0A10830F
 obj47727 #place 14CEC9B4
-obj47727 #unit CA5667B1
+obj47727 #unit 571AFAB1
 obj47727 #vitals 5151B000
 + obj47728 82 nafltr71
 obj47728 hp 1000.0
@@ -26151,7 +26151,7 @@ obj47734 pos.y 116.899277
 obj47734 pos.z 0.0
 obj47734 #ai 0A10830F
 obj47734 #place 173AE3D9
-obj47734 #unit E17754A8
+obj47734 #unit E4A11080
 obj47734 #vitals 5151B000
 + obj47735 80 unmosp ""
 obj47735 dead 0
@@ -26162,7 +26162,7 @@ obj47735 pos.y 121.625473
 obj47735 pos.z 0.0
 obj47735 #ai 0A10830F
 obj47735 #place 316355AB
-obj47735 #unit 571AFAB1
+obj47735 #unit 7386F1BA
 obj47735 #vitals 5151B000
 + obj47736 80 unmosp ""
 obj47736 dead 0
@@ -26173,7 +26173,7 @@ obj47736 pos.y 122.48378
 obj47736 pos.z 0.0
 obj47736 #ai 0A10830F
 obj47736 #place 5FEDEA0B
-obj47736 #unit E4A11080
+obj47736 #unit A123D5B5
 obj47736 #vitals 5151B000
 + obj47740 84 stbr2
 obj47740 hp 1000.0
@@ -26219,7 +26219,7 @@ obj47751 pos.y 347.011475
 obj47751 pos.z 0.0
 obj47751 #ai 0A10830F
 obj47751 #place B354784B
-obj47751 #unit 7386F1BA
+obj47751 #unit 13D7C80B
 obj47751 #vitals 5151B000
 + obj47752 80 unmosp ""
 obj47752 dead 0
@@ -26230,7 +26230,7 @@ obj47752 pos.y 341.895508
 obj47752 pos.z 0.0
 obj47752 #ai 0A10830F
 obj47752 #place 92DBA66E
-obj47752 #unit A123D5B5
+obj47752 #unit AE16EE42
 obj47752 #vitals 5151B000
 + obj47753 80 unmosp ""
 obj47753 dead 0
@@ -26241,7 +26241,7 @@ obj47753 pos.y 344.027924
 obj47753 pos.z 0.0
 obj47753 #ai 0A10830F
 obj47753 #place 2B382153
-obj47753 #unit 13D7C80B
+obj47753 #unit 37C3C0E5
 obj47753 #vitals 5151B000
 + obj47754 80 unmosp ""
 obj47754 dead 0
@@ -26252,7 +26252,7 @@ obj47754 pos.y 43.3221703
 obj47754 pos.z 0.0
 obj47754 #ai 0A10830F
 obj47754 #place 51F7C049
-obj47754 #unit AE16EE42
+obj47754 #unit 81266D19
 obj47754 #vitals 5151B000
 + obj47763 80 unmosp ""
 obj47763 dead 0
@@ -26263,7 +26263,7 @@ obj47763 pos.y 189.861282
 obj47763 pos.z 0.0
 obj47763 #ai 0A10830F
 obj47763 #place BA2FD512
-obj47763 #unit 37C3C0E5
+obj47763 #unit 13D7C80B
 obj47763 #vitals 5151B000
 + obj47764 84 stst158
 obj47764 hp 1000.0
@@ -26554,7 +26554,7 @@ obj47848 pos.y 229.897003
 obj47848 pos.z 0.0
 obj47848 #ai 262AA4C1
 obj47848 #place D8F2EE55
-obj47848 #unit 738748B5
+obj47848 #unit 3CE6F25F
 obj47848 #vitals 5151B000
 + obj47851 80 unmoog2 ""
 obj47851 dead 0
@@ -26565,7 +26565,7 @@ obj47851 pos.y 364.109985
 obj47851 pos.z 0.0
 obj47851 #ai 262AA4C1
 obj47851 #place BD86A265
-obj47851 #unit E176EDA7
+obj47851 #unit E0B119CD
 obj47851 #vitals 5151B000
 + obj47852 80 unmoog2 ""
 obj47852 dead 0
@@ -26587,7 +26587,7 @@ obj47853 pos.y 263.807007
 obj47853 pos.z 0.0
 obj47853 #ai 262AA4C1
 obj47853 #place CA9F3E4F
-obj47853 #unit E0B119CD
+obj47853 #unit 6EB5242F
 obj47853 #vitals 5151B000
 + obj47854 80 unmoog2 ""
 obj47854 dead 0
@@ -26598,7 +26598,7 @@ obj47854 pos.y 345.506989
 obj47854 pos.z 0.0
 obj47854 #ai 262AA4C1
 obj47854 #place 255DDE57
-obj47854 #unit 187AF954
+obj47854 #unit 58A67BAC
 obj47854 #vitals 5151B000
 + obj47855 80 unmoog2 ""
 obj47855 dead 0
@@ -26609,7 +26609,7 @@ obj47855 pos.y 353.601898
 obj47855 pos.z 0.0
 obj47855 #ai 262AA4C1
 obj47855 #place ABE5CC6C
-obj47855 #unit 6EB5242F
+obj47855 #unit 782BC0E5
 obj47855 #vitals 5151B000
 + obj47856 80 unhufe ""
 obj47856 dead 0
@@ -26620,7 +26620,7 @@ obj47856 pos.y 290.497131
 obj47856 pos.z 0.0
 obj47856 #ai B691C05A
 obj47856 #place 44F13E74
-obj47856 #unit 1D4E4208
+obj47856 #unit 8FBFE71A
 obj47856 #vitals 5151B000
 + obj47857 80 unhufe ""
 obj47857 dead 0
@@ -26631,7 +26631,7 @@ obj47857 pos.y 290.098145
 obj47857 pos.z 0.0
 obj47857 #ai B691C05A
 obj47857 #place 6A9BA77D
-obj47857 #unit 3DC3F941
+obj47857 #unit EFEEDEAB
 obj47857 #vitals 5151B000
 + obj47858 80 unhuma ""
 obj47858 dead 0
@@ -26642,7 +26642,7 @@ obj47858 pos.y 286.131989
 obj47858 pos.z 0.0
 obj47858 #ai B691C05A
 obj47858 #place ED4302E7
-obj47858 #unit 8FBFE71A
+obj47858 #unit AB23EC11
 obj47858 #vitals 5151B000
 + obj47859 80 unmodg ""
 obj47859 dead 0
@@ -26653,7 +26653,7 @@ obj47859 pos.y 317.446014
 obj47859 pos.z 0.0
 obj47859 #ai 032529F9
 obj47859 #place F8379A79
-obj47859 #unit BFE823F8
+obj47859 #unit 466C34EE
 obj47859 #vitals 5151B000
 + obj47860 80 unmodg ""
 obj47860 dead 0
@@ -26664,7 +26664,7 @@ obj47860 pos.y 30.6669998
 obj47860 pos.z 0.0
 obj47860 #ai 032529F9
 obj47860 #place FE8FDA2F
-obj47860 #unit FB251142
+obj47860 #unit 7B5BE0D8
 obj47860 #vitals 5151B000
 - obj166452
 - obj353503
@@ -27702,7 +27702,7 @@ cunit47192 #unit F543A305
 cunit47192 #vitals 5E295D74
 + cunit47287 80 unhufe ""
 cunit47287 #place 4B6B475C
-cunit47287 #unit E15D8A05
+cunit47287 #unit 0C65593A
 cunit47287 #vitals 5E295D74
 + cunit47599 80 unmoba2 ""
 cunit47599 #place 7C3F29E6
@@ -27726,16 +27726,16 @@ cunit47852 #unit 78772983
 cunit47852 #vitals 5E295D74
 cunit1000011214 #place 932DCF5D
 cunit1000011214 #unit 755B6106
-@ 3 update 80 frame 15 tick 80 zone gz17g hash 7D603239 n 2614
+@ 3 update 80 frame 15 tick 80 zone gz17g hash 0FE3041F n 2614
 world tick 80
 world updates 80
-random isaac.count 189
+random isaac.count 185
 random isaac.a 0x352F1FAD
 random isaac.b 0x1E563F3A
 random isaac.c 0x00000008
 random isaac.results 0x33EFACA7
 random isaac.memory 0xA6696BB9
-random crt.rand 0x9CEA4930
+random crt.rand 0xFF39821A
 player0 godMode 1
 player0 lastTick 67
 player0 objects 12
@@ -27809,7 +27809,7 @@ obj47852 #vitals 7498EE6A
 obj1000011214 pos.x 77.1029663
 obj1000011214 pos.y 71.9692993
 obj1000011214 #ai 0D4AC2E5
-obj1000011214 #place 648FD787
+obj1000011214 #place 500D0706
 obj1000011214 #vitals 88A79684
 aievents tick 80
 client tick 80

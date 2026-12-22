@@ -1,13 +1,28 @@
 {
   "scenario": "mod_lost_in_astral_prison",
   "install": "rebirth",
-  "recorded": "2026-12-21",
-  "commit": "23766da9e",
+  "recorded": "2026-12-22",
+  "commit": "63a78b74c",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "New scenario for GitHub issue 16: Lost in Astral's prison gz3d1 and back to gz3h",
+  "reason": "GH13: a new game has the campaign's five trader classes, one more in the save and two more random draws at the start",
   "source": "image",
-  "saves": "12 decoded saves (tools/savefile.py), the same in 2 runs"
+  "saves": "12 decoded saves (tools/savefile.py), the same in 2 runs",
+  "change": [
+    "digest: 10 of 11 records differ, first at record 1 (world update 40, tick 40, frame 7, zone gz1g); outcomes CHANGED: quest variables; max unit move 5.3 (obj2010484, record 8)",
+    "  first difference at record 1 (world update 40, tick 40, frame 7, zone gz1g): 1 fields",
+    "    random (random) isaac.count: 71 in the old golden, 69 in the new run (d 2)",
+    "  outcomes: CHANGED quest variables; same: zone, deaths, spawns, money, party and items, game result, script",
+    "    quest variables: 1 variables differ (randsah); first from record 7: player0 randsah: 5.24567795 in the old golden, 1.48951161 in the new run",
+    "  random: 1 of 1 differ",
+    "    isaac: 1 generator, 9 records, from 1; max |d| 239 at random isaac.count, record 6: 3 -> 242",
+    "  units: 351 of 414 differ",
+    "    pos: 18 units, 9 records, from 2; moved 5.3 at obj2010484 80 unhuma \"\", record 8",
+    "    #ai: 34 units, 9 records, from 2; hash only (no numbers kept)",
+    "    #unit: 339 units, 9 records, from 2; hash only (no numbers kept)",
+    "    #place: 5 units, 5 records, from 3; hash only (no numbers kept)",
+    "... 34 more lines"
+  ]
 }
