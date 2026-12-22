@@ -201,7 +201,9 @@ A scenario line `# prepare: <tool> [args]` runs `python tools\<tool> <harness_sa
     each one's info answer named and whether this game may join it; `originalnet` makes the game's lobby act as the
     original's (no mod mark, any mod admitted).
   - `secondmaster <host[:port]>` sets NewMaster's second master server for the run, over the settings file's
-    `[network]` SecondMaster (rebirth.md, "Settings").
+    `[network]` SecondMaster (rebirth.md, "Settings"), until the connection screen's chooser picks another. The look-up
+    of any host name but the machine's own answers 127.0.0.1 (logged), and a TCP connect stays there too: no run asks a real
+    master server.
   - A game's player limit and pause mode are the host's create-server choices: a scenario drags the player slider
     (`layout ldown` / `move` / `lup`, `net_pair_portraits`) or clicks the pause mode's region (29) with the new game's
     row selected; `checklimit <n>` requires the client session's player limit (`ClientSession::PlayerLimit`),

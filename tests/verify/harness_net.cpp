@@ -152,6 +152,9 @@ void Redirected(std::uint32_t address, std::uint16_t port) {
     if (!known) Log("harness: net: datagrams to %s go to 127.0.0.1 instead", Endpoint("UDP", address, port).c_str());
 }
 
+// Not a "harness: " line: a scenario's expectlog leaves those out.
+void RedirectedName(const std::string& name) { Log("harness/net: the look-up of %s answers 127.0.0.1", name.c_str()); }
+
 void Scan() {
     std::lock_guard<std::mutex> scanning(S().scanning);
     sys::ScanEndpoints([](const std::string& endpoint) { Outside(endpoint, "found by the endpoint check"); });

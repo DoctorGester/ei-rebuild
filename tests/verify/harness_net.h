@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <string>
 
 // The network of a harness game (verify build only; harness_net.cpp): a UDP port of its own, and
 // every socket on 127.0.0.1 only.
@@ -51,5 +52,7 @@ bool Paired();
 bool IsUdp(std::uintptr_t socket);
 void LogBind(std::uintptr_t socket, const char* why, int result);
 void Redirected(std::uint32_t address, std::uint16_t port);
+// A host name's look-up answered with 127.0.0.1, logged.
+void RedirectedName(const std::string& name);
 
 } // namespace ei::verify::netlocal

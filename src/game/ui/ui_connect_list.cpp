@@ -6,6 +6,7 @@
 // this game cannot join for the mods dimmed. See ui_screens.h and docs/notes/ui.md, section 5.
 #include "engine/core/asset_text.h"
 #include "game/ui/ui.h"
+#include "game/ui/ui_drop_list.h"
 #include "game/ui/ui_scrollbar.h"
 #include "game/ui/ui_mesh.h"
 #include "game/ui/ui_screens.h"
@@ -46,6 +47,8 @@ constexpr Layout kLayout{278, 283, 233, 244.75f};
 constexpr std::size_t kExtendedTextSize = 90;
 constexpr int kExtendedNameRight = 140;    // the servers' names are drawn within this column
 constexpr int kDetailsNameLines = 3;
+constexpr int kTitleLefts[] = {20, 150, 178, 248};   // the column titles
+constexpr Point kListOrigin{100, 100};             // the list's surface in the layout
 
 // Where the sort arrow stands for each column pair of sortKey.
 float SortArrowX(int column) {
@@ -151,7 +154,9 @@ void MpConnectScreen::DrawListVanilla() {
     for (int y = kRowsTop; y < kRowsBottom; y += kRowHeight, ++index) {
         if (index >= static_cast<unsigned>(entries.size())) break;
         if (index == static_cast<unsigned>(selected)) {
-            selectionMarker->visible = true;
+            // (left out with its row's texts under the open list of master servers)
+            const int top = y - kRowHeight / 2 - kListOrigin.y;
+            selectionMarker->visible = !UnderMasterList(Rect{0, top, layout.lineRight, top + kRowHeight});
             selectionMarker->Place(layout.selectionX, static_cast<float>(y), 3.0f);
         }
         g_connectTextColour = RowColour(entries[index]);
@@ -164,6 +169,10 @@ void MpConnectScreen::DrawListVanilla() {
             for (UiMesh* box : tabBoxes) box->visible = true;
     }
 }
+
+// Whether the open list of master servers lies over `area` of the list's surface: its shade is a sprite, drawn before
+// every surface's texts.
+bool MpConnectScreen::UnderMasterList(const Rect& area) const { return masterList->Covers(area.Offsetted(kListOrigin)); }
 
 void MpConnectScreen::PaintList(UiSurface& surface) const {
     auto label = [this](int index) -> const std::string& { return texts[index]; };
@@ -179,22 +188,21 @@ void MpConnectScreen::PaintList(UiSurface& surface) const {
     DrawLabel(surface, label(11), &button, render::text::Format::Center, colour);
     // The column titles.
     Rect row{20, 8, 290, 29};
-    DrawLabel(surface, label(12), &row, render::text::Format::Left, colour);
-    row.left = 150;
-    DrawLabel(surface, label(13), &row, render::text::Format::Left, colour);
-    row.left = 178;
-    DrawLabel(surface, label(14), &row, render::text::Format::Left, colour);
-    row.left = 248;
-    DrawLabel(surface, label(15), &row, render::text::Format::Left, colour);
+    if (!UnderMasterList(row)) {
+        for (int column = 0; column < kSortColumns; ++column) {
+            row.left = kTitleLefts[column];
+            DrawLabel(surface, label(12 + column), &row, render::text::Format::Left, colour);
+        }
+        // The line under the titles.
+        Point from{8, row.bottom - 2};
+        Point to{layout.lineRight, row.bottom - 2};
+        // WideScreen: without the margin.
+        from = screen_layout::ToScreenNoMargin(from);
+        to = screen_layout::ToScreenNoMargin(to);
+        surface.Line(from, to, 1, colour);
+    }
     row.left = 12;
     row.right = layout.rowRight;
-    // The line under the titles.
-    Point from{8, row.bottom - 2};
-    Point to{layout.lineRight, row.bottom - 2};
-    // WideScreen: without the margin.
-    from = screen_layout::ToScreenNoMargin(from);
-    to = screen_layout::ToScreenNoMargin(to);
-    surface.Line(from, to, 1, colour);
     Down(&row, 27);
 
     unsigned index = static_cast<unsigned>(scrollTop);
@@ -202,7 +210,9 @@ void MpConnectScreen::PaintList(UiSurface& surface) const {
         if (index >= static_cast<unsigned>(entries.size())) break;
         const MpAddressEntry& entry = entries[index];
         colour = ShownRowColour(entry);
-        if (index == 0) {
+        if (UnderMasterList(row)) {
+            // Left out.
+        } else if (index == 0) {
             // The new game: its name as typed.
             text = std::format("{} {}", label(7), nameEdit->text);
             DrawEllipsis(surface, text, &row, render::text::Format::NoPrefix, colour);

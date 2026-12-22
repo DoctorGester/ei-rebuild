@@ -216,10 +216,17 @@ hash (`modidentity::Identity`, src/game/net/mod_identity.h; the hash: mods.md, "
   the client's; the echoed time only gives the ping.
 - **Master server**: port 28004, a TCP link; the server announces a `GameInfoRecord` (name, map title, players,
   maximum, kind, password flag, the master key, the master's last token, the magic) every interval while a master host
-  is set; the master's reply is a compressed run of {address, GameInfoRecord}. EI_Plugin's second master
-  (net_second_master.h; the setting `[network] SecondMaster`, empty by default) is used at the plugin's three call sites:
-  the main menu's Multiplayer button, the announcement and the connect screen's master request; with the setting
-  empty nothing changes.
+  is set; the master's reply is a compressed run of {address, GameInfoRecord}. The official one is
+  the options' Master Server Name (a3master.nival.com, long gone). The connection screen's chooser above the list (ours,
+  GitHub issue 21; `MpConnectScreen::AddMasterList`) picks another (net_second_master.h): the City of the Djunns
+  (hat.gipat.ru:28004; EI_Plugin's hat.gipath.org is the same address) or a host written into the settings file by
+  hand. The choice is `[network] SecondMaster`, empty (the default) for the official one, written at once; a host
+  written by hand that another choice replaces is kept in `[network] OtherMaster` and stays in the list. It holds from
+  then on without a restart: the master request ("List") asks the chosen one alone, and a hosted game's announcements go to
+  the official one and, as EI_Plugin's copy, to the chosen one. A name is looked up on a thread when it is chosen (or at the
+  main menu's Multiplayer button and the request, at most every 10 s), never before: with the official one chosen,
+  nothing goes to another. Scenarios `net_master_choice` (the list and the settings file) and `net_pair_master_choice` (a
+  hosted game found through the chosen master).
 
 ## Replication (net_connection.h)
 

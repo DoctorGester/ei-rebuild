@@ -1,7 +1,7 @@
 // The harness's sockets area (platform.h, "Sockets"): the harness's builds leave the game's
 // (src/platform/<system>/sockets.cpp; CMakeLists.txt, EI_GAME_CALLS) out and take this file, one for both systems. The
 // game's sockets on 127.0.0.1 only, and a pair's game on the pair's network (harness_net.h, harness_pair.h); opening,
-// the socket options, the errors and the host look-ups as the game's own make them.
+// the socket options and the errors as the game's own make them.
 #define _WINSOCK_DEPRECATED_NO_WARNINGS   // gethostbyname: the look-up the game made on Windows
 
 #include "harness_net.h"
@@ -9,6 +9,7 @@
 #include "system/harness_sockets.h"
 
 #include "platform/platform.h"
+#include "lib/ipv4.h"
 
 #if defined(_WIN32)
 #pragma comment(lib, "ws2_32.lib")
@@ -137,7 +138,12 @@ std::string HostName() {
     return gethostname(name, sizeof(name) - 1) == 0 ? name : "";
 }
 
+// A name other than this machine's own (a master server's) is 127.0.0.1: no look-up leaves the machine.
 std::optional<std::uint32_t> LookUp(const std::string& name) {
+    if (netlocal::Loopback() && lib::ParseIpv4(name) == lib::kNoAddress && name != HostName()) {
+        netlocal::RedirectedName(name);
+        return htonl(INADDR_LOOPBACK);
+    }
 #if defined(_WIN32)
     Start();
     const hostent* host = gethostbyname(name.c_str());
@@ -228,13 +234,15 @@ int ReceiveFrom(Socket socket, void* data, int length, Address* from) {
     return received;
 }
 
-// A pair's game: a TCP link to the fake master is the harness's (SV5d4).
+// A pair's game: a TCP link to the fake master is the harness's (SV5d4). An address outside loopback becomes 127.0.0.1 on
+// the same port.
 bool Connect(Socket socket, const Address& address) {
-    const sockaddr_in native = Native(address);
+    sockaddr_in native = Native(address);
     if (netlocal::Paired() && !netlocal::IsUdp(socket) && pair::MasterConnect(socket, ntohs(native.sin_port))) {
         sockets::SetError(sockets::Error::WouldBlock);   // as a nonblocking connect under way
         return false;
     }
+    if (netlocal::Loopback() && !IsLoopback(native.sin_addr.s_addr)) native.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     return connect(sockets::Of(socket), Generic(native), sizeof(native)) == 0;
 }
 

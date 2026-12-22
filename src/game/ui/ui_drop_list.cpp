@@ -70,8 +70,8 @@ void Flat(UiMesh* sprite, float depth, const Rect& area, std::uint32_t colour) {
 
 } // namespace
 
-UiDropList::UiDropList(UiContainer* newOwner, Rect newRow, Arrow newArrow)
-    : owner(newOwner), row(newRow), arrow(newArrow) {
+UiDropList::UiDropList(UiContainer* newOwner, Rect newRow, Arrow newArrow, std::string_view newLabel)
+    : label(newLabel), owner(newOwner), row(newRow), arrow(newArrow) {
     rect = row;
     LoadTexture("Scrollbar", TextureKind::Interface);
     LoadTexture("saveload", TextureKind::Interface);
@@ -241,7 +241,7 @@ void UiDropList::PaintRow(UiSurface& surface) const {
     if (texts.empty()) return;
     const Rect area = arrow == Arrow::Gold ? row.Inset(kGoldWidth + kGoldGap, 0, 0, 0)
                                            : row.Inset(0, 0, kArrowWidth + kGap, 0);
-    surface.DrawTextIn(texts[value], area, kEntryText);
+    surface.DrawTextIn(label + texts[value], area, kEntryText);
 }
 
 void UiDropList::PaintList(UiSurface& surface) const {

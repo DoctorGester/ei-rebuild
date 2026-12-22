@@ -494,7 +494,8 @@ from there, started from anywhere, with no launcher, no DLL of ours and no file 
 - **The Rebirth install.** Every Rebirth patch is the code's own; the game folder decides nothing: every patch is
   always on, a fatal error ends the game on every install, and EI_Plugin.ini is not read (the player count and the
   pause mode are the host's choices on the create-server screen; rebirth.md, "EI_Plugin.asi"). ei_settings.ini's
-  `[network]` SecondMaster, then a scenario's `secondmaster` line, set the second master.
+  `[network]` SecondMaster, which the connection screen's chooser writes, or a scenario's `secondmaster` line sets the
+  second master.
 - **The exe's own imports** (kernel32, user32, advapi32, winmm, ws2_32) come from System32 only
   (`/DEPENDENTLOADFLAG:0x800`). A wrapper DLL of the same name in a game folder (dgVoodoo, a dsound wrapper) is not
   taken. ASan's build leaves the flag out.

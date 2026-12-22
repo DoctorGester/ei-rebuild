@@ -1,0 +1,48 @@
+# The peer of net_pair_master_choice: the City picked, its list asked for (region 2), the host's game in row 1 joined.
+timeout 60
+settingsfile writable
+reject Script error
+waitmenu
+masterhost 127.0.0.1:28199
+fakemaster 28004
+nolan
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key p
+frames 3
+key e
+frames 3
+key e
+frames 3
+key r
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+droplist open
+frames 3
+droplist pick 1
+frames 10
+droplist expect Город Джунов
+
+peerwait 40 hosted
+frames 20
+clickregion 2
+frames 10
+netlist
+clickregion 15
+frames 5
+clickregion 0
+waitwindow 40 briefing
+peersignal joined
+frames 20
+report
+quit

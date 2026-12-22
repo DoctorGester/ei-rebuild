@@ -187,7 +187,7 @@ void ServerSession::AnnounceToMaster() {
     info.magic = kSessionMagic;
     info.Write(&buffer);
     socket.SendTo(&masterAddress, &buffer);
-    // EI_Plugin's NewMaster (its call sends as SendTo does, then the copy to the second master when one is set).
+    // EI_Plugin's NewMaster: the copy to the second master when one is chosen.
     second_master::CopyAnnouncement(socket.socket, buffer);
 
 }

@@ -18,8 +18,8 @@ public:
     // battle screen's gold arrow before the text (a row alone on a screen), pointing at the text, or at the open list.
     enum class Arrow { Button, Gold };
 
-    // `row` in layout coordinates.
-    UiDropList(UiContainer* owner, Rect row, Arrow arrow);
+    // `row` in layout coordinates; `label` stands before the chosen text in the row.
+    UiDropList(UiContainer* owner, Rect row, Arrow arrow, std::string_view label = {});
     void AddText(std::string_view text);
     // Whether it changed since the last call (the flag cleared).
     bool TakeChanged();
@@ -32,6 +32,8 @@ public:
     // The first entry shown, and entry `index`'s rectangle (layout; empty when not shown).
     int FirstShown() const;
     Rect EntryRect(int index) const;
+    // Whether the open list lies over `area` (layout): its owner's texts there would show through the list.
+    bool Covers(const Rect& area) const { return open && !frame.Intersection(area).IsEmpty(); }
     // The entries from `index` on shown (scrolled as little as needed).
     void ScrollTo(int index);
 
@@ -46,6 +48,7 @@ public:
     void Wheel(UiEvent& event);
     void KeyDown(UiEvent& event);
 
+    std::string label;
     std::vector<std::string> texts;
     int value = 0;                   // the chosen entry
     bool changed = false;

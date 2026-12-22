@@ -161,9 +161,8 @@ void MainMenu::LeftDown(UiEvent& event) {
         break;
     }
     case kMultiplayer: {
-        // Multiplayer: the hero screen (a server session starts). EI_Plugin's NewMaster first looks up its
-        // second master server (when one is set).
-        net::second_master::OnMultiplayerClick();
+        // Multiplayer: the hero screen (a server session starts). A second master server chosen is looked up first.
+        net::second_master::Find();
         modidentity::Prepare();   // ours: the mod's content hash for the join (network.md, "Mods")
         std::string text = g_clientWorld.texts->TextManager::GetString("reserved_04");
         g_interface.ShowStatusText(text);

@@ -184,7 +184,8 @@ nothing new: the save list's frame art (`saveload` texels 2, 0xFE - 0xB4, 0xF9, 
 rows' highlight (flat 0xC8A06800) on the active entry and a darker one (0xC8503400: a window's
 sprites draw with alpha reference 200, so a fainter alpha draws nothing) on the chosen one, font 1 in the rows'
 colour, the game's scroll bar (`UiScrollbar`, speed 1: a wheel notch or 1/16 s of a held arrow is one entry), and the
-row's arrow (`Arrow`): `Button`, the scroll bar's down button at the row's right end (the options), or `Gold`, the
+row's arrow (`Arrow`; the multiplayer connection screen's list of master servers has the gold one and a label before
+the chosen text): `Button`, the scroll bar's down button at the row's right end (the options), or `Gold`, the
 battle HUD's gold arrow right before the text (a row alone on a screen: the main menu; GitHub issue 22). The gold
 arrow points at the text, and at the list while it is open. It is the HUD's own sprite: `in25arrow`, a mesh cut along
 the arrow's outline, over its picture in `battle00` (vanilla's battle00 has no alpha, so a rectangle of it would show
@@ -198,7 +199,8 @@ back by the turned middle.
 - **Over the owner.** Sprites draw before every surface (section 1), so the owner's children under an open list (the
   sliders and spins of the rows it covers) are disabled while it is open (`covered`) and enabled again when it closes;
   the owner's own surface draws nothing in the value column. A popup over other columns of the options would need their
-  texts left out the same way.
+  texts left out the same way, as `MpConnectScreen::PaintList` leaves out the titles and rows under its list
+  (`UiDropList::Covers`).
 - **Input.** While open it is its owner's `UiContainer::popup`: the container's dispatch sends every event to it alone
   (ui.md, "Container input dispatch"), and the options' own LeftDown, LeftDouble and KeyDown pass straight to the container
   then. Mouse: the entry under the pointer is active; a press on an entry chooses it, on the scroll bar scrolls, outside the

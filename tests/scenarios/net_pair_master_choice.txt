@@ -1,0 +1,53 @@
+# GH21: the master server chosen on the connection screen is the one a hosted game announces to and the one asked for
+# games, without a restart (a pair of games, harness_pair.h). Both pick the City of the Djunns, whose name the harness
+# answers with 127.0.0.1 and whose port, 28004, is the pair's fake master; the official one (28199) answers nobody. The
+# peer's broadcasts are lost ("nolan"): it finds this game only in that master's list, and joins it.
+timeout 60
+settingsfile writable
+peer net_pair_master_choice
+reject Script error
+waitmenu
+masterhost 127.0.0.1:28199
+fakemaster 28004
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+droplist open
+frames 3
+droplist pick 1
+frames 10
+droplist expect Город Джунов
+
+# Public (region 4), row 0 (the new game), host; a few announcements before the peer asks.
+clickregion 4
+frames 5
+clickregion 14
+frames 5
+clickregion 0
+waitwindow 25 briefing
+frames 40
+peersignal hosted
+
+peerwait 90 joined
+frames 20
+netstate
+report
+quit
