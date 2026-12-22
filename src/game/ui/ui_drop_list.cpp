@@ -1,9 +1,10 @@
-// The drop-down list (UiDropList, ui_drop_list.h; ours, the options' resolution row): its row, the open list, its keys and
+// The drop-down list (UiDropList, ui_drop_list.h; ours): its row, the open list, its keys and
 // mouse. See docs/notes/ui-native.md, "The drop-down list".
 #include "game/ui/ui.h"
 #include "game/ui/ui_mesh.h"
 #include "game/ui/ui_scrollbar.h"
 #include "game/ui/ui_drop_list.h"
+#include "game/ui/ui_hud_pieces.h"
 
 #include "engine/models/texture.h"
 #include "lib/rect.h"
@@ -29,6 +30,17 @@ constexpr int kBarWidth = 10;        // the scroll bar's strip at the entries' r
 constexpr int kArrowWidth = 10;      // the row's arrow: the scroll bar's down arrow
 constexpr int kArrowHeight = 12;
 constexpr int kTextInset = 4;
+
+// The gold arrow: the battle HUD's (kArrowSprite, a mesh cut along the arrow's outline: vanilla's battle00 has no
+// alpha around it) at its picture in battle00, one mesh unit spanning kGoldScale layout pixels, about 13 by 11. The
+// mesh's middle lies away from its origin, and at no turn it points down.
+constexpr float kGoldU = 0.22265625f;
+constexpr float kGoldV = 0.140625f;
+constexpr float kGoldScale = 55.0f;
+constexpr Vector3 kGoldMiddle = {0.0057f, -0.817f, -0.204f};
+constexpr int kGoldWidth = 13;
+constexpr int kGoldGap = 5;
+constexpr float kGoldDown = 7.5f;      // its middle below the row's top: the text's capitals'
 
 // The flat colours (ARGB) of the list's shade (the save list's black, denser: what the list covers hardly shows), the
 // active entry's highlight (the rows') and the chosen entry's darker one. A window's sprites draw with alpha reference
@@ -58,19 +70,30 @@ void Flat(UiMesh* sprite, float depth, const Rect& area, std::uint32_t colour) {
 
 } // namespace
 
-UiDropList::UiDropList(UiContainer* newOwner, Rect newRow) : owner(newOwner), row(newRow) {
+UiDropList::UiDropList(UiContainer* newOwner, Rect newRow, Arrow newArrow, std::string_view newLabel)
+    : label(newLabel), owner(newOwner), row(newRow), arrow(newArrow) {
     rect = row;
     LoadTexture("Scrollbar", TextureKind::Interface);
     LoadTexture("saveload", TextureKind::Interface);
-    rowArrow = AddBlankSprite();
+    if (arrow == Arrow::Gold) {
+        rowArrow = AddSprite(kArrowSprite);
+        rowArrow->texture = LoadTexture("battle00", TextureKind::Interface);
+        rowArrow->textureOffsetU = kGoldU;
+        rowArrow->textureOffsetV = kGoldV;
+        rowArrow->SetLayoutScale(kRowDepth, kGoldScale);
+        PointArrow();
+    } else {
+        const int middle = (row.top + row.bottom) / 2;
+        rowArrow = AddBlankSprite();
+        rowArrow->SetRectangle(
+            kRowDepth, kSpriteScale,
+            Rect{row.right - kArrowWidth, middle - kArrowHeight / 2, row.right, middle + kArrowHeight / 2}, 0x28, 0x80,
+            0x50, 0xB0);
+    }
     listShade = AddBlankSprite();
     chosenMark = AddBlankSprite();
     activeMark = AddBlankSprite();
     listFrame = AddBlankSprite();
-    const int middle = (row.top + row.bottom) / 2;
-    rowArrow->SetRectangle(kRowDepth, kSpriteScale,
-                           Rect{row.right - kArrowWidth, middle - kArrowHeight / 2, row.right, middle + kArrowHeight / 2},
-                           0x28, 0x80, 0x50, 0xB0);
     for (UiMesh* sprite : {listShade, chosenMark, activeMark, listFrame}) sprite->visible = false;
 
     UiSurface* surface = AddSurface(std::make_unique<UiSurface>(Rect{0, 0, 800, kLayoutHeight}, SurfaceBlend::Keyed, true));
@@ -143,6 +166,7 @@ void UiDropList::Open() {
     active = value;
     scroll->SetPosition(std::clamp(value - shown / 2, 0, count - shown));
     PlaceMarks();
+    PointArrow();
 }
 
 void UiDropList::Close() {
@@ -153,6 +177,7 @@ void UiDropList::Close() {
     covered.clear();
     scroll->SetEnabled(false);
     for (UiMesh* sprite : {listShade, chosenMark, activeMark, listFrame}) sprite->visible = false;
+    PointArrow();
 }
 
 // --- Entries ----------------------------------------------------------------------------------------
@@ -192,6 +217,14 @@ void UiDropList::Choose(int index) {
     Close();
 }
 
+void UiDropList::PointArrow() {
+    if (arrow != Arrow::Gold) return;
+    const float turn = !open ? -kPi / 2 : frame.top > row.top ? 0.0f : kPi;
+    rowArrow->localRotation = Quaternion::AxisAngle(Vector3{0.0f, 0.0f, 1.0f}, turn);
+    rowArrow->Place(row.left + kGoldWidth * 0.5f, row.top + kGoldDown, kRowDepth);
+    rowArrow->localPosition -= rowArrow->localRotation.Rotate(kGoldMiddle) * rowArrow->ScaleX();
+}
+
 void UiDropList::PlaceMarks() {
     auto place = [this](UiMesh* mark, int index, float depth) {
         const Rect entry = EntryRect(index);
@@ -206,8 +239,9 @@ void UiDropList::PlaceMarks() {
 
 void UiDropList::PaintRow(UiSurface& surface) const {
     if (texts.empty()) return;
-    const Rect area = row.Inset(0, 0, kArrowWidth + kGap, 0);
-    surface.DrawTextIn(texts[value], area, kEntryText);
+    const Rect area = arrow == Arrow::Gold ? row.Inset(kGoldWidth + kGoldGap, 0, 0, 0)
+                                           : row.Inset(0, 0, kArrowWidth + kGap, 0);
+    surface.DrawTextIn(label + texts[value], area, kEntryText);
 }
 
 void UiDropList::PaintList(UiSurface& surface) const {

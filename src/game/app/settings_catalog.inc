@@ -221,8 +221,12 @@ EI_SETTING(kNetwork, "Master Server Name", Text("a3master.nival.com"), kWritten,
            "The server the multiplayer screen asks for games and hosted games announce to (port 28004 unless "
            "given). The game reads it but never writes it back.")
 EI_SETTING(kNetwork, "SecondMaster", Text(""), kLeftOut, "host[:port]",
-           "A second master server the multiplayer screen also asks for games and hosted games announce to as well "
-           "(Rebirth's EI_Plugin; port 28004 unless given). Empty: none.")
+           "The master server the multiplayer screen asks for games instead of the official one, and hosted games "
+           "announce to besides it (port 28004 unless given). The multiplayer screen's chooser sets it: the City of the "
+           "Djunns is hat.gipat.ru:28004; another host written here is offered there too. Empty: the official one.")
+EI_SETTING(kNetwork, "OtherMaster", Text(""), kLeftOut, "host[:port]",
+           "A host that stood in SecondMaster when another master server was chosen on the multiplayer screen, kept so "
+           "that it can be chosen again. The game writes it.")
 
 
 // [renderer]

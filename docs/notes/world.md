@@ -246,8 +246,9 @@ position, appends a counted copy into the new cell; out-of-grid cells are skippe
 `party_manager.cpp`, `class_templates.cpp`; scenario `party_records.txt`; every new game reaches both (parties reset, then
 the templates). The party manager (script.md) holds the party records (counted pointers to records: a party and a name),
 two strings and the class templates.
-- `ClassTemplatesBuild(flag)` releases the templates and builds new ones: flag set (multiplayer) classes 1, 3, 4, 5;
-  flag clear classes 1-5, the first with one byte flag 0, the second with the other, the fifth with all weights zero. A
+- `TemplateTable::Build(network)` releases the templates and builds new ones: a network game's classes 1, 3, 4, 5, each
+  selling items and spells; the campaign's 1-5 (every single player game, a mod's too), the first selling items only,
+  the second spells only, the fifth with all weights zero (free with one trader: items_spells.md, "Trader stock"). A
   template: class, two byte flags, nine float weights (1, .5, .2, .1, 1, .5, .2, .1, .2), then `ClassTemplateFill`.
 - `ClassTemplateFill`: the item database lists weapon, armor, quick item and loot names; each is looked up (the by-name
   lookups insert a null record for unknown names) and a record whose class mask has bit (class - 1) goes into the

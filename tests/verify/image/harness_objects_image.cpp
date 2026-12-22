@@ -314,6 +314,23 @@ std::string CampNextHero(void* camp) {
     pages->NextHero();
     return pages->HeroRecord()->scriptName;
 }
+static const char* Sells(bool items, bool spells) {
+    return items && spells ? "both" : items ? "items" : spells ? "spells" : "none";
+}
+std::string TraderClasses() {
+    std::string list;
+    for (const HeldRef<ClassTemplate>& t : g_partyManager.templates.All())
+        list += (list.empty() ? "" : ", ") + std::to_string(t->type) + " " + Sells(t->sellsItems != 0, t->sellsSpells != 0);
+    return list;
+}
+void MakeNetworkTraders() { g_partyManager.templates.Build(true); }
+std::string CampTrader(void* camp) {
+    const auto* pages = static_cast<CampPages*>(static_cast<UiWindow*>(camp));
+    bool free = true;
+    for (const float weight : pages->priceWeights) free = free && weight == 0.0f;
+    return std::to_string(pages->constructor ? pages->constructor->type : 0) + " " +
+           Sells(pages->itemConstructor, pages->spellConstructor) + (free ? " free" : " priced");
+}
 bool TraderMagic(int type, std::vector<std::string>* items) {
     ClassTemplate* trader = g_partyManager.templates.Find(type);
     if (!trader) return false;

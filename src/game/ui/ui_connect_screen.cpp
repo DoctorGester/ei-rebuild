@@ -10,6 +10,7 @@
 #include "game/ui/ui.h"
 #include "game/ui/ui_mesh.h"
 #include "game/ui/ui_scrollbar.h"
+#include "game/ui/ui_drop_list.h"
 #include "game/ui/ui_edit_field.h"
 #include "game/ui/ui_message_box.h"
 #include "game/ui/ui_screens.h"
@@ -62,6 +63,7 @@ const char* RefusalKey(net::RefusalReason refusal) {
     }
 }
 constexpr int kMasterPort = 28004;
+constexpr std::string_view kOfficialMaster = "a3master.nival.com";
 
 // The switches' sprite frames: off (0.0), on (-0.08984375); the selected game
 // type tab's frame is an immediate in the code.
@@ -115,7 +117,18 @@ constexpr int kTextConnecting = 8;
 constexpr int kNameLength = 10;
 constexpr int kScrollbarObject = 1;   // objects: 0 "saveload", 1 "scrollbar"
 constexpr int kDefaultPlayers = 6;    // the player slider's start
+constexpr Rect kMasterRow{100, 76, 390, 92};   // the chooser of the master server: above the list's panel, as wide
 constexpr int kPauseModes = static_cast<int>(net::PauseMode::Off) + 1;
+
+// A master server's name in the chooser (a text of ours: in Russian where the game's texts are, else in English).
+std::string MasterTitle(const std::string& address) {
+    const bool russian = GameTextsInRussian();
+    if (net::second_master::IsCommunity(address)) return russian ? "Город Джунов" : "City of the Djunns";
+    if (!address.empty()) return address;
+    const std::string& official = options::g_options.masterServerName;
+    if (official != kOfficialMaster) return official;
+    return russian ? "Официальный" : "Official";
+}
 
 } // namespace
 
@@ -143,6 +156,14 @@ void MpConnectScreen::Update() {
     }
     joining = asking;
     UiContainer::Update();
+    if (masterList->open != masterListOpen) {   // it covers the list's first rows
+        masterListOpen = masterList->open;
+        DrawListVanilla();
+    }
+    if (masterList->TakeChanged() && masterList->value != masterShown) {
+        masterShown = masterList->value;
+        net::second_master::Choose(masters[masterShown]);
+    }
 
     refreshTimer += FrameTime();
     float period = kRefreshPeriod;
@@ -195,6 +216,10 @@ void MpConnectScreen::MessageResult(std::uint32_t result) {
 // --- input ---------------------------------------------------------------------------------------
 
 void MpConnectScreen::OnEvent(UiEvent& event) {
+    if (popup) {   // the open list of master servers takes every event
+        UiContainer::OnEvent(event);
+        return;
+    }
     switch (event.kind) {
     case UiEventKind::LeftDown: LeftDown(event); break;
     case UiEventKind::LeftDouble: LeftDouble(event); break;
@@ -356,15 +381,24 @@ void MpConnectScreen::EditAddress() {
 void MpConnectScreen::MasterRequest() {
     CopyText(boxText, "");
     net::NetAddress master{};
-    // EI_Plugin's NewMaster: with a second master set, the master is tried first.
     if (net::second_master::Configured())
-        net::second_master::ParseMaster(&master, options::g_options.masterServerName, kMasterPort);
+        master = net::second_master::Find().value_or(net::NetAddress{});
     else
         master.Parse(options::g_options.masterServerName, kMasterPort);
     net::ClientSession* client = net::g_gameClient;
     std::uint32_t extra = client ? client->queries.extra : 0;
     g_interface.PushWindow(std::make_unique<MasterRequestBox>(texts[kTextMaster], std::string_view(boxText), kBoxMaster, &master, extra),
                    WindowBackdrop::FirstWindow);
+}
+
+void MpConnectScreen::AddMasterList() {
+    masterList = AddChild(std::make_unique<UiDropList>(this, kMasterRow, UiDropList::Arrow::Gold,
+                                                       GameTextsInRussian() ? "Мастер-сервер: " : "Master server: "));
+    masters = net::second_master::Choices();
+    for (const std::string& address : masters) masterList->AddText(MasterTitle(address));
+    masterShown = net::second_master::ChosenOf(masters);
+    masterList->SetValue(masterShown);
+    masterList->TakeChanged();
 }
 
 void MpConnectScreen::SaveAddressBook() {
@@ -555,6 +589,7 @@ void MpConnectScreen::CreateScreen() {
         // name taken from the hero below still stops at 10.
         nameEdit->SetLook(15, 0, 0, kExtendedNameLength, g_connectTextColour, kCaretColour);
     }
+    AddMasterList();
     // The new game's name: the first hero's, to its '|', at most 10 characters.
     std::string name = LocalPlayerData()->members[0].scriptName;
     {

@@ -43,7 +43,6 @@ files, read one by one:
 | ui_person_texts.cpp | 30 | LoadPersonTexts | fold: ui/ui_briefing.cpp |
 | misc_400.cpp | 31 | ClientSpecificManager (its comment lists three more pieces that are gone) | fold: objects/side_managers.cpp |
 | ai_water_patch.cpp | 33 | AIMap::StampWaterPatch | fold: ai/ai_unit_layer.cpp |
-| mod_plugins.cpp | 33 | FourShopClasses | keep: mods/mod_plugins.cpp |
 | counted_ref.cpp | 34 | Ref<T> loaded by id, the unit lists | keep, renamed core/ref.cpp |
 | text_helpers.cpp | 34 | TextTokenizer, RemoveCarriageReturns | fold: core/text_split.cpp |
 | map_object_kinds.cpp | 35 | PlainMapObject's four virtuals | fold: objects/map_object.cpp |
@@ -278,7 +277,7 @@ rest src/game's.
 |---|---|---|
 | `core/` | 27 | the engine's object model (EngineObject, BaseManager, ManagerContext), counted references, id tables, byte streams, buffers and the LZ coder, maths, transforms, random, UTF-8 text, text splitting, named floats |
 | `data/` | 8 | resource archives and their manager, registry and .ini files, the chunk archive, the databases' plumbing, the text manager, maps as folders and the .MP header |
-| `mods/` | 6 | Rebirth's mod layer: mod folders, the menu's mod list, the mods' plugins, the maps folder |
+| `mods/` | 6 | Rebirth's mod layer: mod folders, the menu's mod list, the maps folder |
 | `saves/` | 7 | the save file container, save versions, save pictures, the client's kept picture |
 | `app/` | 30 | WinMain's loop, the window, game flow (with Rebirth's kept "gvar." variables), options, settings, key bindings, movies, the globals |
 | `console/` | 5 | the developer console, its commands and window |
@@ -709,8 +708,6 @@ Op: blank a move (under the same name unless a reason is given), **fold** the co
 | mod_hash.h | mods/mod_hash.h |  |  |
 | mod_list.cpp | mods/mod_list.cpp |  |  |
 | mod_list.h | mods/mod_list.h |  |  |
-| mod_plugins.cpp | mods/mod_plugins.cpp |  |  |
-| mod_plugins.h | mods/mod_plugins.h |  |  |
 
 #### `net/` (C168h)
 

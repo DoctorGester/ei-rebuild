@@ -1,0 +1,70 @@
+# GH21: the multiplayer connection screen's chooser of the master server (docs/notes/network.md, "Master server"): the
+# official one, the City of the Djunns and a host written into the settings file by hand (here the scenario's
+# "secondmaster"), which is chosen at the start. Picked through the list: the official one, then the City, whose look-up
+# starts only then (the harness answers every master server's name with 127.0.0.1: nothing leaves the machine). The file
+# after the exit has the City in [network] SecondMaster and the host written by hand in OtherMaster. The master request then goes
+# to the City's port, where nothing listens.
+# settings-file: settings/net_master_choice.ini
+timeout 60
+settingsfile writable
+secondmaster 127.0.0.1:28123
+resolution 1280x720
+fullscreen 0
+reject Script error
+waitmenu
+logmark
+masterhost a3master.nival.com
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key t
+frames 3
+key e
+frames 3
+key s
+frames 3
+key t
+frames 3
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+droplist expect 127.0.0.1:28123
+droplist open
+frames 3
+droplist isopen 1
+capture masters_open
+# Escape closes the list alone.
+key esc
+frames 3
+droplist isopen 0
+waitwindow 5 mpconnect
+droplist open
+frames 3
+droplist pick 0
+frames 5
+droplist expect Официальный
+expectnonewlog the look-up of hat.gipat.ru
+droplist open
+frames 3
+droplist pick 1
+frames 5
+droplist expect Город Джунов
+expectnewlog the look-up of hat.gipat.ru answers 127.0.0.1
+droplist open
+frames 3
+droplist isopen 1
+key esc
+frames 3
+clickregion 2
+wait 1000
+ifwindow masterbox key esc
+waitwindow 5 mpconnect
+report
+quit

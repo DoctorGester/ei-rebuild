@@ -608,7 +608,8 @@ sort arrow (the scroll bar's texture, hidden), 4 / 5 the unlisted and password s
 "lmp_allod_name_%d" into allodNames, the first selected), 10 / 11 two bars, three frames and three dark backgrounds (the
 details' frame and background reach y 425 / 420, the master and address buttons' start at 429 / 434: 10 and 4 lower than the
 original's, for the pause row); fifteen row regions, then region 29 the pause mode (440, 396)-(690, 418), the mode the
-original's; surface 0 (100, 100)-(700, 500); the scroll bar, the player slider (to `net::kMostPlayers` - 1 = 13, the
+original's; surface 0 (100, 100)-(700, 500); ours, the drop-down list of master servers at (100, 76)-(390, 92)
+(`AddMasterList`; network.md, "Master server"); the scroll bar, the player slider (to `net::kMostPlayers` - 1 = 13, the
 original's 5; position 5, maxPlayers 6) and the name edit
 (the first hero's name to its '|', at most 10 characters, trimmed; not focused) as children; the 22 "lmp_connection_%d"
 texts; the client started; the queries read from config\addrbook.ini (a chunk archive, chunk 1; an extra word of 0 becomes a

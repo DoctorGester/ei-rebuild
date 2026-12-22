@@ -422,10 +422,12 @@ public:
     // On a valid selection: an entry asked directly is forgotten (and the address book written); another
     // opens the address box (texts[19]) with the row's address (empty for row 0).
     void EditAddress();
-    // The master server request: the master address (a text in the game's data, port 28004) in a
-    // MasterRequestBox (texts[20]) with the client's queries' extra word (EI_Plugin's NewMaster with a
-    // second master set: the master tried first).
+    // The master server request: the chosen master's address (the official one is the options' Master Server Name) in a
+    // MasterRequestBox (texts[20]) with the client's queries' extra word.
     void MasterRequest();
+    // The chooser of the master server above the list (ours; net_second_master.h): the official one, the City of the
+    // Djunns and the hosts written into the settings file.
+    void AddMasterList();
     // Writes the client's queries to config\addrbook.ini (a chunk archive, chunk 1).
     void SaveAddressBook();
     // The list's controls, sprites and tips for the selection, and the text colour left as the list's drawing left
@@ -433,6 +435,7 @@ public:
     // (Rebirth-patched: WideScreen, and ExtendedServerName behind its flag).
     void DrawListVanilla();
     void PaintList(UiSurface& surface) const;
+    bool UnderMasterList(const Rect& area) const;
     // The list again: the client's servers in order, sorted by sortKey (std::sort), the new game entry
     // inserted first; the selection follows its address (row 0 and address 0 when gone); the scroll bar's range is
     // the rows past 15 and its position set again; scrollTop 0.
@@ -467,6 +470,10 @@ public:
     int maxPlayers = 0;            // the slider's position + 1 (6 from Create)
     int gameType = 0;              // the new game's type tab 0..3
     net::PauseMode pauseMode{};    // the new game's pause mode (the original's from Create)
+    UiDropList* masterList = nullptr;      // the chooser of the master server, over `masters`
+    std::vector<std::string> masters;      // net::second_master::Choices
+    int masterShown = 0;                   // the one chosen
+    bool masterListOpen = false;           // as at the last Update
     int companions = 0;            // ours: the companions a player may add in the new game, 0 none (Create)
     char boxText[0x80] = {};       // the edit boxes' text (an address, a password)
     bool unlisted = false;         // the new game is not announced (1 from Create)

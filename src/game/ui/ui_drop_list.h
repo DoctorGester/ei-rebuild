@@ -1,11 +1,11 @@
 #pragma once
 
-// The drop-down list (the options' resolution row).
+// The drop-down list (the options' resolution row, the main menu's list of mods).
 
 #include "game/ui/ui.h"
 #include "game/ui/ui_scrollbar.h"
 
-// A drop-down list (ours; the options' resolution row): the row shows the chosen text; a click (or Open) opens the
+// A drop-down list (ours): the row shows the chosen text; a click (or Open) opens the
 // list of every text below the row, or above it when only that side has room, with the chosen one marked, the active
 // one (under the mouse, or moved to by the keys) highlighted and the game's scroll bar when they don't all fit. A
 // click on an entry or Enter chooses the active one; Escape, a click outside or another click on the row closes it
@@ -14,8 +14,12 @@
 // font. See docs/notes/ui-native.md, "The drop-down list".
 class UiDropList : public UiContainer {
 public:
-    // `row` in layout coordinates.
-    UiDropList(UiContainer* owner, Rect row);
+    // The row's arrow: the scroll bar's down button at the row's right end (among the options' controls), or the
+    // battle screen's gold arrow before the text (a row alone on a screen), pointing at the text, or at the open list.
+    enum class Arrow { Button, Gold };
+
+    // `row` in layout coordinates; `label` stands before the chosen text in the row.
+    UiDropList(UiContainer* owner, Rect row, Arrow arrow, std::string_view label = {});
     void AddText(std::string_view text);
     // Whether it changed since the last call (the flag cleared).
     bool TakeChanged();
@@ -28,6 +32,8 @@ public:
     // The first entry shown, and entry `index`'s rectangle (layout; empty when not shown).
     int FirstShown() const;
     Rect EntryRect(int index) const;
+    // Whether the open list lies over `area` (layout): its owner's texts there would show through the list.
+    bool Covers(const Rect& area) const { return open && !frame.Intersection(area).IsEmpty(); }
     // The entries from `index` on shown (scrolled as little as needed).
     void ScrollTo(int index);
 
@@ -42,6 +48,7 @@ public:
     void Wheel(UiEvent& event);
     void KeyDown(UiEvent& event);
 
+    std::string label;
     std::vector<std::string> texts;
     int value = 0;                   // the chosen entry
     bool changed = false;
@@ -53,6 +60,7 @@ public:
     int shown = 0;                   // entries shown at once
     UiScrollbar* scroll = nullptr;
     std::vector<UiWindow*> covered;  // the owner's children not drawn while open (under the list)
+    Arrow arrow = Arrow::Button;
     UiMesh* rowArrow = nullptr;      // the row's arrow; the open list's shade, marks and frame
     UiMesh* listShade = nullptr;
     UiMesh* chosenMark = nullptr;
@@ -66,6 +74,8 @@ private:
     int EntryAt(Point point) const;
     void Choose(int index);
     void SetActive(int index);
+    // The gold arrow turned and placed for the list open or closed.
+    void PointArrow();
     // The marks placed for the scroll position and the active and chosen entries.
     void PlaceMarks();
 };

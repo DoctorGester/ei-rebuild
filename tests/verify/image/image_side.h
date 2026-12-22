@@ -173,6 +173,13 @@ int ConnectionState(void* connection);          // its state
 bool CampItems(void* camp, int* page, std::vector<void*>* items, std::vector<unsigned>* types);
 void CampTakeItem(void* camp, void* item, int mode);   // CampPages::TakeItem (slot 42, MoveItem)
 std::string CampNextHero(void* camp);   // CampPages::NextHero (the camp's next hero arrow); the hero's script name
+// The trader classes: each template's class and what it sells ("1 items, 2 spells, 3 both"); a network game's four made in
+// their place (what a save made under Rebirth's fixshops.plg holds).
+std::string TraderClasses();
+void MakeNetworkTraders();
+// The camp `camp`'s trader: its class (0 none) and what its pages sell ("items", "spells", "both", "none"), then "free"
+// (every price weight 0) or "priced": "5 both free".
+std::string CampTrader(void* camp);
 // The magic stock of trader class `type` (its class template's spells party): each item as "scroll <spell code>",
 // "prototype <spell code>" or "other"; false without such a template.
 bool TraderMagic(int type, std::vector<std::string>* items);

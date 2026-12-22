@@ -155,7 +155,7 @@ A scenario line `# prepare: <tool> [args]` runs `python tools\<tool> <harness_sa
     each view checks the ground dry).
 - `screen <id>` asks the server for interface screen `<id>` as the global map's buttons do (4 the global map, 5 the
   camp); the camp's Esc returns to the game. `screen 5 <n>` opens the camp with constructor / trader class `<n>` as a
-  base dialogue's "constrN" answer does (1, 3, 4, 5 after a new game; `ui_camp_deals.txt`). `campstock <n>
+  base dialogue's "constrN" answer does (1 to 5 after a new game; `ui_camp_deals.txt`). `campstock <n>
   scroll|prototype <spell code> <least>` requires that many scrolls (or prototype loot items) of the spell in trader
   class `<n>`'s magic stock, made when its camp opened, and logs the stock (`mod_spell_hero`).
 - `zone <name> [exit]` leaves the running zone as its exits do for map.txt zone `<name>` (`gz2g`, `bz1g`, ...), the
@@ -201,7 +201,9 @@ A scenario line `# prepare: <tool> [args]` runs `python tools\<tool> <harness_sa
     each one's info answer named and whether this game may join it; `originalnet` makes the game's lobby act as the
     original's (no mod mark, any mod admitted).
   - `secondmaster <host[:port]>` sets NewMaster's second master server for the run, over the settings file's
-    `[network]` SecondMaster (rebirth.md, "Settings").
+    `[network]` SecondMaster (rebirth.md, "Settings"), until the connection screen's chooser picks another. The look-up
+    of any host name but the machine's own answers 127.0.0.1 (logged), and a TCP connect stays there too: no run asks a real
+    master server.
   - A game's player limit and pause mode are the host's create-server choices: a scenario drags the player slider
     (`layout ldown` / `move` / `lup`, `net_pair_portraits`) or clicks the pause mode's region (29) with the new game's
     row selected; `checklimit <n>` requires the client session's player limit (`ClientSession::PlayerLimit`),

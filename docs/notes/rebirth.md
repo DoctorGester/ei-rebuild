@@ -191,12 +191,13 @@ carried.
   (GSSetVar / #OnBriefingComplete) after asking the server.
 - **NewMaster** (always on): the options do not save the Master Server Name; `ServerSession::OnMaster` takes answers
   from any address; `MasterLinkTick` leaves a master link that closed before anything arrived as it is. The second
-  master server (`src/game/net/net_second_master.cpp`) is opt-in ("Settings" below). With an address: the main menu's
+  master server (`src/game/net/net_second_master.cpp`) is the player's choice on the connection screen (network.md,
+  "Master server"; the plugin's was fixed). With one chosen: the main menu's
   Multiplayer click starts a look-up thread (gethostbyname, at most every 10 s) and waits up to 300 ms; each
   announcement goes again to it as the same bytes, EF BE AD DE, the number of bindings (a byte) and per binding the
-  player's name as (strlen + 1 as a byte, the name, 0); `MpConnectScreen::MasterRequest` tries the parsed master with a
-  nonblocking TCP connect (up to 1 s) and falls back to the looked-up address. Checked offline: `net_second_master`
-  with a listener standing in for both masters.
+  player's name as (strlen + 1 as a byte, the name, 0); `MpConnectScreen::MasterRequest` asks the
+  chosen master alone (the plugin tried the official one for 1 s first). Checked offline: `net_second_master`,
+  `net_master_choice` and `net_pair_master_choice`.
 - **Fixes** (always on; `pluginfixes`, src/game/players/faces.h): a face's sex is "f" when the model's fifth character
   is 'f', else "m" (`ModelIsFemale`; the multiplayer hero screen's figure loop: characters 4 and 5 "fe",
   `ModelNameIsFemale`); an unknown unit prototype falls back to the head of the first bucket of the prototype map whose
@@ -218,8 +219,8 @@ carried.
 
 ## Settings
 
-No patch has a flag. The one value that stays is the second master server: the settings file's `[network]`
-`SecondMaster = host[:port]` (read by `src/game/net/net_second_master.cpp`), empty by default and in harness runs; a
+No patch has a flag. The one value that stays is the master server chosen: the settings file's `[network]`
+`SecondMaster = host[:port]` (`src/game/net/net_second_master.cpp`), empty by default and in harness runs; a
 scenario's `secondmaster` line stands over it. The `[patches]` lines of older settings files are not read, nor is
 EI_Plugin.ini.
 

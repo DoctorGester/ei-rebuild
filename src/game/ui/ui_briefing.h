@@ -198,6 +198,7 @@ public:
     bool exitPending = false;
     int state = 0;                       // dialogue state (above)
     std::vector<std::string> topics;    // "goodbye" last
+    std::string constructorPerson;   // the script name of the person with the topics' "constr..." one, or empty
     std::string topic;               // the dialogue running
     int hoveredTopic = -1;                // or -1
     bool briefingStarted = false;            // a dialogue started by itself

@@ -597,15 +597,9 @@ void SetFlatPackets(UiMesh* sprite, int count) {
         }
 }
 
-// The three scales of a sprite drawn at `depth` in units of `scale`.
-void SetLayoutScale(UiMesh* sprite, float depth, float scale) {
-    float size = kViewHalfWidth * depth * scale * 0.0025f;
-    sprite->ScaleX() = size;
-    sprite->ScaleY() = size;
-    sprite->ScaleZ() = size;
-}
-
 } // namespace
+
+void UiMesh::SetLayoutScale(float depth, float scale) { SetScale(kViewHalfWidth * depth * scale * 0.0025f); }
 
 void UiMesh::SetRectangle(float depth, float scale, float left, float top, float right, float bottom, int u0,
                                   int v0, int u1, int v1) {
@@ -638,7 +632,7 @@ void UiMesh::SetRectangle(float depth, float scale, float left, float top, float
     float y = ((top + bottom) * 0.00125f - 0.75f) * kViewHalfWidth * depth;
     float x = ((left + right) * 0.00125f - 1.0f) * kViewHalfWidth * depth;
     localPosition = {x, y, depth};
-    SetLayoutScale(this, depth, scale);
+    SetLayoutScale(depth, scale);
     InsetTexels(this);
     RefreshBuffers();
 }
@@ -690,7 +684,7 @@ void UiMesh::SetGrid(float depth, float scale, float left, float top, float righ
     localPosition.x = (left * 0.0025f - 1.0f) * kViewHalfWidth * depth;
     localPosition.y = (top * 0.0025f - 0.75f) * kViewHalfWidth * depth;
     localPosition.z = depth;
-    SetLayoutScale(this, depth, scale);
+    SetLayoutScale(depth, scale);
     InsetTexels(this);
     RefreshBuffers();
 }
@@ -738,7 +732,7 @@ void UiMesh::SetFrame(float depth, float scale, float left, float top, float rig
     localPosition.x = ((left + right) * 0.00125f - 1.0f) * kViewHalfWidth * depth;
     localPosition.y = ((top + bottom) * 0.00125f - 0.75f) * kViewHalfWidth * depth;
     localPosition.z = depth;
-    SetLayoutScale(this, depth, scale);
+    SetLayoutScale(depth, scale);
     InsetTexels(this);
     RefreshBuffers();
 }
@@ -775,7 +769,7 @@ void UiMesh::SetTriangle(float depth, float scale, float x0, float y0, float x1,
     float y = (y0 * 0.0025f - 0.75f) * kViewHalfWidth * depth;
     float x = (x0 * 0.0025f - 1.0f) * kViewHalfWidth * depth;
     localPosition = {x, y, depth};
-    SetLayoutScale(this, depth, scale);
+    SetLayoutScale(depth, scale);
     InsetTexels(this);
     RefreshBuffers();
 }

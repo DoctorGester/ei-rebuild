@@ -110,7 +110,7 @@ void MainMenu::AddModList() {
     modList = nullptr;
     mods = modlist::Scan(app::GameFolder(), platform::ModFolder(), ModListTexts());
     if (mods.size() < 2) return;
-    modList = AddChild(std::make_unique<UiDropList>(this, kModRow));
+    modList = AddChild(std::make_unique<UiDropList>(this, kModRow, UiDropList::Arrow::Gold));
     for (const modlist::Entry& mod : mods) modList->AddText(mod.title);
     modShown = modlist::IndexOf(mods, platform::ModFolder());
     modList->SetValue(modShown);

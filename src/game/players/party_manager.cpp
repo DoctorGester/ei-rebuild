@@ -8,7 +8,6 @@
 #include "engine/core/core_streams.h"
 #include "game/app/singletons.h"
 #include "game/items/item_manager.h"
-#include "engine/mods/mod_plugins.h"
 #include "engine/core/named_floats.h"
 #include "game/players/party.h"
 #include "game/players/party_manager.h"
@@ -207,6 +206,9 @@ void NamedPartyRecords::EndRedeploy(Party* party) {
     currentName = requestedName;
 }
 
+// The trader class a network game lacks.
+constexpr int kSpellTraderClass = 2;
+
 // ---- Load and save --------------------------------------------------------------------------------
 
 void PartyManager::Load(MemoryStream* from) {
@@ -217,8 +219,9 @@ void PartyManager::Load(MemoryStream* from) {
     archive.Open(&local, 1, from->version);
     ArchiveManager(this, &archive);
     archive.Close(&local);
-    // A mod with fixshops.plg builds the four trader classes again, the saved ones and their stock dropped.
-    if (modplugins::FourShopClasses()) templates.Build(1);
+    // Rebirth's fixshops.plg (Lost in Astral) saved a network game's four trader classes: the campaign's five instead,
+    // restocked at the next visit. Only a single player game is loaded.
+    if (!templates.Find(kSpellTraderClass)) templates.Build(false);
 }
 
 void PartyManager::Save(MemoryStream* to) {
@@ -312,12 +315,12 @@ Party* PartyAt(PartyMap& parties, int key) {
 
 void PartyManagerNewGame(PartyManager* manager) {
     PartyRecordsReset(&manager->records);
-    manager->templates.Build(modplugins::FourShopClasses() ? 1 : 0);
+    manager->templates.Build(false);
 }
 
 void PartyManagerNewGameFour(PartyManager* manager) {
     PartyRecordsReset(&manager->records);
-    manager->templates.Build(1);
+    manager->templates.Build(true);
 }
 
 int g_nextPartyId = /*0078B0E8*/ 1;

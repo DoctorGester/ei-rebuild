@@ -95,7 +95,7 @@ socket not ready asks with an empty set, which always fails (a refused master co
 NetAddress::Format looked the address's name up with the whole 16-byte address as the bytes, so it never found one
 and always gave the dotted number (now `NetAddress::ToString`);
 an `Address` whose family is not 2 fails in the system. The second master (net_second_master.cpp, EI_Plugin's) goes
-through the same platform calls (the harness's answers touch only its binds and datagrams); its look-up thread, wait and times are standard C++
+through the same platform calls (the harness keeps its look-up, link and datagrams on 127.0.0.1); its look-up thread, wait and times are standard C++
 (`std::thread`, a future, `steady_clock`): the real clock, never the harness's.
 
 The two clocks stay two: the original reads `timeGetTime` (now `FrameClock`) and `GetTickCount` (`CoarseClock`) in

@@ -126,6 +126,7 @@ Windows Registry Editor Version 5.00
 [HKEY_CURRENT_USER\Software\Nival Interactive\EvilIslands\Network Settings]
 "Master Server Name"="a3master.nival.com"
 "SecondMaster"=-
+"OtherMaster"=-
 
 [HKEY_CURRENT_USER\Software\Nival Interactive\EvilIslands\Path Settings]
 "Work path"="F:\\games\\EvilIslands\\"
@@ -265,6 +266,7 @@ Windows Registry Editor Version 5.00
 [HKEY_CURRENT_USER\Software\Gipat.Ru\EI_Starter\EvilIslands\Network Settings]
 "Master Server Name"="a3master.nival.com"
 "SecondMaster"=-
+"OtherMaster"=-
 
 [HKEY_CURRENT_USER\Software\Gipat.Ru\EI_Starter\EvilIslands\Path Settings]
 "WORK PATH"="F:\\games\\Evil Islands (Rebirth)\\"

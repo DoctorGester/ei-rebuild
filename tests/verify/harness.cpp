@@ -268,6 +268,11 @@
 //                             type <type> (hex, as campputon's): its backpack and its record's four lists
 //   companionitems <type> <n> require server player 0's first companion's unit to hold <n> items of item type <type>
 //                             (hex) in its slots
+//   camptrader <class> items|spells|both|none free|priced
+//                             with the camp on top: fail unless its trader is of <class> (0 none), its pages sell
+//                             that, and every price is zero or not
+//   traderclasses <list>      fail unless the trader classes are <list> ("1 items, 2 spells, 3 both, ...");
+//                             "traderclasses network": a network game's four made in their place
 //   campnexthero              with the camp on top: its next hero arrow (CampPages::NextHero); logs the hero
 //   waitfor <seconds> <expression>
 //                             evaluate the expression every 250 ms until it is nonzero; fail if
@@ -3445,6 +3450,18 @@ void RunSteps() {
             Log("harness: %s %s: %d items of type %04X (wanted %d)", s.verb.c_str(), s.argument.c_str(), held, type, want);
             if (held != want)
                 g_failures.push_back(s.verb + " " + s.argument + ": " + std::to_string(held) + " items of the type");
+        } else if (s.verb == "camptrader") {
+            void* camp = TopWindow();
+            const std::string trader = camp && WindowKind(camp) == "camp" ? image::CampTrader(camp) : "no camp on top";
+            Log("harness: camptrader: %s (wanted %s)", trader.c_str(), s.argument.c_str());
+            if (trader != s.argument) g_failures.push_back("camptrader " + s.argument + ": " + trader);
+        } else if (s.verb == "traderclasses") {
+            if (s.argument == "network") {
+                image::MakeNetworkTraders();
+            } else if (const std::string classes = image::TraderClasses(); classes != s.argument) {
+                g_failures.push_back("traderclasses " + s.argument + ": " + classes);
+            }
+            Log("harness: traderclasses: %s", image::TraderClasses().c_str());
         } else if (s.verb == "campnexthero") {
             void* camp = TopWindow();
             if (!camp || WindowKind(camp) != "camp") {
