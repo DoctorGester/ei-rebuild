@@ -2,7 +2,7 @@
 # town bz1g by day, the camera tilted low through the gateway of the town's gate: a minute of rain, then two of snow.
 # In each frozen moment the frame is captured with the roofs' shelter and without (roofs off: weathered as in the open):
 # the gateway's floor under the roof differs (dry against wet, bare against snow) and the open ground before the gate
-# does not. Frames only (goldens hold none).
+# does not. The snow lies in patches, so some of the floor is bare in both. Frames only (goldens hold none).
 render checkall
 resolution 1440x1080
 reject Script error
@@ -76,7 +76,7 @@ roofs off
 frames 3
 capture roofs_snow_off
 roofs on
-diffcapture roofs_snow roofs_snow_off 0.8 1 4 440 240 740 440
+diffcapture roofs_snow roofs_snow_off 0.7 1 4 440 240 740 440
 diffcapture roofs_snow roofs_snow_off 0 0.001 4 100 760 500 1060
 unfreeze
 report
