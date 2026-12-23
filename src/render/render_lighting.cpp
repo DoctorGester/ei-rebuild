@@ -32,25 +32,15 @@ void SceneLighting(const SceneLights& lights) {
         if (lights.points[i].inverseRangeSquared > 0.0f) s.lights.push_back(lights.points[i]);
 }
 
-// The direction the shadow map's light travels: the frame's sun as the map takes it, else the scene's.
-static Vector3 MapSun(const ShadowFrame& shadow) {
-    if (shadow.haveSun)
-        if (const std::optional<Vector3> travel = MapLightDirection(shadow.sun)) return *travel;
-    return g_scene.sun;
-}
-
-SceneLightParams SceneLightUniforms(const Frame& f) {
+SceneLightParams SceneLightUniforms() {
     const KeptScene& s = g_scene;
     SceneLightParams p{};
-    const Vector3 mapSun = MapSun(f.shadow);
     const float sun[3] = {s.sun.x, s.sun.y, s.sun.z};
-    const float map[3] = {mapSun.x, mapSun.y, mapSun.z};
     const float camera[3] = {s.camera.x, s.camera.y, s.camera.z};
     for (int k = 0; k < 3; ++k) {
         p.sun[k] = sun[k];
         p.sunColour[k] = s.sunColour[k];
         p.ambient[k] = s.ambientColour[k];
-        p.mapSun[k] = map[k];
         p.camera[k] = camera[k];
     }
     return p;
@@ -200,12 +190,11 @@ MeshLight FigureLight(const MeshLighting& l) {
     return light;
 }
 
-MeshLight GroundDecalLight(const Frame& f) {
+MeshLight GroundDecalLight() {
     const KeptScene& scene = g_scene;
     MeshLight light;
     light.groundPrint = true;
     light.sun = -scene.sun;
-    light.mapSun = MapSun(f.shadow);
     for (int k = 0; k < 3; ++k) {
         light.sunColour[k] = scene.sunColour[k];
         light.ambientColour[k] = scene.ambientColour[k];
@@ -219,13 +208,11 @@ void MeshLightRecord(const MeshLight& light, MeshRecord& record, PartLight& p) {
     record.lit[0] = light.groundPrint ? 0 : 1;
     record.lit[1] = light.groundPrint ? 1 : 0;
     const float sun[3] = {light.sun.x, light.sun.y, light.sun.z};
-    const float mapSun[3] = {light.mapSun.x, light.mapSun.y, light.mapSun.z};
     for (int k = 0; k < 3; ++k) {
         p.sun[k] = sun[k];
         p.sunColour[k] = light.sunColour[k];
         p.ambient[k] = light.ambientColour[k];
         p.emissive[k] = light.emissiveColour[k];
-        p.mapSun[k] = mapSun[k];
         p.daySunColour[k] = light.daySunColour[k];
         p.dayAmbient[k] = light.dayAmbientColour[k];
         p.pointTint[k] = light.pointTint[k];

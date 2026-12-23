@@ -1099,16 +1099,16 @@ colours and ranges); what they light is done per pixel.
   over its lights. Keep it without a cap on the lights a frame or a part: a cap (the 16 nearest the camera, the 8
   nearest a part) left lights dark in a crowded town at night. The figure parts take
   the ground's lights, `Terrain::lights` (the lights shown); no CPU walk over the lights per object.
-- **Shadows in the light.** On the ground a shadow takes away the sun's part: lit = the smaller of the light with the sun
-  hidden (the ambient plus the material's own) and the sunlit light x (1 - hidden x strength x the normal's turn towards
-  the map's sun, `sun_turn`: none turned away, all from a cosine of 0.35, smoothstep), so never lighter than half the
-  sunlit light (a face the sun grazes has little sun light to lose, and what is cast on it is drawn out by 1 / cosine:
-  the cliffs' faces took streaks and acne, GH4); the point lights' light is darkened alike (the towns'
-  lamps burn by day too, and their unshadowed light hid the units' shadows). A mesh lit on the GPU (figure_light) takes
-  the same rule with its normal's turn to the sun: the shadow takes only the sun's light, so a face turned away from the
-  sun keeps its light (the main menu's signpost, lit from behind and under the hill's shadow, was darkened to 0.72 of
-  its light: its letters read dark, GH9, scenario `render_menu_sign`). A mesh the game lit is darkened by (1 - hidden x
-  strength). Static meshes take the shadow on faces turned to the map's sun by their face normal (`shadow_facing`; not
+- **Shadows in the light.** Every shadow (an object's, the ground's, a cloud's) takes the sun's light alone: on the ground
+  lit = the sunlit light moved by `hidden` to the light with the sun hidden (the ambient plus the material's own), on a
+  mesh lit on the GPU (figure_light) to the ambient light. So all shade is one colour, the level's ambient light of the
+  hour (the `lights*.ini` tables: blue on Ingos, near grey on Gipat and Suslanger by day), the same as on faces turned
+  away from the sun, and shadows meet without a seam. The user chose this over any extra darkening (issue 28): objects'
+  shadows darkened further were blacker than the hills', so a tree whose foot stood in a hill's shade had its shadow
+  cut off from it, and clouds and hill shadows darkened so drew dark rims along the cliffs. The price: where the
+  ambient light is near the sun's (Gipat's flat ground, dusk) shadows are faint. The point lights keep their light in the
+  sun's shade. A mesh the game lit has no split light: it is darkened by (1 - hidden x strength, 0.5: about what the
+  ground loses by day). Static meshes take the shadow on faces turned to the map's sun by their face normal (`shadow_facing`; not
   by the smoothed vertex normals, which can lean far from their faces). Receivers look up the map at their point moved 1.5 map texels along the normal.
   The ground casts into a map of its own (`g_ground`, 1024 x 1024 over the map's area; the original's ground cast no
   shadow): each grid place's 33 x 33 ground vertices kept in a buffer of their own, one draw for the zone; the vertex
@@ -1116,10 +1116,7 @@ colours and ranges); what they light is done per pixel.
   so the casters and the map's near plane stay the game's walk's (depth only, so in any order). The range pass keeps
   its nearest depth per range cell (`w`; four by four of its texels, about 0.4 to 0.6 units), and a receiver compares
   against the 4 x 4 cells around it weighed by a tent two cells wide (`ground_hidden`, from 0.3 units behind),
-  taking the larger of that and the map's. The ground's own shadow takes the sun's light alone (to the ambient light:
-  `shadow_amount`'s `cast` is the objects' part, the only one that darkens the sunlit light): darkened as the objects'
-  are, it was darker than the cliffs' sides turned away from the sun, and a dark, toothed band ran along each cliff's
-  foot (GitHub issue 28; scenario `render_hill_shadows`). The map's origin lies on whole cells: on whole texels of the
+  taking the larger of that and the map's. The map's origin lies on whole cells: on whole texels of the
   map the cells slid over the ground as the camera moved, and the soft edges jumped (9 of 69 steps of 0.05 units, 1-3%
   of the frame). In the map at full size a low sun drew the small steps of a crest (its
   triangles' heights) out into long spikes on the ground below it (GitHub issue 4: Ingos's gorges, Suslanger's
@@ -1191,8 +1188,8 @@ every second vertex inside them, tested against the planes it crosses only. The 
 each; alpha-tested or blended passes cut out by stage 0's alpha read from the texture's level 0: a smaller level seen
 from the sun at a grazing angle averages fronds away) go into it in a depth-only pass. Receivers: the ground pages (not
 water: the ground under it), the world's model meshes after the ground (not the sky, the selection markers or additive
-passes) and the ground prints sample it (`shaders/shadow_receiver.hlsli`) and darken by up to half (the old decal's alpha
-0x80) before fog. The map is the only shadow look.
+passes) and the ground prints sample it (`shaders/shadow_receiver.hlsli`) and lose the sun's light
+(item 9, "Shadows in the light") before fog. The map is the only shadow look.
 - **Ground prints** (blood, footprints, scorch marks: flat geometry, `MeshDraw::groundDecal`, `MeshBatch::decal`) are
   blended over the ground, which the map, the clouds and the point shadows darken, so a print is darkened as the
   ground under it (else a blood splat in a tree's shadow shows sunlit): mesh.hlsl's `ground_shade` works the ground's
@@ -1297,7 +1294,7 @@ passes) and the ground prints sample it (`shaders/shadow_receiver.hlsli`) and da
   direction was the sum of the sun and the point lights in reach, the map's is the sun's alone (the point lights have
   their own maps).
   - Where shadows overlap, the decals each darkened by half (the dirt under the fight's ruin at 21% of its lit
-    brightness); the map hides the sun once (43% there). The user kept the strength at 0.5 with no extra darkening
+    brightness); the map hides the sun once (43% there). The user wanted no extra darkening
     where shadows overlap.
   - Near the town bz1g's campfire at night the units' shadows point away from the fire, as the decals' summed
     direction made them, from the fire's cube map (point-light shadows, item 9), beside the moon's map shadow. A unit
@@ -1329,10 +1326,9 @@ hour 4 and after 20, rising to 1 at 6, falling from 18; 0 in a cave), the rain o
   (`ShadowParams::clouds` / `cloudShift`, from the map's fit). The clouds lie on the ground, seen from the sun: a high
   point takes them from where the light came through the plane. PrepareShadows fits the map and gives the receivers
   their matrices for the clouds even when nothing casts (the map is then not drawn, `on` 0).
-- **Light**: a full cloud hides 0.55 of the sun (times `day`); the receivers take it as more of the sun hidden: hidden
-  = 1 - (1 - map) x (1 - cloud), through the shadow's rules (item 9: the ground goes 0.55 of the way to its light in
-  the shade, at least 27% darker on faces turned to the sun; a mesh 27% darker on faces turned to it, a unit on every
-  face). The water
+- **Light**: a full cloud hides 0.55 of the sun (times `day`), in full snowfall 0.15 (`kSnowCloudLight`: on white ground
+  darker patches read as dirt); the receivers take it as more of the sun hidden: hidden = 1 - (1 - map) x (1 - cloud),
+  through the shadow's rules (item 9: the ground goes that share of the way to its light in the shade). The water
   takes the clouds alone (`ShadowParams::on` 0: `cloudParams`). Not under clouds: the sky, the selection markers and
   additive passes, as for the map (the ground prints are, as the ground under them).
 - Check: render_clouds (zone1 at noon: the frame and the shadow view at one frozen moment and five seconds later,
@@ -1366,7 +1362,8 @@ colour, the meshes the game lights, the water, the interface's previews) is touc
   meshes lit on the GPU after the ground (`MeshBatch::occluded`) read the 2 x 2 texels around their pixel (Gather) with
   their depths, weighted bilinearly and by how near each depth lies to the pixel's own (1 / (1 + (50 x relative
   difference)^2)); when even the nearest is 10-20% of the distance away the pixel's surface is none of theirs (a mesh
-  drawn without the depth, something in front) and takes none. The ground multiplies its own occlusion by it. Depths
+  drawn without the depth, something in front) and takes none. The ground multiplies its own occlusion by it and takes
+  half of the two (`kGroundOcclusion`: all of it drew dark folds down Ingos's snowy cliffs). Depths
   compare as the clip w, from the depth by the camera's projection (`z = A + B / w`). The frame is drawn half a pixel
   over (Direct3D 7's centres), the half-size depth is not: the lookup moves back by it.
 - Harness build: `occlusion on|off|view|check` (`render::SetOcclusion`; view: the receivers show the occlusion alone,
@@ -1399,8 +1396,9 @@ option). Client side only: driven by the weather the world's light hands over (`
 - **Ground** (terrain_ground.hlsl, `ground_weather`, `weathered`, `wet_ground`; nothing under the water, by `loss`): snow on
   ground turned up: n.z against an edge falling from 1.15 to 0.55 with the cover (0.15 either side of it), broken by the
   cloud map at 1/11 a unit and a little sooner higher up; a dusting, not a blanket (the user: the first look was too
-  harsh): at most 0.62 .. 0.87 of the ground by the same noise, the albedo towards a grey white (0.74, 0.76, 0.81),
-  0.72 .. 1.08 of it by the texture's light, so the texture shows through. Wet
+  harsh): at most 0.62 .. 0.87 of the ground by the same noise, in patches (`kPatchEdge` over two more layers of the map)
+  and none on a texture that is pale already (`kPale`: Ingos's own snow, which a grey sheet had covered, issue 28); the
+  albedo towards white (0.90, 0.92, 0.96), 0.72 .. 1.08 of it by the texture's light, so the texture shows through. Wet
   ground: the albedo down to 0.6 and a sheen of the sun (Blinn-Phong 40, 0.12).
 - **Puddles** (GH17; the first look, everywhere on flat ground by a cloud-map noise repeating every 7 units, with a
   sharp edge and 0.15 of the sky reflected at any angle, read as spilt paint and a flood after any rain): few, in hollows
@@ -1437,7 +1435,9 @@ option). Client side only: driven by the weather the world's light hands over (`
 - **Meshes** (mesh.hlsl, `weathered_mesh`): the world's meshes that receive the shadow map (`MeshBatch::light`) get
   `MeshFsParams::weather` (wetness, snow) and the sun; from the face normal (the map's clip space's derivatives taken to
   the landscape's space, turned to the camera): snow on faces turned up (n.z from 1.1 .. 1.3 down to 0.6 .. 0.85 with the
-  cover; at most 0.85 of the face, full cover from a third of it; (0.76, 0.78, 0.83), as grey as the ground's), wet faces
+  cover; at most 0.8 of the face, full cover from a third of it; (0.88, 0.90, 0.95)), a dusting in thicker and thinner
+  patches (0.3 to 0.95 of that by a noise fixed to the landscape and the texture's light) so planks and tiles show
+  through (an even sheet hid the roofs, issue 28), wet faces
   darker (`wet_darkened`: a black texel down to 0.65, a white one to 0.85, as water in a porous surface darkens a dark
   one more; units from 0.6: the signpost's pale letters on dark wood read only dry) with a sheen of the sun by the
   smoothed vertex normal (`mapNormal`, turned to the camera; none on a mesh without normals: the trees' foliage cards).
@@ -2371,8 +2371,7 @@ taken there by the part's landscape rows), in the world only; the ambient colour
 (section 13, item 11a; 1 outside the world). The crown: pulled towards its average colour,
 taken as the average over every direction a normal can face (the mean of max(ambient, sun x cosine) for a cosine spread
 evenly over -1 .. 1; 0.6 of the way). `hidden` (the shadow map's and the clouds' share of the sun) takes the sun's
-light away as on the ground (towards the ambient light, never lighter than the sunlit light times 1 - strength x the
-normal's turn to the sun), the point lights' alike. A light with a point shadow adds only what
+light away as on the ground (to the ambient light). A light with a point shadow adds only what
 reaches `land` (the point in the landscape's space; `face`: its face normal there, turned to the camera): a unit's mesh
 compares from the unit's nearest distance to the light, on every face; any other only on faces turned to the light (by
 `face`), looked up moved along `face`.
@@ -2384,7 +2383,7 @@ the normal `n` as ground_light works it on dry ground (`m` and `mp` 0, `loss` 0,
 and the point shadows and once without, the first over the larger of the second and the same ground's light in the
 daylight colours (`daySunColour`, `dayAmbient`; the sun's direction of now), at most 1 (1 where that is black). The
 sun and ambient light are the draw's `PartLight` (GroundDecalLight), the point lights those of the pixel's cell
-(point_lights.hlsli), both in the landscape's space. The specular ones (`PointLight::colour`'s w) also go apart into `spec` (the largest per channel, darkened by the map's shade), which the print adds after its colour
+(point_lights.hlsli), both in the landscape's space. The specular ones (`PointLight::colour`'s w) also go apart into `spec` (the largest per channel), which the print adds after its colour
 as the ground adds it after its texture; the reference (`full`) takes every light without the shadows.
 
 ### shaders/scene_lighting.hlsli: ground_light
@@ -2392,13 +2391,10 @@ as the ground adds it after its texture; the reference (`full`) takes every ligh
 The landscape lit as the game's vertex lighting lit each vertex, at a point `p` (the landscape's space) with the unit
 normal `n`: `m` the material colour the sun and ambient light start from (the water's; on the ground the water's above
 it, else black), `mp` the one the point lights start from (the record's own), `loss` the light lost under the water (0
-above it), `hidden` how much of the sun the shadow map hides at the point, `strength` the map's darkening
-(render_shadows.cpp kStrength) and `occlusion` how much of the ambient light reaches the point (section 13, item 11a; the
+above it), `hidden` how much of the sun the shadow map and the clouds hide at the point and `occlusion` how much of the ambient light reaches the point (section 13, item 11a; the
 ambient colour is multiplied by it, 1 on the water). In the sun max(material + facing x sun, ambient), in the shade
-ambient + material, as the game lit them; but a shadow is never lighter than the sunlit light times 1 - strength (where the ambient light is nearly
-the sun's, as in the towns, the game's shade alone hardly shows), on faces turned to the map's light (a face turned away
-keeps its light). The point lights (those of `p`'s cell, point_lights.hlsli; each material + its light, at most 1 per channel, by its falloff (ground_falloff: as the vertices took it, interpolated over the unit cell) and facing, dimmed
-under the water by the light's vertical part) take the largest per channel, darkened by the same shade, the specular ones
+ambient + material, as the game lit them. The point lights (those of `p`'s cell, point_lights.hlsli; each material + its light, at most 1 per channel, by its falloff (ground_falloff: as the vertices took it, interpolated over the unit cell) and facing, dimmed
+under the water by the light's vertical part) take the largest per channel, the specular ones
 apart (`spec`, added after the texture as the specular word was). A light with a point shadow adds only what reaches the
 point; the ground casts none, so the point is looked up moved along its own normal.
 
@@ -2411,10 +2407,9 @@ second, independent occluder.
 
 ### shaders/shadow_receiver.hlsli: the receivers and the soft edges
 
-How much of the sun the map hides at a pixel (0 .. 1; the receivers darken by it times the strength, or take the sun's
-light away by it). `s` is the pixel's position in the map's clip space, `dsx` / `dsy` its screen derivatives (taken before
+How much of the sun the map hides at a pixel (0 .. 1; the receivers lose that share of the sun's light). `s` is the pixel's position in the map's clip space, `dsx` / `dsy` its screen derivatives (taken before
 any discard), `pixel` its screen position. Every comparison follows the receiver's plane (its depth slope across the map,
-clamped). A receiver weighs it by its facing to the sun: the ground by its normal, the meshes by their face normal
+clamped). A receiver weighs it by its facing to the sun: the ground by its lighting, the meshes by their face normal
 (`shadow_facing`). A unit's meshes compare from the unit's nearest depth (`front`) on every face. `range` holds, per
 kRangeCell-texel cell of the map, the nearest and the farthest depth of the cells within the widest filter's reach and one
 cell more (x, y), and the cell's own nearest (z), read bilinear by hand (`range_at`). A pixel nearer than every depth around is

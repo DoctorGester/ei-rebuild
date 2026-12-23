@@ -42,9 +42,10 @@ constexpr int kBands = 64;
 constexpr float kBandLength = 2.0f;
 constexpr int kNearBands = 2;
 constexpr float kNearLargest = 0.75f;
-// The share of the light a full shadow takes (the old decal: half, faint beside the sharper edges), the receivers' constant
+// The share of its light a mesh the game lit loses in a full shadow (about what the ground loses by day, to the ambient
+// light), the receivers' constant
 // depth bias in world units, the largest depth slope taken per world unit across.
-constexpr float kStrength = 0.65f;
+constexpr float kStrength = 0.5f;
 constexpr float kDepthBias = 0.04f;
 constexpr float kLargestSlope = 4.0f;
 // Soft edges: the filter's radius in world units is the distance along the light from the

@@ -88,7 +88,14 @@ static const float kSnowScale = 1.0 / 11.0;     // the snow's edge pattern's rep
 static const float kWetDark = 0.6;              // wet ground's albedo, of the dry
 static const float kPuddleDark = 0.7;           // a puddle's ground under the water, of the wet
 static const float kSkyGain = 2.5;              // the sky's light over what its image holds (clipped at white)
-static const float3 kSnow = float3(0.74, 0.76, 0.81);
+static const float3 kSnow = float3(0.90, 0.92, 0.96);
+// Fallen snow lies in patches (two layers of the cloud map, 1/9 and 1/3.1 repeats a unit) and on dark ground only: a
+// texture this pale (its darkest channel, none to all of it) is snow already and keeps its own look.
+static const float kPatchScaleA = 1.0 / 9.0;
+static const float kPatchScaleB = 1.0 / 3.1;
+static const float2 kPatchEdge = float2(0.30, 0.62);
+static const float2 kPale = float2(0.30, 0.55);
+static const float kGroundOcclusion = 0.5;      // the share of the ambient occlusion the ground takes: all of it drew dark folds on snow
 
 // The puddles: where the rain pools (the vertices' `pool`, render_terrain.cpp's WorkOutGround: flat and low ground of
 // earth, grass, fields, roads, swamps) moved up or down by a pattern, two layers of the cloud map (the large patches
@@ -120,7 +127,7 @@ static const float kMudWet = 0.5;                      // how wet it is
 struct GroundWeather {
     float wet, puddle, snow, mud;
 };
-GroundWeather ground_weather(VsOut i, float3 n, float open) {
+GroundWeather ground_weather(VsOut i, float3 texel, float3 n, float open) {
     GroundWeather g = (GroundWeather)0;
     float dry = 1.0 - saturate(i.loss * 50.0);   // under the water: none
     if (fs.snow > 0.0) {
@@ -130,6 +137,10 @@ GroundWeather ground_weather(VsOut i, float3 n, float open) {
         float up = n.z + (noise - 0.5) * 0.3 + 0.1 * saturate(i.world.z / 30.0);
         float edge = lerp(1.15, 0.55, fs.snow);
         g.snow = smoothstep(edge - 0.15, edge + 0.15, up) * (0.62 + 0.25 * noise) * dry * open;
+        float patches = 0.6 * cloud_map.Sample(cloud_smp, i.world.xy * kPatchScaleA) +
+                        0.4 * cloud_map.Sample(cloud_smp, i.world.xy * kPatchScaleB);
+        g.snow *= smoothstep(kPatchEdge.x, kPatchEdge.y, patches) *
+                  (1.0 - smoothstep(kPale.x, kPale.y, min(texel.r, min(texel.g, texel.b))));
     }
     float exposed = dry * (1.0 - g.snow) * open;
     g.wet = fs.wet * exposed;
@@ -190,8 +201,7 @@ float4 Shade(VsOut i) {
     float4 t = tex.Sample(smp, float3(i.uv, i.layer));
     if (fs.levels != 0) return float4(t.r, 90.0 / 255.0, 165.0 / 255.0, 1.0);
     // How much of the sun the map and the clouds hide.
-    float cast;
-    float hidden = shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, 2.0, cast);
+    float hidden = shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, 2.0);
     hidden = with_clouds(hidden, i.shadow.xy);
     if (shadow.shadowView != 0) return float4((1.0 - hidden).xxx, 1.0);   // the harness's shadowview
     float3 n = surface_normal(i.normal);
@@ -201,11 +211,12 @@ float4 Shade(VsOut i) {
     float occlusion = i.occlusion * ambient_occlusion(i.pos.xy, i.pos.z, fs.occlusionOn, fs.occlusionDepthOffset,
                                                             fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
     if (fs.occlusionView != 0) return float4(occlusion.xxx, 1.0);   // the harness's occlusion view
+    occlusion = lerp(1.0, occlusion, kGroundOcclusion);
     float3 spec;
-    float3 lit = ground_light(i.world, n, i.col, 0.0, i.loss, hidden, cast, shadow.strength, points.count > 0,
-                              pixel_turn(i.pos.xy), occlusion, spec);
+    float3 lit = ground_light(i.world, n, i.col, 0.0, i.loss, hidden, points.count > 0, pixel_turn(i.pos.xy),
+                              occlusion, spec);
     lit *= occlusion_direct(occlusion);
-    GroundWeather g = ground_weather(i, n, open);
+    GroundWeather g = ground_weather(i, t.rgb, n, open);
     float4 rings = 0.0;
     if (g.puddle > 0.0) rings = rain_rings(i.world.xy, fs.rain, footprint);
     float3 c = wet_ground(saturate(weathered(t.rgb, g) * lit + spec), i, n, g, hidden, rings, occlusion);

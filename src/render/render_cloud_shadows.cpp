@@ -34,8 +34,9 @@ constexpr double kDriftA = 0.11, kDriftB = 0.15;
 // weather over about kCoverTicks.
 constexpr float kClearCover = 0.4f, kRainCover = 0.8f;
 constexpr double kCoverTicks = 150.0;
-// How much of the sun a full cloud hides by day.
-constexpr float kCloudLight = 0.55f;
+// How much of the sun a full cloud hides by day, in clear weather or rain and in full snowfall (a snowy sky's light is
+// even: darker patches read as dirt on the white ground).
+constexpr float kCloudLight = 0.55f, kSnowCloudLight = 0.15f;
 // A step of the world's time longer than this (a load, a zone change) or back moves nothing.
 constexpr double kLongestStep = 64.0;
 
@@ -137,7 +138,8 @@ float PrepareClouds(const ShadowFrame& shadow) {
     d.a[1] = Wrapped(d.a[1] + w.windY * kDriftA * step, kTileA);
     d.b[0] = Wrapped(d.b[0] + w.windX * kDriftB * step, kTileB * 5.0);
     d.b[1] = Wrapped(d.b[1] + w.windY * kDriftB * step, kTileB * 5.0);
-    return kCloudLight * std::clamp(w.day, 0.0f, 1.0f);
+    const float snowfall = w.snow ? std::clamp(w.rain, 0.0f, 1.0f) : 0.0f;
+    return (kCloudLight + (kSnowCloudLight - kCloudLight) * snowfall) * std::clamp(w.day, 0.0f, 1.0f);
 }
 
 float CloudCover() { return g_drift.cover; }

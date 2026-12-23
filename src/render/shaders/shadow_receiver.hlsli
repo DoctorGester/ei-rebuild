@@ -5,7 +5,7 @@
 #include "bindings.hlsli"
 struct ShadowParams {
     int on;               // the map is read (the clouds' and the roofs' parts have their own)
-    float strength;       // the share of the light a full shadow takes
+    float strength;       // the share of its light a mesh the game lit loses in a full shadow
     int shadowView;       // the shadow alone (SetShadowView)
     float depthBias;      // constant
     float3 scale;         // shadow clip units to the map's world units (normals)
@@ -134,10 +134,9 @@ float3 map_to_landscape(float3 m) {
     float along = m.z - d.x * m.x - d.y * m.y;
     return float3(m.x + d.x * along, m.y + d.y * along, d.z * along);
 }
-// How much of the sun's shadow a surface takes whose cosine to the map's sun is `c`: none turned away, all from
-// kSunTurnFull. The sun grazing a face gives it little light, and what is cast on it is drawn out by 1 / c: on steep
-// ground under a low sun the ground's own shadows had come out as long spikes from the crests' triangles and as acne
-// where the sunlit light they darkened was mostly the ambient light.
+// How much of the sun's shadow a mesh's face takes whose cosine to the map's sun is `c`: none turned away, all from
+// kSunTurnFull. The sun grazing a face gives it little light, and what is cast on it is drawn out by 1 / c, into spikes
+// and acne.
 static const float kSunTurnFull = 0.35;
 float sun_turn(float c) { return smoothstep(0.0, kSunTurnFull, c); }
 // A face's turn to the sun from its face normal (the derivatives, turned towards the camera): 1 facing it, 0 turned
@@ -218,9 +217,7 @@ float ground_hidden(float2 uv, float z, float2 slope) {
 // the gradient: the grain of a few taps on a wide disc, which changes as the shadow moves over it, is that much finer.
 // A filter is never narrower than half a pixel, so a hard edge is smoothed at the screen's resolution and does not
 // crawl from pixel to pixel.
-// `cast`: the part of it the objects cast; the rest is the ground's own, which takes the sun's light alone (sun_shade).
-float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front, out float cast) {
-    cast = 0.0;
+float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front) {
     if (shadow.on == 0) return 0.0;
     float2 uv = float2(s.x * 0.5 + 0.5, 0.5 - s.y * 0.5);
     float2 ux = float2(dsx.x * 0.5, -dsx.y * 0.5), uy = float2(dsy.x * 0.5, -dsy.y * 0.5);
@@ -284,13 +281,11 @@ float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front,
                  clamp(fromXY - h, -kQuadReach, kQuadReach);
     float quadMean = saturate(h + pull * 0.25);
     float hidden = lerp(h, quadMean, saturate(radius / max(foot, 1e-20) * (2.0 / 3.0) - 1.0));   // 0 up to 1.5 pixels, 1 from 3
-    cast = hidden * (1.0 - ground);   // none where a hill already hides the sun
     hidden = max(hidden, ground);
     if (shadow.fadeLength > 0.0) {
         float away = length(map_to_landscape((s - shadow.camera) * shadow.scale));
         float kept = saturate((shadow.fadeFrom + shadow.fadeLength - away) / shadow.fadeLength);
         hidden *= kept;
-        cast *= kept;
     }
     return hidden;
 }

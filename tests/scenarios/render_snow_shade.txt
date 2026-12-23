@@ -1,0 +1,47 @@
+# GH28: Ingos's village (gz11k) in a snowfall and at sunset: the fallen snow on the ground and the roofs, the shade of
+# the cliff, the house and the clouds, and a tree whose foot stands in a hill's shade (its shadow meets the hill's in one
+# colour). Frames only (image).
+render checkall
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitwindow 15 battle
+zone gz11k 0
+waitzone 20 gz11k
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+climate 0
+console @SetWeather("clear")
+move 400 20
+console @FixWorldTime(17)
+camera 390.7 262 234.04 40 48.3
+frames 8
+freeze
+capture tree_17
+shadowview on
+capture tree_17_shadow
+shadowview off
+unfreeze
+console @FixWorldTime(20)
+camera 390.7 262 234.04 40 48.3
+frames 8
+freeze
+capture tree_20
+unfreeze
+console @SetWeather("snow")
+wait 20000
+console @SetWeather("snow")
+wait 20000
+console @FixWorldTime(10.3)
+camera 390.74 249.65 234.04 50 48.3
+frames 8
+freeze
+weathercheck 0 1 0.2 0.95
+cloudcheck 0.1 0.2 0.6 0.85
+capture snow_10
+unfreeze
+report
+quit

@@ -1166,7 +1166,7 @@ static void DrawGroundBatch(const Frame& f, const TerrainBatch& batch, const Mes
     fs.puddles = weather.puddles;
     fs.snow = weather.snow;
     OcclusionUniforms(batch.occluded && !levels, fs);
-    const SceneLightParams light = SceneLightUniforms(f);
+    const SceneLightParams light = SceneLightUniforms();
     gpu::PushUniforms(gpu::Stage::Vertex, program::kBlockTerrainGroundVsParams, vs);
     gpu::PushUniforms(gpu::Stage::Fragment, program::kBlockTerrainGroundFsParams, fs);
     gpu::PushUniforms(gpu::Stage::Fragment, program::kBlockShadowParams, shadow);
@@ -1211,7 +1211,7 @@ static void DrawWaterBatch(const Frame& f, const TerrainBatch& batch, const Mesh
     fs.sceneOn = sky.sceneOn;
     fs.sceneSize[0] = sky.sceneSize[0];
     fs.sceneSize[1] = sky.sceneSize[1];
-    const SceneLightParams light = SceneLightUniforms(f);
+    const SceneLightParams light = SceneLightUniforms();
     gpu::PushUniforms(gpu::Stage::Vertex, program::kBlockTerrainWaterVsParams, vs);
     gpu::PushUniforms(gpu::Stage::Fragment, program::kBlockTerrainWaterFsParams, fs);
     gpu::PushUniforms(gpu::Stage::Fragment, program::kBlockShadowParams, shadow);

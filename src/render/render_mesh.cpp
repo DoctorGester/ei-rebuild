@@ -387,7 +387,7 @@ static bool FillRecord(const Frame& f, const MeshBatch& batch, MeshRecord& r, Pa
     if (batch.decal) {   // a ground print: lit as the ground (its positions the landscape's), its normal up
         if (!lit) part = PartLight{};
         lit = true;
-        MeshLightRecord(GroundDecalLight(f), r, part);
+        MeshLightRecord(GroundDecalLight(), r, part);
         for (int k = 0; k < 3; ++k) r.landscape[k][k] = 1.0f;
         r.flags[2] = 1;
         r.kinds[0] = 1;

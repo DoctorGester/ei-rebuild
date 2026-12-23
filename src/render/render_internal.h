@@ -305,7 +305,7 @@ struct KeptScene {
 const KeptScene& KeptSceneLight();
 // The terrain shader's (shaders/scene_lighting.hlsli): the kept sun and ambient colour with the shadow map's light
 // direction.
-SceneLightParams SceneLightUniforms(const Frame& frame);
+SceneLightParams SceneLightUniforms();
 // The shadow map's light for the sun `sun`: at least 20 degrees above the horizon, unit. False without a
 // direction. Receivers lit on the GPU weigh the map's darkening by their facing to it.
 std::optional<Vector3> MapLightDirection(const Vector3& sun);
@@ -322,8 +322,7 @@ struct MeshLight {
     float sunColour[3] = {};
     float ambientColour[3] = {};
     float emissiveColour[3] = {};
-    Vector3 mapSun;   // a ground print's: the direction the shadow map's light travels, and the daylight colours
-    float daySunColour[3] = {};
+    float daySunColour[3] = {};   // a ground print's: the daylight colours
     float dayAmbientColour[3] = {};
     float pointTint[3] = {};
 };
@@ -1117,7 +1116,7 @@ void BindPointLights(int slot);
 // A ground print's light (MeshBatch::decal; mesh.hlsl's ground_shade): the scene's sun and ambient light, the shadow
 // map's light and the daylight colours. MeshLightRecord: a mesh's light as the shader takes it (its kind in the record,
 // the light in `part`).
-MeshLight GroundDecalLight(const Frame& frame);
+MeshLight GroundDecalLight();
 void MeshLightRecord(const MeshLight& light, MeshRecord& record, PartLight& part);
 // The object whose meshes are being handed over and its place in ShadowFrame::casters (-1: none). ShadowFrameDone:
 // the frame is presented.

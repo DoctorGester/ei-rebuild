@@ -60,7 +60,6 @@ struct PartLight {
     float4 sunColour;           // the sun's lit colour
     float4 ambient;
     float4 emissive;
-    float4 mapSun;              // a ground print's: the direction the shadow map's light travels (unit)
     float4 daySunColour;        // a ground print's: the daylight sun (render::SceneLights::daySunColour)
     float4 dayAmbient;          // ... and ambient colour
     float4 pointTint;           // a figure part's: what its point lights' colours are multiplied by (rgb)
@@ -164,16 +163,13 @@ SamplerState smp2 : FS_SAMPLER(2);
 // A figure part's colour as 3DfpFPU's LightMesh lit it (render.h, MeshLighting). See docs/notes/renderer.md, "The
 // renderer's source files". `n`: the model-space normal; `land`: the point in the landscape's space, where the point
 // lights are (in the world only: MeshRecord::kinds.x). `occlusion`: how much of the ambient light reaches the pixel (1
-// all). `hidden`: the share of the sun the map and the clouds hide, which takes the sun's light away as on the ground
-// (ground_light): towards the ambient light, never lighter than the sunlit light times 1 - strength, on the faces
-// turned to the sun only (a face turned away has none of its light to lose: the signpost of the main menu, lit from
-// behind, was darkened by half again).
-float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlusion, float hidden, float cast) {
+// all). `hidden`: the share of the sun the map and the clouds hide, which takes the sun's light alone away, as on the
+// ground (ground_light): a face turned away from the sun has none to lose.
+float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlusion, float hidden) {
     float3 ambient = part.ambient.rgb * occlusion;
     float facing = dot(part.sun.xyz, n);
     float3 sunlit = max(ambient, part.sunColour.rgb * facing);
-    float shade = 1.0 - cast * shadow.strength * sun_turn(facing);
-    float3 lit = min(lerp(sunlit, ambient, hidden), sunlit * shade);
+    float3 lit = lerp(sunlit, ambient, hidden);
     // The normal taken to the landscape's space (the part's matrix there turns and moves only).
     float3 ln = float3(dot(draw.landscape[0].xyz, n), dot(draw.landscape[1].xyz, n), dot(draw.landscape[2].xyz, n));
     uint2 span = draw.kinds.x != 0 ? cell_lights(land) : uint2(0, 0);
@@ -195,7 +191,7 @@ float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlu
                 if (lightFacing > 0.0) seen = lerp(1.0, point_seen(slot, land, face, kNoPointFront, turn), lightFacing);
             }
         }
-        lit = max(lit, part.pointTint.rgb * l.colour.rgb * c * falloff * seen * shade);
+        lit = max(lit, part.pointTint.rgb * l.colour.rgb * c * falloff * seen);
     }
     float3 c = min(1.0, lit + part.emissive.rgb);
     return c;
@@ -207,13 +203,12 @@ float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlu
 // and in the shadows and takes the dawn's tint. `p`: the point (the landscape's space), `n`: the ground's normal,
 // `hidden`: the share of the sun the map and the clouds hide. `spec`: the specular lights' part, which the ground adds
 // again after its texture (ground_light), for the print to add after its colour.
-float3 ground_shade(float3 p, float3 n, float hidden, float cast, float2 turn, out float3 spec) {
+float3 ground_shade(float3 p, float3 n, float hidden, float2 turn, out float3 spec) {
     float3 ambient = part.ambient.rgb;
     float facing = dot(part.sun.xyz, n);
     float3 sunlit = max(facing > 0.0 ? min(1.0, facing * part.sunColour.rgb) : 0.0, ambient);
     float3 daylight = max(facing > 0.0 ? min(1.0, facing * part.daySunColour.rgb) : 0.0, part.dayAmbient.rgb);
-    float shade = 1.0 - cast * shadow.strength * sun_turn(-dot(part.mapSun.xyz, n));
-    float3 lit = min(lerp(sunlit, min(1.0, ambient), hidden), sunlit * shade);
+    float3 lit = lerp(sunlit, min(1.0, ambient), hidden);
     float3 open = sunlit;
     spec = 0.0;
     uint2 span = cell_lights(p);
@@ -226,8 +221,8 @@ float3 ground_shade(float3 p, float3 n, float hidden, float cast, float2 turn, o
         float c = dot(n, d * rsqrt(max(distance2, 1e-12)));
         float3 v = (c <= 0.0 ? c + 1.0 : 1.0) * falloff * l.colour.rgb;
         float seen = l.shadow.x >= 0 ? point_seen(l.shadow.x, p, n, kNoPointFront, turn) : 1.0;
-        if (l.colour.w != 0.0) spec = max(spec, min(1.0, v * seen) * shade);
-        else lit = max(lit, min(1.0, v * seen) * shade);
+        if (l.colour.w != 0.0) spec = max(spec, min(1.0, v * seen));
+        else lit = max(lit, min(1.0, v * seen));
         open = max(open, min(1.0, v));
     }
     float3 full = max(open, daylight);
@@ -268,7 +263,7 @@ float4 combine(int op, float4 a1, float4 a2, float4 current, float4 diffuse, flo
 // (`mapNormal`, as weathered_unit's), turned to the camera: by the face's own it lit whole faces at once, the cards of a
 // fir's foliage as pale triangles. `hidden`: the share of the sun the map and the clouds hide. Without the map's space
 // (no fit: `shadow.scale` 0) none.
-static const float3 kSnow = float3(0.76, 0.78, 0.83);
+static const float3 kSnow = float3(0.88, 0.90, 0.95);
 // A wet surface's colour `rgb` (lit by `light`): water in a porous surface traps light inside it, which darkens a dark
 // surface more than a pale one, so the share kept runs from `darkest` for a black texel to kWetPale for a white one
 // (the main menu's signpost: its pale letters on dark wood stayed readable only dry).
@@ -276,6 +271,15 @@ static const float kWetPale = 0.85;
 float3 wet_darkened(float3 rgb, float3 light, float wet, float darkest) {
     float albedo = saturate(dot(rgb, 1.0 / 3.0) / max(dot(light, 1.0 / 3.0), 0.05));
     return rgb * lerp(1.0, lerp(darkest, kWetPale, albedo), wet);
+}
+// A value noise in 0 .. 1 over `p` (a lattice of hashed corners, smoothly blended).
+float hash3(float3 c) { return frac(sin(dot(c, float3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float value_noise(float3 p) {
+    float3 c = floor(p), f = p - c;
+    f = f * f * (3.0 - 2.0 * f);
+    float a = lerp(lerp(hash3(c), hash3(c + float3(1, 0, 0)), f.x), lerp(hash3(c + float3(0, 1, 0)), hash3(c + float3(1, 1, 0)), f.x), f.y);
+    float b = lerp(lerp(hash3(c + float3(0, 0, 1)), hash3(c + float3(1, 0, 1)), f.x), lerp(hash3(c + float3(0, 1, 1)), hash3(c + 1.0), f.x), f.y);
+    return lerp(a, b, f.z);
 }
 float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy, float3 mapNormal, bool unit,
                       float hidden) {
@@ -289,7 +293,14 @@ float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy
     float open = unit ? 1.0 : roof_open(s, n);
     float cover = draw.weather.y;
     float snow = unit ? 0.0 : smoothstep(lerp(1.1, 0.6, cover), lerp(1.3, 0.85, cover), n.z) * saturate(cover * 3.0) * 0.85;
-    snow *= open;
+    if (snow > 0.0) {
+        // A dusting: thicker and thinner patches fixed to the landscape, thicker on the texture's lighter parts, so the
+        // planks and tiles show through.
+        float3 at = s * shadow.scale;
+        float grain = 0.6 * value_noise(at * 0.35) + 0.25 * value_noise(at * 1.3) + 0.15 * value_noise(at * 6.0);
+        float tone = saturate(dot(rgb, 1.0 / 3.0) / max(dot(light, 1.0 / 3.0), 0.05));
+        snow *= lerp(0.3, 0.95, smoothstep(0.25, 0.8, grain + (tone - 0.3) * 1.1)) * open;
+    }
     rgb = lerp(rgb, kSnow * saturate(light), snow);
     float wet = draw.weather.x * (1.0 - snow) * open;
     rgb = wet_darkened(rgb, light, wet, 0.65);
@@ -302,15 +313,6 @@ float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy
         rgb += fs.weatherSunColour * sunUp * pow(saturate(dot(smooth, h)), 40.0) * 0.2 * wet;
     }
     return saturate(rgb);
-}
-// A value noise in 0 .. 1 over `p` (a lattice of hashed corners, smoothly blended).
-float hash3(float3 c) { return frac(sin(dot(c, float3(12.9898, 78.233, 37.719))) * 43758.5453); }
-float value_noise(float3 p) {
-    float3 c = floor(p), f = p - c;
-    f = f * f * (3.0 - 2.0 * f);
-    float a = lerp(lerp(hash3(c), hash3(c + float3(1, 0, 0)), f.x), lerp(hash3(c + float3(0, 1, 0)), hash3(c + float3(1, 1, 0)), f.x), f.y);
-    float b = lerp(lerp(hash3(c + float3(0, 0, 1)), hash3(c + float3(1, 0, 1)), f.x), lerp(hash3(c + float3(0, 1, 1)), hash3(c + 1.0), f.x), f.y);
-    return lerp(a, b, f.z);
 }
 // A unit's snow and wetness on the pixel of colour `rgb` lit by `light`, the normal's up component `up0` (the noise
 // fixed to the part, `model`, breaks it): snow dusted where it turns up, then wet parts darker. `wet` gets the share left
@@ -398,23 +400,18 @@ float4 Shade(VsOut i) {
     // its own: its sun side is shaded by the lighting's N.L; by face it flipped triangle by triangle on a low-poly
     // creature). Any other mesh: on faces turned to the sun only, by their face normal (the smoothed vertex normals of
     // many static meshes lean far from their faces: a plank's top read sideways). The clouds' alike. A mesh lit here
-    // loses the sun's light in it (figure_light), the lamps' with it; a mesh the game lit is darkened by it whole.
+    // loses the sun's light alone in it (figure_light); a mesh the game lit is darkened by it whole.
     // A ground print takes it as the ground does (ground_shade).
     bool unit = draw.flags.w != 0;
     bool groundPrint = draw.lit.y != 0;
-    float cast;
-    float hidden = with_clouds(shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, unit ? draw.uvOffset.z : 2.0, cast),
+    float hidden = with_clouds(shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, unit ? draw.uvOffset.z : 2.0),
                                i.shadow.xy);
-    if (!unit && !groundPrint && hidden > 0.0) {
-        float facing = shadow_facing(i.shadow.xyz, dsx, dsy);
-        hidden *= facing;
-        cast *= facing;
-    }
+    if (!unit && !groundPrint && hidden > 0.0) hidden *= shadow_facing(i.shadow.xyz, dsx, dsy);
     float4 diffuse = i.col;
     float occlusion = ambient_occlusion(i.pos.xy, i.pos.z, draw.kinds.w, fs.occlusionDepthOffset,
                                         fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
     if (draw.lit.x != 0) {
-        diffuse.rgb = figure_light(i.normal, i.land, face, pixel_turn(i.pos.xy), occlusion, hidden, cast) *
+        diffuse.rgb = figure_light(i.normal, i.land, face, pixel_turn(i.pos.xy), occlusion, hidden) *
                       occlusion_direct(occlusion);
     }
     float4 current = diffuse;
@@ -446,7 +443,7 @@ float4 Shade(VsOut i) {
     if (groundPrint) {
         float3 up = face.z < 0.0 ? -face : face;   // the ground's, turned up
         float3 spec;
-        float3 shade = ground_shade(i.land, up, hidden, cast, pixel_turn(i.pos.xy), spec);
+        float3 shade = ground_shade(i.land, up, hidden, pixel_turn(i.pos.xy), spec);
         rgb = saturate(rgb * shade + spec);
     } else if (draw.lit.x == 0) {
         rgb *= 1.0 - hidden * shadow.strength;
