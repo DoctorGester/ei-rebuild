@@ -207,7 +207,9 @@ float ground_hidden(float2 uv, float z, float2 slope) {
 // the gradient: the grain of a few taps on a wide disc, which changes as the shadow moves over it, is that much finer.
 // A filter is never narrower than half a pixel, so a hard edge is smoothed at the screen's resolution and does not
 // crawl from pixel to pixel.
-float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front) {
+// `cast`: the part of it the objects cast; the rest is the ground's own, which takes the sun's light alone (sun_shade).
+float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front, out float cast) {
+    cast = 0.0;
     if (shadow.on == 0) return 0.0;
     float2 uv = float2(s.x * 0.5 + 0.5, 0.5 - s.y * 0.5);
     float2 ux = float2(dsx.x * 0.5, -dsx.y * 0.5), uy = float2(dsy.x * 0.5, -dsy.y * 0.5);
@@ -249,10 +251,13 @@ float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front)
                  clamp(fromXY - h, -kQuadReach, kQuadReach);
     float quadMean = saturate(h + pull * 0.25);
     float hidden = lerp(h, quadMean, saturate(radius / max(foot, 1e-20) * (2.0 / 3.0) - 1.0));   // 0 up to 1.5 pixels, 1 from 3
+    cast = hidden * (1.0 - ground);   // none where a hill already hides the sun
     hidden = max(hidden, ground);
     if (shadow.fadeLength > 0.0) {
         float away = length(map_to_landscape((s - shadow.camera) * shadow.scale));
-        hidden *= saturate((shadow.fadeFrom + shadow.fadeLength - away) / shadow.fadeLength);
+        float kept = saturate((shadow.fadeFrom + shadow.fadeLength - away) / shadow.fadeLength);
+        hidden *= kept;
+        cast *= kept;
     }
     return hidden;
 }

@@ -513,17 +513,18 @@ static const Fit& FitMap(Frame& f) {
     if (seen.points == 0) return g_fit;
     const Vector3 &lo = seen.low, &hi = seen.high;
     const Box& visible = seen.box;
-    float extent = std::max(hi.x - lo.x, hi.y - lo.y) + 2.0f;
+    float extent = (std::max(hi.x - lo.x, hi.y - lo.y) + 2.0f) * (1.0f + 2.0f / kRangeSize);
     extent = std::ceil(extent / kExtentStep) * kExtentStep;
     const float texel = extent / kMapSize;
-    // The texels' corners lie on whole texels of the landscape's x and y at the plane's height: the visible
+    const float cell = extent / kRangeSize;
+    // The range cells' corners (the ground's shadow is read by cell) lie on whole cells of the landscape's x and y at the plane's height: the visible
     // ground's middle height in steps of kPlaneStep (ground away from it moves on the map by its height over the
     // plane as the sun turns).
     const float plane = std::round((visible.low.z + visible.high.z) * 0.5f / kPlaneStep) * kPlaneStep;
     const float ox = x.z * plane, oy = y.z * plane;
     const float shiftX = static_cast<float>(g_shadowShift), shiftY = static_cast<float>(g_shadowShift / 2);
-    const float x0 = (std::floor(((lo.x + hi.x) * 0.5f - extent * 0.5f - ox) / texel) - shiftX) * texel + ox;
-    const float y0 = (std::floor(((lo.y + hi.y) * 0.5f - extent * 0.5f - oy) / texel) - shiftY) * texel + oy;
+    const float x0 = std::floor(((lo.x + hi.x) * 0.5f - extent * 0.5f - ox) / cell) * cell - shiftX * texel + ox;
+    const float y0 = std::floor(((lo.y + hi.y) * 0.5f - extent * 0.5f - oy) / cell) * cell - shiftY * texel + oy;
 
     g_fit.ok = true;
     g_fit.fromClip = fromClip;

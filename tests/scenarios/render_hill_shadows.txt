@@ -1,0 +1,155 @@
+# GH28: the hills' shadows in Ingos (gz11k, gz14k): the frame, the shadow alone, and the shadow alone while the camera
+# pans by 0.04 units a frame (the hills' soft edge must not flicker).
+render checkall
+timeout 120
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+zone gz11k 0
+waitzone 20 gz11k
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+climate 0
+console @SetWeather("clear")
+move 400 20
+console @FixWorldTime(8)
+wait 1500
+camera 492 337 270 45 55
+frames 3
+freeze
+capture gz11k_8_492
+shadowview on
+capture gz11k_8_492_shadow
+shadowview off
+unfreeze
+camera 470 300 0 45 45
+frames 3
+freeze
+capture gz11k_8_470
+shadowview on
+capture gz11k_8_470_shadow
+shadowview off
+unfreeze
+console @FixWorldTime(11)
+wait 1500
+camera 492 337 270 45 55
+frames 3
+freeze
+capture gz11k_11_492
+shadowview on
+capture gz11k_11_492_shadow
+shadowview off
+unfreeze
+camera 470 300 0 45 45
+frames 3
+freeze
+capture gz11k_11_470
+shadowview on
+capture gz11k_11_470_shadow
+shadowview off
+unfreeze
+console @FixWorldTime(16)
+wait 1500
+camera 492 337 270 45 55
+frames 3
+freeze
+capture gz11k_16_492
+shadowview on
+capture gz11k_16_492_shadow
+camera 492.00 337 270 45 55
+frames 2
+capture gz11k_16_492_pan0
+camera 492.04 337 270 45 55
+frames 2
+capture gz11k_16_492_pan1
+camera 492.08 337 270 45 55
+frames 2
+capture gz11k_16_492_pan2
+camera 492.12 337 270 45 55
+frames 2
+capture gz11k_16_492_pan3
+camera 492.16 337 270 45 55
+frames 2
+capture gz11k_16_492_pan4
+camera 492.20 337 270 45 55
+frames 2
+capture gz11k_16_492_pan5
+shadowview off
+unfreeze
+camera 470 300 0 45 45
+frames 3
+freeze
+capture gz11k_16_470
+shadowview on
+capture gz11k_16_470_shadow
+camera 470.00 300 0 45 45
+frames 2
+capture gz11k_16_470_pan0
+camera 470.04 300 0 45 45
+frames 2
+capture gz11k_16_470_pan1
+camera 470.08 300 0 45 45
+frames 2
+capture gz11k_16_470_pan2
+camera 470.12 300 0 45 45
+frames 2
+capture gz11k_16_470_pan3
+camera 470.16 300 0 45 45
+frames 2
+capture gz11k_16_470_pan4
+camera 470.20 300 0 45 45
+frames 2
+capture gz11k_16_470_pan5
+shadowview off
+unfreeze
+zone gz14k 0
+waitzone 20 gz14k
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+climate 0
+console @SetWeather("clear")
+move 400 20
+console @FixWorldTime(8)
+wait 1500
+camera 114.6 20.8 0 30 60
+frames 3
+freeze
+capture gz14k_8_114
+shadowview on
+capture gz14k_8_114_shadow
+shadowview off
+unfreeze
+console @FixWorldTime(16)
+wait 1500
+camera 114.6 20.8 0 30 60
+frames 3
+freeze
+capture gz14k_16_114
+shadowview on
+capture gz14k_16_114_shadow
+camera 114.60 20.8 0 30 60
+frames 2
+capture gz14k_16_114_pan0
+camera 114.64 20.8 0 30 60
+frames 2
+capture gz14k_16_114_pan1
+camera 114.68 20.8 0 30 60
+frames 2
+capture gz14k_16_114_pan2
+camera 114.72 20.8 0 30 60
+frames 2
+capture gz14k_16_114_pan3
+camera 114.76 20.8 0 30 60
+frames 2
+capture gz14k_16_114_pan4
+camera 114.80 20.8 0 30 60
+frames 2
+capture gz14k_16_114_pan5
+shadowview off
+unfreeze
+report
+quit

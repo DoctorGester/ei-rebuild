@@ -1112,7 +1112,12 @@ colours and ranges); what they light is done per pixel.
   so the casters and the map's near plane stay the game's walk's (depth only, so in any order). The range pass keeps
   its nearest depth per range cell (`w`; four by four of its texels, about 0.4 to 0.6 units), and a receiver compares
   against the 4 x 4 cells around it weighed by a tent two cells wide (`ground_hidden`, from 0.3 units behind),
-  taking the larger of that and the map's. In the map at full size a low sun drew the small steps of a crest (its
+  taking the larger of that and the map's. The ground's own shadow takes the sun's light alone (to the ambient light:
+  `shadow_amount`'s `cast` is the objects' part, the only one that darkens the sunlit light): darkened as the objects'
+  are, it was darker than the cliffs' sides turned away from the sun, and a dark, toothed band ran along each cliff's
+  foot (GitHub issue 28; scenario `render_hill_shadows`). The map's origin lies on whole cells: on whole texels of the
+  map the cells slid over the ground as the camera moved, and the soft edges jumped (9 of 69 steps of 0.05 units, 1-3%
+  of the frame). In the map at full size a low sun drew the small steps of a crest (its
   triangles' heights) out into long spikes on the ground below it (GitHub issue 4: Ingos's gorges, Suslanger's
   canyon; scenario `render_ground_shadows`); the cells smooth them into a soft edge about a unit wide. Lost: a ground
   feature thinner than a cell casts less.

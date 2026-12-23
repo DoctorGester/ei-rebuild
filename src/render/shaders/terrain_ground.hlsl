@@ -190,8 +190,10 @@ float4 Shade(VsOut i) {
     float4 t = tex.Sample(smp, float3(i.uv, i.layer));
     if (fs.levels != 0) return float4(t.r, 90.0 / 255.0, 165.0 / 255.0, 1.0);
     // How much of the sun the map and the clouds hide.
-    float hidden = shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, 2.0);
+    float cast;
+    float hidden = shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, 2.0, cast);
     hidden = with_clouds(hidden, i.shadow.xy);
+    cast = with_clouds(cast, i.shadow.xy);
     if (shadow.shadowView != 0) return float4((1.0 - hidden).xxx, 1.0);   // the harness's shadowview
     float3 n = surface_normal(i.normal);
     float footprint = length(fwidth(i.world.xy));
@@ -201,7 +203,7 @@ float4 Shade(VsOut i) {
                                                             fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
     if (fs.occlusionView != 0) return float4(occlusion.xxx, 1.0);   // the harness's occlusion view
     float3 spec;
-    float3 lit = ground_light(i.world, n, i.col, 0.0, i.loss, hidden, shadow.strength, points.count > 0,
+    float3 lit = ground_light(i.world, n, i.col, 0.0, i.loss, hidden, cast, shadow.strength, points.count > 0,
                               pixel_turn(i.pos.xy), occlusion, spec);
     lit *= occlusion_direct(occlusion);
     GroundWeather g = ground_weather(i, n, open);

@@ -390,15 +390,17 @@ float4 Shade(VsOut i) {
         if (fs.sceneOn != 0) bend = water_bend(i.world.xy, wx, wy, depth);
         entry = light_entry(i.shadow.xyz, dsx, dsy, i.world, depth, bend);
     }
-    float hidden = shadow_amount(entry, dsx, dsy, i.pos.xy, 2.0);
+    float cast;
+    float hidden = shadow_amount(entry, dsx, dsy, i.pos.xy, 2.0, cast);
     hidden = with_clouds(hidden, i.shadow.xy);
+    cast = with_clouds(cast, i.shadow.xy);
     if (shadow.shadowView != 0) return float4((1.0 - hidden).xxx, 1.0);   // the harness's shadowview
     float3 n = surface_normal(i.normal);
     float footprint = length(fwidth(i.world.xy));
     float open = fs.rain > 0.0 ? roof_open(i.shadow.xyz, n) : 1.0;
     // Lit as the ground, the crests or the specular lights over it; the alpha is the vertex colour's.
     float3 spec;
-    float3 lit = ground_light(i.world, n, i.col.rgb, i.col.rgb, 0.0, hidden, shadow.strength, false, 0.0, 1.0, spec);
+    float3 lit = ground_light(i.world, n, i.col.rgb, i.col.rgb, 0.0, hidden, cast, shadow.strength, false, 0.0, 1.0, spec);
     float alpha, edge;
     float3 c = Water(i, saturate(t.rgb * lit + max(spec, i.crest)), i.col.a, n, hidden, footprint, fs.rain * open, bend, alpha,
                      edge);

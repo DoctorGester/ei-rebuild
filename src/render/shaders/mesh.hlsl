@@ -207,12 +207,12 @@ float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlu
 // and in the shadows and takes the dawn's tint. `p`: the point (the landscape's space), `n`: the ground's normal,
 // `hidden`: the share of the sun the map and the clouds hide. `spec`: the specular lights' part, which the ground adds
 // again after its texture (ground_light), for the print to add after its colour.
-float3 ground_shade(float3 p, float3 n, float hidden, float2 turn, out float3 spec) {
+float3 ground_shade(float3 p, float3 n, float hidden, float cast, float2 turn, out float3 spec) {
     float3 ambient = part.ambient.rgb;
     float facing = dot(part.sun.xyz, n);
     float3 sunlit = max(facing > 0.0 ? min(1.0, facing * part.sunColour.rgb) : 0.0, ambient);
     float3 daylight = max(facing > 0.0 ? min(1.0, facing * part.daySunColour.rgb) : 0.0, part.dayAmbient.rgb);
-    float shade = 1.0 - hidden * shadow.strength * sun_turn(-dot(part.mapSun.xyz, n));
+    float shade = 1.0 - cast * shadow.strength * sun_turn(-dot(part.mapSun.xyz, n));
     float3 lit = min(lerp(sunlit, min(1.0, ambient), hidden), sunlit * shade);
     float3 open = sunlit;
     spec = 0.0;
@@ -402,8 +402,10 @@ float4 Shade(VsOut i) {
     // A ground print takes it as the ground does (ground_shade).
     bool unit = draw.flags.w != 0;
     bool groundPrint = draw.lit.y != 0;
-    float hidden = with_clouds(shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, unit ? draw.uvOffset.z : 2.0),
+    float cast;
+    float hidden = with_clouds(shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, unit ? draw.uvOffset.z : 2.0, cast),
                                i.shadow.xy);
+    cast = with_clouds(cast, i.shadow.xy);
     if (!unit && !groundPrint && hidden > 0.0) hidden *= shadow_facing(i.shadow.xyz, dsx, dsy);
     float4 diffuse = i.col;
     float occlusion = ambient_occlusion(i.pos.xy, i.pos.z, draw.kinds.w, fs.occlusionDepthOffset,
@@ -441,7 +443,7 @@ float4 Shade(VsOut i) {
     if (groundPrint) {
         float3 up = face.z < 0.0 ? -face : face;   // the ground's, turned up
         float3 spec;
-        float3 shade = ground_shade(i.land, up, hidden, pixel_turn(i.pos.xy), spec);
+        float3 shade = ground_shade(i.land, up, hidden, cast, pixel_turn(i.pos.xy), spec);
         rgb = saturate(rgb * shade + spec);
     } else if (draw.lit.x == 0) {
         rgb *= 1.0 - hidden * shadow.strength;
