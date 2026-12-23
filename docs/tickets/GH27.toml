@@ -1,0 +1,6 @@
+id = "GH27"
+title = "Damage numbers: the same share of the screen at every resolution"
+group = "native-ui"
+note = "Filed 2026-12-23 at triage. https://github.com/DoctorGester/ei-rebuild/issues/27. The reporter is right: height43 / 1200 (ui_flying_hit_points.cpp) gives 1.8 at 4K, so a number there is half of 800x600's share and 0.64 of 1024x768's. The cursor's rule (height43 / 768) would give 2.8. The user earlier found 800x600's share (3.6) twice too large at 4K, so the size is the user's decision."
+order = 1447
+status = "later"

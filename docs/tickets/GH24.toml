@@ -1,0 +1,6 @@
+id = "GH24"
+title = "Multiplayer screen: fall back to a master server that answers"
+group = "native-ui"
+note = "Filed 2026-12-23 at triage. https://github.com/DoctorGester/ei-rebuild/issues/24. The official master is long gone and still the default. Needs a background check when the screen opens; it contacts the community's server without the player choosing it (GH21 kept from that), so it is the user's decision. The real City of the Djunns server has not been tried by us."
+order = 1449
+status = "later"
