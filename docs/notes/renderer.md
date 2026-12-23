@@ -817,13 +817,14 @@ All in `src/game`:
   scenario turns either on.
 
 **Weather** (our own draw, not the game's). The particles are a field (`weather_field.h`) without
-state: a box of 80 x 80 x 40 units that repeats over the world, 8000 raindrops or 7000 snowflakes in it (20000 and
+state: a box of 80 x 80 x 40 units that repeats over the world, 8000 raindrops or 4900 snowflakes in it (20000 and
 16000 read as a downpour and a blizzard in any rain or snow: GitHub issue 10), each one's
 point, fall group, size, shade (and a flake's drift, spin and picture) from a hash of its index, worked out once into a
 table. Its anchor at a frame is that point carried by the wind so far (`RainSnow::carry`, summed from the world's time
 between frames, so a change of wind changes the speed, never the place) and by its fall over the world's time (tick +
 tickFraction: it moves every frame, not every tick), taken to the copy of the box around the field's centre: 10 units
-beyond the camera's focus along the view, its floor 8 under the focus. Each particle falls at one of four speeds (rain
+beyond the camera's focus along the view, its floor 8 under the focus (the snow's centre: 14 units from the camera towards
+the focus). Each particle falls at one of four speeds (rain
 0.85 to 1.15 of 0.5 units a tick, snow 0.6 to 1.4 of 0.1). A particle leaving the box on one side comes back on the
 other, so its alpha fades to nothing over the outer fifth of the box's half side (a circle around the centre, whole at
 0.98 of it) and the outer 15% of its half height, and near the eye (from 0.8 to 3 units); `density` / 64 shows that
@@ -852,11 +853,14 @@ crosses the view), alpha 0.45 at the head and 0.1 at the tail, bluish, vertex co
 the edges, at least 1.2 and at most 5 1080p pixels in half width; a drop whose streak is all under the ground is not
 drawn. A snowflake is a square of one of the "RainSnow" texture's four flake pictures (its snow row: frames a quarter
 of the width wide from v 0.5, kept half a texel inside; vanilla 128 x 128 DXT3, Rebirth 256 x 256 DXT5, the same
-layout), turned by its spin, 1.7 times its radius (0.035 to 0.07 units; the pictures fill about 0.6 of their squares)
-in half side, at least 4.5 and at most 16 1080p pixels; it fades out over its last 0.5 units above the terrain's ground
+layout), turned by its spin, 3 times its radius (0.035 to 0.07 units; the pictures fill about 0.6 of their squares)
+in half side, at least 4 and at most 70 1080p pixels, gone between 20 and 32 units along the view; it fades out over its last 0.5 units above the terrain's ground
 or water as it lands (the depth test cut landing flakes in half). Thinner or smaller ones than the least are fainter by
 their share of it (so far ones fade instead of flickering). Their colour is the scene's light (`frameAmbient` + 0.6 x
-`frameSun`, at least 0.12). `RainSnow::Draw` binds the white texture for rain and the "RainSnow" texture for snow (taken
+`frameSun`, at least 0.12); a flake's goes 0.6 of the way from it to white.
+The snow's numbers follow the original's look (GitHub issue 29): its flakes were 0.17 units across (a third wider at 16:9,
+stretched), pure white at any hour, within 20 units of the camera and as large as they came near the eye; ours at most 16
+pixels, in the scene's light and spread twice as far read as small grey dots. `RainSnow::Draw` binds the white texture for rain and the "RainSnow" texture for snow (taken
 at the first snow drawn). Drawn as pre-transformed triangles in batches of up to 65535 vertices, clockwise on the screen
 (the effects pass culls the other way), fogged by `FogVertices`, with the effects pass's alpha blend and depth test.
 Soft discs did not look like snowflakes (the user), hence the pictures. Checked for the look by `render_weather` and

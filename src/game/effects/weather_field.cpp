@@ -33,7 +33,7 @@ constexpr float kTurn = 2.0f * kPi;   // radians
 // The particles in the box (80 x 80 x 40 units): a steady rain and a light snow (more than twice as many read as a
 // downpour and a blizzard in every rain and snow).
 constexpr int kRainCount = 8000;
-constexpr int kSnowCount = 7000;
+constexpr int kSnowCount = 4900;
 
 // The fall in units per tick (about 18 ticks a second): rain about 9 units a second, snow under 2; each particle
 // falls at its group's share of it.

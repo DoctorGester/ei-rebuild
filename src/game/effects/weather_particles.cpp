@@ -28,10 +28,12 @@
 
 namespace {
 
-// The field's box: ahead of the camera's focus along the view (most of what is seen lies beyond it), its floor
-// kBelowFocus under the focus (ground lower than that is far below the view).
+// The rain's box: ahead of the camera's focus along the view (most of what is seen lies beyond it), its floor
+// kBelowFocus under the focus (ground lower than that is far below the view). The snow's: around a point kSnowAhead
+// from the camera towards the focus, so that flakes fall close to the eye however far out the camera is.
 constexpr float kAhead = 10.0f;
 constexpr float kBelowFocus = 8.0f;
+constexpr float kSnowAhead = 14.0f;
 // A world frame later than this many ticks after the last one starts the wind's carry afresh (a load, a long pause).
 constexpr double kCarryGap = 100.0;
 
@@ -56,9 +58,13 @@ constexpr float kMostRainFall = 0.6f;
 // Snow: the flake's alpha, the least and the most half side of its square in 1080p pixels, and the half side against
 // the flake's radius (the pictures fill about 0.6 of their squares).
 constexpr float kSnowAlpha = 1.0f;
-constexpr float kLeastFlakeHalf = 4.5f;
-constexpr float kMostFlakeHalf = 16.0f;
-constexpr float kFlakeHalf = 1.7f;
+constexpr float kLeastFlakeHalf = 4.0f;
+constexpr float kMostFlakeHalf = 70.0f;
+constexpr float kFlakeHalf = 3.0f;
+// Flakes fade out between these distances along the view (clip w): further ones would be a haze of equal dots.
+constexpr float kSnowWholeW = 20.0f, kSnowGoneW = 32.0f;
+// How far a flake's colour goes from the scene's light to white: seen against the snow at dusk, without glowing at night.
+constexpr float kSnowWhite = 0.6f;
 // The height over the ground a flake fades out over as it lands.
 constexpr float kLanding = 0.5f;
 // The ground's height taken without a landscape: far under every particle.
@@ -221,8 +227,12 @@ void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind kind) {
     Vector3 ahead = {pose.focus.x - pose.position.x, pose.focus.y - pose.position.y, 0.0f};
     const float aheadLength = Length(ahead);
     ahead = aheadLength > 1e-3f ? ahead * (kAhead / aheadLength) : Vector3{};
-    view.centre = {pose.focus.x + ahead.x, pose.focus.y + ahead.y,
-                   pose.focus.z - kBelowFocus + 0.5f * weather::kBoxHeight};
+    const bool rain = kind == weather::Kind::Rain;
+    if (rain)
+        view.centre = {pose.focus.x + ahead.x, pose.focus.y + ahead.y,
+                       pose.focus.z - kBelowFocus + 0.5f * weather::kBoxHeight};
+    else
+        view.centre = pose.position + Normalised(pose.focus - pose.position) * kSnowAhead;
 
     const TransformPipeline& pipeline = *renderer->pipeline;
     const Projector projector{pipeline, *pipeline.Top(TransformPipeline::kClipStack)};
@@ -245,7 +255,6 @@ void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind kind) {
     auto light = [&](float a, float s) { return std::clamp(a + kSunShare * s, kLeastLight, 1.0f); };
     const float lightR = light(ambient.r, sun.r), lightG = light(ambient.g, sun.g), lightB = light(ambient.b, sun.b);
 
-    const bool rain = kind == weather::Kind::Rain;
     const bool landscape = world->terrain != nullptr;
     // How far a particle's drawing reaches out of its bin: the rain's streak behind it. How far from its anchor the
     // point it is drawn by can be: the streak's reach or the snow's drift.
@@ -314,7 +323,8 @@ void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind kind) {
                 const float least = kLeastFlakeHalf * pixel;
                 const float drawn = std::min(std::max(half, least), kMostFlakeHalf * pixel);
                 const float cover = std::min(1.0f, half / least);
-                float alpha = p.alpha * kSnowAlpha * cover * cover;
+                const float nearness = std::clamp((kSnowGoneW - clipped.w) / (kSnowGoneW - kSnowWholeW), 0.0f, 1.0f);
+                float alpha = p.alpha * kSnowAlpha * cover * cover * nearness;
                 if (alpha < kLeastAlpha) continue;
                 // The ground or water under it: a flake fades out over its last kLanding units as it lands (the
                 // depth test would cut it in half).
@@ -324,7 +334,8 @@ void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind kind) {
                     if (alpha < kLeastAlpha) continue;
                 }
                 const Vector4 centre = projector.Screen(clipped);
-                const std::uint32_t colour = Colour(alpha, lightR * p.shade, lightG * p.shade, lightB * p.shade);
+                auto tint = [&](float light) { return Lerp(light * p.shade, 1.0f, kSnowWhite); };
+                const std::uint32_t colour = Colour(alpha, tint(lightR), tint(lightG), tint(lightB));
                 // The square's half axes on the screen, turned by the spin.
                 const float ax = drawn * p.spinCos, ay = drawn * p.spinSin;
                 const float left = p.frame * kFrameWidth + kTexelInset, right = left + kFrameWidth - 2.0f * kTexelInset;
