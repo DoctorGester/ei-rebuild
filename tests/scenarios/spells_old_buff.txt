@@ -7,7 +7,8 @@
 # pre-port build's run of this scenario did.
 # prepare: copy_save.py tests/saves/buff_old save2
 # Linux CI draws on the CPU and takes up to about 220 s of the 285 its limit gives (timeout times EI_TIME_SCALE; linux.md,
-# "The CI job"); one step of 300 frames passed a step's own limit there, hence the two of 150.
+# "The CI job"); a step has 10 s and 0.1 s a frame of its own (times the
+# scale), so the waits are in steps of 50 frames, 0.9 s a frame there (it draws one in about 0.5).
 timeout 95
 reject Script error
 waitmenu
@@ -16,10 +17,15 @@ load save2
 waitwindow 30 battle
 check IsAlive(GetObjectByName("BuffWolf"))
 dump loaded
-frames 100
+frames 50
+frames 50
 dump running
-frames 150
-frames 150
+frames 50
+frames 50
+frames 50
+frames 50
+frames 50
+frames 50
 dump later
 check IsAlive(GetLeader())
 report
