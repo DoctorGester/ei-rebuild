@@ -193,7 +193,6 @@ float4 Shade(VsOut i) {
     float cast;
     float hidden = shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, 2.0, cast);
     hidden = with_clouds(hidden, i.shadow.xy);
-    cast = with_clouds(cast, i.shadow.xy);
     if (shadow.shadowView != 0) return float4((1.0 - hidden).xxx, 1.0);   // the harness's shadowview
     float3 n = surface_normal(i.normal);
     float footprint = length(fwidth(i.world.xy));

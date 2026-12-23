@@ -168,11 +168,11 @@ SamplerState smp2 : FS_SAMPLER(2);
 // (ground_light): towards the ambient light, never lighter than the sunlit light times 1 - strength, on the faces
 // turned to the sun only (a face turned away has none of its light to lose: the signpost of the main menu, lit from
 // behind, was darkened by half again).
-float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlusion, float hidden) {
+float3 figure_light(float3 n, float3 land, float3 face, float2 turn, float occlusion, float hidden, float cast) {
     float3 ambient = part.ambient.rgb * occlusion;
     float facing = dot(part.sun.xyz, n);
     float3 sunlit = max(ambient, part.sunColour.rgb * facing);
-    float shade = 1.0 - hidden * shadow.strength * sun_turn(facing);
+    float shade = 1.0 - cast * shadow.strength * sun_turn(facing);
     float3 lit = min(lerp(sunlit, ambient, hidden), sunlit * shade);
     // The normal taken to the landscape's space (the part's matrix there turns and moves only).
     float3 ln = float3(dot(draw.landscape[0].xyz, n), dot(draw.landscape[1].xyz, n), dot(draw.landscape[2].xyz, n));
@@ -405,13 +405,16 @@ float4 Shade(VsOut i) {
     float cast;
     float hidden = with_clouds(shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, unit ? draw.uvOffset.z : 2.0, cast),
                                i.shadow.xy);
-    cast = with_clouds(cast, i.shadow.xy);
-    if (!unit && !groundPrint && hidden > 0.0) hidden *= shadow_facing(i.shadow.xyz, dsx, dsy);
+    if (!unit && !groundPrint && hidden > 0.0) {
+        float facing = shadow_facing(i.shadow.xyz, dsx, dsy);
+        hidden *= facing;
+        cast *= facing;
+    }
     float4 diffuse = i.col;
     float occlusion = ambient_occlusion(i.pos.xy, i.pos.z, draw.kinds.w, fs.occlusionDepthOffset,
                                         fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
     if (draw.lit.x != 0) {
-        diffuse.rgb = figure_light(i.normal, i.land, face, pixel_turn(i.pos.xy), occlusion, hidden) *
+        diffuse.rgb = figure_light(i.normal, i.land, face, pixel_turn(i.pos.xy), occlusion, hidden, cast) *
                       occlusion_direct(occlusion);
     }
     float4 current = diffuse;
