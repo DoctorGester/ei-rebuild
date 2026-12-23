@@ -3,4 +3,5 @@ title = "Our saves name themselves 'only for EI-Rebuild' in the original game's 
 group = "native-ui"
 note = "Filed 2026-12-23 at triage. https://github.com/DoctorGester/ei-rebuild/issues/26. info.sav holds the title the original lists (ui_saveload.cpp, version 3). Write the notice there and the real title after it, where the original stops reading (to be checked in the original), for typed, zone, quick and automatic saves alike. Rebuild versions up to 1.4.0 would list such saves by the notice too."
 order = 1448
-status = "later"
+status = "done"
+done = "2026-12-23"

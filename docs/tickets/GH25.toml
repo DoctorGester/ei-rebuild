@@ -3,4 +3,5 @@ title = "Long tooltips run off the screen: wrap them"
 group = "native-ui"
 note = "Filed 2026-12-23 at triage. https://github.com/DoctorGester/ei-rebuild/issues/25. UiTooltip never wraps: it splits a text at its line separators only and is as wide as its longest line. Our pause and companions tips on the multiplayer screen (ui_connect_list.cpp kPauseTip, kCompanionTip) are one long line. Wrap any tooltip line wider than about half the layout."
 order = 1446
-status = "later"
+status = "done"
+done = "2026-12-23"
