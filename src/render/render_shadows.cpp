@@ -7,6 +7,7 @@
 #include "lib/maths.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <unordered_map>
@@ -19,7 +20,11 @@ namespace render {
 // while the camera moves nor crawl while the sun turns). Along the light it reaches from the nearest caster towards
 // the sun (every caster whose bounds are in the map's area seen from the sun and in front of the ground's far side;
 // none is too high) to kDepthMargin behind the ground.
+// The near map: the same kMapSize texels over the visible ground nearest the camera alone (FitNear), so its texels are
+// several times finer: one texture holds the two, the wide map above, the near one below. It shares the wide map's axes
+// and depth range; only its area across the light differs.
 constexpr int kMapSize = 4096;
+constexpr int kMaps = 2;
 constexpr float kExtentStep = 8.0f;
 constexpr float kPlaneStep = 8.0f;   // the height at which the map's texels stay on the ground (FitMap)
 constexpr float kDepthMargin = 2.0f;
@@ -30,19 +35,27 @@ constexpr float kShadowReach = 100.0f;
 constexpr float kShadowFade = 20.0f;
 // The sun at least this far above the horizon (the old shadows' 20 degrees).
 constexpr float kLeastElevation = 20.0f * kPi / 180.0f;
-// How dark a fully shadowed pixel gets (the old decal: alpha 0x80 of black), the receivers' constant
+// The visible ground by its distance from the camera, in kBands bands of kBandLength world units (SeeGround): the near
+// map covers the first band that holds ground, at `first` bands away, and those up to first * 1.5 + kNearBands. It is
+// left out when it would be over kNearLargest of the wide map a side.
+constexpr int kBands = 64;
+constexpr float kBandLength = 2.0f;
+constexpr int kNearBands = 2;
+constexpr float kNearLargest = 0.75f;
+// The share of the light a full shadow takes (the old decal: half, faint beside the sharper edges), the receivers' constant
 // depth bias in world units, the largest depth slope taken per world unit across.
-constexpr float kStrength = 0.5f;
+constexpr float kStrength = 0.65f;
 constexpr float kDepthBias = 0.04f;
 constexpr float kLargestSlope = 4.0f;
 // Soft edges: the filter's radius in world units is the distance along the light from the
-// receiver to the blocker times kSunSize (the tangent of the sun's chosen angular radius: about twice
-// the real sun's, for a soft edge like the old blurred decals'), at least kLeastRadius texels, at most
-// kWidestRadius units (also the blocker search's radius). A tree's crown stands far above the ground:
-// a larger sun blurred its cut-out leaves into one dark mass.
-constexpr float kSunSize = 0.01f;
+// receiver to the blocker times kSunSize (the tangent of the sun's chosen angular radius: about four times
+// the real sun's: crisp where the caster stands, soft far from it), at least kLeastRadius texels (the near map's:
+// kNearLeastRadius), at most kWidestRadius units (also the blocker search's radius). The least radii smooth the
+// texel-sized steps of cut-out leaves, which flickered as the sun turned at 1.5 texels.
+constexpr float kSunSize = 0.02f;
 constexpr float kWidestRadius = 0.6f;
-constexpr float kLeastRadius = 1.5f;
+constexpr float kLeastRadius = 4.0f;
+constexpr float kNearLeastRadius = 6.7f;
 // The cells of the map's depth range (shaders/shadow_reduce.hlsl, the receivers' early end): kRangeCell texels a
 // side, so kRangeSize cells a side; the dilation reaches at most kMostCellsAround cells.
 constexpr int kRangeCell = 16;
@@ -239,7 +252,7 @@ static bool MakeShadowPipelines() {
 }
 
 static gpu::Texture MakeRange(int size, const char* label) {
-    gpu::Texture t = gpu::MakeTexture({size, size, 1, 1, gpu::Format::Rgba32Float, gpu::TextureUse::Sampled | gpu::TextureUse::ColourTarget, label});
+    gpu::Texture t = gpu::MakeTexture({size, size * kMaps, 1, 1, gpu::Format::Rgba32Float, gpu::TextureUse::Sampled | gpu::TextureUse::ColourTarget, label});
     if (!t) ei::Log("render: the %dx%d shadow texture %s could not be made", size, size, label);
     return t;
 }
@@ -332,6 +345,7 @@ struct Fit {
     Vector3 eye{};
     Vector3 x{}, y{}, d{};               // the map's axes (FitMap): the ground's x and y, the light's direction (down)
     float x0 = 0.0f, y0 = 0.0f, extent = 0.0f;   // the map's area along x and y
+    float nearExtent = 0.0f, nearX0 = 0.0f, nearY0 = 0.0f;   // the near map's area (extent 0: none)
     float groundNear = 0.0f, groundFar = 0.0f;   // the visible ground's depths along d
     Box ground;                                  // the visible ground's box in the landscape's space
     // PrepareShadows: the map's depth range (from the nearest caster) and landscape space to its clip space.
@@ -375,6 +389,7 @@ static Matrix4 LightMatrix(const Fit& fit, float zNear, float* depth) {
 // The visible ground seen from the sun along the map's axes x, y and d (FitMap): the least and the greatest of its
 // points' places on them, its box in the landscape's space and the points taken.
 struct SeenGround {
+    std::array<Box, kBands> bands{};   // the points on the map's axes by their distance from the camera
     Vector3 low{1e30f, 1e30f, 1e30f}, high{-1e30f, -1e30f, -1e30f};
     Box box;
     int points = 0;
@@ -394,7 +409,7 @@ static const std::vector<TerrainPiece>& FramePieces(const Frame& f) {
 // above the run's low ground: seen from the sun its top lies a little further along y), one the view's sides cross by
 // every second vertex inside them, as the camera sees it.
 static SeenGround SeeGround(const Frame& f, const Matrix4& camera, const Vector3& x, const Vector3& y,
-                            const Vector3& d) {
+                            const Vector3& d, const Vector3& eye) {
     Plane planes[kViewPlanes];
     ViewPlanes(camera, planes);
     SeenGround seen;
@@ -403,6 +418,8 @@ static SeenGround SeeGround(const Frame& f, const Matrix4& camera, const Vector3
         seen.low = Min(seen.low, l);
         seen.high = Max(seen.high, l);
         seen.box.Extend(at);
+        const auto band = static_cast<std::size_t>(std::sqrt(DistanceSquared(at, eye)) / kBandLength);
+        if (band < seen.bands.size()) seen.bands[band].Extend(l);
         ++seen.points;
     };
     auto crossedBy = [&](const TerrainGroup& g, int asked) { return CrossedPlanes(g.box, planes, asked); };
@@ -483,6 +500,29 @@ static void MeasureGroundReach(const Frame& f) {
 void SetGroundReach(bool on) { g_measureReach = on; }
 GroundReachInfo GroundReachState() { return g_lastReach; }
 
+// The near map's area: the ground nearest the camera (kNearBands), its side in steps of kExtentStep, its range cells on
+// whole cells of the ground at the plane's height (`ox`, `oy`: that height's place on the map) as the wide map's.
+static void FitNear(Fit& fit, const SeenGround& seen, float ox, float oy) {
+    int first = 0;
+    while (first < kBands && seen.bands[static_cast<std::size_t>(first)].low.x > seen.bands[static_cast<std::size_t>(first)].high.x) ++first;
+    if (first == kBands) return;
+    const int last = std::min(kBands - 1, first + first / 2 + kNearBands);
+    Box close;
+    for (int k = first; k <= last; ++k) {
+        const Box& band = seen.bands[static_cast<std::size_t>(k)];
+        close.low = Min(close.low, band.low);
+        close.high = Max(close.high, band.high);
+    }
+    // One unit and a twentieth more: the map's edge, where the receivers go over to the wide one.
+    const float side = std::max(close.high.x - close.low.x, close.high.y - close.low.y);
+    const float extent = std::ceil((side + 1.0f) * 1.05f / kExtentStep) * kExtentStep;
+    if (extent > fit.extent * kNearLargest) return;
+    const float cell = extent / kRangeSize;
+    fit.nearExtent = extent;
+    fit.nearX0 = std::floor(((close.low.x + close.high.x) * 0.5f - extent * 0.5f - ox) / cell) * cell + ox;
+    fit.nearY0 = std::floor(((close.low.y + close.high.y) * 0.5f - extent * 0.5f - oy) / cell) * cell + oy;
+}
+
 static const Fit& FitMap(Frame& f) {
     if (g_fit.frame == FrameNumber() && g_fit.passes == f.terrainBatches.size()) return g_fit;
     g_fit = Fit{};
@@ -509,7 +549,7 @@ static const Fit& FitMap(Frame& f) {
     // wherever the sun stands, so the map's texels stay on the ground while the sun turns.
     const Vector3 x{1.0f, 0.0f, -d.x / d.z}, y{0.0f, 1.0f, -d.y / d.z};
 
-    const SeenGround seen = SeeGround(f, camera, x, y, d);
+    const SeenGround seen = SeeGround(f, camera, x, y, d, eye);
     if (seen.points == 0) return g_fit;
     const Vector3 &lo = seen.low, &hi = seen.high;
     const Box& visible = seen.box;
@@ -536,6 +576,7 @@ static const Fit& FitMap(Frame& f) {
     g_fit.x0 = x0;
     g_fit.y0 = y0;
     g_fit.extent = extent;
+    if (haveEye) FitNear(g_fit, seen, ox, oy);
     g_fit.groundNear = lo.z;
     g_fit.groundFar = hi.z;
     g_fit.light = LightMatrix(g_fit, lo.z - kDepthMargin, &g_fit.depth);
@@ -916,8 +957,11 @@ bool CasterDraws::Upload() {
     return instanceOffset >= 0 && argumentOffset >= 0;
 }
 
-void CasterDraws::Draw(std::size_t from, std::size_t to) {
+void CasterDraws::Draw(std::size_t from, std::size_t to, const gpu_shaders::ShadowCasterVsParams& crop) {
     if (instanceOffset < 0) return;
+    gpu::PushUniforms(gpu::Stage::Vertex, gpu_shaders::shadow_caster::kBlockShadowCasterVsParams, crop);
+    applied = nullptr;
+    appliedPipeline = -1;
     auto run = std::lower_bound(runs.begin(), runs.end(), from, [](const Run& r, std::size_t k) { return r.first < k; });
     for (; run != runs.end() && run->first < to; ++run) {
         const Entry& e = draws[run->first];
@@ -1073,17 +1117,31 @@ static void MapUniforms(const Fit& fit, ShadowFrame& shadow) {
     params.sun[2] = fit.d.z;
     DiscUniforms(fit, params);
     params.softness = depth * kSunSize / extent;
-    // The widest filter, in texels across the light: kWidestRadius, at most what the dilation's cells reach on the map.
+    // The widest filter, in texels across the light: kWidestRadius, at most what the dilation's cells reach on the map
+    // of `side` world units.
     constexpr float kWidestReach = (kMostCellsAround - 1) * kRangeCell - 1.0f;
-    const float widestTexels = std::min(kWidestRadius / extent * kMapSize, kWidestReach / params.stretch);
-    params.searchRadius = widestTexels / kMapSize;
-    params.narrowest = kLeastRadius / kMapSize;
+    auto widestTexels = [&](float side) { return std::min(kWidestRadius / side * kMapSize, kWidestReach / params.stretch); };
+    // The texels it reaches (+1 for the bilinear comparisons' second texel), and the cells around a cell that hold
+    // them, one cell more: the receivers read the range filtered between the four cells around a pixel, each of which
+    // must hold the pixel's taps.
+    auto reachTexels = [&](float widest) { return widest * params.stretch + 1.0f; };
+    auto cellsAround = [](float reach) { return std::min(kMostCellsAround, static_cast<int>(std::ceil(reach / kRangeCell)) + 1); };
+    const float widest = widestTexels(extent);
+    params.searchRadius = widest / kMapSize;
+    params.narrowest = std::min(kLeastRadius, widest) / kMapSize;
+    shadow.cellsAround = cellsAround(reachTexels(widest));
+    shadow.nearCellsAround = 1;
+    if (fit.nearExtent > 0.0f) {
+        const float scale = extent / fit.nearExtent, nearWidest = widestTexels(fit.nearExtent), reach = reachTexels(nearWidest);
+        params.nearScale = scale;
+        params.nearShift[0] = (fit.x0 - fit.nearX0) / fit.nearExtent;
+        params.nearShift[1] = 1.0f - scale - (fit.y0 - fit.nearY0) / fit.nearExtent;   // the map's v runs against its y
+        params.nearSearchRadius = nearWidest / kMapSize;
+        params.nearNarrowest = std::min(kNearLeastRadius, nearWidest) / kMapSize;
+        params.nearMargin = (reach + 1.0f) / kMapSize;
+        shadow.nearCellsAround = cellsAround(reach);
+    }
     params.texels = static_cast<float>(kMapSize);
-    // The cells around a cell that hold every texel the search and the filter read (+1 texel for the
-    // bilinear comparisons' second texel), and one cell more: the receivers read the range filtered
-    // between the four cells around a pixel, each of which must hold the pixel's taps.
-    const float reachTexels = widestTexels * params.stretch + 1.0f;
-    shadow.cellsAround = std::min(kMostCellsAround, static_cast<int>(std::ceil(reachTexels / kRangeCell)) + 1);
 }
 
 void PrepareShadows(Frame& f) {
@@ -1126,6 +1184,7 @@ void PrepareShadows(Frame& f) {
     g_info.made = true;
     g_info.size = kMapSize;
     g_info.extent = fit.extent;
+    g_info.nearExtent = fit.nearExtent;
 }
 
 // The objects that cast this frame (ShadowInfo::casters, `lost` and `offScreen`), with repeats: the harness build's
@@ -1181,15 +1240,28 @@ static void AddCasters(const Frame& f) {
 }
 
 // The map's pass (g_casterDraws), the ground's casters' pass into their own map (g_ground), then the map's depth range
-// per cell with the ground's nearest depth, dilated by `cellsAround`.
-static void DrawMap(const Fit& fit, int cellsAround) {
+// per cell with the ground's nearest depth, dilated by `shadow`'s cells around.
+static void DrawMap(const Fit& fit, const ShadowFrame& shadow) {
     const bool drawCasters = g_casterDraws.Upload();
     gpu::PassDesc pass;
     pass.depth = {g_map, 0, gpu::Load::Clear, 1.0f, true};
     pass.label = "ei-shadow-map";
     if (!gpu::BeginPass(pass)) Fatal("Can't draw the frame: the shadow map's pass could not begin (%s).", gpu::Error());
     ++g_stats.counts[FrameStats::Count::Passes];
-    if (drawCasters) g_casterDraws.Draw(0, g_casterDraws.Count());
+    if (drawCasters) {
+        auto draw = [](int map, const gpu_shaders::ShadowCasterVsParams& crop) {
+            const Rect part{0, map * kMapSize, kMapSize, (map + 1) * kMapSize};
+            gpu::SetViewport(part);
+            gpu::SetScissor(part);
+            g_casterDraws.Draw(0, g_casterDraws.Count(), crop);
+        };
+        draw(0, kWholeMap);
+        // The near map's part of the wide one: the receivers' nearScale and nearShift (uv) in clip space.
+        const ShadowParams& p = shadow.params;
+        if (p.nearScale > 0.0f)
+            draw(1, {{p.nearScale, p.nearScale, p.nearScale + 2.0f * p.nearShift[0] - 1.0f,
+                      1.0f - p.nearScale - 2.0f * p.nearShift[1]}});
+    }
     g_stats.counts[FrameStats::Count::ShadowCalls] += g_casterDraws.Calls();
     gpu::EndPass();
     gpu::PassDesc ground;
@@ -1209,7 +1281,7 @@ static void DrawMap(const Fit& fit, int cellsAround) {
     }
     gpu::EndPass();
     RangePass(g_reducePipeline, g_cells, g_map, nullptr, "ei-shadow-cells");
-    const ShadowDilateParams around{cellsAround, kRangeSize - 1};
+    const ShadowDilateParams around{shadow.cellsAround, kRangeSize - 1, shadow.nearCellsAround};
     RangePass(g_dilatePipeline, g_range, g_cells, &around, "ei-shadow-range");
 }
 
@@ -1238,7 +1310,7 @@ void DrawShadowMap(Frame& f) {
     EnsureDummy();
     if (!f.shadow.on) return;
     Timer timer(FrameStats::Time::ShadowMs);
-    if (!g_map) g_map = MakeShadowDepth(kMapSize, kMapSize, "ei-shadow-map");
+    if (!g_map) g_map = MakeShadowDepth(kMapSize, kMapSize * kMaps, "ei-shadow-map");
     if (!g_ground) g_ground = MakeShadowDepth(kGroundSize, kGroundSize, "ei-shadow-ground");
     if (!g_cells) g_cells = MakeRange(kRangeSize, "ei-shadow-cells");
     if (!g_range) g_range = MakeRange(kRangeSize, "ei-shadow-range");
@@ -1251,7 +1323,7 @@ void DrawShadowMap(Frame& f) {
     g_casterDraws.Clear();
     AddCasters(f);
     g_casterDraws.Sort(0, g_casterDraws.Count());
-    DrawMap(g_fit, f.shadow.cellsAround);
+    DrawMap(g_fit, f.shadow);
     CountCasters(f);
 }
 

@@ -436,10 +436,12 @@
 //                             requires the last frame drawn so: msaa above 1, multisampled, and copies
 //                             into the multisampled target (none for game; split also two depth copies
 //                             back)
-//   shadowcheck <casters>     require the last frame's shadow map made with at least <casters> objects
+//   shadowcheck <casters> [<outside> [<near>]]
+//                             require the last frame's shadow map made with at least <casters> objects
 //                             casting into it, the ground and some meshes sampling it, and every object
 //                             whose shadow the game draws and that was drawn casting into it, and every
-//                             ground print sampling it (render::ShadowState)
+//                             ground print sampling it (render::ShadowState), at least <outside> of the
+//                             casters outside the view, and the near map made, at most <near> units a side
 //   cloudcheck <least> <most> [<least cover> <most cover>]
 //                             require the last frame's cloud shadows to hide between <least> and <most> of
 //                             the sun under a full cloud (0 0: none) and cover that share of the ground

@@ -4,6 +4,9 @@
 // alpha would cut out edges and fronds that the camera's view keeps. The caster's own data is the draw's instance
 // (CasterInstance): its light matrix by rows, its texture offsets and its cut. Depth only.
 #include "bindings.hlsli"
+struct ShadowCasterVsParams {
+    float4 crop;   // the part of the map drawn: clip x and y times xy, plus zw (the sun's near map; else all of it)
+};
 struct VsIn {
     [[vk::location(0)]] float3 pos : TEXCOORD0;
     [[vk::location(1)]] float2 uv : TEXCOORD1;
@@ -19,10 +22,12 @@ struct VsOut {
     float4 pos : SV_Position;
 };
 #ifdef EI_VERTEX
+ConstantBuffer<ShadowCasterVsParams> vs : VS_BLOCK(0);
 VsOut vs_main(VsIn i) {
     float4 p = float4(i.pos, 1.0);
     VsOut o;
     o.pos = float4(dot(i.row0, p), dot(i.row1, p), dot(i.row2, p), dot(i.row3, p));
+    o.pos.xy = o.pos.xy * vs.crop.xy + vs.crop.zw * o.pos.w;
     // A caster before the near plane (the map starts at the nearest one the world's draw found) is drawn at it: it
     // still hides everything behind it (the map's projection is orthographic, w 1).
     o.pos.z = max(o.pos.z, 0.0);

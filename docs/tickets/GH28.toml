@@ -1,0 +1,7 @@
+id = "GH28"
+title = "Shadows: the hills' dark bands and flicker, a sharper map near the camera"
+group = "native-ui"
+note = "https://github.com/DoctorGester/ei-rebuild/issues/28 (left open: the holes were not reproduced). The user chose the look from side by side videos on 2026-12-23."
+order = 1450
+status = "done"
+done = "2026-12-23"

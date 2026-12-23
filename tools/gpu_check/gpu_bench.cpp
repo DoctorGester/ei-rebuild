@@ -260,6 +260,8 @@ void RecordFrame(const World& w, const Targets& t, const g::Texture& swap) {
                                 static_cast<std::uint32_t>(d.mesh % kMeshesPerBuffer * kIndicesPerMesh * 4)});
             const g::TextureBinding tex[1] = {{w.textures[d.texture[0]], w.nearest}};
             g::BindTextures(g::Stage::Fragment, sh::shadow_caster::kSamplerTex, tex);
+            g::PushUniforms(g::Stage::Vertex, sh::shadow_caster::kBlockShadowCasterVsParams,
+                            sh::ShadowCasterVsParams{{1.0f, 1.0f, 0.0f, 0.0f}});
             g::DrawIndexed(0, kIndicesPerMesh, 1, 0);
         }
         g::EndPass();

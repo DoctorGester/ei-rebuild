@@ -326,6 +326,8 @@ void CheckDrawsAndOrder() {
         g::BeginPass(p);
         g::ApplyPipeline(caster);
         const g::BufferBinding buffers[2] = {{vertices, 0}, {instances, 0}};
+        g::PushUniforms(g::Stage::Vertex, gpu_shaders::shadow_caster::kBlockShadowCasterVsParams,
+                        gpu_shaders::ShadowCasterVsParams{{1.0f, 1.0f, 0.0f, 0.0f}});
         g::BindVertexBuffers(0, buffers);
         g::BindIndexBuffer({indices, 8});
         const g::TextureBinding tex[1] = {{white, nearest}};

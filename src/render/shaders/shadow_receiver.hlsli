@@ -40,6 +40,13 @@ struct ShadowParams {
     // The map's shadows fade out from this distance to the camera (world units) over the length (none when 0).
     float fadeFrom;
     float fadeLength;
+    // The near map (render_shadows.cpp): its uv is the wide map's times nearScale plus nearShift (nearScale 0: none).
+    // Its search radius and narrowest filter are in its own uv.
+    float nearScale;
+    float2 nearShift;
+    float nearNarrowest;
+    float nearSearchRadius;
+    float nearMargin;     // from this far inside its edge (uv) the wide map alone is used
 };
 ConstantBuffer<ShadowParams> shadow : FS_BLOCK(SHADOW_BLOCK_SLOT);
 Texture2D<float> shadow_map : FS_TEXTURE(SHADOW_MAP_SLOT);
@@ -48,25 +55,29 @@ Texture2D<float4> shadow_range : FS_TEXTURE(SHADOW_RANGE_SLOT);
 SamplerState range_smp : FS_SAMPLER(SHADOW_RANGE_SLOT);   // unused: the range is read with Load
 
 static const int kSearchTaps = 8;
-static const int kFilterTaps = 16;
-static const int kFewTaps = 8;
+// The filter's taps: kTapsPerTexel for each texel of its radius (a wide filter of few taps is grainy).
+static const float kTapsPerTexel = 2.5;
+static const float kLeastTaps = 16.0;
+static const float kMostTaps = 64.0;
+static const float kNearFade = 1.0 / 12.0;   // the near map gives way to the wide one over this share of its side
 static const float kShadowCell = 16.0;   // kRangeCell
 static const float kQuadReach = 0.25;    // the most a quad neighbour's result moves a pixel's (shadow_amount)
 
-// The range at `uv`, bilinear between the four cells around it and clamped at the map's edges, done by hand: a
+// The range of a map (0 the wide one, 1 the near one below it in the texture) at `uv`, bilinear between the four cells around it and clamped at the map's edges, done by hand: a
 // filtered read of RGBA32F is optional on some devices.
-float4 range_at(float2 uv) {
+float4 range_at(float2 uv, int map) {
     uint w, h;
     shadow_range.GetDimensions(w, h);
-    int2 size = int2(w, h);
+    int2 size = int2(w, w);
+    int2 top = int2(0, map * int(w));
     float2 p = uv * float2(size) - 0.5;
     float2 base = floor(p);
     float2 f = p - base;
     int2 lo = clamp(int2(base), 0, size - 1), hi = clamp(int2(base) + 1, 0, size - 1);
-    float4 a = shadow_range.Load(int3(lo, 0));
-    float4 b = shadow_range.Load(int3(hi.x, lo.y, 0));
-    float4 c = shadow_range.Load(int3(lo.x, hi.y, 0));
-    float4 d = shadow_range.Load(int3(hi, 0));
+    float4 a = shadow_range.Load(int3(top + lo, 0));
+    float4 b = shadow_range.Load(int3(top + int2(hi.x, lo.y), 0));
+    float4 c = shadow_range.Load(int3(top + int2(lo.x, hi.y), 0));
+    float4 d = shadow_range.Load(int3(top + hi, 0));
     return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
 }
 
@@ -97,14 +108,14 @@ float2 on_map(float2 across) {
 // The filter over a disc of `radius` (across the light) weighted 1 - r^2 (r: the distance from the centre over the
 // radius). Returns the share hidden and in `grad` its slope per unit across the light, from the same taps: the
 // weight's own slope times each tap's difference from the mean (the neighbours in the quad move the mean to their own
-// centres by it, shadow_amount).
-float shadow_filter(float2 uv, float z, float2 slope, float radius, float2 turn, float quad, int n, out float2 grad) {
+// centres by it, shadow_amount). `map`: range_at's.
+float shadow_filter(int map, float2 uv, float z, float2 slope, float radius, float2 turn, float quad, int n, out float2 grad) {
     float lit = 0.0, weights = 0.0;
     float2 moment = 0.0, centre = 0.0;
     for (int k = 0; k < n; ++k) {
         float2 unit = shadow_quad_disc(k, n, quad, turn);
         float2 o = on_map(unit * radius);
-        float hit = shadow_map.SampleCmpLevelZero(shadow_smp, uv + o, z + dot(slope, o));
+        float hit = shadow_map.SampleCmpLevelZero(shadow_smp, float2(uv.x + o.x, (uv.y + o.y + map) * 0.5), z + dot(slope, o));
         float w = 1.0 - dot(unit, unit);
         lit += hit * w;
         weights += w;
@@ -139,17 +150,17 @@ float shadow_facing(float3 s, float3 dsx, float3 dsy) {
     if (dot(n, map_to_landscape((shadow.camera - s) * shadow.scale)) < 0.0) n = -n;
     return sun_turn(dot(n, -shadow.sun));
 }
-// One pixel's share hidden, with `grad` its slope and `radius` the filter's (0 when decided without it), across the
+// One pixel's share hidden in a map (`map`: range_at's; `softness` and `search`: ShadowParams' softness and searchRadius in its uv), with `grad` its slope and `radius` the filter's (0 when decided without it), across the
 // light. `least`: the narrowest filter.
-float shadow_pixel(float2 uv, float z, float2 slope, float least, float2 turn, float quad, out float2 grad,
+float shadow_pixel(int map, float2 uv, float z, float2 slope, float softness, float search, float least, float2 turn, float quad, out float2 grad,
                    out float radius) {
     grad = 0.0;
     radius = 0.0;
-    float4 around = range_at(uv);
+    float4 around = range_at(uv, map);
     // The receiver's plane across the search.
-    float reach = (abs(slope.x) + abs(slope.y)) * shadow.searchRadius * shadow.stretch;
+    float reach = (abs(slope.x) + abs(slope.y)) * search * shadow.stretch;
     if (around.x >= z + reach) return 0.0;
-    float widest = clamp((z + reach - around.x) * shadow.softness, least, shadow.searchRadius);
+    float widest = clamp((z + reach - around.x) * softness, least, search);
     if (around.y < z - reach) return 1.0;
     float wide = widest;
     float searched = saturate(widest * shadow.texels * 2.0 / kShadowCell - 1.0);   // 0 up to half a cell, 1 from a cell
@@ -162,20 +173,20 @@ float shadow_pixel(float2 uv, float z, float2 slope, float least, float2 turn, f
         for (int k = 0; k < kSearchTaps; ++k) {
             float2 o = on_map(shadow_quad_disc(k, kSearchTaps, quad, turn) * widest);
             float zo = z + dot(slope, o);
-            float d = range_at(uv + o).z;
+            float d = range_at(uv + o, map).z;
             if (d < zo) {
                 apart += zo - d;
                 hidden += 1.0;
             }
         }
         if (hidden == 0.0 && searched >= 1.0) return 0.0;
-        float found = hidden > 0.0 ? clamp(apart / hidden * shadow.softness, least, widest) : least;
+        float found = hidden > 0.0 ? clamp(apart / hidden * softness, least, widest) : least;
         wide = lerp(widest, found, searched);
     }
     radius = wide;
     float2 turn2 = turned(turn, float2(0.70710678, 0.70710678));
-    int taps = radius * shadow.texels < 4.0 ? kFewTaps : kFilterTaps;
-    return shadow_filter(uv, z, slope, radius, turn2, quad, taps, grad);
+    int taps = int(clamp(radius * shadow.texels * kTapsPerTexel, kLeastTaps, kMostTaps));
+    return shadow_filter(map, uv, z, slope, radius, turn2, quad, taps, grad);
 }
 // The share of the sun the ground hides at map depth `z` (render_shadows.cpp, kGroundSize): the receiver against the
 // ground's nearest depth of each range cell around it (from kGroundBias behind it, `slope` its plane across the map),
@@ -184,7 +195,7 @@ static const float kGroundBias = 0.3;
 float ground_hidden(float2 uv, float z, float2 slope) {
     uint w, h;
     shadow_range.GetDimensions(w, h);
-    int2 size = int2(w, h);
+    int2 size = int2(w, w);
     float2 p = uv * float2(size) - 0.5;
     float2 base = floor(p);
     float zb = z - kGroundBias / shadow.scale.z;
@@ -233,7 +244,29 @@ float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front,
     float h = 0.0, radius = 0.0, ground = 0.0;
     float2 grad = 0.0;
     if (all(uv >= 0.0) && all(uv <= 1.0) && s.z <= 1.0) {
-        h = shadow_pixel(uv, z, slope, min(max(shadow.narrowest, foot * 0.5), shadow.searchRadius), turn, quad, grad, radius);
+        float close = 0.0;
+        if (shadow.nearScale > 0.0) {
+            // The same through the near map, `grad` and `radius` brought to the wide map's units.
+            float k = shadow.nearScale;
+            float2 at2 = uv * k + shadow.nearShift;
+            float2 edge = min(at2, 1.0 - at2);
+            close = saturate((min(edge.x, edge.y) - shadow.nearMargin) / kNearFade);
+            if (close > 0.0) {
+                h = shadow_pixel(1, at2, z, slope / k, shadow.softness * k, shadow.nearSearchRadius,
+                                 min(max(shadow.nearNarrowest, foot * k * 0.5), shadow.nearSearchRadius), turn, quad, grad, radius);
+                grad *= k;
+                radius /= k;
+            }
+        }
+        if (close < 1.0) {
+            float2 wideGrad;
+            float wideRadius;
+            float wideHidden = shadow_pixel(0, uv, z, slope, shadow.softness, shadow.searchRadius,
+                                            min(max(shadow.narrowest, foot * 0.5), shadow.searchRadius), turn, quad, wideGrad, wideRadius);
+            h = lerp(wideHidden, h, close);
+            grad = lerp(wideGrad, grad, close);
+            radius = lerp(wideRadius, radius, close);
+        }
         ground = ground_hidden(uv, z, slope);
     }
     // The quad's neighbours, each extrapolated to this pixel (fine derivatives: the pixel and its neighbour in the

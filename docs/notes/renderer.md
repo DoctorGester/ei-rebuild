@@ -1217,12 +1217,21 @@ passes) and the ground prints sample it (`shaders/shadow_receiver.hlsli`) and da
 - **Soft edges** (PCSS, contact-hardening; the user wanted the old decals' softness). After the casters two small passes
   make the map's depth range per 16 x 16-texel cell (`shaders/shadow_reduce.hlsl`: nearest and farthest texel;
   `shadow_dilate.hlsl`: the same over the cells within the widest filter's reach and one cell more, plus the cell's own
-  nearest; one 256 x 256 RGBA32F image). Details: "shaders/shadow_receiver.hlsli" below. Radius = the mean blocker
-  distance x `kSunSize` (0.01, about twice the real sun's angular radius), 1.5 texels to `kWidestRadius` (0.6 units); 8
-  (under 4 texels) or 16 bilinear comparisons on a Vogel disc across the light (drawn onto the map by `disc`), turned per
-  2 x 2 quad by interleaved gradient noise, each of the quad's pixels on its own quarter of the spiral. A larger sun
-  (0.025) blurred a tree's crown, 8-12 units above the ground, by 20-30 texels into one dark mass (the user's "blocky"
-  tree shadows). A creature's shadow stays sharp at its feet. Check: the render_shadows_* scenarios.
+  nearest; one 256 x 512 RGBA32F image, the near map's cells under the wide one's). Details: "shaders/shadow_receiver.hlsli" below. Radius = the mean blocker
+  distance x `kSunSize` (0.02, about four times the real sun's angular radius), at least 6.7 texels of the near map or 4
+  of the wide one, to `kWidestRadius` (0.6 units); 16 to 64 bilinear comparisons (2.5 a texel of the radius) on a Vogel disc across the light (drawn onto the map by `disc`), turned per
+  2 x 2 quad by interleaved gradient noise, each of the quad's pixels on its own quarter of the spiral. The least
+  radii keep leaves from flickering: at 1.5 texels the texel-sized steps of cut-out leaves blinked as the sun turned.
+  A full shadow takes 65% of the light (`kStrength`; the user's choice from side by side videos, with the sun's size). A creature's shadow stays sharp at its feet. Check: the render_shadows_* scenarios.
+- **The near map.** The wide map's texels are 0.02-0.04 units, several pixels at 4K, so the ground nearest the camera has
+  a map of its own (`FitNear`: from the nearest visible ground to about 1.5 times that far, usually 40-56 units a side):
+  the same axes and depth range, so its uv is the wide map's scaled and shifted (`nearScale`, `nearShift`) and its
+  casters are the same draws through a crop of clip space (`ShadowCasterVsParams`). One 4096 x 8192 texture holds both,
+  the near one below. The receivers go over to the wide map across the last twelfth of its side; the ground's own
+  shadow is read from the wide map's cells alone. No near map when it would be over 3/4 of the wide one. Cost on an RTX
+  4070 Ti SUPER at 4K in a forest: 0.9 ms of GPU time with the wider filters, and 64 MB. Tried and left out: units
+  shadowing themselves (hardly visible), a fixed-width filter (as calm, but it blurs the leaves' shapes). Check:
+  render_shadows_near.
 - **Casters outside the view** (shadows popped in at the screen's edge with their objects). The world's draw
   (WorldClient::Render, after its object draws; `world_client_shadow_casters.cpp`) walks the objects that can reach the
   map and hands over the meshes the game did not draw, reading the game's objects only (nothing the goldens record

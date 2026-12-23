@@ -1,0 +1,61 @@
+# The near shadow map (docs/notes/renderer.md, "The near map"): snowy firs in Ingos (gz11k) from close by. The map is made
+# over at most 56 units, and the shadow alone holds still while the sun turns (steps of 0.0033 hours): cut-out leaves
+# used to blink texel by texel (1% of the frame between two such frames by more than 24, now 0.1%).
+render smooth,checkall
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitwindow 15 battle
+frametime 16
+weatherparticles off
+zone gz11k 0
+waitzone 20 gz11k
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+climate 0
+console @SetWeather("clear")
+move 400 20
+console @FixWorldTime(9)
+wait 1500
+camera 490 312 0 24 45
+frames 5
+shadowcheck 4 0 56
+capture frame
+shadowview on
+console @FixWorldTime(9.0000)
+frames 1
+capture sun0
+console @FixWorldTime(9.0033)
+frames 1
+capture sun1
+console @FixWorldTime(9.0066)
+frames 1
+capture sun2
+console @FixWorldTime(9.0099)
+frames 1
+capture sun3
+console @FixWorldTime(9.0132)
+frames 1
+capture sun4
+console @FixWorldTime(9.0165)
+frames 1
+capture sun5
+console @FixWorldTime(9.0198)
+frames 1
+capture sun6
+console @FixWorldTime(9.0231)
+frames 1
+capture sun7
+shadowview off
+samecapture sun0 sun1 24 0.003
+samecapture sun1 sun2 24 0.003
+samecapture sun2 sun3 24 0.003
+samecapture sun3 sun4 24 0.003
+samecapture sun4 sun5 24 0.003
+samecapture sun5 sun6 24 0.003
+samecapture sun6 sun7 24 0.003
+report
+quit

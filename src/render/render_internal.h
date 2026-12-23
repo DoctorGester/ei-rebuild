@@ -376,6 +376,7 @@ struct ShadowFrame {
     ShadowParams cloudParams{};    // the clouds alone (`on` 0): for the water, and when no map is drawn
     float normalOffset = 0.0f;     // ShadowNormalOffset's with the map
     int cellsAround = 1;           // the dilation of the map's depth range (shaders/shadow_dilate.hlsl)
+    int nearCellsAround = 1;       // the near map's
     PointShadowFrame point;
     void Clear() {
         haveSun = false;
@@ -391,7 +392,7 @@ struct ShadowFrame {
         params = ShadowParams{};
         cloudParams = ShadowParams{};
         normalOffset = 0.0f;
-        cellsAround = 1;
+        cellsAround = nearCellsAround = 1;
         point.Clear();
     }
 };
@@ -881,6 +882,9 @@ void MeshCacheFrameDone();
 // The model-space normal of the corners with colour index `index`, zero without normals or words.
 Vector3 CornerNormal(const MeshDraw& mesh, int index);
 
+// CasterDraws::Draw's part of a map: all of it.
+inline constexpr gpu_shaders::ShadowCasterVsParams kWholeMap{{1.0f, 1.0f, 0.0f, 0.0f}};
+
 // Object shadows (docs/notes/renderer.md section 13). PrepareShadows, once a frame before its first pass on
 // the world: fits the map around the visible ground seen from the sun and gives every receiving batch its
 // light matrix; DrawShadowMap draws the casters and the depth range per cell (nothing when the map is off), then the
@@ -984,7 +988,7 @@ public:
     // Uploads the instances and the indirect draws, before the pass (whose first Draw applies the pipeline and
     // bindings anew); false when they could not be (nothing is drawn).
     bool Upload();
-    void Draw(std::size_t from, std::size_t to);
+    void Draw(std::size_t from, std::size_t to, const gpu_shaders::ShadowCasterVsParams& crop = kWholeMap);
     void Clear();
     // The calls Draw made since the last Clear.
     std::size_t Calls() const { return calls; }

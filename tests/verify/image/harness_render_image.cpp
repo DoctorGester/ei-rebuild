@@ -338,24 +338,26 @@ bool RenderStep(const std::string& verb, const std::string& argument, std::vecto
     } else if (verb == "shadowcheck") {
         // shadowcheck <least casters> [<least casters outside the view> (R20)]
         int least = 1, leastOutside = 0;
-        if (std::sscanf(argument.c_str(), "%d %d", &least, &leastOutside) < 1) {
+        float mostNear = 0.0f;   // the near map's largest side (0: not asked)
+        if (std::sscanf(argument.c_str(), "%d %d %f", &least, &leastOutside, &mostNear) < 1) {
             failures->push_back("shadowcheck needs the least number of casters");
             return true;
         }
         render::ShadowInfo info = render::ShadowState();
         char text[480];
         std::snprintf(text, sizeof(text),
-                      "shadowcheck: map %s (%d texels over %.0f units), %d casters in %d draws, %d meshes, %d "
+                      "shadowcheck: map %s (%d texels over %.0f units, the near one over %.0f), %d casters in %d draws, %d meshes, %d "
                       "ground batches and %d of %d ground prints sampling it (at least %d casters); shadowed objects "
                       "not drawn %d, drawn but not cast %d; outside the view %d casters in %d draws",
                       info.made ? "made" : "not made", info.size,
-                      static_cast<double>(info.extent), info.casters, info.casterDraws, info.receivingMeshes,
+                      static_cast<double>(info.extent), static_cast<double>(info.nearExtent), info.casters, info.casterDraws, info.receivingMeshes,
                       info.receivingTerrain, info.receivingDecals, info.groundDecals, least, info.offScreen, info.lost,
                       info.outsideCasters, info.outsideDraws);
         Log("harness: %s", text);
         frames->push_back(text);
         if (!info.made || info.casters < least || info.receivingMeshes < 1 || info.receivingTerrain < 1 ||
-            info.receivingDecals < info.groundDecals || info.lost > 0 || info.outsideCasters < leastOutside)
+            info.receivingDecals < info.groundDecals || info.lost > 0 || info.outsideCasters < leastOutside ||
+            (mostNear > 0.0f && (info.nearExtent <= 0.0f || info.nearExtent > mostNear)))
             failures->push_back(text);
     } else if (verb == "cloudcheck") {
         // cloudcheck <least light> <most light> [<least cover> <most cover>]

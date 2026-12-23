@@ -9,7 +9,7 @@ SamplerState point_smp : FS_SAMPLER(0);
 Texture2D<float> ground : FS_TEXTURE(1);
 SamplerState ground_smp : FS_SAMPLER(1);
 static const int kCell = 16;           // kRangeCell
-static const float kTexels = 4096.0;   // kMapSize
+static const float2 kTexels = float2(4096.0, 8192.0);   // kMapSize, two maps one above the other
 static const int kGroundCell = 4;          // kGroundSize / kRangeSize
 static const float kGroundTexels = 1024.0; // kGroundSize
 float4 ps_main(float4 pos : SV_Position) : SV_Target0 {
@@ -24,6 +24,7 @@ float4 ps_main(float4 pos : SV_Position) : SV_Target0 {
     }
     // The ground's texels over the cell, kGroundCell a side (two by two a gather).
     float nearest = 1.0;
+    if (pos.y >= kTexels.x / kCell) return float4(lo, hi, 0.0, 1.0);   // the near map: the ground is read from the wide one
     for (int gj = 0; gj < kGroundCell / 2; ++gj) {
         for (int gi = 0; gi < kGroundCell / 2; ++gi) {
             float4 g = ground.GatherRed(ground_smp, (floor(pos.xy) * kGroundCell + float2(gi * 2 + 1, gj * 2 + 1)) / kGroundTexels);
