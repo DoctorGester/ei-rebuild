@@ -1,5 +1,5 @@
-// A region's tooltip (UiTooltip): its constructor, which splits the text into lines and measures them, SetText
-// and the painting of the lines; and its showing (Rebirth-patched: its WideScreen is
+// A region's tooltip (UiTooltip): its text, split into lines, the long ones wrapped, and measured (SetText),
+// the painting of the lines; and its showing (Rebirth-patched: its WideScreen is
 // reproduced behind the flag). See ui.h and docs/notes/ui.md, section 2.
 #include "game/ui/ui.h"
 #include "game/app/options.h"
@@ -14,10 +14,12 @@
 
 #include <cstdint>
 #include <cstring>
+#include <utility>
 
 namespace {
 constexpr int kFont = 0;
 constexpr char kLineSeparator = '\n';
+constexpr int kMaxTextWidth = 380;          // layout units: a wider line is wrapped
 constexpr int kPaddingX = 12;               // added to the widest line
 constexpr int kPaddingY = 8;                // added to the lines' heights
 constexpr int kTextLeft = 6;
@@ -41,8 +43,24 @@ constexpr Point kCursorOffset = /*007C8258*/ {24, 24};   // a static initialiser
 UiTooltip::UiTooltip(UiRegion* newRegion, std::string_view text, int command) : region(newRegion) {
     // An empty text leaves the measurements and the two arguments unwritten.
     if (text.empty()) return;
-    lines = text::Split(text, kLineSeparator);
     extra = command;
+    SetText(text);
+}
+
+void UiTooltip::SetText(std::string_view text) {
+    if (text.empty() || text == source) return;
+    source = text;
+    lines.clear();
+    titleLines = 0;
+    width = height = 0;
+    for (const std::string& line : text::Split(text, kLineSeparator)) {
+        if (g_interface.TextExtent(line, kFont).w <= kMaxTextWidth) {
+            lines.push_back(line);
+        } else {
+            for (std::string& part : g_interface.WrapText(line, kMaxTextWidth, kFont)) lines.push_back(std::move(part));
+        }
+        if (titleLines == 0) titleLines = static_cast<int>(lines.size());
+    }
     for (int i = 0; i < static_cast<int>(lines.size()); ++i) {
         // An empty line (but the last) is as high as the sample and has no width.
         Size size;
@@ -64,11 +82,6 @@ UiTooltip::UiTooltip(UiRegion* newRegion, std::string_view text, int command) : 
     height += kPaddingY;
 }
 
-void UiTooltip::SetText(std::string_view text) {
-    if (text.empty()) return;
-    lines = text::Split(text, kLineSeparator);
-}
-
 void UiTooltip::PaintLines(UiSurface& out) const {
     out.Fill(kBackground);
     Rect whole{0, 0, 0, 0};   // empty: the whole surface
@@ -77,9 +90,9 @@ void UiTooltip::PaintLines(UiSurface& out) const {
     int step = lineHeight;
     Rect row{kTextLeft, kTextTop, right - kTextLeft, step + kTextTop};
     for (int i = 0; i < static_cast<int>(lines.size()); ++i) {
-        std::uint32_t colour = i > 0 ? kUiTextColour : kTitleColour;
-        if (i == 0 && keyName) {
-            std::string text = lines[0] + kKeyOpen + keyName + kKeyClose;
+        std::uint32_t colour = i < titleLines ? kTitleColour : kUiTextColour;
+        if (i == titleLines - 1 && keyName) {
+            std::string text = lines[i] + kKeyOpen + keyName + kKeyClose;
             out.DrawTextIn(text, row, TextStyle{kFont, colour, render::text::Format::Left, false});
         } else {
             out.DrawTextIn(lines[i], row, TextStyle{kFont, colour, render::text::Format::Left, false});
@@ -107,12 +120,12 @@ void UiTooltip::OnMouseMove(Point point) {
             timer = UiContainer::FrameTime() + timer;
             return;
         }
-        // Shown: the first line is measured again with the key of the tooltip's command.
+        // Shown: the title is measured again with the key of the tooltip's command.
         keyWidth = 0;
         if (extra) {
             keyName = FindCommandByKey(extra);
             if (keyName) {
-                keyWidth = g_interface.TextExtent(lines[0] + kKeyOpen + keyName + kKeyClose, kFont).w + kPaddingX;
+                keyWidth = g_interface.TextExtent(lines[titleLines - 1] + kKeyOpen + keyName + kKeyClose, kFont).w + kPaddingX;
             }
         }
         state = State::Appearing;

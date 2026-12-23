@@ -80,7 +80,9 @@ rectangle or a convex polygon (from 3 vertices) tested with integer cross produc
 (`UiTooltip`, a plain struct holding its surface while it shows); tooltip states 0 idle, 1 hovered, 2 appearing, 3
 disappearing, 4 shown (0 and 4 stay, 1 -> 0 or 2, 2 -> 4, 3 -> 0). A hovered tooltip goes back to idle (its timer 0) as
 soon as the mouse is outside its region: the original's kept counting there and showed for one frame at the mouse, over
-whatever region the mouse was on, when the count reached the delay (scenario `ui_tooltip_switch`). `UiRegion::SetTip`
+whatever region the mouse was on, when the count reached the delay (scenario `ui_tooltip_switch`). A line wider than 380 layout
+units is wrapped (GitHub issue 25: the original's never were, and ours were longer than its own; scenario
+`ui_mp_tooltips`); the text's first line is the title, in orange however many lines it takes. `UiRegion::SetTip`
 formats "tip %d" up to '#'; a missing text shows the key. A window keeps the regions and sprites it uses again in named
 members (`okButton`, `rows[n]`, `exitMarkers`) and compares the region under the mouse with them (`RegionUnder`; a slot
 list's index `RegionIndex(list, region)`); a window that clears or trims its regions or sprites resets or rebuilds those
@@ -139,10 +141,10 @@ reads the same.
 - Cursor (`ui_cursor*.cpp`): `Cursor::Init` / `AddShape`, `SetShape`, `Start`, `UpdatePosition` (frames every 125 ms). The
   cursor is the system's ("Cursor in the frame" below).
 - Flying hit points (`ui_flying_hit_points.cpp`): `Add` with flag 8 starts 0.5 s later; numbers need option 17. Their
-  sizes (8x12 digits, 64x10 label rows, the 32x10 marker), offsets and drift are 800x600 layout pixels scaled by
-  max(1, height43 / 1200) (the original's pixels up to a 1600x1200 screen, grown above it; 1.8 at 4K; height43 / 600 was
-  twice too large at 4K for the user), times the options' damage numbers size (`FlyingHPScale`, 50-400%, 100 by
-  default: GitHub issue 7); the 8x12 texture is magnified, so at 4K the digits are soft.
+  sizes (8x12 digits, 64x10 label rows, the 32x10 marker), offsets and drift are the original's pixels scaled by
+  `screen_layout::PixelScale`, as the cursor: 1 up to 1024x768, max(1, height43 / 768) above it (2.8 at 4K; GitHub issue
+  27), times the options' damage numbers size (`FlyingHPScale`, 50-400%, 100 by default: GitHub issue 7); the 8x12
+  texture is magnified, so at 4K the digits are soft.
 - Chat overlay (`ui_chat_overlay.cpp`; multiplayer only, no scenario): `Update` erases lines older than 20 s, `AddLine`
   wraps at 780 px, "^<digit>" colours, at most 12 lines; Enter sends a `net::SayMessage` kept 60 s.
 - Camera input (`ui_camera_input.cpp`, `ui/ui_camera_input.h`): `RightDown` / `RightUp` turn with the cursor held,
@@ -436,6 +438,10 @@ the digest), the graphics rows ui_options_graphics; objectives ui_hud's TAB (Reb
 `UiEditField::KeyDown` has no scenario that types into one. The titles' RTF text is drawn as glyph runs
 (`UiScrollingSurface::RenderText`, render_rich_text; ui_main_menu).
 
+- info.sav's title is a notice, "Only for EI-Rebuild" (in Russian where the texts are), then "EIST" and the save's own
+  title (`WriteTitle`, `ReadTitle`; GitHub issue 26): the original game lists our saves but cannot load them, and its
+  reader stops after the first string. Without "EIST" (its saves, ours up to 1.4.0) the first string is the title; 1.4.0
+  and older show the notice too. tools/savefile.py leaves the notice out, so goldens hold the title alone.
 - Save entries' titles: `ZoneTitle` / `AllodTitle` ("zone " / "allod " with the space; else "save_camp" / "Unknown").
   `QuickLoad` loads newgame's savea. A save window edits the name; the first edit of an entry other than "saveq" / "savea" /
   "saveb" marks it changed.
@@ -704,13 +710,14 @@ does not enlarge it), at the defaults:
 |---|---|---|---|
 | 640x480 | 32 | 8x12 | 6.7% |
 | 1024x768 | 32 | 8x12 | 4.2% |
-| 1920x1080 | 45 | 8x12 | 4.2% |
-| 3840x2160 | 90 | 14.4x21.6 (1.8) | 4.2% |
+| 1920x1080 | 45 | 11.3x16.9 (1.41) | 4.2% |
+| 3840x2160 | 90 | 22.5x33.8 (2.81) | 4.2% |
 
 Full screen at a resolution below the monitor's the frame is scaled up (renderer.md, "Full screen"), and the cursor
 with it: on a 3840x2160 monitor 640x480 shows a 144-pixel cursor and 36x54 digits, 1024x768 90 and 22.5x33.75,
-1920x1080 90 and 16x24, the monitor's own size 90 and 14.4x21.6. The cursor keeps 1024x768's share of the height above
-it (`CursorScale`, ui_cursor.cpp; GitHub issue 19: it stayed 32 pixels, tiny at 4K). The options'
+1920x1080 and the monitor's own size the same as 1024x768. Both keep 1024x768's share of the height above it
+(`screen_layout::PixelScale`; GitHub issues 19 and 27: the cursor stayed 32 pixels, the digits grew only above 1200
+lines). The options'
 display group sets both on top (`OptionId::CursorScale`, row 1, and `FlyingHpScale`, row 5: 50, 75, 100, 125, 150,
 200, 250, 300 or 400%; [game] CursorScale and FlyingHPScale, 100 by default, `options::SizeFactor` clamps them). The cursor's shape is at most 256 pixels a side
 (render_cursor.cpp). Scenarios `ui_cursor_hp_scale` (the four windows at the defaults) and

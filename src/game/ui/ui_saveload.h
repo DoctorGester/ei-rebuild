@@ -24,7 +24,7 @@ struct SaveEntry {
 
 // The quick and automatic saves (`slot` the save folder's name). Nothing for a multiplayer client or when
 // the disc lacks the space a save needs (0 free space: not checked). Writes info.sav (the "gtime" variable,
-// the zone's map, the zone, the time, an empty title) and shot.sav (the screen's picture, save_picture.h).
+// the zone's map, the zone, the time, no title) and shot.sav (the screen's picture, save_picture.h).
 void QuickSave(const char* slot, bool stepFrame);
 
 // Not for a multiplayer client; only when saves\<slot>\ exists.

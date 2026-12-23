@@ -96,18 +96,26 @@ constexpr AddedText kPauseModeTexts[] = {
     {"Пауза: нет", "Pause: off"},
 };
 constexpr AddedText kPauseTip = {
-    "Кто может ставить игру на паузу. Как в оригинале: только ведущий, пауза объявляется. Ведущий, с объявлением: "
-    "объявляются и пауза, и продолжение. Любой игрок: каждый, с объявлением. Нет: пауз нет",
-    "Who may pause the game. As the original: the leader only, the pause announced. The leader, announced: pauses and "
-    "resumes announced. Any player: everyone, announced. Off: no pauses"};
+    "Кто может ставить игру на паузу\n"
+    "Как в оригинале: только ведущий, пауза объявляется\n"
+    "Ведущий, с объявлением: объявляются и пауза, и продолжение\n"
+    "Любой игрок: каждый, с объявлением\n"
+    "Нет: пауз нет",
+    "Who may pause the game\n"
+    "As the original: the leader only, the pause announced\n"
+    "The leader, announced: pauses and resumes announced\n"
+    "Any player: everyone, announced\n"
+    "Off: no pauses"};
 // Ours: the new game's companions switch (off, or the most a player may add) and its tip.
 constexpr AddedText kCompanionTexts[] = {
     {"Спутники: нет", "Companions: off"},
     {"Спутники: два", "Companions: two"},
 };
 constexpr AddedText kCompanionTip = {
+    "Спутники\n"
     "В зоне каждый игрок может взять с собой двух своих других героев (F3). Видно только клиентам этой программы: "
     "игроки оригинальной игры играют одним героем",
+    "Companions\n"
     "In a zone each player may take two of their other saved heroes along (F3). Only this program's clients see it: "
     "players of the original game play one hero"};
 const char* Shown(const AddedText& text) { return GameTextsInRussian() ? text.russian : text.english; }

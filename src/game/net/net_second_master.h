@@ -42,7 +42,16 @@ bool IsCommunity(std::string_view address);
 // ([network] OtherMaster) while another is chosen.
 void Choose(std::string_view address);
 
-// Whether a second master is chosen (the setting is not empty).
+// Checks on a thread whether the chosen master answers (its name is known and it takes a connection), and when it does
+// not, the other choices in turn, the official one's name being `official`. Nothing goes to a master before the ones
+// ahead of it have failed.
+void StartCheck(const std::string& official);
+
+// Takes the check's outcome once it has ended: true when another master than the chosen one answered and is used from
+// now on. The settings file keeps the player's choice, and a choice made meanwhile (Choose) drops the check.
+bool TakeCheck();
+
+// Whether a second master is chosen (or in use after TakeCheck).
 bool Configured();
 
 // Looks the second master up unless it is known: starts the look-up thread (one at a time, at most every 10 s) and

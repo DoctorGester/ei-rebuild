@@ -545,6 +545,11 @@ def read_info(r):
     r.f32('f8')
     r.string('allod')
     r.string('zone')
+    # The time and the title. Our saves have a notice for the original game there and the title after "EIST": kept as if
+    # the title stood in its place, so that a golden does not depend on the notice.
+    title, mark, own = r.d[r.p + 4:].partition(b'\0EIST')
+    if mark:
+        r.d = r.d[:r.p + 4] + own
     r.raw('rest', len(r.d) - r.p)
 
 

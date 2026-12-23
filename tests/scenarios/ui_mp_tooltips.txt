@@ -1,0 +1,42 @@
+# GH25: long tooltips wrap (docs/notes/ui.md, section 2). The connection screen's two longest ones, the new game's
+# pause modes and companions: frames tip_pause and tip_companions, for the eye.
+timeout 60
+resolution 1280x720
+fullscreen 0
+reject Script error
+waitmenu
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+clickregion 14
+frames 5
+moveregion 29
+wait 1200
+frames 5
+capture tip_pause
+move 400 20
+frames 10
+moveregion 30
+wait 1200
+frames 5
+capture tip_companions
+report
+quit

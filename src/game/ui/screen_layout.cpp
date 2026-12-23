@@ -113,6 +113,8 @@ Size TextExtentToLayout(Size pixels) {
     return Size{MulDiv64(pixels.w, kLayoutWidth, l.width43), MulDiv64(pixels.h, kLayoutHeight, l.height43)};
 }
 
+float PixelScale() { return std::max(1.0f, Get().height43 / 768.0f); }
+
 float FontScale() { return Get().fontScale; }
 
 namespace {

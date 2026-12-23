@@ -33,6 +33,7 @@ using Clock = std::chrono::steady_clock;
 constexpr std::string_view kCommunityHosts[] = {"hat.gipat.ru", "hat.gipath.org"};
 constexpr auto kRetry = std::chrono::seconds(10);           // a new look-up at most every 10 s
 constexpr auto kWait = std::chrono::milliseconds(300);      // Find waits this long for the look-up
+constexpr int kConnectSteps = 30, kConnectStep = 100000;    // a check's connection: 30 x 0.1 s
 constexpr std::uint32_t kCopyMark = 0xDEADBEEFu;            // between the announcement and the names
 
 // The chosen master's address, once known, and its look-up. Another choice starts from a new one: the thread of a
@@ -44,15 +45,27 @@ struct Search {
 };
 Search g_search;
 
+// A master server that answered a check: its place among the choices, its setting and its address.
+struct Answering {
+    int choice = 0;
+    std::string setting;
+    NetAddress address;
+};
+std::future<std::optional<Answering>> g_check;   // under way, or ended and not yet taken
+std::optional<std::string> g_inUse;              // the master used in place of the setting's, which did not answer
+
 // The harness's address (a function static: the harness sets it before this file's static constructors may have run).
 std::string& Override() {
     static std::string address;
     return address;
 }
 
-std::string Setting() {
+// The player's choice, and the master in use: the same unless the chosen one did not answer.
+std::string Chosen() {
     return Override().empty() ? ::settings::GetString(::settings::kNetwork, "SecondMaster") : Override();
 }
+
+std::string Setting() { return g_inUse ? *g_inUse : Chosen(); }
 
 bool WrittenByHand(std::string_view address) { return !address.empty() && !IsCommunity(address); }
 
@@ -80,6 +93,24 @@ void StartLookUp() {
 void TakeAnswer(std::chrono::milliseconds wait) {
     if (!g_search.lookUp.valid() || g_search.lookUp.wait_for(wait) != std::future_status::ready) return;
     g_search.address = g_search.lookUp.get();   // the look-up is no longer valid
+}
+
+// Whether a server at `address` takes a connection within 3 s.
+bool Connects(const NetAddress& address) {
+    const sockets::Socket socket = sockets::Open(sockets::Kind::Tcp);
+    if (socket == sockets::kNoSocket) return false;
+    sockets::SetNonBlocking(socket, true);
+    bool connected = sockets::Connect(socket, address);
+    if (!connected && sockets::LastError() == sockets::Error::WouldBlock) {
+        for (int k = 0; k < kConnectSteps && !connected; ++k) {
+            sockets::SocketGroup ready = sockets::SocketGroup::Of(socket), failed = ready;
+            if (sockets::Select(nullptr, &ready, &failed, kConnectStep) == 0) continue;
+            connected = ready.count == 1 && failed.count == 0;
+            break;
+        }
+    }
+    sockets::Close(socket);
+    return connected;
 }
 
 // The player's name of each binding of the game server, as the plugin reads them: the
@@ -114,7 +145,7 @@ bool IsCommunity(std::string_view address) {
 
 std::vector<std::string> Choices() {
     std::vector<std::string> choices = {"", std::string(kCommunityMaster)};
-    for (const std::string& address : {Setting(), ::settings::GetString(::settings::kNetwork, "OtherMaster")})
+    for (const std::string& address : {Chosen(), ::settings::GetString(::settings::kNetwork, "OtherMaster")})
         if (WrittenByHand(address) && std::ranges::find(choices, address) == choices.end()) choices.push_back(address);
     return choices;
 }
@@ -128,13 +159,47 @@ int ChosenOf(const std::vector<std::string>& choices) {
 }
 
 void Choose(std::string_view address) {
+    g_inUse.reset();
     const std::string before = Setting();
     if (WrittenByHand(before) && before != address) ::settings::SetString(::settings::kNetwork, "OtherMaster", before);
     ::settings::SetString(::settings::kNetwork, "SecondMaster", std::string(address));
     ::settings::Save();
     Override().clear();
+    g_check = {};
     g_search = {};
     StartLookUp();
+}
+
+void StartCheck(const std::string& official) {
+    const std::vector<std::string> choices = Choices();
+    std::vector<int> order = {ChosenOf(choices)};
+    for (int k = 0; k < static_cast<int>(choices.size()); ++k)
+        if (k != order.front()) order.push_back(k);
+    std::promise<std::optional<Answering>> answer;
+    g_check = answer.get_future();
+    try {
+        std::thread([choices, order, official, answer = std::move(answer)]() mutable {
+            for (const int k : order) {
+                Answering found{k, choices[k], {}};
+                if (!found.address.Parse(choices[k].empty() ? official : choices[k], kDefaultPort) || !Connects(found.address)) continue;
+                answer.set_value(std::move(found));
+                return;
+            }
+            answer.set_value(std::nullopt);
+        }).detach();
+    } catch (const std::system_error&) {
+        g_check = {};   // no thread: the chosen one stays
+    }
+}
+
+bool TakeCheck() {
+    if (!g_check.valid() || g_check.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return false;
+    const std::optional<Answering> found = g_check.get();
+    if (!found || found->choice == ChosenOf(Choices())) return false;
+    g_inUse = found->setting;
+    g_search = {};
+    if (!found->setting.empty()) g_search.address = found->address;
+    return true;
 }
 
 bool Configured() { return !Setting().empty(); }

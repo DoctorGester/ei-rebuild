@@ -127,7 +127,7 @@ CursorImage::CursorImage(std::string_view name, int hotSpotX, int hotSpotY) {
 // docs/notes/ui.md, "Cursor", and docs/notes/renderer.md section 9.
 
 float CursorScale() {
-    return std::max(1.0f, screen_layout::Get().height43 / 768.0f) * options::SizeFactor(options::g_options.cursorScale);
+    return screen_layout::PixelScale() * options::SizeFactor(options::g_options.cursorScale);
 }
 
 void CursorDrawFrame(Cursor* self) {

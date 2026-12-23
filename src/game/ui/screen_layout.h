@@ -67,6 +67,10 @@ constexpr float kLayoutPerCount = 800.0f / 2880.0f;
 // The interface's text extent: the drawn text's pixels to layout units, by the 4:3 part's size (64-bit products).
 Size TextExtentToLayout(Size pixels);
 
+// The size of what the original drew in screen pixels (the cursor, the damage numbers): 1 up to 1024x768, above it
+// grown with the 4:3 part's height, so it keeps 1024x768's share of the screen (2.8 at 3840x2160).
+float PixelScale();
+
 // What a 75-point font's pixel height is multiplied by for the interface fonts' scale (fontScale).
 float FontScale();
 

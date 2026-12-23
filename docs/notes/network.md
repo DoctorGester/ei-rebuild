@@ -224,9 +224,13 @@ hash (`modidentity::Identity`, src/game/net/mod_identity.h; the hash: mods.md, "
   written by hand that another choice replaces is kept in `[network] OtherMaster` and stays in the list. It holds from
   then on without a restart: the master request ("List") asks the chosen one alone, and a hosted game's announcements go to
   the official one and, as EI_Plugin's copy, to the chosen one. A name is looked up on a thread when it is chosen (or at the
-  main menu's Multiplayer button and the request, at most every 10 s), never before: with the official one chosen,
-  nothing goes to another. Scenarios `net_master_choice` (the list and the settings file) and `net_pair_master_choice` (a
-  hosted game found through the chosen master).
+  main menu's Multiplayer button and the request, at most every 10 s), never before. When the connection screen opens, a thread checks that the chosen master takes a
+  connection (3 s; `second_master::StartCheck`, GitHub issue 24); when it does not, the others in the chooser's order, and
+  the first that does is used and shown from then on (`TakeCheck`). That is not written to the settings file, and a choice
+  made by hand ends the check and stands until the screen opens again. So with the official one chosen and dead, as it is, the game connects
+  to the City of the Djunns by itself; it sends nothing until the list is asked for or a public game hosted. The City answered the list request on
+  2026-12-23 (an empty list). Scenarios `net_master_choice` (the list and the settings file), `net_pair_master_choice` (a
+  hosted game found through the chosen master) and `net_pair_master_fallback` (the same without choosing).
 
 ## Replication (net_connection.h)
 

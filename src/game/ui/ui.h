@@ -454,9 +454,9 @@ struct UiTooltip {
     enum class State { Idle, Hovered, Appearing, Disappearing, Shown };
 
     UiTooltip(UiRegion* region, std::string_view text, int command);
-    // Empty: nothing. The size is not measured again.
+    // Splits `text` into lines, wraps the long ones and measures them. Empty: nothing.
     void SetText(std::string_view text);
-    // The surface's paint: the background, the frame, the first line in the title colour, followed by
+    // The surface's paint: the background, the frame, the text's first line in the title colour, followed by
     // "  ( <key> )" with keyName, then the others.
     void PaintLines(UiSurface& out) const;
     // Rebirth-patched (WideScreen). One step of the showing, mouse in layout coordinates;
@@ -468,9 +468,11 @@ struct UiTooltip {
     void Draw();
     bool Shown() const { return state != State::Idle && state != State::Hovered; }
 
-    std::vector<std::string> lines; // the text's lines (none for an empty text)
+    std::string source;              // the text as given
+    std::vector<std::string> lines; // the text's lines as shown (none for an empty text)
+    int titleLines = 0;              // how many of them its first line takes
     int lineHeight = 0;              // the last line's height: the rows' step
-    int keyWidth = 0;                // the first line with the key name, + 12
+    int keyWidth = 0;                // the title's last line with the key name, + 12
     int extra = 0;                   // a command whose key is shown
     const char* keyName = nullptr;   // that key's name, or null
     UiRegion* region = nullptr;     // the region it belongs to

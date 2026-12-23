@@ -556,7 +556,6 @@ int RecvFrom(std::uintptr_t s, char* data, int length, sockaddr_in* from) {
 }
 
 void Close(std::uintptr_t s) {
-    InTurn("Close");
     {
         std::unique_lock<std::shared_mutex> lock(g_linksLock);
         for (std::size_t i = 0; i < g_links.size(); ++i)
@@ -566,7 +565,8 @@ void Close(std::uintptr_t s) {
             }
     }
     const std::uint16_t port = PortOf(s);
-    if (!port) return;
+    if (!port) return;   // not on the pair's network (a link to a master server): the other game sees nothing of it
+    InTurn("Close");
     {
         std::unique_lock<std::shared_mutex> lock(g_socketsLock);
         for (std::size_t i = 0; i < g_sockets.size(); ++i)

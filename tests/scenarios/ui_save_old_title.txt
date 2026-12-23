@@ -1,0 +1,24 @@
+# GH26: a save from 1.4.0 or older, or from the original game, whose info.sav has only its title (tests/saves/title_old,
+# that file alone, titled "Старое имя"), keeps it in the list of saves beside a new one (docs/notes/ui.md, "info.sav's
+# title"). Frame: load, for the eye.
+# prepare: copy_save.py tests/saves/title_old save2
+timeout 60
+resolution 1280x720
+fullscreen 0
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitwindow 15 battle
+key esc
+waitwindow 10 escmenu
+click 395 187
+waitwindow 10 saveload
+move 400 20
+frames 5
+capture load
+clickregion 1
+waitwindow 10 battle
+report
+quit

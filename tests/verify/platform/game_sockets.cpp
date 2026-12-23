@@ -234,12 +234,16 @@ int ReceiveFrom(Socket socket, void* data, int length, Address* from) {
     return received;
 }
 
-// A pair's game: a TCP link to the fake master is the harness's (SV5d4). An address outside loopback becomes 127.0.0.1 on
+// A pair's game: a TCP link to the fake master is the harness's (SV5d4), any other is refused. An address outside loopback becomes 127.0.0.1 on
 // the same port.
 bool Connect(Socket socket, const Address& address) {
     sockaddr_in native = Native(address);
     if (netlocal::Paired() && !netlocal::IsUdp(socket) && pair::MasterConnect(socket, ntohs(native.sin_port))) {
         sockets::SetError(sockets::Error::WouldBlock);   // as a nonblocking connect under way
+        return false;
+    }
+    if (netlocal::Paired() && !netlocal::IsUdp(socket)) {
+        sockets::SetError(sockets::Error::Invalid);      // no other server is there; Windows would retry for 2 s
         return false;
     }
     if (netlocal::Loopback() && !IsLoopback(native.sin_addr.s_addr)) native.sin_addr.s_addr = htonl(INADDR_LOOPBACK);

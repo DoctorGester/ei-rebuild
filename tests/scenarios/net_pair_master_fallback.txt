@@ -1,0 +1,52 @@
+# GH24: the chosen master server does not answer, so the connection screen moves to the next one that does (a pair of
+# games, harness_pair.h). The official one (28199) answers nobody; the City of the Djunns, whose name the harness answers
+# with 127.0.0.1, is the pair's fake master on 28004. Neither game picks it: this one hosts, announced there, and the
+# peer, whose broadcasts are lost ("nolan"), finds the game in that master's list and joins it. The peer first picks the
+# official one by hand, which then stays.
+timeout 60
+settingsfile writable
+peer net_pair_master_fallback
+reject Script error
+waitmenu
+masterhost 127.0.0.1:28199
+fakemaster 28004
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+wait 4000
+frames 5
+droplist expect Город Джунов
+
+# Public (region 4), row 0 (the new game), host; a few announcements before the peer asks.
+clickregion 4
+frames 5
+clickregion 14
+frames 5
+clickregion 0
+waitwindow 25 briefing
+frames 40
+peersignal hosted
+
+peerwait 90 joined
+frames 20
+netstate
+report
+quit

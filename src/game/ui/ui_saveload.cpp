@@ -49,6 +49,22 @@
 namespace {
 constexpr unsigned kInfoMagic = 0x111;
 constexpr unsigned kInfoVersion = 3;
+constexpr std::uint32_t kOwnTitle = 0x54534945;       // "EIST": the save's own title follows
+
+// The end of info.sav: its title. The original game lists saves by it but cannot load ours, so it finds a notice
+// there; the save's own title follows, where the original no longer reads. Without kOwnTitle the first is the title.
+void WriteTitle(FileStream& info, const std::string& title) {
+    info.WriteString(GameTextsInRussian() ? "Только для EI-Rebuild" : "Only for EI-Rebuild");
+    info.WriteValue(kOwnTitle);
+    info.WriteString(title);
+}
+std::string ReadTitle(FileStream& info) {
+    std::string title = info.ReadString();
+    std::uint32_t mark = 0;
+    info.ReadValue(mark);
+    return mark == kOwnTitle ? info.ReadString() : title;
+}
+
 constexpr std::uint32_t kClosed = 0x100002;          // pending value after saving
 
 // The window's picture rectangle on this screen, in pixels: the size a save's picture is kept at and shown at.
@@ -242,7 +258,7 @@ void SaveLoadWindow::SaveGame() {
     info.WriteString(first->zone);
     std::int32_t savedAt = first->savedAt;
     info.WriteValue(savedAt);
-    info.WriteString(first->title);
+    WriteTitle(info, first->title);
     info.Close();
 
     // shot.sav: the game's picture.
@@ -282,7 +298,7 @@ void SaveLoadWindow::FillEntries() {
                     info.ReadValue(savedAt);
                     entry->savedAt = savedAt;
                 }
-                if (info.version > 2) entry->title = info.ReadString();
+                if (info.version > 2) entry->title = ReadTitle(info);
             }
             info.Close();
             if (entry->title.size() == 0) entry->MakeTitle();
@@ -345,8 +361,7 @@ void QuickSave(const char* slot, bool stepFrame) {
     g_interface.ShowStatusText(notice);
     g_gameFlow.SaveGame(slot);
 
-    // info.sav: the "gtime" variable, the zone's map, the zone, the time and an empty title.
-    std::string title;
+    // info.sav: the "gtime" variable, the zone's map, the zone, the time and an empty title (the list makes one).
     std::string map;
     const std::int32_t savedAt = lib::CurrentTime();
     const float gameTime = LocalPlayerVariable("gtime");
@@ -361,7 +376,7 @@ void QuickSave(const char* slot, bool stepFrame) {
     info.WriteString(map);
     info.WriteString(zone);
     info.WriteValue(savedAt);
-    info.WriteString(title);
+    WriteTitle(info, "");
     info.Close();
 
     // shot.sav: the copied screen.

@@ -205,7 +205,7 @@ EI_SETTING(kGame, "CursorScale", Int(100), kLeftOut, "50 .. 400 (percent)",
            "grows with the height above it (90 at 3840x2160). The options screen's cursor size row sets it (50, 75, 100, 125, 150, 200, 250, 300 or 400).")
 EI_SETTING(kGame, "FlyingHPScale", Int(100), kLeftOut, "50 .. 400 (percent)",
            "The damage numbers' size: percent of their size at the screen's height (the original's 8 x 12 pixel "
-           "digits up to a 1200-pixel-high picture, larger above it). The options screen's damage numbers size "
+           "digits up to 1024x768, growing with the height above it). The options screen's damage numbers size "
            "row sets it (50, 75, 100, 125, 150, 200, 250, 300 or 400).")
 EI_SETTING(kGame, "Difficulty Level", Int(0), kLeftOut, "0 or 1",
            "1 Easy, 0 Hard, as the new game's question names them: scales the monsters' attack, defence and "

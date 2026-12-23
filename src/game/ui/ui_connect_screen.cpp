@@ -164,6 +164,11 @@ void MpConnectScreen::Update() {
         masterShown = masterList->value;
         net::second_master::Choose(masters[masterShown]);
     }
+    if (net::second_master::TakeCheck()) {
+        masterShown = net::second_master::ChosenOf(masters);
+        masterList->SetValue(masterShown);
+        masterList->TakeChanged();
+    }
 
     refreshTimer += FrameTime();
     float period = kRefreshPeriod;
@@ -399,6 +404,7 @@ void MpConnectScreen::AddMasterList() {
     masterShown = net::second_master::ChosenOf(masters);
     masterList->SetValue(masterShown);
     masterList->TakeChanged();
+    net::second_master::StartCheck(options::g_options.masterServerName);
 }
 
 void MpConnectScreen::SaveAddressBook() {
