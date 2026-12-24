@@ -1,7 +1,7 @@
 current/bz13h.sav 418326f4c5411c99
 current/bz7g.sav 4873ae4bf2ec8ced
 current/gz15h.sav c94b89ed0ec593ed
-current/gz15h.visuals.sav 1a81bcae6ab69ed6
+current/gz15h.visuals.sav 13a94a71c41a068a
 save2/bz13h.sav 418326f4c5411c99
 save2/bz7g.sav 4873ae4bf2ec8ced
 save2/gz15h.sav 4c86d4d7d14832e4

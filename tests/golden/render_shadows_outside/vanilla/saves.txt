@@ -1,6 +1,6 @@
 current/gz1g.sav 04fee0a9876eebcf
-current/gz1g.visuals.sav 76f72de98bf1f48a
+current/gz1g.visuals.sav 14d485f44821df12
 savea/info.sav 1a6467a48a11b9cd
 savea/mission.sav 98a3b69133992cce
 savea/scenario.sav 84889297446d64b6
-savea/visuals.sav 34e15a3a5093bb87
+savea/visuals.sav 20d471f3d6ab14da

@@ -9,9 +9,9 @@
   "repeated_in": 2,
   "reason": "MF13d: the S19d mod ships zone2.mpr (a copy) without zone2.mob, so the map comes from the mod's Maps and the .mob from the game's: the graph is built from the mod's ground at the zone's load. The save's aigraph record differs (the built graph's difference from zone2.mob's); play the same. The converted install's run, which builds too, now matches.",
   "source": "image",
-  "saves": "8 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "save s19d_mod/savea/mission.sav: 10290 fields in 1 records differ: aigraph 10290",
     "  aigraph: 10290 fields in 1 records; first aigraph diff.+D2: (none) in the old golden, 21 in the new run"
-  ]
+  ],
+  "saves": "8 decoded saves (tools/savefile.py), the same in 2 runs"
 }

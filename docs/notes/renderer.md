@@ -1307,18 +1307,20 @@ passes) and the ground prints sample it (`shaders/shadow_receiver.hlsli`) and lo
   town with the camera moved the gate's long shadow is there with them and gone without them).
 
 **11. Cloud shadows** (`render_cloud_shadows.cpp`, `shaders/cloud_shadow.hlsli`). Soft cloud patches drift over
-the land by day; client side only, nothing the game simulates reads them, always on (no option). The world's light
+the land by day; client side only, nothing the game simulates reads them. Off by default: the options' shadows row has
+off, on and on with clouds ([shadows] CloudShadows, only with Shadows on; `CloudWeather::shown`), and the drift and the
+cover go on while they are off. The world's light
 (WorldClient::UpdateLighting) hands over the client's weather each frame (`render::CloudShadows`): `day` (0 before
 hour 4 and after 20, rising to 1 at 6, falling from 18; 0 in a cave), the rain or snow's strength as its layer fades it
 (`RainSnow::density` / 64 while its mode is on), the wind (`RainSnow::wind`, units a tick) and the world's time (tick
 + tickFraction).
 - **The map**: 256 x 256 R8, repeating, made once on the CPU at the first frame (no data file): gradient noise over
   five octaves (4 to 64 cells across), each texel replaced by its rank, so the values are spread evenly over 0 .. 1.
-- **Two layers** of it: one repeating every 176 units, one every 109 turned by (0.8, 0.6), weighted 0.65 / 0.35. Each
+- **Two layers** of it: one repeating every 112 units, one every 69 turned by (0.8, 0.6), weighted 0.65 / 0.35. Each
   drifts with the wind (0.11 and 0.15 times the wind a tick: about 0.8 units a second at the default wind of 0.4), the
   second faster, so the patches change their shape as they go. The drift is summed from the world's time between
   frames (a step back or over 64 ticks moves nothing: a load), kept within each layer's repeat in double.
-- **Cover**: the share of the ground under clouds, 0.4 clear and 0.8 in full rain or snow, followed over about 150
+- **Cover**: the share of the ground under clouds, 0.3 clear and 0.6 in full rain or snow, followed over about 150
   ticks; the threshold the layers' sum exceeds on that share comes from the sum's spread (a trapezoid for two even
   spreads, `CoverThreshold`), with a soft edge of 0.09 either side.
 - **Projection**: the shadow map's (item 10): its clip x and y are the landscape's x and y where a point meets a level
@@ -1326,13 +1328,13 @@ hour 4 and after 20, rising to 1 at 6, falling from 18; 0 in a cave), the rain o
   (`ShadowParams::clouds` / `cloudShift`, from the map's fit). The clouds lie on the ground, seen from the sun: a high
   point takes them from where the light came through the plane. PrepareShadows fits the map and gives the receivers
   their matrices for the clouds even when nothing casts (the map is then not drawn, `on` 0).
-- **Light**: a full cloud hides 0.55 of the sun (times `day`), in full snowfall 0.15 (`kSnowCloudLight`: on white ground
+- **Light**: a full cloud hides 0.3 of the sun (times `day`), in full snowfall 0.1 (`kSnowCloudLight`: on white ground
   darker patches read as dirt); the receivers take it as more of the sun hidden: hidden = 1 - (1 - map) x (1 - cloud),
   through the shadow's rules (item 9: the ground goes that share of the way to its light in the shade). The water
   takes the clouds alone (`ShadowParams::on` 0: `cloudParams`). Not under clouds: the sky, the selection markers and
   additive passes, as for the map (the ground prints are, as the ground under them).
 - Check: render_clouds (zone1 at noon: the frame and the shadow view at one frozen moment and five seconds later,
-  `diffcapture` between the views; rain: `cloudcheck` with the cover at 0.7 .. 0.8; night and the cave gz5g:
+  `diffcapture` between the views; none with the option off; rain: `cloudcheck` with the cover at 0.52 .. 0.6; night and the cave gz5g:
   `cloudcheck 0 0`). `cloudcheck <least> <most> [<least cover> <most cover>]` reads ShadowInfo's `cloudLight` and
   `cloudCover`; `shadowview on` shows the clouds with the map's shadows.
 - GPU cost: none measurable at 4K, msaa 8 (two R8 reads a pixel).

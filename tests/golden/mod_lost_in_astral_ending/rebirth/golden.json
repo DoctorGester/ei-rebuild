@@ -9,7 +9,6 @@
   "repeated_in": 2,
   "reason": "GH13: a new game has the campaign's five trader classes, one more in the save and two more random draws at the start",
   "source": "image",
-  "saves": "14 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "console: differs from line 31: the old golden '0', the new run '1'",
     "digest: 3 of 4 records differ, first at record 1 (world update 250, tick 250, frame 50, zone gz36j); outcomes CHANGED: quest variables, party and items, script (deaths unknown: hash only); max unit move 26.6 (obj44478790, record 2)",
@@ -24,5 +23,6 @@
     "    party and items: player0 objects: 83 in the old golden, 85 in the new run, from record 2",
     "    script: script #instances differs (hashes only), from record 2 (+4 more)",
     "... 49 more lines"
-  ]
+  ],
+  "saves": "14 decoded saves (tools/savefile.py), the same in 2 runs"
 }

@@ -1,23 +1,19 @@
 {
   "scenario": "render_options_shadows",
   "install": "vanilla",
-  "recorded": "2026-11-11",
-  "commit": "da6e624e0",
+  "recorded": "2026-12-24",
+  "commit": "ef7fbd1b4",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "MF17g4a: the campfire runs on Campfire.lua (its missile records are the scripted cast's, its entry in the Lua state's casts), the casts carry over a base's script reset; outcomes and units the same.",
+  "reason": "The options' shadows row has a third choice, with the clouds' shadows; the scenario sets it at its end, and the clouds' layers repeat over a smaller distance (the kept drift).",
   "source": "image",
+  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "digest: 19 of 19 records differ, first at record 0 (world update 20, tick 20, frame 3, zone -); outcomes the same; no unit position differs",
-    "  first difference at record 0 (world update 20, tick 20, frame 3, zone -): 1 fields",
-    "    missile0 (spell 39) #: FEC14634 in the old golden, 32FA1123 in the new run",
-    "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
-    "  missiles: 2 of 2 differ",
-    "    #: 2 missiles, 19 records, from 0; hash only (no numbers kept)",
-    "save savea/mission.sav: 12 fields in 2 records differ: missile 12",
-    "  missile: 12 fields in 2 records; first missile0 position.z: 7.35812235 in the old golden, 0.5 in the new run; largest numeric d 155 at missile0 timer: 155 -> 0"
-  ],
-  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs"
+    "digest: digest: the new run has more records; the other ends before its record 19 (world update 400, frame 88, tick 190, zone gz1g)",
+    "  digest: the new run has more records; the other ends before its record 19 (world update 400, frame 88, tick 190, zone gz1g)",
+    "save savea/visuals.sav: 5 fields in 1 records differ: visuals 5",
+    "  visuals: 5 fields in 1 records; first visuals.weather cloudDriftA.x: 175.91989799961448 in the old golden, 111.91989799961448 in the new run; largest numeric d 200 at visuals.weather cloudDriftB.x: 544.8907699994743 -> 344.8907699994743"
+  ]
 }

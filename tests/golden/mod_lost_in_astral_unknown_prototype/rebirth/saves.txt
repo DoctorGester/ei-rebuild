@@ -1,6 +1,6 @@
 LostInAstral/current/gz1g.sav da7cd25d569657e8
-LostInAstral/current/gz1g.visuals.sav 0830ea88f5be5f4e
+LostInAstral/current/gz1g.visuals.sav c149c01fa8e00d22
 LostInAstral/savea/info.sav c39bfdc429913424
 LostInAstral/savea/mission.sav 92659eba295e2f45
 LostInAstral/savea/scenario.sav c583a532a14875ab
-LostInAstral/savea/visuals.sav b3963645a54cad59
+LostInAstral/savea/visuals.sav bbdb132330b1baa9

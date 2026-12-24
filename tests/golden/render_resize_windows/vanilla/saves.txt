@@ -1,8 +1,8 @@
 savea/info.sav 1a6467a48a11b9cd
 savea/mission.sav 98a3b69133992cce
 savea/scenario.sav 84889297446d64b6
-savea/visuals.sav 34e15a3a5093bb87
+savea/visuals.sav 20d471f3d6ab14da
 saveb/info.sav 36f687097709aa05
 saveb/mission.sav 81f64283ac602a1c
 saveb/scenario.sav fdf2f0c852ff59f4
-saveb/visuals.sav 8671d2053ea313e0
+saveb/visuals.sav 58fbaa517f344fa4

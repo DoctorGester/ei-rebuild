@@ -74,6 +74,7 @@ void ShadowSun(const Vector3& direction);
 // `windY` the wind (landscape units a tick), `time` the world's time in ticks (the tick and its fraction). Without it
 // a frame has no cloud shadows and its surfaces are dry.
 struct CloudWeather {
+    bool shown = false;   // the clouds cast shadows; the weather is handed over either way
     float day = 0.0f, rain = 0.0f;
     bool snow = false;
     int settled = 0;

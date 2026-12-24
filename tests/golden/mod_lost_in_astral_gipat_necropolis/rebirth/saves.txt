@@ -1,10 +1,10 @@
 LostInAstral/current/gz13g.sav e01def92f448106b
-LostInAstral/current/gz13g.visuals.sav 98d145039382507f
+LostInAstral/current/gz13g.visuals.sav af5e9ddf48a92f2c
 LostInAstral/current/gz1g.sav da7cd25d569657e8
-LostInAstral/current/gz1g.visuals.sav 0830ea88f5be5f4e
+LostInAstral/current/gz1g.visuals.sav c149c01fa8e00d22
 LostInAstral/savea/gz13g.sav e01def92f448106b
-LostInAstral/savea/gz13g.visuals.sav 98d145039382507f
+LostInAstral/savea/gz13g.visuals.sav af5e9ddf48a92f2c
 LostInAstral/savea/info.sav ead652b9eedbe542
 LostInAstral/savea/mission.sav 2ac69fed609296f0
 LostInAstral/savea/scenario.sav 879e8b902d664313
-LostInAstral/savea/visuals.sav eaa8de9cd3aba454
+LostInAstral/savea/visuals.sav ee3d7353e33ef00c

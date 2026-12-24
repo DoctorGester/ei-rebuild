@@ -9,7 +9,6 @@
   "repeated_in": 2,
   "reason": "GH13: a new game has the campaign's five trader classes, one more in the save and two more random draws at the start",
   "source": "image",
-  "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "digest: 4 of 5 records differ, first at record 1 (world update 110, tick 110, frame 22, zone gz13g); outcomes the same (deaths unknown: hash only); max unit move 30.2 (obj1317, record 2)",
     "  first difference at record 1 (world update 110, tick 110, frame 22, zone gz13g): 36 fields",
@@ -24,5 +23,6 @@
     "  units: 63 of 69 differ",
     "    pos: 26 units, 3 records, from 1; moved 30.2 at obj1317 80 unanwibo \"\", record 2",
     "... 27 more lines"
-  ]
+  ],
+  "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs"
 }

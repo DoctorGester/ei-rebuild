@@ -131,6 +131,7 @@ int HourIndex(float hour) { return std::isnan(hour) ? 0 : static_cast<int>(hour)
 // world's time at the drawn frame.
 void HandOverClouds(const WorldClient* world, float hour) {
     render::CloudWeather w;
+    w.shown = options::g_options.shadows != 0 && options::g_options.cloudShadows != 0;
     if (!world->cave && !std::isnan(hour)) {
         if (hour <= kSunrise || hour >= kSunset) w.day = 0.0f;
         else if (hour < kDayStart) w.day = (hour - kSunrise) / (kDayStart - kSunrise);

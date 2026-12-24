@@ -1,12 +1,12 @@
 LostInAstral/current/cz1h.sav e08bcce305d5991e
-LostInAstral/current/cz1h.visuals.sav ad372dc09f14d0c6
+LostInAstral/current/cz1h.visuals.sav f2102c5293a3e365
 LostInAstral/current/cz2h.sav f99daae360a8bac4
-LostInAstral/current/cz2h.visuals.sav 2730d9b7c8a55c40
+LostInAstral/current/cz2h.visuals.sav 07cfb96212f17575
 LostInAstral/current/gz1d2.sav 443647164407d2f7
-LostInAstral/current/gz1d2.visuals.sav f9b80a15b524ad0d
+LostInAstral/current/gz1d2.visuals.sav 9898bb2bb122fab9
 LostInAstral/current/gz1g.sav 8ba6aa6293368c1d
-LostInAstral/current/gz1g.visuals.sav 490622e66fe662a5
+LostInAstral/current/gz1g.visuals.sav 0c43673bb1f0e05a
 LostInAstral/savea/info.sav 0ebede8d85983c70
 LostInAstral/savea/mission.sav 0d29404bbbd35b16
 LostInAstral/savea/scenario.sav 839df1cb9f9bde08
-LostInAstral/savea/visuals.sav 227c63c651170d3b
+LostInAstral/savea/visuals.sav c54186b78ce10e98

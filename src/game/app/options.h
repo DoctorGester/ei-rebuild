@@ -72,6 +72,7 @@ public:
     float gamma = 0.0f;
     int reverseStereo = 0;           // "Reverse Stereo"
     int shadows = 0;                 // Shadows: every shadow on or off
+    int cloudShadows = 0;            // CloudShadows: drifting clouds shade the ground, with the shadows on
     float borderFogDistance = 0.0f;
     float cameraFlipX = 0.0f;        // CameraFlipXAxis: -1 or 1
     float cameraFlipY = 0.0f;

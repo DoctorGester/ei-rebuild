@@ -4,6 +4,7 @@
 # on": the map's shadows with the clouds) at one frozen moment and again a few seconds later, the clouds moved; in
 # rain, more of the ground under them; at night and in the cave gz5g none. Frames only (goldens hold none).
 render checkall
+shadows 2
 timeout 120
 reject Script error
 waitmenu
@@ -17,7 +18,7 @@ wait 3000
 move 400 20
 frames 5
 freeze
-cloudcheck 0.5 0.6 0.35 0.45
+cloudcheck 0.25 0.35 0.25 0.35
 capture day
 shadowview on
 capture day_view
@@ -33,12 +34,18 @@ capture day_later
 unfreeze
 diffcapture day_view day_view_later 0.02 0.9
 
+# The options without them (the default): none.
+shadows 1
+frames 5
+cloudcheck 0 0
+shadows 2
+
 # Rain: the cover follows the weather over a few seconds.
 console @SetWeather("rain")
 wait 20000
 frames 5
 freeze
-cloudcheck 0.5 0.6 0.7 0.8
+cloudcheck 0.25 0.35 0.52 0.6
 capture rain
 shadowview on
 capture rain_view

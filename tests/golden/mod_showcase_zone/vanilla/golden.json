@@ -9,7 +9,6 @@
   "repeated_in": 2,
   "reason": "MF13d merged with MF13a: the showcase zone's graph is built by MF13d's builder and saved against zeros (no rebuild at a load); mod_showcase_long_walk enters the showcase zone first.",
   "source": "image",
-  "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "save showcase_mod/current/showcase.sav: 214487 fields in 1 records differ: aigraph 214487",
     "  aigraph: 214487 fields in 1 records; first aigraph diff.size: (none) in the old golden, 466952 in the new run",
@@ -18,5 +17,6 @@
     "  obj: 4 fields in 2 records; first obj1000011214 controller.brain.memory.nearby.1: 4001 in the old golden, 4003 in the new run (d 2)",
     "save showcase_mod/savea/showcase.sav: 214487 fields in 1 records differ: aigraph 214487",
     "  aigraph: 214487 fields in 1 records; first aigraph diff.size: (none) in the old golden, 466952 in the new run"
-  ]
+  ],
+  "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs"
 }

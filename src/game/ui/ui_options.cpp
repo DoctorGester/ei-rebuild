@@ -75,7 +75,7 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"power_mouse", 0, 100, 2, 1},
     {"scroll_border", 0, 10, 2, 2},
     {"rubber_select", 0, 10, 2, 3},
-    {"shadow_other", 1, 2, 0, 0},   // the one shadows switch, with the original's "all shadows" texts
+    {"shadow_other", 3, 0, 0, 0},   // off, on or with the clouds', with the original's "all shadows" texts
     {"select_type", 1, 2, 0, 2},
     {"show_path", 1, 2, 0, 3},
     {"brightness", 0, 100, 0, 6},
@@ -105,6 +105,8 @@ struct Choice {
     int value = 0;
 };
 constexpr Choice kDisplayModes[] = {{"option_window", 0}, {"option_full_screen", 1}};
+// The shadows and the clouds' shadows (options::GameOptions' shadows, cloudShadows).
+constexpr Choice kShadowChoices[] = {{kTextOptionOff, 0}, {kTextOptionOn, 1}, {"option_with_clouds", 2}};
 constexpr Choice kMsaaLevels[] = {{kTextOptionOff, 1}, {"2x", 2}, {"4x", 4}, {"8x", 8}};
 constexpr Choice kAnisotropyLevels[] = {{kTextOptionOff, 1}, {"2x", 2}, {"4x", 4}, {"8x", 8}, {"16x", 16}};
 // The cursor's and the damage numbers' sizes (options::GameOptions' cursorScale, flyingHpScale), percent.
@@ -112,6 +114,7 @@ constexpr Choice kScalePercents[] = {{"50%", 50},   {"75%", 75},   {"100%", 100}
                                      {"200%", 200}, {"250%", 250}, {"300%", 300}, {"400%", 400}};
 
 std::span<const Choice> ChoicesOf(OptionId setting) {
+    if (setting == OptionId::Shadows) return kShadowChoices;
     if (setting == OptionId::Msaa) return kMsaaLevels;
     if (setting == OptionId::Anisotropy) return kAnisotropyLevels;
     if (setting == OptionId::CursorScale || setting == OptionId::FlyingHpScale) return kScalePercents;
@@ -146,6 +149,7 @@ constexpr AddedText kAddedTexts[] = {
     {"option_vsync", "Вертикальная синхронизация", "Vertical sync"},
     {"tip option_vsync", "Каждый кадр ждёт обновления монитора: без разрывов изображения",
      "Each frame waits for the monitor's refresh: no tearing"},
+    {"option_with_clouds", "Вкл., с облаками", "On, with clouds"},
     {"option_msaa", "Сглаживание", "Antialiasing"},
     {"tip option_msaa", "Гладкие края моделей и земли (мультисэмплинг)",
      "Smoother edges on models and the ground (multisampling)"},
@@ -470,7 +474,7 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::ScrollBorder].value = o.cameraBorderScrollArea;
     s[OptionId::RubberSelect].value = o.cameraFrameSelectionArea / 10;
     s[OptionId::TooltipTime].value = static_cast<int>(o.toolTipTime * kScrollFrom);
-    s[OptionId::Shadows].value = o.shadows;
+    s[OptionId::Shadows].value = o.shadows ? (o.cloudShadows ? 2 : 1) : 0;
     s[OptionId::SelectType].value = o.selectionType;
     s[OptionId::ShowPath].value = o.drawPath;
     s[OptionId::ShowFlyingHp].value = o.drawFlyingHp;
@@ -522,7 +526,8 @@ void OptionsWindow::Apply() {
     options::g_options.cameraBorderScrollArea = s[OptionId::ScrollBorder].value;
     options::g_options.cameraFrameSelectionArea = s[OptionId::RubberSelect].value * 10;
     options::g_options.toolTipTime = s[OptionId::TooltipTime].value * kScrollTo;
-    options::g_options.shadows = s[OptionId::Shadows].value;
+    options::g_options.shadows = s[OptionId::Shadows].value != 0;
+    options::g_options.cloudShadows = s[OptionId::Shadows].value == 2;
     options::g_options.selectionType = s[OptionId::SelectType].value;
     options::g_options.drawPath = s[OptionId::ShowPath].value;
     options::g_options.drawFlyingHp = s[OptionId::ShowFlyingHp].value;

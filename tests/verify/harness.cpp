@@ -187,7 +187,8 @@
 //   masterhost <host[:port]>  the options' Master Server Name (0079BED8) for this run, not saved: the
 //                             master the connection screen asks and a public game announces itself to
 //                             (net_second_master: 127.0.0.1 only)
-//   shadows 0|1               the options' Shadows for this run, not saved (the harness's settings have it on)
+//   shadows 0|1|2             the options' Shadows for this run, not saved (the harness's settings have it on); 2: with
+//                             the clouds' shadows (CloudShadows)
 //   fakemaster <port> [list|badsize|short]
 //                             in a pair's game: a master server on the pair's virtual port <port> answers
 //                             this game's announcements and its master requests with the announced games'
@@ -3343,8 +3344,8 @@ void RunSteps() {
         } else if (s.verb == "masterhost") {
             HarnessSetMasterHost(s.argument.c_str());
         } else if (s.verb == "shadows") {
-            if (s.argument == "0" || s.argument == "1") HarnessSetShadows(s.argument == "1");
-            else g_failures.push_back("shadows needs 0 or 1");
+            if (s.argument == "0" || s.argument == "1" || s.argument == "2") HarnessSetShadows(s.argument[0] - '0');
+            else g_failures.push_back("shadows needs 0, 1 or 2");
         } else if (s.verb == "fakemaster") {
             int port = 0;
             char reply[16] = "list";

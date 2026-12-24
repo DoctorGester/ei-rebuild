@@ -49,7 +49,10 @@ EI_SETTING(kSound, "Reverse Stereo", Bool(false), kLeftOut, "true / false",
 // [shadows]
 EI_SETTING(kShadows, "Shadows", Bool(true), kWritten, "true / false",
            "Units, buildings and trees cast shadows, and hills and cliffs cast the sun's shadows across the "
-           "ground. The options screen's switch sets it.")
+           "ground. The options screen's shadows row sets it.")
+EI_SETTING(kShadows, "CloudShadows", Bool(false), kLeftOut, "true / false",
+           "Faint shadows of drifting clouds move over the ground by day (more of them in rain). Only with Shadows on. The "
+           "options screen's shadows row sets it (on, with clouds).")
 
 // [terrain]
 // The installed game's value (the original's own default, 32, fogs the menu map over).

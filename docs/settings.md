@@ -44,7 +44,8 @@ ignores them): [video] VideoZBufferDepthInBits, VideoRefreshRate, Antialiasing, 
 
 | Name | Default | Values | What it does |
 |---|---|---|---|
-| `Shadows` | `true` *(new file)* | true / false | Units, buildings and trees cast shadows, and hills and cliffs cast the sun's shadows across the ground. The options screen's switch sets it. |
+| `Shadows` | `true` *(new file)* | true / false | Units, buildings and trees cast shadows, and hills and cliffs cast the sun's shadows across the ground. The options screen's shadows row sets it. |
+| `CloudShadows` | `false` | true / false | Faint shadows of drifting clouds move over the ground by day (more of them in rain). Only with Shadows on. The options screen's shadows row sets it (on, with clouds). |
 
 ## [terrain]
 

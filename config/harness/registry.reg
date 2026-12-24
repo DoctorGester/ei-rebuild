@@ -134,6 +134,7 @@ Windows Registry Editor Version 5.00
 "FIRSTSTART"=dword:00000000
 
 [HKEY_CURRENT_USER\Software\Nival Interactive\EvilIslands\Shadow Settings]
+"CloudShadows"=dword:00000000
 "Shadows"=dword:00000001
 
 [HKEY_CURRENT_USER\Software\Nival Interactive\EvilIslands\Statistics Output Settings]
@@ -274,6 +275,7 @@ Windows Registry Editor Version 5.00
 "FIRSTSTART"=dword:00000000
 
 [HKEY_CURRENT_USER\Software\Gipat.Ru\EI_Starter\EvilIslands\Shadow Settings]
+"CLOUDSHADOWS"=dword:00000000
 "SHADOWS"=dword:00000001
 
 [HKEY_CURRENT_USER\Software\Gipat.Ru\EI_Starter\EvilIslands\Statistics Output Settings]

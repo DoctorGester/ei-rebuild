@@ -46,6 +46,7 @@ constexpr Value kValues[] = {
     {kVideo, "Gamma", &GameOptions::gamma},
     {kSound, "Reverse Stereo", &GameOptions::reverseStereo, kFlag},
     {kShadows, "Shadows", &GameOptions::shadows, kFlag},
+    {kShadows, "CloudShadows", &GameOptions::cloudShadows, kFlag},
     {kTerrain, "BorderFogDistance", &GameOptions::borderFogDistance},
 };
 constexpr Value kCameraValues[] = {

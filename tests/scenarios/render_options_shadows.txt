@@ -5,8 +5,9 @@
 # (7): OK (Apply) drops the shadows of every client object when it is off (DropShadows), and switched on again
 # they are rasterised anew (the shadow textures made again on the CPU and uploaded, `TextureChanged` /
 # `HolderGone`).
+# Off drops the clouds' shadows too, and the row's third choice is the shadows with the clouds'.
 #
-# Group 0 (region 2) holds it as its row 0 (a spin control; Enter steps the selected one). The world: the hero
+# Group 0 (region 2) holds it as its row 0 (a spin control: off, on, on with clouds; Left and Right step the selected one). The world: the hero
 # on zone1, blocked and standing; captures at frozen moments with the shadows as they started (on), off, and
 # back. (R16b compared
 # each moment with the classic shadows' textures made again as new images; R16i removed the classic
@@ -35,7 +36,7 @@ click 395 260
 waitwindow 10 options
 clickregion 2
 frames 5
-key enter
+key left
 frames 3
 moveregion 0
 frames 3
@@ -56,7 +57,7 @@ click 395 260
 waitwindow 10 options
 clickregion 2
 frames 5
-key enter
+key right
 frames 3
 moveregion 0
 frames 3
@@ -68,6 +69,28 @@ wait 500
 freeze
 capture shadows_again
 unfreeze
+cloudcheck 0 0
+
+# With the clouds'.
+key esc
+waitwindow 10 escmenu
+move 395 260
+click 395 260
+waitwindow 10 options
+clickregion 2
+frames 5
+key right
+frames 3
+capture row
+moveregion 0
+frames 3
+clickregion 0
+waitwindow 10 battle
+frames 5
+console @FixWorldTime(12)
+wait 500
+frames 5
+cloudcheck 0.25 0.35
 check IsAlive(GetLeader())
 report
 quit

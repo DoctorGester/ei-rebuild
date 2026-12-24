@@ -9,7 +9,6 @@
   "repeated_in": 2,
   "reason": "GH13: a new game has the campaign's five trader classes, one more in the save and two more random draws at the start",
   "source": "image",
-  "saves": "86 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "digest: 38 of 39 records differ, first at record 1 (world update 40, tick 40, frame 7, zone gz1g); outcomes CHANGED: quest variables, party and items, script; max unit move 8.63 (obj4560, record 31)",
     "  first difference at record 1 (world update 40, tick 40, frame 7, zone gz1g): 1 fields",
@@ -24,5 +23,6 @@
     "  players: 1 of 1 differ",
     "    var: 1 player, 32 records, from 2; max |d| 20.1 at player0 var.rchest2, record 14: 21.8178654 -> 1.69315302",
     "... 152 more lines"
-  ]
+  ],
+  "saves": "86 decoded saves (tools/savefile.py), the same in 2 runs"
 }

@@ -9,7 +9,6 @@
   "repeated_in": 2,
   "reason": "MF13d merged with MF13a: the showcase zone's graph is built by MF13d's builder and saved against zeros (no rebuild at a load); mod_showcase_long_walk enters the showcase zone first.",
   "source": "image",
-  "saves": "14 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "console: differs from line 3: the old golden 'Showcase mod: the island loads', the new run '0'",
     "digest: 98 of 99 records differ, first at record 1 (world update 40, tick 40, frame 7, zone gz1g); outcomes CHANGED: zone, spawns, quest variables, party and items, script (deaths unknown: hash only); max unit move 49.2 (obj1000011214, record 67); the digests have different numbers of records",
@@ -24,5 +23,6 @@
     "    zone: record 3: gz1g in the old golden, showcase in the new run (+95 more)",
     "    spawns: obj299 (84 stbr1) only in the new run, from record 1 (+1560 more)",
     "... 92 more lines"
-  ]
+  ],
+  "saves": "14 decoded saves (tools/savefile.py), the same in 2 runs"
 }

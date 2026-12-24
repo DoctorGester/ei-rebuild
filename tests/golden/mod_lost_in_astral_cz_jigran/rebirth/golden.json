@@ -9,7 +9,6 @@
   "repeated_in": 2,
   "reason": "GH13: a new game has the campaign's five trader classes, one more in the save and two more random draws at the start",
   "source": "image",
-  "saves": "12 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "digest: 1 of 2 records differ, first at record 1 (world update 85, tick 85, frame 17, zone cz2j); outcomes the same; no unit position differs",
     "  first difference at record 1 (world update 85, tick 85, frame 17, zone cz2j): 1 fields",
@@ -24,5 +23,6 @@
     "save LostInAstral/savea/scenario.sav: 137 fields in 19 records differ: template 130, partyManager 5, record 2",
     "  template: 130 fields in 15 records; first template.class1 flag0D: 1 in the old golden, 0 in the new run (d 1)",
     "... 2 more lines"
-  ]
+  ],
+  "saves": "12 decoded saves (tools/savefile.py), the same in 2 runs"
 }

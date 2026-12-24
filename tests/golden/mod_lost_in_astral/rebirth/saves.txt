@@ -1,4 +1,4 @@
 LostInAstral/savea/info.sav 0ebede8d85983c70
 LostInAstral/savea/mission.sav 0d29404bbbd35b16
 LostInAstral/savea/scenario.sav 839df1cb9f9bde08
-LostInAstral/savea/visuals.sav 227c63c651170d3b
+LostInAstral/savea/visuals.sav c54186b78ce10e98

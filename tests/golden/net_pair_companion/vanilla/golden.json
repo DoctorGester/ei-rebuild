@@ -9,7 +9,6 @@
   "repeated_in": 2,
   "reason": "MP1c: box select on a multiplayer client; net_pair_companion drags a box over the hero, the companion and the peer's hero at z3q2's entrance (the host's two selected) and a ground click walks both, so z3q2 is played from new places from that frame on",
   "source": "image",
-  "saves": "2 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "digest: 193 of 346 records differ, first at record 153 (world update 3080, tick 2459, frame 615, zone z3q2); outcomes CHANGED: zone, deaths, spawns, money, quest variables, party and items, game result, script; max unit move 9.66 (obj1000011214, record 279); the digests have different numbers of records",
     "  digest: the records no longer line up at record 280: the old golden world update 5620 tick 4449, the new run world update 5620 tick 4999",
@@ -24,5 +23,6 @@
     "    quest variables: 7 variables differ (b.Nsheriff.intro_1q, b.Nsheriff.z3q2_2, b.Smith.intro_1k, b.smith.constr_1, gtime, q.z3q2.z3q2, ...); first from record 222: player0 gtime: 4.12444687 in the old golden, 4.17666912 in the new run",
     "    party and items: player0 objects: 10 in the old golden, 9 in the new run, from record 156 (+475 more)",
     "... 38 more lines"
-  ]
+  ],
+  "saves": "2 decoded saves (tools/savefile.py), the same in 2 runs"
 }

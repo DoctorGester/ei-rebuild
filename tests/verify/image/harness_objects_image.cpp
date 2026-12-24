@@ -159,7 +159,10 @@ int& FlowState() { return g_gameFlow.state; }
 void SetLoadTarget(const char* slot) { g_gameFlow.requestTarget = slot; }
 void ClearShowTutorial() { options::g_options.showTutorial = 0; }
 void SetMasterHost(const char* host) { options::g_options.masterServerName = host; }
-void SetShadows(bool on) { options::g_options.shadows = on; }
+void SetShadows(int level) {
+    options::g_options.shadows = level != 0;
+    options::g_options.cloudShadows = level == 2;
+}
 
 CursorState Cursor() {
     const ::Cursor* cursor = &g_cursor;

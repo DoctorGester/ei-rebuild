@@ -24,7 +24,7 @@ constexpr double kTwoPi = 6.283185307179586;
 
 // The two layers: the map repeats every kTile* landscape units; the second is turned (0.8, 0.6) against the first
 // and weighs less. The weights and the turn are the constants written in shaders/cloud_shadow.hlsli.
-constexpr double kTileA = 176.0, kTileB = 109.0;
+constexpr double kTileA = 112.0, kTileB = 69.0;
 constexpr float kWeightA = 0.65f, kWeightB = 0.35f;
 constexpr double kTurnCos = 0.8, kTurnSin = 0.6;
 // Each layer moves by the wind times its drift a tick (the wind's 0.4 a tick: 0.044 and 0.06; the second a little
@@ -32,11 +32,11 @@ constexpr double kTurnCos = 0.8, kTurnSin = 0.6;
 constexpr double kDriftA = 0.11, kDriftB = 0.15;
 // The share of the ground under clouds in clear weather and in full rain or snow; the cover follows a change of the
 // weather over about kCoverTicks.
-constexpr float kClearCover = 0.4f, kRainCover = 0.8f;
+constexpr float kClearCover = 0.3f, kRainCover = 0.6f;
 constexpr double kCoverTicks = 150.0;
 // How much of the sun a full cloud hides by day, in clear weather or rain and in full snowfall (a snowy sky's light is
 // even: darker patches read as dirt on the white ground).
-constexpr float kCloudLight = 0.55f, kSnowCloudLight = 0.15f;
+constexpr float kCloudLight = 0.3f, kSnowCloudLight = 0.1f;
 // A step of the world's time longer than this (a load, a zone change) or back moves nothing.
 constexpr double kLongestStep = 64.0;
 
@@ -139,6 +139,7 @@ float PrepareClouds(const ShadowFrame& shadow) {
     d.b[0] = Wrapped(d.b[0] + w.windX * kDriftB * step, kTileB * 5.0);
     d.b[1] = Wrapped(d.b[1] + w.windY * kDriftB * step, kTileB * 5.0);
     const float snowfall = w.snow ? std::clamp(w.rain, 0.0f, 1.0f) : 0.0f;
+    if (!w.shown) return 0.0f;
     return (kCloudLight + (kSnowCloudLight - kCloudLight) * snowfall) * std::clamp(w.day, 0.0f, 1.0f);
 }
 

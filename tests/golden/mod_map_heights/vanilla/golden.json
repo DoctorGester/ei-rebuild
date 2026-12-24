@@ -9,9 +9,9 @@
   "repeated_in": 2,
   "reason": "MF13d: a mod's map folder over the game's .mob (the showcase island, mod_map_heights' painted plateau) now gets its region graph built at the zone's load; the saves hold it as their difference from zone 1's graph (ReadGraphBase), so the saves' aigraph record differs while the play (every digest record) is the same. mod_showcase_buff's save1 visuals also re-recorded: its particle generator count (124 -> 241), whose golden predates MF15l1's saved-generator re-record.",
   "source": "image",
-  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
     "save s19d_mod/savea/mission.sav: 22143 fields in 1 records differ: aigraph 22143",
     "  aigraph: 22143 fields in 1 records; first aigraph diff.+22: (none) in the old golden, 5a in the new run"
-  ]
+  ],
+  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs"
 }

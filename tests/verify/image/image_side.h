@@ -107,7 +107,7 @@ int& FlowState();                      // GameFlow::state
 void SetLoadTarget(const char* slot);  // GameFlow::requestTarget
 void ClearShowTutorial();
 void SetMasterHost(const char* host);
-void SetShadows(bool on);
+void SetShadows(int level);   // 0 off, 1 on, 2 with the clouds'
 
 struct CursorState {
     int imageShown = 0;
