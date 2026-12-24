@@ -146,7 +146,7 @@ A scenario line `# prepare: <tool> [args]` runs `python tools\<tool> <harness_sa
   its pan; heading in degrees about z (0 the camera's north, 90 screen right = +y), distance in units, pitch in degrees,
   each kept when left out; `camera` alone logs the pose. It aims a frame capture by map point on any install and window
   size, which `lookat`'s minimap clicks (`minimap` numbers per install, kept for `walkto`'s player input) do not.
-  - `camrange pitch|distance|x|y|ground <least> <most>` requires the camera's pitch (degrees), distance, focus x / y or
+  - `camrange pitch|distance|x|y|z|ground <least> <most>` requires the camera's pitch (degrees), distance, focus x / y / z or
     its near plane's lowest height above the ground (the drawn view's, 9 x 9 points of the plane worked out from the
     projection's sizes apart from the camera code) within the range and logs its pose (`camera_limits.txt`).
   - `climate <n>` sets the server world's climate (WorldServer::SetClimate: 0 none, 1 rain, 2 snow, 3 storms; a change

@@ -206,8 +206,15 @@ void camera::TakeFrameView(const Camera* camera) {
 
 const camera::ViewPose& camera::FrameView() { return g_frameView; }
 
+// The calm surface at (x, y), past the map's edge the height at the edge: the terrain gives 0 where a point has no whole
+// cell, and the camera fell to it and rose again as it crossed the edge.
+static float HeightOnMap(float x, float y) {
+    const terrain::Terrain& t = *g_clientWorld.terrain;
+    return g_clientWorld.terrain->CalmSurfaceHeight(ClampToMap(x, t.width - 1.0f), ClampToMap(y, t.height - 1.0f));
+}
+
 TerrainSample SampleTerrain(const Vector3& p, float step, float halfX, float halfY) {
-    const float centre = g_clientWorld.terrain->CalmSurfaceHeight(p.x, p.y);
+    const float centre = HeightOnMap(p.x, p.y);
     TerrainSample sample{centre, centre, centre};
     int count = 1;
     float x = p.x - halfX;
@@ -216,7 +223,7 @@ TerrainSample SampleTerrain(const Vector3& p, float step, float halfX, float hal
             float y = p.y - halfY;
             while (y <= halfY + p.y) {
                 if (y >= 0.0f && g_clientWorld.terrain->height > y) {
-                    float h = g_clientWorld.terrain->CalmSurfaceHeight(x, y);
+                    float h = HeightOnMap(x, y);
                     float low = sample.minimum;
                     sample.minimum = MinKeepA(h, low);
                     float high = sample.maximum;

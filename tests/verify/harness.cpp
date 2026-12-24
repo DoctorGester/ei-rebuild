@@ -3205,10 +3205,11 @@ void RunSteps() {
                                  : kind == "distance" ? &view.distance
                                  : kind == "x"        ? &view.focusX
                                  : kind == "y"        ? &view.focusY
+                                 : kind == "z"        ? &view.focusZ
                                  : kind == "ground"   ? &view.nearGround
                                                       : nullptr;
             if (!read || !value) {
-                g_failures.push_back("camrange needs pitch|distance|x|y|ground <least> <most>");
+                g_failures.push_back("camrange needs pitch|distance|x|y|z|ground <least> <most>");
                 Log("harness: %s", g_failures.back().c_str());
             } else if (!(*value >= least && *value <= most)) {
                 char text[128];

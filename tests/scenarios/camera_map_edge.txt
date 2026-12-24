@@ -1,0 +1,24 @@
+# GH33: the camera at the map's edge (gz11k): panned to the edge the focus keeps the ground's height there (it fell to 0
+# past the last whole cell, 9 units in four frames, and rose again on the way back), and the camera's eye passes the edge
+# without a jump.
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitwindow 15 battle
+zone gz11k 0
+waitzone 20 gz11k
+waitfor 15 IsGreater(HP(GetLeader()),0)
+climate 0
+move 400 300
+camera 8 370 90 14 30
+keydown right
+frames 40
+keyup right
+frames 20
+camrange y 382 384
+camrange z 29 33
+report
+quit

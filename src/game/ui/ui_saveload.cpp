@@ -53,16 +53,19 @@ constexpr std::uint32_t kOwnTitle = 0x54534945;       // "EIST": the save's own 
 
 // The end of info.sav: its title. The original game lists saves by it but cannot load ours, so it finds a notice
 // there; the save's own title follows, where the original no longer reads. Without kOwnTitle the first is the title.
+constexpr std::string_view kNotice = "Only for EI-Rebuild", kNoticeRussian = "Только для EI-Rebuild";
 void WriteTitle(FileStream& info, const std::string& title) {
-    info.WriteString(GameTextsInRussian() ? "Только для EI-Rebuild" : "Only for EI-Rebuild");
+    info.WriteString(std::string(GameTextsInRussian() ? kNoticeRussian : kNotice));
     info.WriteValue(kOwnTitle);
     info.WriteString(title);
 }
+// Empty (the list makes a title) for the notice alone: the original saved over one of ours and kept the name it showed.
 std::string ReadTitle(FileStream& info) {
     std::string title = info.ReadString();
     std::uint32_t mark = 0;
     info.ReadValue(mark);
-    return mark == kOwnTitle ? info.ReadString() : title;
+    if (mark == kOwnTitle) return info.ReadString();
+    return title == kNotice || title == kNoticeRussian ? std::string() : title;
 }
 
 constexpr std::uint32_t kClosed = 0x100002;          // pending value after saving
