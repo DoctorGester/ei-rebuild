@@ -257,11 +257,11 @@ float4 combine(int op, float4 a1, float4 a2, float4 current, float4 diffuse, flo
     return a1 * a2;   // 4 MODULATE and anything not handled
 }
 // The weather on a world mesh's pixel of colour `rgb` lit by `light`, from its face (the map's clip space's derivatives
-// `dsx`, `dsy` at `s` taken to the landscape's space and turned to the camera): snow on faces turned up (not on a
+// `dsx`, `dsy` at `s` taken to the landscape's space and turned to the camera): snow where it turns up (not on a
 // unit), wet faces darker with a sheen of the sun (a unit only darker: its faces are few and large); none under a roof
-// (roof_open; a unit has its own shelter). The sheen follows the smoothed vertex normal the mesh's light follows
-// (`mapNormal`, as weathered_unit's), turned to the camera: by the face's own it lit whole faces at once, the cards of a
-// fir's foliage as pale triangles. `hidden`: the share of the sun the map and the clouds hide. Without the map's space
+// (roof_open; a unit has its own shelter). The snow and the sheen follow the smoothed vertex normal the mesh's light
+// follows (`mapNormal`, as weathered_unit's), turned to the camera: by the face's own they whitened whole faces at once,
+// the cards of a fir's foliage as pale triangles. `hidden`: the share of the sun the map and the clouds hide. Without the map's space
 // (no fit: `shadow.scale` 0) none.
 static const float3 kSnow = float3(0.88, 0.90, 0.95);
 // A wet surface's colour `rgb` (lit by `light`): water in a porous surface traps light inside it, which darkens a dark
@@ -292,7 +292,11 @@ float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy
     v = normalize(v);
     float open = unit ? 1.0 : roof_open(s, n);
     float cover = draw.weather.y;
-    float snow = unit ? 0.0 : smoothstep(lerp(1.1, 0.6, cover), lerp(1.3, 0.85, cover), n.z) * saturate(cover * 3.0) * 0.85;
+    float3 smooth = map_to_landscape(mapNormal * shadow.scale);
+    bool smoothed = !unit && dot(smooth, smooth) > 1e-12;
+    smooth = smoothed ? normalize(smooth) : n;
+    if (dot(smooth, v) < 0.0) smooth = -smooth;
+    float snow = unit ? 0.0 : smoothstep(lerp(1.1, 0.6, cover), lerp(1.3, 0.85, cover), smooth.z) * saturate(cover * 3.0) * 0.85;
     if (snow > 0.0) {
         // A dusting: thicker and thinner patches fixed to the landscape, thicker on the texture's lighter parts, so the
         // planks and tiles show through.
@@ -304,10 +308,7 @@ float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy
     rgb = lerp(rgb, kSnow * saturate(light), snow);
     float wet = draw.weather.x * (1.0 - snow) * open;
     rgb = wet_darkened(rgb, light, wet, 0.65);
-    float3 smooth = map_to_landscape(mapNormal * shadow.scale);
-    if (!unit && dot(smooth, smooth) > 1e-12) {
-        smooth = normalize(smooth);
-        if (dot(smooth, v) < 0.0) smooth = -smooth;
+    if (smoothed) {
         float3 h = normalize(fs.weatherSun + v);
         float sunUp = saturate(fs.weatherSun.z * 4.0) * (1.0 - hidden);
         rgb += fs.weatherSunColour * sunUp * pow(saturate(dot(smooth, h)), 40.0) * 0.2 * wet;

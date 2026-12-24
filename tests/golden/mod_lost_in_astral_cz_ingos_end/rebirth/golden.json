@@ -1,28 +1,17 @@
 {
   "scenario": "mod_lost_in_astral_cz_ingos_end",
   "install": "rebirth",
-  "recorded": "2026-12-22",
-  "commit": "63a78b74c",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "GH13: a new game has the campaign's five trader classes, one more in the save and two more random draws at the start",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
+  "saves": "18 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "digest: 1 of 2 records differ, first at record 1 (world update 550, tick 550, frame 110, zone bz21k); outcomes the same; max unit move 15.2 (obj44394645, record 1)",
-    "  first difference at record 1 (world update 550, tick 550, frame 110, zone bz21k): 195 fields",
-    "    world (world) updateMap: 69 in the old golden, 70 in the new run (d 1)",
-    "    random (random) isaac.count: 205 in the old golden, 119 in the new run (d 86)",
-    "    obj34 (80 unhuma \"\") #ai: 85D74312 in the old golden, E35F7F36 in the new run",
-    "    ... 192 more",
-    "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
-    "  world: 1 of 1 differ",
-    "    updateMap: 1 world, 1 record, from 1; max |d| 1 at world updateMap, record 1: 69 -> 70",
-    "  random: 1 of 1 differ",
-    "    isaac: 1 generator, 1 record, from 1; max |d| 86 at random isaac.count, record 1: 205 -> 119",
-    "  units: 49 of 59 differ",
-    "... 33 more lines"
-  ],
-  "saves": "18 decoded saves (tools/savefile.py), the same in 2 runs"
+    "save LostInAstral/savea/mission.sav: 1 fields in 1 records differ: obj 1",
+    "  obj: 1 fields in 1 records; first obj1006001 flags: 0x00028002 in the old golden, 0x00028000 in the new run"
+  ]
 }

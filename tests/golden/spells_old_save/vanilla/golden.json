@@ -1,25 +1,28 @@
 {
   "scenario": "spells_old_save",
   "install": "vanilla",
-  "recorded": "2026-11-11",
-  "commit": "da6e624e0",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "MF17g4a: the campfire runs on Campfire.lua (its missile records are the scripted cast's, its entry in the Lua state's casts), the casts carry over a base's script reset; outcomes and units the same.",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
+  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "digest: 4 of 4 records differ, first at record 0 (world update 20, tick 20, frame 3, zone -); outcomes the same; no unit position differs",
-    "  first difference at record 0 (world update 20, tick 20, frame 3, zone -): 1 fields",
-    "    missile0 (spell 39) #: FEC14634 in the old golden, 32FA1123 in the new run",
-    "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
-    "  missiles: 2 of 3 differ",
-    "    #: 2 missiles, 4 records, from 0; hash only (no numbers kept)",
-    "dump loaded: digest: 1 of 1 records differ, first at record 2 (world update 50, tick 100, frame 10, zone gz1g); outcomes the same; no unit position differs",
-    "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
-    "  missiles: 2 of 2 differ",
-    "    #: 2 missiles, 1 record, from 2; hash only (no numbers kept)"
-  ],
-  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs"
+    "digest: 3 of 4 records differ, first at record 1 (world update 40, tick 90, frame 7, zone gz1g); outcomes CHANGED: party and items; no unit position differs",
+    "  first difference at record 1 (world update 40, tick 90, frame 7, zone gz1g): 7 fields",
+    "    player0 (player) objects: 10 in the old golden, 14 in the new run (d 4)",
+    "    obj1844 (87 stto6) #: 4F3FF496 in the old golden, 73E1796A in the new run",
+    "    obj1845 (87 stto6) #: 5F60A839 in the old golden, 55835FAE in the new run",
+    "    ... 4 more",
+    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
+    "    party and items: player0 objects: 10 in the old golden, 14 in the new run, from record 1 (+2 more)",
+    "  players: 1 of 1 differ",
+    "    objects: 1 player, 3 records, from 1; max |d| 4 at player0 objects, record 1: 10 -> 14",
+    "  objects: 4 of 777 differ",
+    "    fields: 4 objects, 3 records, from 1; hash only (no numbers kept)",
+    "... 13 more lines"
+  ]
 }

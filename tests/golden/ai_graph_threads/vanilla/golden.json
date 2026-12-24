@@ -1,13 +1,27 @@
 {
   "scenario": "ai_graph_threads",
   "install": "vanilla",
-  "recorded": "2026-11-11",
-  "commit": "34e1d2f91",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "New scenario (MF13d1): four zones' region graphs built on the processors equal one search measuring every block in order.",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
-  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs"
+  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs",
+  "change": [
+    "digest: 1 of 3 records differ, first at record 2 (world update 60, tick 60, frame 11, zone gz1g); outcomes CHANGED: party and items; no unit position differs",
+    "  first difference at record 2 (world update 60, tick 60, frame 11, zone gz1g): 3 fields",
+    "    player0 (player) objects: 8 in the old golden, 12 in the new run (d 4)",
+    "    client (client) objects: 731 in the old golden, 735 in the new run (d 4)",
+    "    client (client) synchronised: 6 in the old golden, 10 in the new run (d 4)",
+    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
+    "    party and items: player0 objects: 8 in the old golden, 12 in the new run, from record 2",
+    "  players: 1 of 1 differ",
+    "    objects: 1 player, 1 record, from 2; max |d| 4 at player0 objects, record 2: 8 -> 12",
+    "  client: 1 of 1 differ",
+    "    objects: 1 client, 1 record, from 2; max |d| 4 at client objects, record 2: 731 -> 735",
+    "    synchronised: 1 client, 1 record, from 2; max |d| 4 at client synchronised, record 2: 6 -> 10"
+  ]
 }

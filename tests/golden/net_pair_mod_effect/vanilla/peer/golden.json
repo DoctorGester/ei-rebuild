@@ -1,17 +1,23 @@
 {
   "scenario": "net_pair_mod_effect",
   "install": "vanilla",
-  "recorded": "2026-11-11",
-  "commit": "02c622087",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "MF15j2: the scenarios set server inputs on the showcase aura (more steps, waits); the data effect's world object saves its inputs after its fields",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "side": "peer",
   "source": "image",
   "change": [
-    "digest: digest: the new run has more records; the other ends before its record 114 (world update 2300, frame 459, tick 1857, zone -)",
-    "  digest: the new run has more records; the other ends before its record 114 (world update 2300, frame 459, tick 1857, zone -)"
+    "digest: 21 of 115 records differ, first at record 94 (world update 1900, tick 1457, frame 379, zone -); outcomes the same; no unit position differs",
+    "  first difference at record 94 (world update 1900, tick 1457, frame 379, zone -): 2 fields",
+    "    client (client) objects: 989 in the old golden, 992 in the new run (d 3)",
+    "    client (client) synchronised: 9 in the old golden, 12 in the new run (d 3)",
+    "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
+    "  client: 1 of 1 differ",
+    "    objects: 1 client, 21 records, from 94; max |d| 4 at client objects, record 95: 988 -> 992",
+    "    synchronised: 1 client, 21 records, from 94; max |d| 4 at client synchronised, record 95: 8 -> 12"
   ]
 }

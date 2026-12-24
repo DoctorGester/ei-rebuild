@@ -84,6 +84,7 @@ enum class Format : std::uint8_t {
     R8Uint,
     R16Uint,
     R32Float,
+    Rgba16,
     Rgba32Float,
     Bc1,
     Bc2,

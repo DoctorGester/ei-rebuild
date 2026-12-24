@@ -1,9 +1,9 @@
 LostInAstral/current/gz11g.sav 1e834b107eef02b0
-LostInAstral/current/gz11g.visuals.sav 7649dd905941cca9
+LostInAstral/current/gz11g.visuals.sav 83ff6dc39ccfb300
 LostInAstral/current/gz1g.sav da7cd25d569657e8
 LostInAstral/current/gz1g.visuals.sav c149c01fa8e00d22
 LostInAstral/savea/gz11g.sav 1e834b107eef02b0
-LostInAstral/savea/gz11g.visuals.sav 7649dd905941cca9
+LostInAstral/savea/gz11g.visuals.sav 83ff6dc39ccfb300
 LostInAstral/savea/info.sav 421b3071a2190f3d
 LostInAstral/savea/mission.sav 20a1d5194788a410
 LostInAstral/savea/scenario.sav 17d84a5645cef027

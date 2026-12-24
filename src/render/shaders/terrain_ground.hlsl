@@ -1,8 +1,8 @@
 // The landscape's ground (render_terrain.cpp: the zone's ground mesh), lit here (scene_lighting.hlsli): the vertices
 // carry the normal, the material colour (colour word) and how readily rain pools there (its alpha: `pool`, the
 // puddles'), the light lost under the water (`loss`, 0 or more; `rest.x`) and
-// the ground's own occlusion of the ambient light (`extra`, 1 none: render_terrain.cpp's height field; `rest.w`), which
-// the screen's (ambient_occlusion.hlsli) darkens more. `depth` (`rest.y`) is the depth of a swamp over the ground (-1
+// the vertex's node in the zone's ground grid (`rest.w`), where the normal and the ground's own occlusion of the ambient
+// light are read per pixel; the screen's (ambient_occlusion.hlsli) darkens more. `depth` (`rest.y`) is the depth of a swamp over the ground (-1
 // where there is none near), for the swamps' muddy rim, and `otherWater` (`rest.z`) 1 where it lies under water that is
 // not a swamp. The weather (wet ground, puddles, snow, the rain's rings) and the ground's tiles' animation (terrain_common.hlsli)
 // are here; the water is terrain_water.hlsl.
@@ -17,8 +17,9 @@
 #define OCCLUSION_DEPTH_SLOT 6
 #define ROOF_MAP_SLOT 7
 #define SKY_IMAGE_SLOT 8   // the puddles reflect the sky
-#define POINT_LIGHTS_SLOT 9   // the storage buffers after the textures
-#define POINT_GRID_SLOT 10
+#define GROUND_GRID_SLOT 9
+#define POINT_LIGHTS_SLOT 10   // the storage buffers after the textures
+#define POINT_GRID_SLOT 11
 #include "terrain_common.hlsli"
 
 struct VsOut {
@@ -27,13 +28,12 @@ struct VsOut {
     [[vk::location(2)]] float2 uv : TEXCOORD2;
     [[vk::location(3)]] float4 shadow : TEXCOORD3;
     [[vk::location(4)]] float3 world : TEXCOORD4;
-    [[vk::location(5)]] float3 normal : TEXCOORD5;
+    [[vk::location(5)]] float2 node : TEXCOORD5;       // in the ground grid
     [[vk::location(6)]] float loss : TEXCOORD6;
     [[vk::location(7)]] float depth : TEXCOORD7;
-    [[vk::location(8)]] float occlusion : TEXCOORD8;
-    [[vk::location(9)]] float otherWater : TEXCOORD9;
-    [[vk::location(10)]] nointerpolation float layer : TEXCOORD10;   // the page's in the texture array
-    [[vk::location(11)]] float pool : TEXCOORD11;
+    [[vk::location(8)]] float otherWater : TEXCOORD8;
+    [[vk::location(9)]] nointerpolation float layer : TEXCOORD9;   // the page's in the texture array
+    [[vk::location(10)]] float pool : TEXCOORD10;
     float4 pos : SV_Position;
 };
 
@@ -73,17 +73,37 @@ VsOut vs_main(VsIn i) {
     o.layer = i.uv.z;
     o.shadow = shadow_coord(i.pos, i.normal);
     o.world = i.pos;
-    o.normal = i.normal;
+    float row = floor(i.rest.w / 4096.0);   // render_terrain.cpp's GridPlace
+    o.node = float2(i.rest.w - row * 4096.0, row);
     o.loss = i.rest.x;
     o.depth = i.rest.y;
     o.otherWater = i.rest.z;
-    o.occlusion = i.rest.w;
     return o;
 }
 #endif
 
 #ifdef EI_FRAGMENT
 #include "ambient_occlusion.hlsli"
+// The zone's ground grid (render_terrain.cpp, Zone::grid): the normal and the ground's own occlusion.
+Texture2D<float4> ground_grid : FS_TEXTURE(GROUND_GRID_SLOT);
+SamplerState ground_grid_smp : FS_SAMPLER(GROUND_GRID_SLOT);
+// The grid at `node` by the cubic B-spline of the 4 x 4 nodes around it, in four bilinear reads: across a cliff one
+// cell high a bilinear value turns sharply at every node, and the turns show as a row of pickets.
+float4 ground_at(float2 node) {
+    float2 size;
+    ground_grid.GetDimensions(size.x, size.y);
+    float2 base = floor(node), f = node - base;
+    float2 g = 1.0 - f;
+    float2 w0 = g * g * g / 6.0, w3 = f * f * f / 6.0;
+    float2 w1 = 2.0 / 3.0 - f * f * (1.0 - 0.5 * f);
+    float2 low = w0 + w1, high = 1.0 - low;
+    float2 a = (base - 0.5 + w1 / low) / size, b = (base + 1.5 + w3 / high) / size;
+    float4 left = lerp(ground_grid.SampleLevel(ground_grid_smp, float2(a.x, b.y), 0.0),
+                       ground_grid.SampleLevel(ground_grid_smp, a, 0.0), low.y);
+    float4 right = lerp(ground_grid.SampleLevel(ground_grid_smp, b, 0.0),
+                        ground_grid.SampleLevel(ground_grid_smp, float2(b.x, a.y), 0.0), low.y);
+    return lerp(right, left, low.x);
+}
 static const float kSnowScale = 1.0 / 11.0;     // the snow's edge pattern's repeats per landscape unit
 static const float kWetDark = 0.6;              // wet ground's albedo, of the dry
 static const float kPuddleDark = 0.7;           // a puddle's ground under the water, of the wet
@@ -204,12 +224,13 @@ float4 Shade(VsOut i) {
     float hidden = shadow_amount(i.shadow.xyz, dsx, dsy, i.pos.xy, 2.0);
     hidden = with_clouds(hidden, i.shadow.xy);
     if (shadow.shadowView != 0) return float4((1.0 - hidden).xxx, 1.0);   // the harness's shadowview
-    float3 n = surface_normal(i.normal);
+    float4 ground = ground_at(i.node);
+    float3 n = surface_normal(ground.xyz * 2.0 - 1.0);
     float footprint = length(fwidth(i.world.xy));
     float open = fs.wet > 0.0 || fs.snow > 0.0 || fs.rain > 0.0 ? roof_open(i.shadow.xyz, n) : 1.0;
     i.loss = max(i.loss, 0.0);   // past the triangle's edge (above) it can fall below 0
-    float occlusion = i.occlusion * ambient_occlusion(i.pos.xy, i.pos.z, fs.occlusionOn, fs.occlusionDepthOffset,
-                                                            fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
+    float occlusion = ground.w * ambient_occlusion(i.pos.xy, i.pos.z, fs.occlusionOn, fs.occlusionDepthOffset,
+                                                   fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
     if (fs.occlusionView != 0) return float4(occlusion.xxx, 1.0);   // the harness's occlusion view
     occlusion = lerp(1.0, occlusion, kGroundOcclusion);
     float3 spec;

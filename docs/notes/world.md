@@ -55,18 +55,24 @@ every player); missiles; script command queues (the world's first only while ena
 always); `UpdateUnits`. `AddToUpdateMap` is the map insertion of `WakeUnitsAround` / `InvokeAlarm`.
 
 **Per-player sync** (`SyncPlayer`): zone (`SendZone`), weather, time, wind, countdowns when dirty; then the map objects
-the player should see (camera range, own units, named objects, the units its units can hear: max(perception * factor,
+the player should see (the zone's, own units, named objects, the units its units can hear: max(perception * factor,
 minimum) * k + c via the sector map) and the timed objects whose reach covers the camera, compared with what it was sent.
 Object sets (`world_object_sets.cpp`) are sorted by id (world/object_order.h); `DiffObjectSets` gives new objects a
 reference and releases gone ones (added / kept / removed).
 
-**The view range** (`world_sync.cpp`): 100 units in the ground plane around the player's `lastPosition`, the camera
-position the client sends every update (message 0x40), or the deploy point a zone start sends with the camera placement.
-The main menu sees its whole zone (`SeesWholeZone`: every map and timed object, wherever the camera is): its camera is
-the client's own path (`MainMenu.cam`), started by the menu screen that the server's game state message opens, so the
-server learns it an update after that message. Without it, after a game the camera was still over the game's map and
-the menu's dynamic objects (the signpost, the troll, the fire) came an update after the menu was shown (scenario
-`render_menu_return`). The menu's static objects come with the zone (`SendFreshObjects`) whatever the range.
+**What a player is sent** (`world_sync.cpp`): every map object of the zone that is not a unit, wherever the camera is; units
+only as above (its own, the named, the heard), so nothing unseen is given away. The original sent the objects within
+100 units of the camera's position: with the view's far plane gone (renderer.md, "The view's depth") the bridges and
+buildings that are not part of the map itself were missing in the distance (GitHub issue 32). The timed objects go by
+their reach around `lastPosition`, the camera position the client sends every update (message 0x40), or the deploy
+point a zone start sends with the camera placement; the main menu gets all of them (`SeesWholeZone`): its camera is the
+client's own path (`MainMenu.cam`), which the server learns an update late (scenario `render_menu_return`).
+
+**Two objects of one id**: a `.mob` file loaded into a zone (AddMob) may bring an object with the id of one already
+there. The new one takes the id: `FileMapObject` takes the old one out of every table, and a client told of an object
+drops the one it knows by that id first (`PlayerClient::DropKnownObject`), as the zone's own objects come with the zone
+and no message removes them. Both kept, the client held an object its manager had lost and crashed at the next load or
+at the exit (scenario `rebirth_fixes_world`).
 
 ## Zone loading, saving, loading, game flow
 

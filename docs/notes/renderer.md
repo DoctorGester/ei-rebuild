@@ -1345,8 +1345,11 @@ it hardly shows; in the shade, at night and in the caves it does). Nothing else 
 colour, the meshes the game lights, the water, the interface's previews) is touched.
 - **The ground's own** (render_terrain.cpp, `GroundOcclusion`): per sector, once, from the height field (a cell a
   unit): per ground vertex in the grid's eight directions the highest rise within 8 cells above the vertex's own
-  tangent plane (sines, the plane's taken off, faded by 1 - (d / 8)^2), the mean of the eight; the vertex keeps 1 -
-  0.7 x that (`VertexRest::extra`, an attribute of the ground mesh). The heights around the sector come from the
+  tangent plane (sines, the plane's taken off, faded by 1 - (d / 8)^2), the mean of the eight; the vertex's is 1 -
+  0.7 x that. It goes with the vertex's normal into the zone's ground grid (`Zone::grid`, Rgba16, a texel a node of the
+  height field, a sector written with its mesh), which the ground's pixels read by a cubic B-spline in four bilinear
+  reads (`ground_at`; the mesh carries the node, `VertexRest::extra`): interpolated over the triangles the two drew each
+  triangle of a cliff as a tooth of light, and bilinear alone a row of pickets (GitHub issue 28). The heights around the sector come from the
   neighbours the landscape holds (`Terrain::CachedSector`, so nothing is loaded for it); a neighbour not held continues
   the sector's edge, and the sector's occlusion is worked out again when one comes (its range of the
   ground mesh written again). Large shapes: valleys, the foot of cliffs and walls of rock.
@@ -1354,7 +1357,10 @@ colour, the meshes the game lights, the water, the interface's previews) is touc
   the water) and its models after it that write the depth (cut out by alpha as the sun map's casters; not the sky, the
   flat geometry or the added light) drawn depth only into a D32F target of half the frame's size, through the casters'
   pipelines (`CasterDraws`, the batch's clip matrix as the instance's) and shadow_terrain.hlsl with the camera's matrix
-  (`DrawTerrainDepth`: the ground mesh in one draw per clip matrix, its positions and normals streams); then `occlusion.hlsl` per texel (the depth taken back into the landscape's space through the
+  (`DrawTerrainDepth`: the ground mesh in one draw per clip matrix, its positions and normals streams), and the models
+  once more alone into a second one, which the ground looks for its occluders in: what the ground hides of itself is
+  the height field's part, and its flat triangles in the depth drew creases. One read a sample either way (both depths
+  read for each doubled the search). Then `occlusion.hlsl` per texel (the depth taken back into the landscape's space through the
   camera's inverse; the normal from the nearer neighbour on each axis; in 4 directions on the screen, 4 steps each within
   a radius of 1.5 units, at most 40 texels, the steepest rise above the surface's plane less 0.1, faded by 1 - (d /
   1.5)^2; 1 less the mean), the directions turned and the steps shifted by a 4 x 4 pattern fixed to the screen, and
@@ -1372,8 +1378,8 @@ colour, the meshes the game lights, the water, the interface's previews) is touc
   white none; check: made, ground and meshes in the depth and taking it, sectors worked out). Check: render_occlusion
   (bz1g by day, at night, a crowd of 12 at night and by day: each on, off and alone; two captures of one moment match),
   render_occlusion_cave (the Dragon's Cave gz5g, "#sky cave").
-- GPU cost: the depth, search and blur passes about 0.3-0.45 ms a frame at 4K (item 2a), the receivers' lookups
-  little; the ground's own occlusion costs only when a sector is first held.
+- GPU cost: the depth, search and blur passes about 0.3-0.45 ms a frame at 4K (item 2a), the models' depth alone 0.04,
+  the ground grid's reads about 0.07, the receivers' lookups little; the ground's own occlusion costs only when a sector is first held.
 
 **11b. Weather on the surfaces** (`render_weather.cpp`, `shaders/terrain_ground.hlsl`, `shaders/mesh.hlsl`; always on, no
 option). Client side only: driven by the weather the world's light hands over (`render::CloudWeather`, item 11, with

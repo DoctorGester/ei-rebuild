@@ -1,13 +1,28 @@
 {
   "scenario": "zone_suslanger_cage",
   "install": "vanilla",
-  "recorded": "2026-12-20",
-  "commit": "438596b27",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "New scenarios for GitHub issues 14 and 15: the way back to the base bz13h from zone gz15h",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
-  "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs"
+  "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs",
+  "change": [
+    "digest: 4 of 7 records differ, first at record 1 (world update 40, tick 947, frame 7, zone gz15h); outcomes CHANGED: party and items; no unit position differs",
+    "  first difference at record 1 (world update 40, tick 947, frame 7, zone gz15h): 14 fields",
+    "    player0 (player) objects: 44 in the old golden, 55 in the new run (d 11)",
+    "    obj42934 (84 stbr18) #: 7B3F74B0 in the old golden, F6F7A53A in the new run",
+    "    obj42978 (93 stbuho57) #: 8AFAC3A3 in the old golden, 1A3D1172 in the new run",
+    "    ... 11 more",
+    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
+    "    party and items: player0 objects: 44 in the old golden, 55 in the new run, from record 1 (+3 more)",
+    "  players: 1 of 1 differ",
+    "    objects: 1 player, 4 records, from 1; max |d| 11 at player0 objects, record 1: 44 -> 55",
+    "  objects: 11 of 1336 differ",
+    "    fields: 11 objects, 4 records, from 1; hash only (no numbers kept)",
+    "... 7 more lines"
+  ]
 }

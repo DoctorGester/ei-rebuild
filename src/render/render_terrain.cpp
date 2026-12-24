@@ -53,8 +53,8 @@ constexpr float kWaterFalloff = 0.06666667f;
 // ground is above the water); on the ground layer the same where the record's water is a swamp (terrain_ground.hlsl's muddy
 // rim), else -1. `shore`: on the ground layer 1 where it lies under water that is not a swamp (no muddy rim where a swamp
 // meets it), else 0; on the water layer the slope of the ground under it (GroundSlope: a swamp's distance from its
-// shore line). `extra`: on the ground layer the ground's own occlusion of the ambient light (GroundOcclusion), on the
-// water layer the water's kind (WaterKind).
+// shore line). `extra`: on the ground layer the vertex's place in the zone's ground grid (GridPlace), on the water
+// layer the water's kind (WaterKind).
 struct VertexRest {
     Vector3 normal;
     float loss = 0.0f;
@@ -108,8 +108,16 @@ static float GroundSlope(const SectorVertex& ground) {
     return std::min(std::sqrt(LengthSquared2D(n.x, n.y)) / std::max(n.z, 0.05f), 20.0f);
 }
 
-// `occlusion`: the sector's ground occlusion per ground record (GroundOcclusion).
-static VertexRest MakeRest(const SectorData* sector, int index, const float* occlusion) {
+// A ground record's node in the zone's ground grid (Zone::grid) in one float: its row times kGridRow plus its column,
+// whole numbers (terrain_ground.hlsl takes them apart).
+constexpr int kGridRow = 4096;
+static float GridPlace(const SectorData* sector, int index) {
+    using terrain::kSectorCells, terrain::kSectorRow;
+    return static_cast<float>((sector->sy * kSectorCells + index / kSectorRow) * kGridRow +
+                              sector->sx * kSectorCells + index % kSectorRow);
+}
+
+static VertexRest MakeRest(const SectorData* sector, int index) {
     const SectorVertex& record = sector->records[index];
     VertexRest vertex{record.normal, 0.0f, 0.0f, 0.0f, 0.0f};
     if (index >= kWaterRecords) {
@@ -122,7 +130,7 @@ static VertexRest MakeRest(const SectorData* sector, int index, const float* occ
             vertex.extra = WaterKind(owner->materials[record.waterMaterial]);
     } else {
         vertex.depth = SwampDepth(sector, index);
-        vertex.extra = occlusion[index];
+        vertex.extra = GridPlace(sector, index);
         if (const SectorVertex* water = WaterAbove(sector, index)) {
             const terrain::Terrain* owner = sector->owner;
             if (owner && water->waterMaterial < std::ssize(owner->materials)) {
@@ -430,6 +438,10 @@ struct Zone {
     Mesh meshes[kLayers];
     gpu::Buffer casterVertices, casterIndices;
     std::uint32_t casterIndexCount = 0;
+    // The ground grid, a texel a node of the zone's height field: the normal (0 .. 1 for -1 .. 1) and the ground's own
+    // occlusion of the ambient light (WorkOutGround). The ground takes both from here, filtered across the whole cell:
+    // interpolated over its triangles they drew each triangle of a cliff as a tooth of light.
+    gpu::Texture grid;
     // The page textures: as the passes read them, their images' serials, and the array made from them.
     std::vector<gpu::Texture> pageViews;
     std::vector<std::uint32_t> pageSerials;
@@ -460,6 +472,8 @@ static void ReleaseMeshes() {
     gpu::Release(g_zone.casterVertices);
     gpu::Release(g_zone.casterIndices);
     g_zone.casterIndexCount = 0;
+    gpu::Release(g_zone.grid);
+    g_zone.grid = gpu::Texture{};
 }
 
 // A new landscape, or one of another size: every slot empty and stale.
@@ -839,6 +853,25 @@ static void Remake() {
         for (std::uint32_t i : g_gridIndices) indices.push_back(k * kWaterRecords + i);
     g_zone.casterIndexCount = static_cast<std::uint32_t>(indices.size());
     WriteBytes(g_zone.casterIndices, 0, indices.data(), indices.size() * sizeof(std::uint32_t), FrameStats::Count::TerrainIndexBytes);
+    if (slots == 0) return;
+    g_zone.grid = gpu::MakeTexture({g_zone.sectorsX * terrain::kSectorCells + 1, g_zone.sectorsY * terrain::kSectorCells + 1, 1, 1,
+                                    gpu::Format::Rgba16, gpu::TextureUse::Sampled, "ei-terrain-grid"});
+    if (!g_zone.grid) Fatal("Can't draw the terrain: its ground grid could not be made (%s).", gpu::Error());
+}
+
+// The sector's 33 x 33 nodes into the ground grid (the nodes on its sides are its neighbours' too, and the same).
+static void WriteGrid(const Slot& slot) {
+    using terrain::kSectorCells, terrain::kSectorRow;
+    if (!g_zone.grid || std::ssize(slot.occlusion) < kWaterRecords || std::ssize(slot.sector->records) < kWaterRecords) return;
+    static std::vector<std::uint16_t> texels;
+    texels.clear();
+    auto sixteen = [](float v) { return static_cast<std::uint16_t>(std::clamp(v, 0.0f, 1.0f) * 65535.0f + 0.5f); };
+    for (std::size_t i = 0; i < static_cast<std::size_t>(kWaterRecords); ++i) {
+        const Vector3& n = slot.sector->records[i].normal;
+        for (float v : {n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, slot.occlusion[i]}) texels.push_back(sixteen(v));
+    }
+    const int x = slot.sector->sx * kSectorCells, y = slot.sector->sy * kSectorCells;
+    gpu::Write(g_zone.grid, 0, Rect{x, y, x + kSectorRow, y + kSectorRow}, texels.data(), kSectorRow * 4 * sizeof(std::uint16_t));
 }
 
 // What slot `k` has to write into the meshes (kWrite*).
@@ -868,11 +901,12 @@ static void WriteSlot(int k) {
             for (std::uint32_t i = 0; i < n; ++i) colours[i] = Colours(sector, l.records[i], slot.pools.data());
             WriteBytes(mesh.streams[kColours], at(kColours, 0), colours.data(), n * sizeof(ColourPair), kBytes);
             rest.resize(n);
-            for (std::uint32_t i = 0; i < n; ++i) rest[i] = MakeRest(sector, l.records[i], slot.occlusion.data());
+            for (std::uint32_t i = 0; i < n; ++i) rest[i] = MakeRest(sector, l.records[i]);
             WriteBytes(mesh.streams[kRest], at(kRest, 0), rest.data(), n * sizeof(VertexRest), kBytes);
             WriteBytes(mesh.streams[kUvs], at(kUvs, 0), l.uvs.data(), n * sizeof(VertexUv), kBytes);
         }
     }
+    if (writes & kWriteAll) WriteGrid(slot);
     if ((writes & kWriteAll) && !slot.caster.empty()) {
         WriteBytes(g_zone.casterVertices, std::uint64_t{static_cast<std::uint32_t>(k)} * kWaterRecords * sizeof(TerrainCasterVertex),
                    slot.caster.data(), slot.caster.size() * sizeof(TerrainCasterVertex), kBytes);
@@ -1153,6 +1187,8 @@ static void DrawGroundBatch(const Frame& f, const TerrainBatch& batch, const Mes
     BindCloudMap(program::kSamplerCloudMap);
     BindOcclusion(program::kSamplerOcclusionMap);
     BindRoofMap(program::kSamplerRoofMap);
+    const gpu::TextureBinding grid{g_zone.grid, gpu::MakeSampler({.mip = gpu::Filter::Nearest, .u = gpu::Wrap::Clamp, .v = gpu::Wrap::Clamp})};
+    gpu::BindTextures(gpu::Stage::Fragment, program::kSamplerGroundGrid, {&grid, 1});
     // The ground receives the objects' shadows and the clouds'.
     const bool receives = !levels && !f.shadow.lights.empty();
     const ShadowParams& shadow = ShadowUniforms(f, receives, receives);

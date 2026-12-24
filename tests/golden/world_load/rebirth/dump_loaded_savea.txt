@@ -1,6 +1,6 @@
 # ei state digest 2; groups timed,missile,aievents,script,client,cunit; dump loaded_savea
 # compact (tools/golden.py): objects as hashes of their fields
-@ 6 update 125 frame 25 tick 35 zone gz1g hash 9F6CEAEA n 832
+@ 6 update 125 frame 25 tick 35 zone gz1g hash A5FD80D0 n 832
 + world world
 world tick 35
 world updates 127
@@ -138,7 +138,7 @@ player0 lastTick 30
 player0 items 0
 player0 ids 0
 player0 units 1
-player0 objects 8
+player0 objects 13
 player0 money 0
 player0 partyItems 0
 player0 members 1
@@ -4722,21 +4722,21 @@ obj1844 mana 1000.0
 obj1844 pos.x 190.537003
 obj1844 pos.y 141.222
 obj1844 pos.z 0.0
-obj1844 # 97F1C6AC
+obj1844 # AB2F4B50
 + obj1845 87 stto6
 obj1845 hp 1000.0
 obj1845 mana 1000.0
 obj1845 pos.x 178.244995
 obj1845 pos.y 131.880997
 obj1845 pos.z 0.0
-obj1845 # E7FD892F
+obj1845 # DB2304D3
 + obj1846 87 stto6
 obj1846 hp 1000.0
 obj1846 mana 1000.0
 obj1846 pos.x 205.095001
 obj1846 pos.y 125.888
 obj1846 pos.z 0.0
-obj1846 # 1BE94EF4
+obj1846 # 7FB8A39B
 + obj1848 82 naflbu6
 obj1848 hp 1000.0
 obj1848 mana 1000.0
@@ -5742,7 +5742,7 @@ obj2003 mana 1000.0
 obj2003 pos.x 194.699997
 obj2003 pos.y 129.600006
 obj2003 pos.z -0.0500000007
-obj2003 # E7248202
+obj2003 # EDC77595
 + obj2004 87 stto5
 obj2004 hp 1000.0
 obj2004 mana 1000.0
@@ -6036,7 +6036,7 @@ obj1288918 mana 1000.0
 obj1288918 pos.x 183.395004
 obj1288918 pos.y 120.634003
 obj1288918 pos.z 0.0
-obj1288918 # BFBC219F
+obj1288918 # 8362AC63
 + obj1000011214 80 unhuma ""
 obj1000011214 dead 0
 obj1000011214 hp 38.7085228
@@ -6115,9 +6115,9 @@ client paused 0
 client ticksRun 3
 client tickFraction 0.0
 client partyDanger 0
-client objects 767
+client objects 772
 client units 5
-client synchronised 6
+client synchronised 11
 + cunit699 80 unhuma ""
 cunit699 #place 8049E6AC
 cunit699 #unit 13B71E29

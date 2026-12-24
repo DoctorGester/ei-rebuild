@@ -1765,7 +1765,7 @@ cunit1000205 #vitals 42557372
 cunit1000206 #place 0581AB39
 cunit1000206 #unit 39D43514
 cunit1000206 #vitals 75BE0BF3
-@ 1 update 325 frame 65 tick 325 zone gz1d2 hash 6A0FB84B n 117
+@ 1 update 325 frame 65 tick 325 zone gz1d2 hash 14B6905A n 117
 world tick 325
 world updates 325
 world timeBase 5.69777822
@@ -1796,7 +1796,7 @@ random crt.rand 0x4D589FE1
 player0 sessionKind 1
 player0 lastTick 323
 player0 units 2
-player0 objects 11
+player0 objects 12
 player0 members 2
 player0 member0.unit 1000011214
 player0 member1.unit 1000059185
@@ -2828,7 +2828,7 @@ script #runs 8F0E1077
 client tick 326
 client ticksRun 8
 client tickFraction 1.69090915
-client objects 92
+client objects 93
 client units 3
 client synchronised 3
 - cunit2

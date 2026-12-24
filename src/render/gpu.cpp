@@ -140,6 +140,7 @@ static SDL_GPUTextureFormat ToSdl(Format f) {
     case Format::R8Uint: return SDL_GPU_TEXTUREFORMAT_R8_UINT;
     case Format::R16Uint: return SDL_GPU_TEXTUREFORMAT_R16_UINT;
     case Format::R32Float: return SDL_GPU_TEXTUREFORMAT_R32_FLOAT;
+    case Format::Rgba16: return SDL_GPU_TEXTUREFORMAT_R16G16B16A16_UNORM;
     case Format::Rgba32Float: return SDL_GPU_TEXTUREFORMAT_R32G32B32A32_FLOAT;
     case Format::Bc1: return SDL_GPU_TEXTUREFORMAT_BC1_RGBA_UNORM;
     case Format::Bc2: return SDL_GPU_TEXTUREFORMAT_BC2_RGBA_UNORM;

@@ -1,17 +1,27 @@
 {
   "scenario": "mod_map_heights",
   "install": "vanilla",
-  "recorded": "2026-11-11",
-  "commit": "47f780a83",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "MF13d: a mod's map folder over the game's .mob (the showcase island, mod_map_heights' painted plateau) now gets its region graph built at the zone's load; the saves hold it as their difference from zone 1's graph (ReadGraphBase), so the saves' aigraph record differs while the play (every digest record) is the same. mod_showcase_buff's save1 visuals also re-recorded: its particle generator count (124 -> 241), whose golden predates MF15l1's saved-generator re-record.",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
+  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "save s19d_mod/savea/mission.sav: 22143 fields in 1 records differ: aigraph 22143",
-    "  aigraph: 22143 fields in 1 records; first aigraph diff.+22: (none) in the old golden, 5a in the new run"
-  ],
-  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs"
+    "digest: 1 of 2 records differ, first at record 1 (world update 40, tick 40, frame 7, zone gz1g); outcomes CHANGED: party and items; no unit position differs",
+    "  first difference at record 1 (world update 40, tick 40, frame 7, zone gz1g): 3 fields",
+    "    player0 (player) objects: 8 in the old golden, 12 in the new run (d 4)",
+    "    client (client) objects: 731 in the old golden, 735 in the new run (d 4)",
+    "    client (client) synchronised: 6 in the old golden, 10 in the new run (d 4)",
+    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
+    "    party and items: player0 objects: 8 in the old golden, 12 in the new run, from record 1",
+    "  players: 1 of 1 differ",
+    "    objects: 1 player, 1 record, from 1; max |d| 4 at player0 objects, record 1: 8 -> 12",
+    "  client: 1 of 1 differ",
+    "    objects: 1 client, 1 record, from 1; max |d| 4 at client objects, record 1: 731 -> 735",
+    "    synchronised: 1 client, 1 record, from 1; max |d| 4 at client synchronised, record 1: 6 -> 10"
+  ]
 }

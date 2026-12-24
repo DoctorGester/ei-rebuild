@@ -1765,7 +1765,7 @@ cunit1000205 #vitals 42557372
 cunit1000206 #place 0581AB39
 cunit1000206 #unit 39D43514
 cunit1000206 #vitals 75BE0BF3
-@ 1 update 95 frame 19 tick 95 zone gz11g hash 18F78153 n 1616
+@ 1 update 95 frame 19 tick 95 zone gz11g hash 4426013B n 1616
 world tick 95
 world updates 95
 world timeBase 5.96444511
@@ -1801,7 +1801,7 @@ player0 sessionKind 1
 player0 godMode 1
 player0 lastTick 67
 player0 units 1
-player0 objects 37
+player0 objects 75
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.gtime 6.03666687
@@ -10664,7 +10664,7 @@ obj1335993 mana 0.0
 obj1335993 pos.x 221.300003
 obj1335993 pos.y 64.9000015
 obj1335993 pos.z 0.0
-obj1335993 # 612C6A60
+obj1335993 # 19E32A6F
 + obj1335995 93 stst43
 obj1335995 hp 0.0
 obj1335995 mana 0.0
@@ -13984,7 +13984,7 @@ obj3398857 mana 0.0
 obj3398857 pos.x 331.487
 obj3398857 pos.y 117.800003
 obj3398857 pos.z 0.0
-obj3398857 # 1723A63A
+obj3398857 # DFAA0B72
 + obj3435027 93 stst84
 obj3435027 hp 0.0
 obj3435027 mana 0.0
@@ -14181,9 +14181,9 @@ script #inst 9F935ED8
 script #instances 8AC57B95
 client tick 96
 client ticksRun 43
-client objects 1337
+client objects 1375
 client units 4
-client synchronised 8
+client synchronised 12
 - cunit2
 - cunit1493
 - cunit30907
@@ -14206,7 +14206,7 @@ cunit2002351 #vitals 93C7AB50
 cunit1000011214 #place F97673BE
 cunit1000011214 #unit 8B3B82EF
 cunit1000011214 #vitals 4CF313FE
-@ 2 update 130 frame 26 tick 130 zone gz11g hash FA7296DE n 1614
+@ 2 update 130 frame 26 tick 130 zone gz11g hash 4895D5AB n 1614
 world tick 130
 world updates 130
 world updateMap 85
@@ -14217,7 +14217,7 @@ random isaac.c 0x0000000B
 random isaac.results 0x83B48A06
 random isaac.memory 0x1988D31C
 random crt.rand 0x9BF46C1F
-player0 objects 17
+player0 objects 73
 player0 var.q.gz11g.q11g 2.0
 player0 var.q.gz11g.q11g.1 2.0
 player0 var.b.bz14g.brief_118 1.0
@@ -14247,7 +14247,6 @@ obj996854 #vitals D3905388
 obj1156199 #ai 71E1B2A9
 obj1156199 #unit 3C1C48B5
 obj1156199 #vitals 2A205184
-obj1335993 # 19E32A6F
 obj2002323 pos.x 346.803711
 obj2002323 pos.y 172.999786
 obj2002323 #ai 0D5260D9
@@ -14346,7 +14345,6 @@ obj2002517 #ai E01CBD5E
 obj2002517 #place 33731998
 obj2002517 #unit FD8A2F66
 obj2002517 #vitals 2D6AA163
-obj3398857 # DFAA0B72
 obj3435039 pos.x 327.935638
 obj3435039 pos.y 155.642151
 obj3435039 #ai C6AF0BEB
@@ -14366,9 +14364,9 @@ script #inst 5B9ADC89
 script #instances D83490F2
 client tick 131
 client ticksRun 78
-client objects 1318
+client objects 1374
 client units 2
-client synchronised 2
+client synchronised 10
 - cunit996854
 - cunit2002351
 cunit1000011214 #place 1643D143
@@ -14404,6 +14402,7 @@ random isaac.memory 0xB87F5CFC
 random crt.rand 0x3192D15F
 player0 lastTick 195
 player0 items 1
+player0 objects 17
 player0 var.gtime 6.17111158
 player0 var.rchest1 25.4228039
 player0 var.q.gz12g.q27g 1.0
@@ -16953,7 +16952,7 @@ cunit2002346 #vitals B03B246E
 cunit1000011214 #place C5F3580B
 cunit1000011214 #unit 161F7C11
 cunit1000011214 #vitals 78BB4117
-@ 4 update 900 frame 180 tick 900 zone gz12g hash A70CE85F n 122
+@ 4 update 900 frame 180 tick 900 zone gz12g hash 4E30CE24 n 122
 world tick 900
 world updates 900
 world updateMap 24
@@ -16965,7 +16964,7 @@ random isaac.results 0xF5CC25CE
 random isaac.memory 0x0AEF4860
 random crt.rand 0x8C513708
 player0 lastTick 899
-player0 objects 9
+player0 objects 21
 player0 var.gtime 6.95333481
 player0 var.q.gz12g.q27g 2.0
 player0 var.q.gz12g.q27g.1 2.0
@@ -17132,8 +17131,9 @@ script #instances D8DF399B
 client tick 901
 client ticksRun 763
 client partyDanger 2
-client objects 41
+client objects 53
 client units 6
+client synchronised 10
 + cunit24 80 unmobe1 ""
 cunit24 #place 177D1ABC
 cunit24 #unit 31B93FCB

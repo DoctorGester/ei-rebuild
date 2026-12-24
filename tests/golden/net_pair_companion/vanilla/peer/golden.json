@@ -1,28 +1,23 @@
 {
   "scenario": "net_pair_companion",
   "install": "vanilla",
-  "recorded": "2026-11-12",
-  "commit": "cbae6f181",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "MP1c: box select on a multiplayer client; net_pair_companion drags a box over the hero, the companion and the peer's hero at z3q2's entrance (the host's two selected) and a ground click walks both, so z3q2 is played from new places from that frame on",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "side": "peer",
   "source": "image",
   "change": [
-    "digest: 68 of 223 records differ, first at record 155 (world update 3120, tick 2417, frame 623, zone -); outcomes the same; no unit position differs; the digests have different numbers of records",
-    "  digest: the new run has more records; the other ends before its record 223 (world update 4480, frame 895, tick 3777, zone -)",
-    "  first difference at record 155 (world update 3120, tick 2417, frame 623, zone -): 4 fields",
-    "    cunit1000000014 (80 unhuma \"host\") #place: FCC5B9F3 in the old golden, 1778F28C in the new run",
-    "    cunit1000000014 (80 unhuma \"host\") #unit: ACA4E9AC in the old golden, 58BDECA7 in the new run",
-    "    cunit1000000015 (80 unhuma \"comp\") #place: FA33B87C in the old golden, C68C2190 in the new run",
-    "    ... 1 more",
+    "digest: 113 of 245 records differ, first at record 132 (world update 2660, tick 1957, frame 531, zone -); outcomes the same; no unit position differs",
+    "  first difference at record 132 (world update 2660, tick 1957, frame 531, zone -): 2 fields",
+    "    client (client) objects: 992 in the old golden, 995 in the new run (d 3)",
+    "    client (client) synchronised: 12 in the old golden, 15 in the new run (d 3)",
     "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
-    "  client units: 10 of 28 differ",
-    "    #place: 9 client units, 68 records, from 155; hash only (no numbers kept)",
-    "    #unit: 9 client units, 68 records, from 155; hash only (no numbers kept)",
-    "    #vitals: 3 client units, 59 records, from 160; hash only (no numbers kept)",
-    "... 6 more lines"
+    "  client: 1 of 1 differ",
+    "    objects: 1 client, 113 records, from 132; max |d| 4 at client objects, record 133: 991 -> 995",
+    "    synchronised: 1 client, 113 records, from 132; max |d| 4 at client synchronised, record 133: 11 -> 15"
   ]
 }

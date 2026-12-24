@@ -1311,7 +1311,7 @@ cunit187 #vitals 1DDF30F4
 cunit388 #place 22FE5018
 cunit388 #unit 88A27EBC
 cunit388 #vitals 1F5A7471
-@ 1 update 40 frame 7 tick 40 zone gz1g hash FFBB8C11 n 832
+@ 1 update 40 frame 7 tick 40 zone gz1g hash E36A7047 n 832
 world tick 40
 world updates 40
 world timeBase 5.97222233
@@ -1344,7 +1344,7 @@ random crt.rand 0xD314364E
 player0 sessionKind 1
 player0 lastTick 30
 player0 units 1
-player0 objects 8
+player0 objects 13
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -7432,7 +7432,8 @@ script #inst AA0C8751
 script #instances 9EC34A1E
 client tick 40
 client ticksRun 12
-client objects 767
+client objects 772
+client synchronised 11
 - cunit2
 - cunit129
 - cunit148
@@ -7458,7 +7459,7 @@ cunit1884 #vitals C3E01DE4
 cunit1000011214 #place DFCF543E
 cunit1000011214 #unit C6081760
 cunit1000011214 #vitals 7D2D89BA
-@ 2 update 60 frame 11 tick 60 zone gz1g hash 091DBE06 n 848
+@ 2 update 60 frame 11 tick 60 zone gz1g hash 8B951AC5 n 848
 world tick 60
 world updates 60
 world objects 823
@@ -7466,7 +7467,7 @@ world mapObjects 64
 world updateMap 23
 random isaac.count 82
 random crt.rand 0x67AB5A6E
-player0 objects 16
+player0 objects 21
 player0 var.hx 54.0
 player0 var.hy 138.0
 obj699 #ai DC7CA896
@@ -7587,9 +7588,9 @@ obj1042829056 #vitals 5151B000
 aievents tick 60
 client tick 60
 client ticksRun 32
-client objects 775
+client objects 780
 client units 13
-client synchronised 14
+client synchronised 19
 cunit699 #place 292F0938
 cunit1804 #place C2A14CCD
 cunit1804 #unit D72CA4CA
@@ -7627,7 +7628,7 @@ cunit1042829055 #vitals 8FC93AF9
 cunit1042829056 #place 717A104D
 cunit1042829056 #unit 60BA01F0
 cunit1042829056 #vitals 8FC93AF9
-@ 3 update 80 frame 15 tick 80 zone gz1g hash F2381850 n 848
+@ 3 update 80 frame 15 tick 80 zone gz1g hash 09A40B8B n 848
 world tick 80
 world updates 80
 random isaac.count 210
@@ -7690,7 +7691,7 @@ cunit1042829053 #place 6FDFBE06
 cunit1042829054 #place 87CC7663
 cunit1042829055 #place 0E7D5C60
 cunit1042829056 #place B6676BB4
-@ 4 update 100 frame 19 tick 100 zone gz1g hash 201D5C73 n 842
+@ 4 update 100 frame 19 tick 100 zone gz1g hash 28AA4CA5 n 842
 world tick 100
 world updates 100
 world objects 820
@@ -7698,7 +7699,7 @@ world mapObjects 61
 world updateMap 20
 random isaac.count 98
 random crt.rand 0x73DF6E65
-player0 objects 13
+player0 objects 18
 obj699 #ai 36B51A2B
 obj699 #vitals A243F4AF
 obj702 #ai 36B51A2B
@@ -7734,15 +7735,15 @@ obj1042829056 #vitals ED91BFD0
 aievents tick 100
 client tick 100
 client ticksRun 72
-client objects 772
+client objects 777
 client units 10
-client synchronised 11
+client synchronised 16
 cunit1804 #place 0B0BC947
 cunit1042829049 #place 98ABF120
 - cunit1042829050
 - cunit1042829053
 - cunit1042829054
-@ 5 update 120 frame 23 tick 120 zone gz1g hash 279BCF37 n 842
+@ 5 update 120 frame 23 tick 120 zone gz1g hash 45B62757 n 842
 world tick 120
 world updates 120
 random isaac.count 242
@@ -7776,7 +7777,7 @@ aievents tick 120
 client tick 120
 client ticksRun 92
 cunit1804 #place 5D944E41
-@ 6 update 140 frame 27 tick 50 zone gz1g hash 797A4BFD n 834
+@ 6 update 140 frame 27 tick 50 zone gz1g hash 7A19999D n 834
 world tick 50
 world updates 142
 world secondsPerTick 0.00111111137
@@ -7786,7 +7787,7 @@ world updateMap 17
 random isaac.count 112
 random crt.rand 0x0BAC8456
 player0 lastTick 30
-player0 objects 9
+player0 objects 14
 player0 var.gtime 6.00333357
 player0 var.hx -
 player0 var.hy -
@@ -7807,9 +7808,6 @@ obj1804 #ai 9541789A
 obj1804 #place 9B2A1DC0
 obj1804 #unit DBD83822
 obj1804 #vitals 42A461EE
-obj1844 # 97F1C6AC
-obj1845 # E7FD892F
-obj1846 # 1BE94EF4
 obj1873 # F9AB2A81
 obj1884 #ai 0F79C16E
 obj1884 #vitals 52331592
@@ -7861,8 +7859,6 @@ obj1952 #unit C939F960
 obj1953 #unit B2F44A6E
 obj1954 #unit 2301E4B6
 obj1955 #unit F3E9D08A
-obj2003 # E7248202
-obj1288918 # BFBC219F
 obj1000011214 #ai 75861CC1
 obj1000011214 #vitals 9BA26E9A
 - obj1042829049
@@ -7888,9 +7884,9 @@ timed1288891 # D68DD022
 aievents tick 50
 client tick 49
 client ticksRun 17
-client objects 768
+client objects 773
 client units 6
-client synchronised 7
+client synchronised 12
 cunit699 #place 37265B93
 cunit1804 #place B00D08F5
 cunit1804 #unit 351A6060

@@ -207,13 +207,17 @@ bool PlayerClient::OnObjectRemoved() {
     const int objectId = in.ReadId();
     Player* currentPlayer = player;
     if (auto unit = currentPlayer->units.find(objectId); unit != currentPlayer->units.end()) unit->second->SetPlayer(nullptr);
-    auto node = currentPlayer->knownObjects.find(objectId);
-    if (node == currentPlayer->knownObjects.end()) return false;
+    return DropKnownObject(objectId);
+}
+
+bool PlayerClient::DropKnownObject(int objectId) {
+    auto node = player->knownObjects.find(objectId);
+    if (node == player->knownObjects.end()) return false;
     MapObject* object = node->second;
-    currentPlayer->knownObjects.erase(objectId);
+    player->knownObjects.erase(node);
     object->flags |= MapObjectFlag::Removed;
     object->Release();
-    g_clientWorld.RemoveObject(object->id);
+    g_clientWorld.RemoveObject(objectId);
     return true;
 }
 

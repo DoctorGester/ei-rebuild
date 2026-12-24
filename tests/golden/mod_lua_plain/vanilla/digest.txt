@@ -602,7 +602,7 @@ cunit148 #vitals C17C1FEE
 cunit187 #place F3DF9084
 cunit187 #unit D3B5CFA9
 cunit187 #vitals 1DDF30F4
-@ 1 update 40 frame 7 tick 40 zone gz1g hash 60BBE289 n 791
+@ 1 update 40 frame 7 tick 40 zone gz1g hash 287AF0E5 n 791
 world tick 40
 world updates 40
 world timeBase 5.97222233
@@ -635,7 +635,7 @@ random crt.rand 0x8530D634
 player0 sessionKind 1
 player0 lastTick 30
 player0 units 1
-player0 objects 8
+player0 objects 12
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -6354,9 +6354,9 @@ script #inst AA0C8751
 script #instances 9EC34A1E
 client tick 40
 client ticksRun 12
-client objects 731
+client objects 735
 client units 5
-client synchronised 6
+client synchronised 10
 - cunit2
 - cunit129
 - cunit148
@@ -6381,7 +6381,7 @@ cunit1884 #vitals C3E01DE4
 cunit1000011214 #place DFCF543E
 cunit1000011214 #unit C6081760
 cunit1000011214 #vitals 7D2D89BA
-@ 2 update 60 frame 11 tick 60 zone gz1g hash 640FF802 n 791
+@ 2 update 60 frame 11 tick 60 zone gz1g hash A7D79A51 n 791
 world tick 60
 world updates 60
 random isaac.count 125
@@ -6417,7 +6417,7 @@ cunit1804 #place C2A14CCD
 cunit1804 #unit D72CA4CA
 cunit1884 #place AE30F036
 cunit1000011214 #place FF01FC81
-@ 3 update 80 frame 15 tick 80 zone gz1g hash C0E0F38D n 791
+@ 3 update 80 frame 15 tick 80 zone gz1g hash C8019A4E n 791
 world tick 80
 world updates 80
 random isaac.count 20
@@ -6452,7 +6452,7 @@ client tick 80
 client ticksRun 52
 cunit1804 #place DF969219
 cunit1804 #unit 618078DC
-@ 4 update 100 frame 19 tick 100 zone gz1g hash F2E13821 n 791
+@ 4 update 100 frame 19 tick 100 zone gz1g hash 7B6F24A1 n 791
 world tick 100
 world updates 100
 random isaac.count 162
@@ -6485,7 +6485,7 @@ aievents tick 100
 client tick 100
 client ticksRun 72
 cunit1804 #place 0B0BC947
-@ 5 update 120 frame 23 tick 115 zone gz1g hash B0B3B1BA n 791
+@ 5 update 120 frame 23 tick 115 zone gz1g hash 5188E2AA n 791
 world tick 115
 world updates 120
 world paused 1
@@ -6511,10 +6511,10 @@ client tick 116
 client paused 1
 client ticksRun 92
 cunit1804 #place 5D944E41
-@ 6 update 140 frame 27 tick 115 zone gz1g hash C86A1AF0 n 791
+@ 6 update 140 frame 27 tick 115 zone gz1g hash 1A24599F n 791
 world updates 140
 client ticksRun 112
-@ 7 update 160 frame 31 tick 120 zone gz1g hash 57EA0AD3 n 791
+@ 7 update 160 frame 31 tick 120 zone gz1g hash 08B1C5BA n 791
 world tick 120
 world updates 160
 world paused 0
@@ -6549,7 +6549,7 @@ aievents tick 120
 client tick 120
 client paused 0
 client ticksRun 132
-@ 8 update 180 frame 35 tick 121 zone gz1g hash AA5C358E n 791
+@ 8 update 180 frame 35 tick 121 zone gz1g hash EE4858AC n 791
 world tick 121
 world updates 182
 world secondsPerTick 0.00111111137
@@ -6570,9 +6570,6 @@ obj702 #vitals 5B8559B9
 obj1766 #unit D7561D5C
 obj1804 #ai 162C9721
 obj1804 #vitals 4B122DC5
-obj1844 # 4F3FF496
-obj1845 # 5F60A839
-obj1846 # 454CEC91
 obj1873 # F9AB2A81
 obj1884 #vitals 5B8559B9
 obj1890 pos.x 52.1653175
@@ -6620,7 +6617,6 @@ obj1952 #unit F1DA2C37
 obj1953 #unit 2E13EF52
 obj1954 #unit 15155BDF
 obj1955 #unit B1AB05E9
-obj2003 # 6331F5CE
 obj1000011214 #unit C933F75C
 obj1000011214 #vitals 921422B1
 aievents tick 121
@@ -6631,7 +6627,7 @@ cunit702 #place EF9AA951
 cunit1804 #place 3C0BC2AB
 cunit1884 #place A0547F59
 cunit1000011214 #place B5FCCE44
-@ 9 update 200 frame 39 tick 141 zone gz1g hash 284BC7DA n 791
+@ 9 update 200 frame 39 tick 141 zone gz1g hash 4311A325 n 791
 world tick 141
 world updates 202
 random isaac.count 66
@@ -6659,7 +6655,7 @@ cunit702 #place 6D0A9F34
 cunit1804 #place 6114DBA5
 cunit1884 #place AE30F036
 cunit1000011214 #place 962700A3
-@ 10 update 220 frame 43 tick 161 zone gz1g hash 41A5F9D1 n 791
+@ 10 update 220 frame 43 tick 161 zone gz1g hash 969C65D2 n 791
 world tick 161
 world updates 222
 random isaac.count 208
@@ -6691,7 +6687,7 @@ client tick 159
 client ticksRun 47
 cunit1804 #place 5D944E41
 cunit1000011214 #place FF01FC81
-@ 11 update 240 frame 47 tick 181 zone gz1g hash E86FFF9C n 791
+@ 11 update 240 frame 47 tick 181 zone gz1g hash 2736B2B2 n 791
 world tick 181
 world updates 242
 random isaac.count 76

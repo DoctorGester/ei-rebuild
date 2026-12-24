@@ -1,6 +1,6 @@
 # ei state digest 2; groups timed,missile,aievents,script,client,cunit; dump antimagic
 # compact (tools/golden.py): objects as hashes of their fields
-@ 16 update 325 frame 65 tick 287 zone gz1g hash 89A8D03F n 793
+@ 16 update 325 frame 65 tick 287 zone gz1g hash B990726C n 793
 + world world
 world tick 287
 world updates 325
@@ -138,7 +138,7 @@ player0 lastTick 259
 player0 items 0
 player0 ids 0
 player0 units 1
-player0 objects 9
+player0 objects 13
 player0 money 0
 player0 partyItems 0
 player0 members 1
@@ -5861,9 +5861,9 @@ client paused 0
 client ticksRun 298
 client tickFraction 0.0
 client partyDanger 0
-client objects 732
+client objects 736
 client units 6
-client synchronised 7
+client synchronised 11
 + cunit699 80 unhuma ""
 cunit699 #place 292F0938
 cunit699 #unit 13B71E29

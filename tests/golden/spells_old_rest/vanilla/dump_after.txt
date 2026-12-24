@@ -1,6 +1,6 @@
 # ei state digest 2; groups timed,missile,aievents,script,client,cunit; dump after
 # compact (tools/golden.py): objects as hashes of their fields
-@ 14 update 290 frame 58 tick 857 zone gz1g hash B1547E01 n 794
+@ 14 update 290 frame 58 tick 857 zone gz1g hash 0AAA610D n 794
 + world world
 world tick 857
 world updates 292
@@ -138,7 +138,7 @@ player0 lastTick 835
 player0 items 0
 player0 ids 0
 player0 units 1
-player0 objects 8
+player0 objects 12
 player0 money 0
 player0 partyItems 0
 player0 members 1
@@ -4726,21 +4726,21 @@ obj1844 mana 1000.0
 obj1844 pos.x 190.516998
 obj1844 pos.y 141.207993
 obj1844 pos.z 0.0
-obj1844 # 4F3FF496
+obj1844 # 73E1796A
 + obj1845 87 stto6
 obj1845 hp 1000.0
 obj1845 mana 1000.0
 obj1845 pos.x 177.621002
 obj1845 pos.y 129.968002
 obj1845 pos.z 0.0
-obj1845 # 5F60A839
+obj1845 # 55835FAE
 + obj1846 87 stto6
 obj1846 hp 1000.0
 obj1846 mana 1000.0
 obj1846 pos.x 206.880005
 obj1846 pos.y 125.346001
 obj1846 pos.z 0.0
-obj1846 # 454CEC91
+obj1846 # 4FAF1B06
 + obj1848 82 naflbu6
 obj1848 hp 1000.0
 obj1848 mana 1000.0
@@ -5746,7 +5746,7 @@ obj2003 mana 1000.0
 obj2003 pos.x 192.197998
 obj2003 pos.y 125.248001
 obj2003 pos.z 0.0
-obj2003 # 6331F5CE
+obj2003 # 69D20259
 + obj2004 87 stto5
 obj2004 hp 1000.0
 obj2004 mana 1000.0
@@ -5867,9 +5867,9 @@ client paused 0
 client ticksRun 263
 client tickFraction 0.0
 client partyDanger 0
-client objects 731
+client objects 735
 client units 5
-client synchronised 6
+client synchronised 10
 + cunit699 80 unhuma ""
 cunit699 #place 292F0938
 cunit699 #unit 13B71E29

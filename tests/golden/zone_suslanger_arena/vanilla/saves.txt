@@ -1,6 +1,6 @@
 current/bz13h.sav 787a63543fdb0c54
 current/bz7g.sav 0342d2687c2ac3eb
-current/gz15h.sav 0a7f0017cb11ab6c
+current/gz15h.sav 6c49d018178e6bfb
 current/gz15h.visuals.sav 652d4c47f12f731e
 save2/bz13h.sav 787a63543fdb0c54
 save2/bz7g.sav 0342d2687c2ac3eb

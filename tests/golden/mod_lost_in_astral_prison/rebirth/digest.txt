@@ -7781,7 +7781,7 @@ client synchronised 4
 cunit1000011214 #place E827DE63
 cunit1000011214 #unit C6081760
 cunit1000011214 #vitals 4CF313FE
-@ 2 update 60 frame 11 tick 60 zone gz3h hash DB5D2C85 n 2745
+@ 2 update 60 frame 11 tick 60 zone gz3h hash 1B6154A8 n 2745
 world tick 60
 world updates 60
 world timeBase 5.96444511
@@ -7819,7 +7819,7 @@ random isaac.results 0x59587943
 random isaac.memory 0xC59A1130
 random crt.rand 0xC63CFF6B
 player0 lastTick 52
-player0 objects 16
+player0 objects 67
 player0 var.gtime 6.02000046
 player0 var.zs.gz1g 1.0
 player0 var.zt.gz1g 6.02000046
@@ -28777,7 +28777,7 @@ script #run -
 client tick 60
 client ticksRun 7
 client tickFraction 3.0
-client objects 2297
+client objects 2348
 client units 4
 + cunit1013001 80 unhuma ""
 cunit1013001 #place ED137D15
@@ -28793,7 +28793,7 @@ cunit44357479 #unit 5CEA9901
 cunit44357479 #vitals 5223E990
 cunit1000011214 #place F01D8754
 cunit1000011214 #unit FAB198C5
-@ 3 update 80 frame 15 tick 80 zone gz3h hash 05328BC0 n 2749
+@ 3 update 80 frame 15 tick 80 zone gz3h hash 2118B9C3 n 2749
 world tick 80
 world updates 80
 world objects 2674
@@ -28904,7 +28904,7 @@ cunit44357361 #unit 1B8025EB
 cunit44357479 #place BFA28A33
 cunit44357479 #unit C23EE838
 cunit1000011214 #place B9C9E460
-@ 4 update 100 frame 19 tick 100 zone gz3h hash D4164A5F n 2749
+@ 4 update 100 frame 19 tick 100 zone gz3h hash 83C01D50 n 2749
 world tick 100
 world updates 100
 world updateMap 71
@@ -28996,7 +28996,7 @@ cunit44357361 #place 60CFE1FB
 cunit44357361 #unit 0DE8145C
 cunit44357479 #place F46DF2E1
 cunit44357479 #unit 59AFAA2E
-@ 5 update 120 frame 23 tick 120 zone gz3h hash E61C1F78 n 2749
+@ 5 update 120 frame 23 tick 120 zone gz3h hash 943F1D5B n 2749
 world tick 120
 world updates 120
 random isaac.count 211
@@ -29084,7 +29084,7 @@ cunit1013001 #unit 937D44C2
 cunit44357361 #place D8108D0B
 cunit44357479 #place 845E3371
 cunit44357479 #unit 63BC74E1
-@ 6 update 140 frame 27 tick 140 zone gz3h hash A4983260 n 2746
+@ 6 update 140 frame 27 tick 140 zone gz3h hash A1134BEE n 2746
 world tick 140
 world updates 140
 world objects 2673
@@ -29159,7 +29159,7 @@ script #runs F80920E1
 script #run -
 client tick 138
 client ticksRun 85
-client objects 2296
+client objects 2347
 client units 3
 client synchronised 3
 cunit44357361 #place 29356A2F
@@ -34377,7 +34377,7 @@ cunit2037916 #place 22B421AF
 cunit2037916 #unit 256810C0
 cunit2037952 #place 05BAC146
 - cunit1000011214
-@ 9 update 200 frame 39 tick 163 zone gz3h hash 9A2404A8 n 2754
+@ 9 update 200 frame 39 tick 163 zone gz3h hash 9A5E97BF n 2754
 world tick 163
 world updates 200
 world timeBase 5.99111128
@@ -34424,7 +34424,7 @@ player0 lastTick 158
 player0 items 0
 player0 ids 0
 player0 units 1
-player0 objects 17
+player0 objects 68
 player0 money 0
 player0 partyItems 0
 player0 members 1
@@ -35267,7 +35267,7 @@ obj362 mana 0.0
 obj362 pos.x 294.565002
 obj362 pos.y 264.002991
 obj362 pos.z 0.0
-obj362 # B6463CE1
+obj362 # CE897CEE
 + obj367 84 stbuho39
 obj367 hp 1000.0
 obj367 mana 1000.0
@@ -35281,14 +35281,14 @@ obj370 mana 0.0
 obj370 pos.x 313.596008
 obj370 pos.y 283.921997
 obj370 pos.z 0.0
-obj370 # FC05A88A
+obj370 # 6CC27A5B
 + obj371 93 stga6
 obj371 hp 0.0
 obj371 mana 0.0
 obj371 pos.x 308.714996
 obj371 pos.y 263.27301
 obj371 pos.z 0.0
-obj371 # CAC03BA8
+obj371 # B20F7BA7
 + obj372 84 stbuho42
 obj372 hp 1000.0
 obj372 mana 1000.0
@@ -35505,7 +35505,7 @@ obj436 mana 0.0
 obj436 pos.x 340.493988
 obj436 pos.y 275.423004
 obj436 pos.z 0.0
-obj436 # 9CA4C87A
+obj436 # 0C631AAB
 + obj437 84 stwa10
 obj437 hp 1000.0
 obj437 mana 1000.0
@@ -35827,7 +35827,7 @@ obj573 mana 0.0
 obj573 pos.x 350.627991
 obj573 pos.y 296.233002
 obj573 pos.z 0.0
-obj573 # 8A09A5E1
+obj573 # 428008A9
 + obj574 84 stbuho43
 obj574 hp 1000.0
 obj574 mana 1000.0
@@ -37412,7 +37412,7 @@ obj45069 mana 0.0
 obj45069 pos.x 232.27858
 obj45069 pos.y 71.2843628
 obj45069 pos.z 0.0
-obj45069 # 7809BE1A
+obj45069 # E8CE6CCB
 + obj45070 84 stbuho43
 obj45070 hp 1000.0
 obj45070 mana 1000.0
@@ -38119,7 +38119,7 @@ obj45245 mana 0.0
 obj45245 pos.x 178.145996
 obj45245 pos.y 162.261002
 obj45245 pos.z -0.100000001
-obj45245 # DE1C5FAA
+obj45245 # 2F587A3A
 + obj45247 84 stst111
 obj45247 hp 1000.0
 obj45247 mana 1000.0
@@ -38175,7 +38175,7 @@ obj45256 mana 0.0
 obj45256 pos.x 187.791
 obj45256 pos.y 158.108002
 obj45256 pos.z -0.150000006
-obj45256 # 8AE4D916
+obj45256 # 1A230BC7
 + obj45258 84 stst38
 obj45258 hp 1000.0
 obj45258 mana 1000.0
@@ -38277,7 +38277,7 @@ obj45283 mana 0.0
 obj45283 pos.x 247.427002
 obj45283 pos.y 206.917007
 obj45283 pos.z 0.100000001
-obj45283 # D01AB804
+obj45283 # 20E46F65
 + obj45284 84 stwa13
 obj45284 hp 1000.0
 obj45284 mana 1000.0
@@ -38291,7 +38291,7 @@ obj45285 mana 0.0
 obj45285 pos.x 247.807999
 obj45285 pos.y 196.287994
 obj45285 pos.z -0.150000006
-obj45285 # 5F7BCF9F
+obj45285 # AF8518FE
 + obj45286 84 stst111
 obj45286 hp 1000.0
 obj45286 mana 1000.0
@@ -38760,7 +38760,7 @@ obj45356 mana 0.0
 obj45356 pos.x 266.647003
 obj45356 pos.y 170.089996
 obj45356 pos.z 0.0
-obj45356 # D2FC0F1E
+obj45356 # 23B82A8E
 + obj45357 84 stbuho43
 obj45357 hp 1000.0
 obj45357 mana 1000.0
@@ -40923,7 +40923,7 @@ obj45678 mana 0.0
 obj45678 pos.x 202.393997
 obj45678 pos.y 125.623001
 obj45678 pos.z 0.0
-obj45678 # 2B9A2A7E
+obj45678 # DADE0FEE
 + obj45679 84 stbuho43
 obj45679 hp 1000.0
 obj45679 mana 1000.0
@@ -41833,14 +41833,14 @@ obj45823 mana 0.0
 obj45823 pos.x 323.121002
 obj45823 pos.y 211.597
 obj45823 pos.z 0.0
-obj45823 # 6558217B
+obj45823 # F59FF3AA
 + obj45824 93 stga6
 obj45824 hp 0.0
 obj45824 mana 0.0
 obj45824 pos.x 307.007996
 obj45824 pos.y 209.242996
 obj45824 pos.z 0.0
-obj45824 # 2CD82147
+obj45824 # 54176148
 + obj45825 84 stbuho42
 obj45825 hp 1000.0
 obj45825 mana 1000.0
@@ -42176,7 +42176,7 @@ obj45898 mana 0.0
 obj45898 pos.x 199.074005
 obj45898 pos.y 169.033997
 obj45898 pos.z 0.0
-obj45898 # ADC53BB1
+obj45898 # D50A7BBE
 + obj45901 84 stst90
 obj45901 hp 1000.0
 obj45901 mana 1000.0
@@ -42197,7 +42197,7 @@ obj45908 mana 0.0
 obj45908 pos.x 203.386993
 obj45908 pos.y 175.026993
 obj45908 pos.z 0.0
-obj45908 # 7899BCBF
+obj45908 # 0056FCB0
 + obj45909 84 stst90
 obj45909 hp 1000.0
 obj45909 mana 1000.0
@@ -42225,7 +42225,7 @@ obj45912 mana 0.0
 obj45912 pos.x 233.110992
 obj45912 pos.y 189.580002
 obj45912 pos.z 0.0
-obj45912 # 7AF245BE
+obj45912 # 023D05B1
 + obj45913 84 stst90
 obj45913 hp 1000.0
 obj45913 mana 1000.0
@@ -42239,7 +42239,7 @@ obj45914 mana 0.0
 obj45914 pos.x 225.923004
 obj45914 pos.y 187.886993
 obj45914 pos.z 0.0
-obj45914 # 5C15FF04
+obj45914 # 24DABF0B
 + obj45916 84 stst90
 obj45916 hp 1000.0
 obj45916 mana 1000.0
@@ -42253,7 +42253,7 @@ obj45917 mana 0.0
 obj45917 pos.x 319.966003
 obj45917 pos.y 192.001999
 obj45917 pos.z -0.349999994
-obj45917 # E0236533
+obj45917 # 70E4B7E2
 + obj45918 84 stst90
 obj45918 hp 1000.0
 obj45918 mana 1000.0
@@ -42267,7 +42267,7 @@ obj45919 mana 0.0
 obj45919 pos.x 313.286987
 obj45919 pos.y 188.852005
 obj45919 pos.z -0.25
-obj45919 # 88144B2E
+obj45919 # 18D399FF
 + obj45920 84 stst111
 obj45920 hp 1000.0
 obj45920 mana 1000.0
@@ -42323,7 +42323,7 @@ obj45930 mana 0.0
 obj45930 pos.x 260.497986
 obj45930 pos.y 178.044006
 obj45930 pos.z 0.0
-obj45930 # BBC07888
+obj45930 # 2B07AA59
 + obj45931 84 stbuho45
 obj45931 hp 1000.0
 obj45931 mana 1000.0
@@ -42435,7 +42435,7 @@ obj45953 mana 0.0
 obj45953 pos.x 226.582001
 obj45953 pos.y 172.944
 obj45953 pos.z 0.0
-obj45953 # 3EE38470
+obj45953 # AE2456A1
 + obj45955 84 stwa11
 obj45955 hp 1000.0
 obj45955 mana 1000.0
@@ -44360,7 +44360,7 @@ obj46306 mana 0.0
 obj46306 pos.x 291.266998
 obj46306 pos.y 227.244003
 obj46306 pos.z 0.949999988
-obj46306 # D0529CB6
+obj46306 # ABD0E5AF
 + obj46307 82 naflbu14
 obj46307 hp 1000.0
 obj46307 mana 1000.0
@@ -48833,7 +48833,7 @@ obj47219 mana 0.0
 obj47219 pos.x 241.122086
 obj47219 pos.y 132.974808
 obj47219 pos.z 0.999998987
-obj47219 # 9CFEC0B1
+obj47219 # AFAC777B
 + obj47220 84 stst126
 obj47220 hp 1000.0
 obj47220 mana 1000.0
@@ -48991,7 +48991,7 @@ obj47470 mana 0.0
 obj47470 pos.x 72.8133774
 obj47470 pos.y 183.853378
 obj47470 pos.z -0.0871751755
-obj47470 # 96BA79AE
+obj47470 # 067DAB7F
 + obj47579 84 stbuho3
 obj47579 hp 1000.0
 obj47579 mana 1000.0
@@ -49855,7 +49855,7 @@ obj2055277 mana 0.0
 obj2055277 pos.x 278.698151
 obj2055277 pos.y 121.923805
 obj2055277 pos.z 0.0
-obj2055277 # 62BADE39
+obj2055277 # 9986731A
 - obj2059112
 - obj2059178
 - obj2061504
@@ -49892,7 +49892,7 @@ obj2139639 mana 0.0
 obj2139639 pos.x 307.346985
 obj2139639 pos.y 194.587006
 obj2139639 pos.z 0.0
-obj2139639 # E2079343
+obj2139639 # FFDEE2C2
 - obj2142905
 - obj2144309
 - obj2145965
@@ -49913,7 +49913,7 @@ obj2157896 mana 0.0
 obj2157896 pos.x 259.804565
 obj2157896 pos.y 89.518425
 obj2157896 pos.z 0.0
-obj2157896 # 941734BF
+obj2157896 # 64E9E3DE
 + obj2157897 84 stwa13
 obj2157897 hp 1000.0
 obj2157897 mana 1000.0
@@ -50605,7 +50605,7 @@ obj2956130 mana 0.0
 obj2956130 pos.x 168.324005
 obj2956130 pos.y 30.6527996
 obj2956130 pos.z 0.0
-obj2956130 # E727CF5D
+obj2956130 # B29ABA6B
 + obj3055854 84 stst80
 obj3055854 hp 1000.0
 obj3055854 mana 1000.0
@@ -50680,126 +50680,126 @@ obj4357144 mana 0.0
 obj4357144 pos.x 297.063751
 obj4357144 pos.y 144.202301
 obj4357144 pos.z 0.0
-obj4357144 # 7339FB1E
+obj4357144 # 8805563D
 + obj4357145 93 stst83
 obj4357145 hp 0.0
 obj4357145 mana 0.0
 obj4357145 pos.x 297.437012
 obj4357145 pos.y 157.815002
 obj4357145 pos.z 0.0
-obj4357145 # FB448150
+obj4357145 # 00782C73
 + obj4357146 93 stst83
 obj4357146 hp 0.0
 obj4357146 mana 0.0
 obj4357146 pos.x 253.697998
 obj4357146 pos.y 165.113998
 obj4357146 pos.z 0.0
-obj4357146 # 9137A8EF
+obj4357146 # 6A0B05CC
 + obj4357148 93 stst83
 obj4357148 hp 0.0
 obj4357148 mana 0.0
 obj4357148 pos.x 221.682999
 obj4357148 pos.y 168.785995
 obj4357148 pos.z 0.0
-obj4357148 # 897DEDF7
+obj4357148 # 724140D4
 + obj4357149 93 stst83
 obj4357149 hp 0.0
 obj4357149 mana 0.0
 obj4357149 pos.x 234.274994
 obj4357149 pos.y 85.5226974
 obj4357149 pos.z 0.0
-obj4357149 # 4052CA4F
+obj4357149 # BB6E676C
 + obj4357151 93 stst156
 obj4357151 hp 0.0
 obj4357151 mana 0.0
 obj4357151 pos.x 311.903015
 obj4357151 pos.y 267.946991
 obj4357151 pos.z 0.0
-obj4357151 # 547BCA60
+obj4357151 # E04CAADA
 + obj4357152 93 stst156
 obj4357152 hp 0.0
 obj4357152 mana 0.0
 obj4357152 pos.x 335.212006
 obj4357152 pos.y 260.010986
 obj4357152 pos.z 0.0
-obj4357152 # 1D410899
+obj4357152 # A9766823
 + obj4357153 93 stst156
 obj4357153 hp 0.0
 obj4357153 mana 0.0
 obj4357153 pos.x 358.519012
 obj4357153 pos.y 299.252991
 obj4357153 pos.z 0.0
-obj4357153 # 60275AB7
+obj4357153 # D4103A0D
 + obj4357154 93 stst156
 obj4357154 hp 0.0
 obj4357154 mana 0.0
 obj4357154 pos.x 274.765015
 obj4357154 pos.y 174.847
 obj4357154 pos.z 0.0
-obj4357154 # C7A1BC2E
+obj4357154 # BF6EFC21
 + obj4357155 93 stst156
 obj4357155 hp 0.0
 obj4357155 mana 0.0
 obj4357155 pos.x 245.585007
 obj4357155 pos.y 118.862
 obj4357155 pos.z 0.0
-obj4357155 # 4FDF8225
+obj4357155 # FBE8E29F
 + obj4357156 93 stst156
 obj4357156 hp 0.0
 obj4357156 mana 0.0
 obj4357156 pos.x 235.774994
 obj4357156 pos.y 76.3275986
 obj4357156 pos.z 0.0
-obj4357156 # C13F779E
+obj4357156 # 307B520E
 + obj4357157 93 stst83
 obj4357157 hp 0.0
 obj4357157 mana 0.0
 obj4357157 pos.x 258.031006
 obj4357157 pos.y 66.3275986
 obj4357157 pos.z 0.0
-obj4357157 # 762077DA
+obj4357157 # 8D1CDAF9
 + obj4357161 93 stst156
 obj4357161 hp 0.0
 obj4357161 mana 0.0
 obj4357161 pos.x 313.015991
 obj4357161 pos.y 195.322006
 obj4357161 pos.z 0.0
-obj4357161 # 46CECFAB
+obj4357161 # F2F9AF11
 + obj4357162 93 stst156
 obj4357162 hp 0.0
 obj4357162 mana 0.0
 obj4357162 pos.x 296.963989
 obj4357162 pos.y 175.190994
 obj4357162 pos.z 0.0
-obj4357162 # B69597CE
+obj4357162 # CE5AD7C1
 + obj4357163 93 stst156
 obj4357163 hp 0.0
 obj4357163 mana 0.0
 obj4357163 pos.x 208.264999
 obj4357163 pos.y 118.373001
 obj4357163 pos.z 0.0
-obj4357163 # 5675D1A7
+obj4357163 # 2EBA91A8
 + obj4357168 93 stst83
 obj4357168 hp 0.0
 obj4357168 mana 0.0
 obj4357168 pos.x 226.235992
 obj4357168 pos.y 91.1159973
 obj4357168 pos.z 0.0
-obj4357168 # 711B12D8
+obj4357168 # 8A27BFFB
 + obj4357169 93 stst83
 obj4357169 hp 0.0
 obj4357169 mana 0.0
 obj4357169 pos.x 248.865005
 obj4357169 pos.y 107.857002
 obj4357169 pos.z 0.0
-obj4357169 # E9832AA2
+obj4357169 # 87E2CFB2
 + obj4357170 93 stst156
 obj4357170 hp 0.0
 obj4357170 mana 0.0
 obj4357170 pos.x 268.613007
 obj4357170 pos.y 162.029999
 obj4357170 pos.z 0.0
-obj4357170 # 7DED887E
+obj4357170 # 0522C871
 + obj4357172 93 stst83
 obj4357172 hp 0.0
 obj4357172 mana 0.0
@@ -50813,21 +50813,21 @@ obj4357173 mana 0.0
 obj4357173 pos.x 238.848007
 obj4357173 pos.y 124.257004
 obj4357173 pos.z 0.0
-obj4357173 # 6CA60BAF
+obj4357173 # 979AA68C
 + obj4357405 93 stst84
 obj4357405 hp 0.0
 obj4357405 mana 0.0
 obj4357405 pos.x 244.089996
 obj4357405 pos.y 333.115997
 obj4357405 pos.z 0.0
-obj4357405 # AD36E82C
+obj4357405 # 438A501B
 + obj4357485 93 stst84
 obj4357485 hp 0.0
 obj4357485 mana 0.0
 obj4357485 pos.x 357.623993
 obj4357485 pos.y 224.983994
 obj4357485 pos.z 0.0
-obj4357485 # A98C28D6
+obj4357485 # FC315DE0
 + obj10052789 84 stto2
 obj10052789 hp 1000.0
 obj10052789 mana 1000.0
@@ -55040,7 +55040,7 @@ script #runs 6100715B
 client tick 163
 client ticksRun 17
 client tickFraction 0.909090936
-client objects 2299
+client objects 2350
 client units 5
 client synchronised 5
 - cunit385042
@@ -55075,7 +55075,7 @@ cunit44357479 #vitals 5223E990
 cunit1000011214 #place B9C9E460
 cunit1000011214 #unit 86111095
 cunit1000011214 #vitals 4E431D73
-@ 10 update 200 frame 40 tick 163 zone gz3h hash D810C020 n 2754
+@ 10 update 200 frame 40 tick 163 zone gz3h hash 2906F95D n 2754
 client tick 164
 client ticksRun 18
 client tickFraction 0.472727269

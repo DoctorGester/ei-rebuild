@@ -217,6 +217,8 @@ public:
     // Message 0x42. A known map object goes: a unit of the player leaves it, the entry is erased, the object
     // flagged 1 and released, the client world removes the id. False when unknown.
     bool OnObjectRemoved();
+    // The object `objectId` out of the known objects and the client world; false when it is not known.
+    bool DropKnownObject(int objectId);
     // Message 0x43. The object manager's unit (class 0x50) with this id: its controller's Died.
     bool OnUnitDied();
     // Messages 0x50 / 0x51 / 0x52. A timed object: (id, type) made by the world's timed object manager, read

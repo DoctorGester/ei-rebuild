@@ -1765,7 +1765,7 @@ cunit1000205 #vitals 42557372
 cunit1000206 #place 0581AB39
 cunit1000206 #unit 39D43514
 cunit1000206 #vitals 75BE0BF3
-@ 1 update 110 frame 22 tick 110 zone gz13g hash F54446A7 n 751
+@ 1 update 110 frame 22 tick 110 zone gz13g hash D5F1A206 n 751
 world tick 110
 world updates 110
 world timeBase 5.96444511
@@ -1800,7 +1800,7 @@ player0 sessionKind 1
 player0 godMode 1
 player0 lastTick 67
 player0 units 1
-player0 objects 19
+player0 objects 22
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.gtime 6.03666687
@@ -7281,9 +7281,9 @@ script #runs 8F0E1077
 client tick 111
 client ticksRun 58
 client partyDanger 2
-client objects 706
+client objects 709
 client units 2
-client synchronised 2
+client synchronised 3
 - cunit2
 + cunit1317 80 unanwibo ""
 cunit1317 #place 48BDE10A
@@ -7488,8 +7488,6 @@ script #run 2D22CE4F
 client tick 881
 client ticksRun 828
 client partyDanger 0
-client objects 709
-client synchronised 3
 - cunit1317
 + cunit1338 80 unmotr ""
 cunit1338 #place A1C2746F
@@ -7498,7 +7496,7 @@ cunit1338 #vitals 6688C89E
 cunit1000011214 #place 8781B8F2
 cunit1000011214 #unit 77E08834
 cunit1000011214 #vitals 129B3A9E
-@ 3 update 945 frame 189 tick 945 zone gz14g hash 880C5B4C n 317
+@ 3 update 945 frame 189 tick 945 zone gz14g hash 000E594B n 317
 world tick 945
 world updates 945
 world timeBase 5.9566679
@@ -7530,7 +7528,7 @@ random isaac.memory 0x4B499655
 random crt.rand 0x3CA39E25
 player0 lastTick 900
 player0 items 0
-player0 objects 10
+player0 objects 20
 player0 partyItems 1
 player0 var.gtime 6.95444584
 player0 var.q.gz14g.q28g 1.0
@@ -10387,13 +10385,14 @@ script #instances 41D66821
 script #run E0EA2D74
 client tick 946
 client ticksRun 58
-client objects 216
+client objects 226
 client units 1
+client synchronised 11
 - cunit1338
 cunit1000011214 #place 3DCADD94
 cunit1000011214 #unit DCA071ED
 cunit1000011214 #vitals 557B850F
-@ 4 update 1485 frame 297 tick 1485 zone gz14g hash ECF7A51A n 316
+@ 4 update 1485 frame 297 tick 1485 zone gz14g hash 7465794A n 316
 world tick 1485
 world updates 1485
 world objects 264
@@ -10410,7 +10409,7 @@ random isaac.results 0x5119A4E5
 random isaac.memory 0x1B5B1773
 random crt.rand 0x3D35E28A
 player0 lastTick 1475
-player0 objects 15
+player0 objects 19
 player0 var.gtime 7.59333563
 player0 var.q.gz14g.q28g 2.0
 player0 var.q.gz14g.q28g.1 2.0
@@ -10573,8 +10572,6 @@ script #runs F80920E1
 script #run -
 client tick 1486
 client ticksRun 598
-client objects 222
-client synchronised 8
 cunit1000011214 #place 83527ED8
 cunit1000011214 #unit 47256AB3
 cunit1000011214 #vitals 37D5CA5F

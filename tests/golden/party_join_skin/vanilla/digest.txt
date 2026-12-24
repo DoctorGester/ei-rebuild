@@ -602,7 +602,7 @@ cunit148 #vitals C17C1FEE
 cunit187 #place F3DF9084
 cunit187 #unit D3B5CFA9
 cunit187 #vitals 1DDF30F4
-@ 1 update 40 frame 7 tick 40 zone gz1g hash 60BBE289 n 791
+@ 1 update 40 frame 7 tick 40 zone gz1g hash 287AF0E5 n 791
 world tick 40
 world updates 40
 world timeBase 5.97222233
@@ -635,7 +635,7 @@ random crt.rand 0x8530D634
 player0 sessionKind 1
 player0 lastTick 30
 player0 units 1
-player0 objects 8
+player0 objects 12
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -6354,9 +6354,9 @@ script #inst AA0C8751
 script #instances 9EC34A1E
 client tick 40
 client ticksRun 12
-client objects 731
+client objects 735
 client units 5
-client synchronised 6
+client synchronised 10
 - cunit2
 - cunit129
 - cunit148
@@ -6381,7 +6381,7 @@ cunit1884 #vitals C3E01DE4
 cunit1000011214 #place DFCF543E
 cunit1000011214 #unit C6081760
 cunit1000011214 #vitals 7D2D89BA
-@ 2 update 60 frame 11 tick 60 zone gz1g hash 5BBE7F78 n 791
+@ 2 update 60 frame 11 tick 60 zone gz1g hash 994B2029 n 791
 world tick 60
 world updates 60
 world timeBase 12.0
@@ -6429,7 +6429,7 @@ cunit1804 #place C2A14CCD
 cunit1804 #unit D72CA4CA
 cunit1884 #place AE30F036
 cunit1000011214 #place FF01FC81
-@ 3 update 80 frame 15 tick 80 zone gz1g hash 69AB389D n 793
+@ 3 update 80 frame 15 tick 80 zone gz1g hash 07321AE4 n 793
 world tick 80
 world updates 80
 world objects 779
@@ -6443,7 +6443,7 @@ random isaac.results 0x72E27AC6
 random isaac.memory 0x607DD697
 random crt.rand 0x219F7A20
 player0 lastTick 67
-player0 objects 9
+player0 objects 13
 player0 members 2
 player0 member1.unit 1007305800
 obj699 #vitals 52331592
@@ -6484,16 +6484,16 @@ script #files 7628F6F3
 client tick 80
 client ticksRun 52
 client partyDanger 2
-client objects 732
+client objects 736
 client units 6
-client synchronised 7
+client synchronised 11
 cunit1804 #place DF969219
 cunit1804 #unit 618078DC
 + cunit1007305800 80 unanwiwo ""
 cunit1007305800 #place A51C567D
 cunit1007305800 #unit C4DDF88F
 cunit1007305800 #vitals 8FC93AF9
-@ 4 update 100 frame 19 tick 100 zone gz1g hash 74D9E37D n 793
+@ 4 update 100 frame 19 tick 100 zone gz1g hash 646D3CA2 n 793
 world tick 100
 world updates 100
 random isaac.count 109
@@ -6527,7 +6527,7 @@ client tick 100
 client ticksRun 72
 cunit1804 #place 0B0BC947
 cunit1007305800 #place 33234013
-@ 5 update 120 frame 23 tick 110 zone gz1g hash D6C1D013 n 793
+@ 5 update 120 frame 23 tick 110 zone gz1g hash 0B149FD4 n 793
 world tick 110
 world updates 122
 random isaac.count 239
@@ -6547,9 +6547,6 @@ obj702 #vitals 52331592
 obj1766 #unit D7561D5C
 obj1804 #ai 224E2E66
 obj1804 #vitals 42A461EE
-obj1844 # 4F3FF496
-obj1845 # 5F60A839
-obj1846 # 454CEC91
 obj1873 # F9AB2A81
 obj1884 #vitals 52331592
 obj1890 pos.x 52.3947639
@@ -6597,7 +6594,6 @@ obj1952 #unit F1DA2C37
 obj1953 #unit 2E13EF52
 obj1954 #unit 15155BDF
 obj1955 #unit B1AB05E9
-obj2003 # 6331F5CE
 obj1000011214 #unit 7B7AF077
 obj1000011214 #vitals 9BA26E9A
 obj1007305800 #ai 29486E71
@@ -6610,7 +6606,7 @@ cunit1804 #place 42017824
 cunit1884 #place 1A54E793
 cunit1000011214 #place 08C55CE6
 cunit1007305800 #place FA3BEF99
-@ 6 update 140 frame 27 tick 130 zone gz2g hash 10CA4C37 n 760
+@ 6 update 140 frame 27 tick 130 zone gz2g hash E420BE72 n 760
 world tick 130
 world updates 142
 world timeBase 5.89777803
@@ -6639,7 +6635,7 @@ random crt.rand 0x794712AE
 player0 godMode 0
 player0 lastTick 117
 player0 units 2
-player0 objects 11
+player0 objects 16
 player0 var.zs.gz1g 1.0
 player0 var.zt.gz1g 6.02555561
 - obj299
@@ -12323,9 +12319,9 @@ script #instances 3F67149C
 client tick 130
 client tickFraction 1.09090912
 client partyDanger 0
-client objects 718
+client objects 723
 client units 5
-client synchronised 5
+client synchronised 6
 - cunit699
 - cunit702
 + cunit1316 80 unanwibo ""
@@ -12346,7 +12342,7 @@ cunit1000011214 #place 7D4D1E03
 cunit1000011214 #unit C3F9D8B6
 cunit1007305800 #place 14EFB0EB
 cunit1007305800 #unit B547DFDA
-@ 7 update 160 frame 31 tick 150 zone gz2g hash EBABF348 n 760
+@ 7 update 160 frame 31 tick 150 zone gz2g hash 7784C810 n 760
 world tick 150
 world updates 162
 world timeBase 12.0

@@ -1311,7 +1311,7 @@ cunit187 #vitals 1DDF30F4
 cunit388 #place 22FE5018
 cunit388 #unit 88A27EBC
 cunit388 #vitals 1F5A7471
-@ 1 update 40 frame 7 tick 40 zone gz1g hash FFBB8C11 n 832
+@ 1 update 40 frame 7 tick 40 zone gz1g hash E36A7047 n 832
 world tick 40
 world updates 40
 world timeBase 5.97222233
@@ -1344,7 +1344,7 @@ random crt.rand 0xD314364E
 player0 sessionKind 1
 player0 lastTick 30
 player0 units 1
-player0 objects 8
+player0 objects 13
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -7432,7 +7432,8 @@ script #inst AA0C8751
 script #instances 9EC34A1E
 client tick 40
 client ticksRun 12
-client objects 767
+client objects 772
+client synchronised 11
 - cunit2
 - cunit129
 - cunit148
@@ -10237,7 +10238,7 @@ cunit388 #unit 7BF6B13F
 cunit388 #vitals 1F5A7471
 - cunit640706
 - cunit666666
-@ 6 update 140 frame 27 tick 140 zone gz1g hash AD8D7798 n 832
+@ 6 update 140 frame 27 tick 140 zone gz1g hash 051FA7F2 n 832
 world tick 140
 world updates 140
 world timeBase 5.86666679
@@ -10271,7 +10272,7 @@ random crt.rand 0x733CF0B3
 player0 sessionKind 1
 player0 lastTick 131
 player0 units 1
-player0 objects 8
+player0 objects 13
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -16359,7 +16360,8 @@ script #inst AA0C8751
 script #instances 9EC34A1E
 client tick 140
 client tickFraction 0.109090909
-client objects 767
+client objects 772
+client synchronised 11
 - cunit2
 - cunit129
 - cunit148
@@ -16385,7 +16387,7 @@ cunit1884 #vitals C3E01DE4
 cunit1000011214 #place D5E4FCED
 cunit1000011214 #unit AF31795C
 cunit1000011214 #vitals 7D2D89BA
-@ 7 update 160 frame 31 tick 160 zone gz1g hash 2852D34C n 832
+@ 7 update 160 frame 31 tick 160 zone gz1g hash 95D8C250 n 832
 world tick 160
 world updates 160
 random isaac.count 55

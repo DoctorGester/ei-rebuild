@@ -1,13 +1,28 @@
 {
   "scenario": "spells_old_campfire",
   "install": "vanilla",
-  "recorded": "2026-11-11",
-  "commit": "da6e624e0",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "MF17g4a: the campfire runs on Campfire.lua (its missile records are the scripted cast's, its entry in the Lua state's casts), the casts carry over a base's script reset; outcomes and units the same.",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
-  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs"
+  "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs",
+  "change": [
+    "digest: 9 of 10 records differ, first at record 1 (world update 40, tick 110, frame 7, zone gz1g); outcomes CHANGED: party and items; no unit position differs",
+    "  first difference at record 1 (world update 40, tick 110, frame 7, zone gz1g): 7 fields",
+    "    player0 (player) objects: 10 in the old golden, 14 in the new run (d 4)",
+    "    obj1844 (87 stto6) #: 4F3FF496 in the old golden, 73E1796A in the new run",
+    "    obj1845 (87 stto6) #: 5F60A839 in the old golden, 55835FAE in the new run",
+    "    ... 4 more",
+    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
+    "    party and items: player0 objects: 10 in the old golden, 14 in the new run, from record 1 (+8 more)",
+    "  players: 1 of 1 differ",
+    "    objects: 1 player, 9 records, from 1; max |d| 4 at player0 objects, record 1: 10 -> 14",
+    "  objects: 4 of 777 differ",
+    "    fields: 4 objects, 9 records, from 1; hash only (no numbers kept)",
+    "... 63 more lines"
+  ]
 }

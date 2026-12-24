@@ -23,9 +23,9 @@ constexpr float kBlurSharpness = 8.0f;
 static OcclusionMode g_mode = OcclusionMode::On;
 static OcclusionInfo g_info, g_lastInfo;
 
-// The half-size depth and the occlusion (raw, across, then blurred down into `g_occlusion` again).
+// The half-size depth, the models' alone (what the ground looks for) and the occlusion (raw, across, then blurred down into `g_occlusion` again).
 static int g_width = 0, g_height = 0;
-static gpu::Texture g_depth, g_occlusion, g_across;
+static gpu::Texture g_depth, g_meshDepth, g_occlusion, g_across;
 static gpu::Pipeline g_findPipeline, g_blurPipeline, g_terrainPipeline;
 static bool g_pipelinesTried = false;
 static CasterDraws g_depthDraws("ei-occlusion-depth");
@@ -55,13 +55,14 @@ static bool MakePipelines() {
 // The textures of a `width` x `height` frame's half size; false when they cannot be made.
 static bool EnsureTextures(int width, int height) {
     const int w = (width + 1) / 2, h = (height + 1) / 2;
-    if (w == g_width && h == g_height && g_depth && g_occlusion && g_across) return true;
-    for (gpu::Texture* t : {&g_depth, &g_occlusion, &g_across}) gpu::Release(*t);
+    if (w == g_width && h == g_height && g_depth && g_meshDepth && g_occlusion && g_across) return true;
+    for (gpu::Texture* t : {&g_depth, &g_meshDepth, &g_occlusion, &g_across}) gpu::Release(*t);
     g_width = g_height = 0;
     g_depth = gpu::MakeTexture({w, h, 1, 1, kDepthFormat, gpu::TextureUse::DepthTarget | gpu::TextureUse::Sampled, "ei-occlusion-depth"});
+    g_meshDepth = gpu::MakeTexture({w, h, 1, 1, kDepthFormat, gpu::TextureUse::DepthTarget | gpu::TextureUse::Sampled, "ei-occlusion-meshes"});
     g_occlusion = gpu::MakeTexture({w, h, 1, 1, gpu::Format::R8, gpu::TextureUse::ColourTarget | gpu::TextureUse::Sampled, "ei-occlusion"});
     g_across = gpu::MakeTexture({w, h, 1, 1, gpu::Format::R8, gpu::TextureUse::ColourTarget | gpu::TextureUse::Sampled, "ei-occlusion-across"});
-    if (!g_depth || !g_occlusion || !g_across) {
+    if (!g_depth || !g_meshDepth || !g_occlusion || !g_across) {
         ei::Log("render: the ambient occlusion's %dx%d textures could not be made", w, h);
         return false;
     }
@@ -164,11 +165,17 @@ void DrawOcclusion(Frame& f) {
     }
     g_depthDraws.Sort(0, g_depthDraws.Count());
     const bool drawMeshes = g_depthDraws.Upload();
-    gpu::PassDesc pass;
-    pass.depth = {g_depth, 0, gpu::Load::Clear, 1.0f, true};
-    pass.label = "ei-occlusion-depth";
-    if (!gpu::BeginPass(pass)) Fatal("Can't draw the frame: the ambient occlusion's pass could not begin (%s).", gpu::Error());
-    ++g_stats.counts[FrameStats::Count::Passes];
+    auto begin = [](const gpu::Texture& target, const char* label) {
+        gpu::PassDesc pass;
+        pass.depth = {target, 0, gpu::Load::Clear, 1.0f, true};
+        pass.label = label;
+        if (!gpu::BeginPass(pass)) Fatal("Can't draw the frame: the ambient occlusion's pass could not begin (%s).", gpu::Error());
+        ++g_stats.counts[FrameStats::Count::Passes];
+    };
+    begin(g_meshDepth, "ei-occlusion-meshes");
+    if (drawMeshes) g_depthDraws.Draw(0, g_depthDraws.Count());
+    gpu::EndPass();
+    begin(g_depth, "ei-occlusion-depth");
     g_info.terrainDraws = DrawTerrainDepth(f, g_terrainPipeline);
     if (drawMeshes) g_depthDraws.Draw(0, g_depthDraws.Count());
     g_info.meshDraws = static_cast<int>(drawMeshes ? g_depthDraws.Count() : 0);
@@ -195,7 +202,8 @@ void DrawOcclusion(Frame& f) {
     find.strength = kStrength;
     find.angleBias = kAngleBias;
     const gpu::TextureBinding depth{g_depth, gpu::NearestClampSampler()};
-    FullScreenPass(g_findPipeline, g_occlusion, {&depth, 1}, &find, sizeof(find), "ei-occlusion");
+    const gpu::TextureBinding depths[2] = {depth, {g_meshDepth, gpu::NearestClampSampler()}};
+    FullScreenPass(g_findPipeline, g_occlusion, depths, &find, sizeof(find), "ei-occlusion");
     OcclusionBlurParams blur{};
     blur.step[0] = 1;
     blur.last[0] = g_width - 1;

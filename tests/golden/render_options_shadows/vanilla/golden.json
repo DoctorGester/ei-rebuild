@@ -2,18 +2,26 @@
   "scenario": "render_options_shadows",
   "install": "vanilla",
   "recorded": "2026-12-24",
-  "commit": "ef7fbd1b4",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "The options' shadows row has a third choice, with the clouds' shadows; the scenario sets it at its end, and the clouds' layers repeat over a smaller distance (the kept drift).",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
   "saves": "4 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "digest: digest: the new run has more records; the other ends before its record 19 (world update 400, frame 88, tick 190, zone gz1g)",
-    "  digest: the new run has more records; the other ends before its record 19 (world update 400, frame 88, tick 190, zone gz1g)",
-    "save savea/visuals.sav: 5 fields in 1 records differ: visuals 5",
-    "  visuals: 5 fields in 1 records; first visuals.weather cloudDriftA.x: 175.91989799961448 in the old golden, 111.91989799961448 in the new run; largest numeric d 200 at visuals.weather cloudDriftB.x: 544.8907699994743 -> 344.8907699994743"
+    "digest: 26 of 28 records differ, first at record 2 (world update 60, tick 60, frame 11, zone gz1g); outcomes CHANGED: party and items; no unit position differs",
+    "  first difference at record 2 (world update 60, tick 60, frame 11, zone gz1g): 3 fields",
+    "    player0 (player) objects: 8 in the old golden, 12 in the new run (d 4)",
+    "    client (client) objects: 731 in the old golden, 735 in the new run (d 4)",
+    "    client (client) synchronised: 6 in the old golden, 10 in the new run (d 4)",
+    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
+    "    party and items: player0 objects: 8 in the old golden, 12 in the new run, from record 2 (+25 more)",
+    "  players: 1 of 1 differ",
+    "    objects: 1 player, 26 records, from 2; max |d| 4 at player0 objects, record 2: 8 -> 12",
+    "  client: 1 of 1 differ",
+    "    objects: 1 client, 26 records, from 2; max |d| 4 at client objects, record 2: 731 -> 735",
+    "    synchronised: 1 client, 26 records, from 2; max |d| 4 at client synchronised, record 2: 6 -> 10"
   ]
 }

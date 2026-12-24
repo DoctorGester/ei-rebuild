@@ -529,6 +529,10 @@ bool PlayerClient::OnNewObject() {
     int prototypeValue;
     in.ReadValue(prototypeValue);
 
+    // The zone's own object with that id, replaced on the server (WorldServer::FileMapObject): it came with the zone, so
+    // no message removes it.
+    DropKnownObject(header.id);
+
     auto* world = player->OwningWorld();
     MapObject* created = world->objectManager->CreateObjectAs<MapObject>(static_cast<MapObjectType>(header.type), header.id);
     if (created == nullptr) return false;

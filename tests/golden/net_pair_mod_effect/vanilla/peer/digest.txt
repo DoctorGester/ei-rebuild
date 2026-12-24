@@ -14557,15 +14557,15 @@ client synchronised 0
 - cunit1000011214
 - cunit1000063817
 - cunit1007671245
-@ 94 update 1900 frame 379 tick 1457 zone - hash 6490FE95 n 992
+@ 94 update 1900 frame 379 tick 1457 zone - hash 531E3052 n 992
 world tick 1457
 world updates 1900
 aievents tick 1457
 client tick 1577
 client ticksRun 22
-client objects 989
+client objects 992
 client units 8
-client synchronised 9
+client synchronised 12
 + cunit4517 80 unanwibo ""
 cunit4517 #place 3D4AEEBD
 cunit4517 #unit 22745F80
@@ -14598,14 +14598,12 @@ cunit1000000013 #vitals 68C46754
 cunit1000000014 #place 32180E03
 cunit1000000014 #unit 1494718F
 cunit1000000014 #vitals 68C46754
-@ 95 update 1920 frame 383 tick 1477 zone - hash 57E16FE5 n 992
+@ 95 update 1920 frame 383 tick 1477 zone - hash 8AA044E0 n 992
 world tick 1477
 world updates 1920
 aievents tick 1477
 client tick 1597
 client ticksRun 42
-client objects 988
-client synchronised 8
 cunit4651 #place BE18C015
 cunit4651 #unit 32F7D216
 cunit4767 #place 66901F02
@@ -14615,7 +14613,7 @@ cunit1000324 #place 378DC63C
 cunit1000000013 #place 89F9A7B2
 cunit1000000014 #place 8F0FA63D
 cunit1000000014 #unit 38B08A90
-@ 96 update 1940 frame 387 tick 1497 zone - hash CD2FCFDF n 992
+@ 96 update 1940 frame 387 tick 1497 zone - hash ABEE29D9 n 992
 world tick 1497
 world updates 1940
 aievents tick 1497
@@ -14628,7 +14626,7 @@ cunit4767 #unit C8FF6C96
 cunit4768 #place 8B18562A
 cunit1000000013 #place FCC5B9F3
 cunit1000000014 #place FA33B87C
-@ 97 update 1960 frame 391 tick 1517 zone - hash 14E99D6A n 992
+@ 97 update 1960 frame 391 tick 1517 zone - hash 87561ED8 n 992
 world tick 1517
 world updates 1960
 aievents tick 1517
@@ -14639,7 +14637,7 @@ cunit4651 #unit BF96F974
 cunit4767 #place 731F96C5
 cunit4767 #unit AD58C88A
 cunit4768 #place A3342D53
-@ 98 update 1980 frame 395 tick 1537 zone - hash 3AD70898 n 992
+@ 98 update 1980 frame 395 tick 1537 zone - hash 81AC7215 n 992
 world tick 1537
 world updates 1980
 aievents tick 1537
@@ -14648,7 +14646,7 @@ client ticksRun 102
 cunit4517 #place 27AAF215
 cunit4651 #place 8169A34B
 cunit4767 #place AE10FEC0
-@ 99 update 2000 frame 399 tick 1557 zone - hash 8DDA1238 n 992
+@ 99 update 2000 frame 399 tick 1557 zone - hash BC081EC7 n 992
 world tick 1557
 world updates 2000
 aievents tick 1557
@@ -14659,7 +14657,7 @@ cunit4651 #place 9BBDC385
 cunit4767 #place 4C8C5D7F
 cunit4896 #place 071C6441
 cunit4896 #unit CF585E4F
-@ 100 update 2020 frame 403 tick 1577 zone - hash AE486B07 n 992
+@ 100 update 2020 frame 403 tick 1577 zone - hash D7C7E18C n 992
 world tick 1577
 world updates 2020
 aievents tick 1577
@@ -14669,22 +14667,22 @@ cunit4517 #place 98CAD3A7
 cunit4651 #place 79846719
 cunit4896 #place 3F90A801
 cunit4896 #unit 020C5A1C
-@ 101 update 2040 frame 407 tick 1597 zone - hash EF2B2D73 n 992
+@ 101 update 2040 frame 407 tick 1597 zone - hash 6B7B956E n 992
 world tick 1597
 world updates 2040
 aievents tick 1597
 client tick 1717
 client ticksRun 162
 cunit4896 #place A2546171
-@ 102 update 2060 frame 411 tick 1617 zone - hash 3EB36136 n 993
+@ 102 update 2060 frame 411 tick 1617 zone - hash 74C7319B n 993
 world tick 1617
 world updates 2060
 aievents tick 1617
 client tick 1737
 client ticksRun 182
-client objects 989
+client objects 993
 client units 9
-client synchronised 9
+client synchronised 13
 + cunit4518 80 unanwibo ""
 cunit4518 #place C7285F2D
 cunit4518 #unit 4B209F9F
@@ -14693,20 +14691,20 @@ cunit4767 #place 852C8BC2
 cunit4768 #place 751A15AF
 cunit4896 #place A7FC2CB1
 cunit4896 #unit B60F2195
-@ 103 update 2080 frame 415 tick 1637 zone - hash C28A6D9F n 992
+@ 103 update 2080 frame 415 tick 1637 zone - hash B3C8C5AE n 992
 world tick 1637
 world updates 2080
 aievents tick 1637
 client tick 1757
 client ticksRun 202
-client objects 988
+client objects 992
 client units 8
-client synchronised 8
+client synchronised 12
 - cunit4518
 cunit4767 #place D868B3ED
 cunit4768 #place 830610BD
 cunit4896 #place 10CFFA30
-@ 104 update 2100 frame 419 tick 1657 zone - hash BF6F554E n 992
+@ 104 update 2100 frame 419 tick 1657 zone - hash 0AE00098 n 992
 world tick 1657
 world updates 2100
 aievents tick 1657
@@ -14718,7 +14716,7 @@ cunit4651 #place 6D2CA665
 cunit4767 #place 7027819A
 cunit4768 #place 480CEC9D
 cunit4896 #place E2196965
-@ 105 update 2120 frame 423 tick 1677 zone - hash 6929F442 n 992
+@ 105 update 2120 frame 423 tick 1677 zone - hash 2D79FB20 n 992
 world tick 1677
 world updates 2120
 aievents tick 1677
@@ -14730,7 +14728,7 @@ cunit4767 #place 15994AC2
 cunit4768 #place 6791573E
 cunit4896 #place 9E088E30
 cunit4896 #unit 020C5A1C
-@ 106 update 2140 frame 427 tick 1697 zone - hash CBC69D0F n 992
+@ 106 update 2140 frame 427 tick 1697 zone - hash 4F190CF8 n 992
 world tick 1697
 world updates 2140
 aievents tick 1697
@@ -14741,7 +14739,7 @@ cunit4651 #place 607AFA64
 cunit4767 #place D35BB913
 cunit4896 #place 573F10EB
 cunit4896 #unit E6DE0C8B
-@ 107 update 2160 frame 431 tick 1717 zone - hash 7A0964C1 n 992
+@ 107 update 2160 frame 431 tick 1717 zone - hash E9B3FB2C n 992
 world tick 1717
 world updates 2160
 aievents tick 1717
@@ -14754,7 +14752,7 @@ cunit4651 #unit 7784FE1F
 cunit4767 #place 25B38C9F
 cunit4896 #place 8FDD2397
 cunit4896 #unit 020C5A1C
-@ 108 update 2180 frame 435 tick 1737 zone - hash BA7206EA n 992
+@ 108 update 2180 frame 435 tick 1737 zone - hash 24507A9F n 992
 world tick 1737
 world updates 2180
 aievents tick 1737
@@ -14765,7 +14763,7 @@ cunit4651 #place A496B39E
 cunit4768 #place A2D41B3C
 cunit4896 #place 6625B678
 cunit4896 #unit 07DCCEF0
-@ 109 update 2200 frame 439 tick 1757 zone - hash 77C8DCEA n 992
+@ 109 update 2200 frame 439 tick 1757 zone - hash DEC9DF8F n 992
 world tick 1757
 world updates 2200
 aievents tick 1757
@@ -14778,7 +14776,7 @@ cunit4767 #place 282C4ED1
 cunit4767 #unit 5BDD157A
 cunit4768 #place EA468BA5
 cunit4896 #place 710ACCF4
-@ 110 update 2220 frame 443 tick 1777 zone - hash 446F9B79 n 992
+@ 110 update 2220 frame 443 tick 1777 zone - hash 4C895971 n 992
 world tick 1777
 world updates 2220
 aievents tick 1777
@@ -14792,7 +14790,7 @@ cunit4767 #unit 883601F0
 cunit4768 #place 40524F8A
 cunit4768 #unit 2B4CD5E2
 cunit4896 #place 2A9402AD
-@ 111 update 2240 frame 447 tick 1797 zone - hash 43D56A12 n 992
+@ 111 update 2240 frame 447 tick 1797 zone - hash 935901C5 n 992
 world tick 1797
 world updates 2240
 aievents tick 1797
@@ -14803,7 +14801,7 @@ cunit4767 #place 45359DAA
 cunit4768 #place DEA66FAF
 cunit4768 #unit CE664CF9
 cunit4896 #place 31473171
-@ 112 update 2260 frame 451 tick 1817 zone - hash 90AD987F n 992
+@ 112 update 2260 frame 451 tick 1817 zone - hash D6AECC6B n 992
 world tick 1817
 world updates 2260
 aievents tick 1817
@@ -14813,7 +14811,7 @@ cunit4651 #place A32193D5
 cunit4651 #unit 7784FE1F
 cunit4767 #place 4269C1F6
 cunit4768 #place 4F56B909
-@ 113 update 2280 frame 455 tick 1837 zone - hash 494C9565 n 992
+@ 113 update 2280 frame 455 tick 1837 zone - hash 81C40F56 n 992
 world tick 1837
 world updates 2280
 aievents tick 1837
@@ -14823,7 +14821,7 @@ cunit4517 #place 41A3FB3E
 cunit4651 #place 4ECE8614
 cunit4767 #place 94D14966
 cunit4768 #place B1AED4A3
-@ 114 update 2300 frame 459 tick 1857 zone - hash E3FB94BB n 992
+@ 114 update 2300 frame 459 tick 1857 zone - hash 28F59B44 n 992
 world tick 1857
 world updates 2300
 aievents tick 1857

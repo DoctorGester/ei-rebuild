@@ -13,6 +13,6 @@ LostInAstral/savea/cz1j.visuals.sav 0ccd4fbc57bc38a1
 LostInAstral/savea/gz1g.sav 8ba6aa6293368c1d
 LostInAstral/savea/gz1g.visuals.sav 0c43673bb1f0e05a
 LostInAstral/savea/info.sav 01b5038a70fb2540
-LostInAstral/savea/mission.sav fe63cf5b6bdb443c
+LostInAstral/savea/mission.sav 8658d12c5de20e59
 LostInAstral/savea/scenario.sav 501516a54e118fa5
 LostInAstral/savea/visuals.sav 83d7195720bb6cd4

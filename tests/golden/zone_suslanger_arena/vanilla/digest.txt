@@ -602,7 +602,7 @@ cunit148 #vitals C17C1FEE
 cunit187 #place F3DF9084
 cunit187 #unit D3B5CFA9
 cunit187 #vitals 1DDF30F4
-@ 1 update 40 frame 7 tick 139091 zone gz15h hash 510A6C4F n 1412
+@ 1 update 40 frame 7 tick 139091 zone gz15h hash B47296E5 n 1412
 world tick 139091
 world updates 42
 world secondsPerTick 0.0
@@ -638,7 +638,7 @@ random crt.rand 0x9194AF72
 player0 sessionKind 1
 player0 lastTick 139080
 player0 units 1
-player0 objects 24
+player0 objects 53
 player0 money 102063
 player0 partyItems 1
 player0 members 1
@@ -6906,7 +6906,7 @@ obj42990 mana 0.0
 obj42990 pos.x 102.425003
 obj42990 pos.y 124.296997
 obj42990 pos.z 0.0
-obj42990 # 579A5586
+obj42990 # E3AD353C
 + obj42991 93 stbuho57
 obj42991 hp 0.0
 obj42991 mana 0.0
@@ -6920,7 +6920,7 @@ obj42992 mana 0.0
 obj42992 pos.x 149.756927
 obj42992 pos.y 65.920639
 obj42992 pos.z 0.0
-obj42992 # 8167A925
+obj42992 # 94EE1CFF
 + obj42993 93 stbuho57
 obj42993 hp 0.0
 obj42993 mana 0.0
@@ -6934,21 +6934,21 @@ obj42994 mana 0.0
 obj42994 pos.x 129.765747
 obj42994 pos.y 102.89489
 obj42994 pos.z 0.0
-obj42994 # 7F08BA86
+obj42994 # CB3FDA3C
 + obj42995 93 stbuho57
 obj42995 hp 0.0
 obj42995 mana 0.0
 obj42995 pos.x 141.662003
 obj42995 pos.y 101.807999
 obj42995 pos.z 0.0
-obj42995 # 471AEB24
+obj42995 # 14827879
 + obj42996 93 stbuho57
 obj42996 hp 0.0
 obj42996 mana 0.0
 obj42996 pos.x 116.614555
 obj42996 pos.y 113.971191
 obj42996 pos.z 0.0
-obj42996 # 048C647F
+obj42996 # B0BB04C5
 + obj42997 93 stbuho57
 obj42997 hp 0.0
 obj42997 mana 0.0
@@ -8173,7 +8173,7 @@ obj43225 mana 0.0
 obj43225 pos.x 92.3093033
 obj43225 pos.y 322.477997
 obj43225 pos.z -0.449999988
-obj43225 # B73DEFB9
+obj43225 # CFF2AFB6
 + obj43228 84 stst129
 obj43228 hp 1000.0
 obj43228 mana 1000.0
@@ -9192,14 +9192,14 @@ obj338772 mana 0.0
 obj338772 pos.x 175.450348
 obj338772 pos.y 83.7111969
 obj338772 pos.z 0.0
-obj338772 # DD5D1B95
+obj338772 # F65D7667
 + obj338773 93 stga6
 obj338773 hp 0.0
 obj338773 mana 0.0
 obj338773 pos.x 175.834976
 obj338773 pos.y 69.4335175
 obj338773 pos.z 0.0
-obj338773 # 75D1E518
+obj338773 # 26497645
 + obj338774 93 stga6
 obj338774 hp 0.0
 obj338774 mana 0.0
@@ -9220,14 +9220,14 @@ obj338776 mana 0.0
 obj338776 pos.x 79.7511978
 obj338776 pos.y 147.863007
 obj338776 pos.z 0.0
-obj338776 # F7DE1883
+obj338776 # E257AD59
 + obj338779 93 stst58
 obj338779 hp 0.0
 obj338779 mana 0.0
 obj338779 pos.x 90.1945038
 obj338779 pos.y 144.705002
 obj338779 pos.z 0.0
-obj338779 # 895BFEAE
+obj338779 # 199C2C7F
 + obj338780 80 unanwihy ""
 obj338780 dead 0
 obj338780 hp 70.0
@@ -11187,7 +11187,7 @@ script #instances B8F31917
 client tick 139090
 client ticksRun 13
 client tickFraction 0.0370370373
-client objects 1258
+client objects 1287
 client units 8
 client synchronised 8
 - cunit2
@@ -11226,7 +11226,7 @@ cunit338830 #vitals C8557BE2
 cunit1000011214 #place E0755A8F
 cunit1000011214 #unit 2DA3F1AA
 cunit1000011214 #vitals 7F0D8D09
-@ 2 update 60 frame 11 tick 139111 zone gz15h hash 97450748 n 1412
+@ 2 update 60 frame 11 tick 139111 zone gz15h hash 730015A5 n 1412
 world tick 139111
 world updates 62
 random isaac.count 109
@@ -11292,7 +11292,7 @@ script #runs 8F0E1077
 client tick 139110
 client ticksRun 33
 client tickFraction 0.0
-client objects 1259
+client objects 1288
 cunit43400 #place E7CA38E5
 cunit338824 #place D16F73BD
 cunit338825 #place 5ADBB07E
@@ -11302,7 +11302,7 @@ cunit338829 #place EBF34146
 cunit338830 #place A8E769B0
 cunit338830 #unit 4FD8B758
 cunit1000011214 #place A116082F
-@ 3 update 80 frame 15 tick 139131 zone gz15h hash 007BFE1D n 1409
+@ 3 update 80 frame 15 tick 139131 zone gz15h hash 6B7AB40C n 1409
 world tick 139131
 world updates 82
 world objects 1347
@@ -11371,7 +11371,7 @@ script #run FEE7EC8B
 script #runs 160741CD
 client tick 139130
 client ticksRun 53
-client objects 1258
+client objects 1287
 client units 7
 client synchronised 7
 cunit338826 #place 0C78FD3E

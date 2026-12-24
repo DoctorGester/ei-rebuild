@@ -1311,7 +1311,7 @@ cunit187 #vitals 1DDF30F4
 cunit388 #place 22FE5018
 cunit388 #unit 88A27EBC
 cunit388 #vitals 1F5A7471
-@ 1 update 40 frame 7 tick 40 zone gz1g hash 3605BE70 n 832
+@ 1 update 40 frame 7 tick 40 zone gz1g hash 2AD44226 n 832
 world tick 40
 world updates 40
 world timeBase 5.97222233
@@ -1344,7 +1344,7 @@ random crt.rand 0xD314364E
 player0 sessionKind 1
 player0 lastTick 30
 player0 units 1
-player0 objects 8
+player0 objects 13
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -7432,7 +7432,8 @@ script #inst AA0C8751
 script #instances 9EC34A1E
 client tick 40
 client ticksRun 12
-client objects 767
+client objects 772
+client synchronised 11
 - cunit2
 - cunit129
 - cunit148
@@ -7458,7 +7459,7 @@ cunit1884 #vitals C3E01DE4
 cunit1000011214 #place DFCF543E
 cunit1000011214 #unit C6081760
 cunit1000011214 #vitals 7D2D89BA
-@ 2 update 60 frame 11 tick 60 zone gz1g hash 387700E0 n 829
+@ 2 update 60 frame 11 tick 60 zone gz1g hash E3B535AA n 829
 world tick 60
 world updates 60
 world objects 814
@@ -7504,9 +7505,9 @@ script #gobject 83A825DA
 script #inst B9171E66
 client tick 58
 client ticksRun 30
-client objects 766
+client objects 771
 client units 4
-client synchronised 5
+client synchronised 10
 cunit699 #place 292F0938
 cunit1804 #place B3EFC34B
 cunit1804 #unit 6AB726A0

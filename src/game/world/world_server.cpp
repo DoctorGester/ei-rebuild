@@ -185,6 +185,12 @@ void WorldServer::AddToUpdateMap(MapObject* unit) {
 
 void WorldServer::FileMapObject(MapObject* object, bool updated, bool inSectorMap) {
     const unsigned objectId = static_cast<unsigned>(object->id);
+    // A .mob file loaded into the zone may bring an object with the id of one already there. The new one takes the id
+    // (and a save keeps it alone), so the old one leaves every table: a player told of both held two objects of one id.
+    if (auto old = objects.map.find(objectId); old != objects.map.end() && old->second && old->second != object) {
+        if (old->second->GetClassId() != ClassId::MagicTrap) aiMap.sectorMap.Remove(old->second);
+        for (MapObjectIdMap* map : {&sentObjects, &otherMapObjects, &updateMap, &namedObjects}) EraseId(*map, objectId);
+    }
     objects.Set(objectId, object);
     mapObjects.Set(objectId, object);
     if (object->GetClassId() != ClassId::Unit) otherMapObjects.Set(objectId, object);

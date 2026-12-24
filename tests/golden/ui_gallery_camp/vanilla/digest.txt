@@ -602,7 +602,7 @@ cunit148 #vitals C17C1FEE
 cunit187 #place F3DF9084
 cunit187 #unit D3B5CFA9
 cunit187 #vitals 1DDF30F4
-@ 1 update 40 frame 7 tick 40 zone gz1g hash 60BBE289 n 791
+@ 1 update 40 frame 7 tick 40 zone gz1g hash 287AF0E5 n 791
 world tick 40
 world updates 40
 world timeBase 5.97222233
@@ -635,7 +635,7 @@ random crt.rand 0x8530D634
 player0 sessionKind 1
 player0 lastTick 30
 player0 units 1
-player0 objects 8
+player0 objects 12
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -6354,9 +6354,9 @@ script #inst AA0C8751
 script #instances 9EC34A1E
 client tick 40
 client ticksRun 12
-client objects 731
+client objects 735
 client units 5
-client synchronised 6
+client synchronised 10
 - cunit2
 - cunit129
 - cunit148
@@ -6381,7 +6381,7 @@ cunit1884 #vitals C3E01DE4
 cunit1000011214 #place DFCF543E
 cunit1000011214 #unit C6081760
 cunit1000011214 #vitals 7D2D89BA
-@ 2 update 60 frame 11 tick 60 zone gz1g hash CF55D9C7 n 791
+@ 2 update 60 frame 11 tick 60 zone gz1g hash D00521D1 n 791
 world tick 60
 world updates 60
 random isaac.count 125
@@ -6419,7 +6419,7 @@ cunit1804 #place C2A14CCD
 cunit1804 #unit D72CA4CA
 cunit1884 #place AE30F036
 cunit1000011214 #place FF01FC81
-@ 3 update 80 frame 15 tick 80 zone gz1g hash 500A364E n 791
+@ 3 update 80 frame 15 tick 80 zone gz1g hash C092DA30 n 791
 world tick 80
 world updates 80
 random isaac.count 20
@@ -6455,7 +6455,7 @@ client tick 80
 client ticksRun 52
 cunit1804 #place DF969219
 cunit1804 #unit 618078DC
-@ 4 update 100 frame 19 tick 100 zone gz1g hash 08C333F2 n 791
+@ 4 update 100 frame 19 tick 100 zone gz1g hash 3D225805 n 791
 world tick 100
 world updates 100
 random isaac.count 162
@@ -6489,7 +6489,7 @@ aievents tick 100
 client tick 100
 client ticksRun 72
 cunit1804 #place 0B0BC947
-@ 5 update 120 frame 23 tick 120 zone gz1g hash 1822B7B6 n 791
+@ 5 update 120 frame 23 tick 120 zone gz1g hash C1FD8801 n 791
 world tick 120
 world updates 120
 random isaac.count 46
@@ -6515,7 +6515,7 @@ aievents tick 120
 client tick 120
 client ticksRun 92
 cunit1804 #place 5D944E41
-@ 6 update 140 frame 27 tick 140 zone gz1g hash 2100DD3D n 791
+@ 6 update 140 frame 27 tick 140 zone gz1g hash 81613D29 n 791
 world tick 140
 world updates 140
 random isaac.count 161
@@ -6546,7 +6546,7 @@ obj1000011214 #vitals 9BA26E9A
 aievents tick 140
 client tick 140
 client ticksRun 112
-@ 7 update 160 frame 31 tick 157 zone gz1g hash 4B3DEE8B n 790
+@ 7 update 160 frame 31 tick 157 zone gz1g hash 41921EFB n 790
 world tick 157
 world updates 160
 world paused 1
@@ -6559,7 +6559,7 @@ player0 sessionKind 5
 player0 lastTick 156
 player0 items 0
 player0 units 0
-player0 objects 7
+player0 objects 11
 player0 partyItems 4
 player0 var.gtime 6.14333344
 player0 var.constr.current 1.0
@@ -6600,34 +6600,34 @@ client ticksRun 132
 cunit1100011214 #place 125B38F9
 cunit1100011214 #unit C530A588
 cunit1100011214 #vitals 54F14E8E
-@ 8 update 180 frame 35 tick 157 zone gz1g hash 12C80C1F n 790
+@ 8 update 180 frame 35 tick 157 zone gz1g hash 1E7D987E n 790
 world updates 180
 client ticksRun 152
-@ 9 update 200 frame 39 tick 157 zone gz1g hash CD2DFA1F n 790
+@ 9 update 200 frame 39 tick 157 zone gz1g hash 09F8D63D n 790
 world updates 200
 client ticksRun 172
-@ 10 update 220 frame 43 tick 157 zone gz1g hash 11D25594 n 790
+@ 10 update 220 frame 43 tick 157 zone gz1g hash A59EF969 n 790
 world updates 220
 client ticksRun 192
-@ 11 update 240 frame 50 tick 157 zone gz1g hash 51167508 n 790
+@ 11 update 240 frame 50 tick 157 zone gz1g hash A84A5CF4 n 790
 world updates 240
 client ticksRun 212
-@ 12 update 260 frame 57 tick 157 zone gz1g hash 65B79270 n 790
+@ 12 update 260 frame 57 tick 157 zone gz1g hash 51A088A6 n 790
 world updates 260
 client ticksRun 232
-@ 13 update 280 frame 61 tick 157 zone gz1g hash 26891E6B n 790
+@ 13 update 280 frame 61 tick 157 zone gz1g hash 8C69284D n 790
 world updates 280
 client ticksRun 252
-@ 14 update 300 frame 68 tick 157 zone gz1g hash DD38F3D7 n 790
+@ 14 update 300 frame 68 tick 157 zone gz1g hash A84CBA03 n 790
 world updates 300
 client ticksRun 272
-@ 15 update 320 frame 75 tick 157 zone gz1g hash 8328BB38 n 790
+@ 15 update 320 frame 75 tick 157 zone gz1g hash 033166F1 n 790
 world updates 320
 client ticksRun 292
-@ 16 update 340 frame 79 tick 157 zone gz1g hash 4E5B7EE7 n 790
+@ 16 update 340 frame 79 tick 157 zone gz1g hash 11367C51 n 790
 world updates 340
 client ticksRun 312
-@ 17 update 360 frame 86 tick 167 zone gz1g hash 96E1251C n 791
+@ 17 update 360 frame 86 tick 167 zone gz1g hash 12847E1C n 791
 world tick 167
 world updates 360
 world paused 0
@@ -6644,7 +6644,7 @@ random crt.rand 0x7E999137
 player0 sessionKind 1
 player0 lastTick 158
 player0 units 1
-player0 objects 8
+player0 objects 12
 obj699 #ai C269B926
 obj699 #unit 2F1EAF08
 obj699 #vitals 2C82692F
@@ -6691,7 +6691,7 @@ cunit1000011214 #place E886AEF9
 cunit1000011214 #unit F43DB2C4
 cunit1000011214 #vitals 7D2D89BA
 - cunit1100011214
-@ 18 update 380 frame 90 tick 184 zone gz1g hash D250EAD9 n 790
+@ 18 update 380 frame 90 tick 184 zone gz1g hash A01551AA n 790
 world tick 184
 world updates 380
 world paused 1
@@ -6708,7 +6708,7 @@ random crt.rand 0x87EBF9C2
 player0 sessionKind 5
 player0 lastTick 183
 player0 units 0
-player0 objects 7
+player0 objects 11
 player0 var.gtime 6.17111111
 player0 var.constr.current 3.0
 obj699 #ai A4E18502
@@ -6746,28 +6746,28 @@ client ticksRun 352
 cunit1100011214 #place 125B38F9
 cunit1100011214 #unit 6F394EAB
 cunit1100011214 #vitals FBF38A0F
-@ 19 update 400 frame 94 tick 184 zone gz1g hash 2C8903A1 n 790
+@ 19 update 400 frame 94 tick 184 zone gz1g hash 9FDCF56C n 790
 world updates 400
 client ticksRun 372
-@ 20 update 420 frame 98 tick 184 zone gz1g hash F189A72B n 790
+@ 20 update 420 frame 98 tick 184 zone gz1g hash D8CA2E5F n 790
 world updates 420
 client ticksRun 392
-@ 21 update 440 frame 102 tick 184 zone gz1g hash 84DCFBE7 n 790
+@ 21 update 440 frame 102 tick 184 zone gz1g hash 84568E6B n 790
 world updates 440
 client ticksRun 412
-@ 22 update 460 frame 106 tick 184 zone gz1g hash D5408A8A n 790
+@ 22 update 460 frame 106 tick 184 zone gz1g hash 721F2040 n 790
 world updates 460
 client ticksRun 432
-@ 23 update 480 frame 110 tick 184 zone gz1g hash 0AB1F1CA n 790
+@ 23 update 480 frame 110 tick 184 zone gz1g hash E17A9A2A n 790
 world updates 480
 client ticksRun 452
-@ 24 update 500 frame 117 tick 184 zone gz1g hash A1EE9FE0 n 790
+@ 24 update 500 frame 117 tick 184 zone gz1g hash F4C6A88D n 790
 world updates 500
 client ticksRun 472
-@ 25 update 520 frame 121 tick 184 zone gz1g hash B792D65C n 790
+@ 25 update 520 frame 121 tick 184 zone gz1g hash 906C8E74 n 790
 world updates 520
 client ticksRun 492
-@ 26 update 540 frame 128 tick 199 zone gz1g hash 0D5EE5F9 n 791
+@ 26 update 540 frame 128 tick 199 zone gz1g hash DFD1D457 n 791
 world tick 199
 world updates 540
 world paused 0
@@ -6783,7 +6783,7 @@ random crt.rand 0x15EF7BB9
 player0 sessionKind 1
 player0 lastTick 195
 player0 units 1
-player0 objects 8
+player0 objects 12
 player0 var.gtime 6.18222237
 obj699 #ai C269B926
 obj699 #unit 2F1EAF08
@@ -6823,7 +6823,7 @@ cunit1000011214 #place CD1C9DE6
 cunit1000011214 #unit 2E61C6E3
 cunit1000011214 #vitals EFC4609C
 - cunit1100011214
-@ 27 update 560 frame 132 tick 219 zone gz1g hash 67E3645F n 791
+@ 27 update 560 frame 132 tick 219 zone gz1g hash DA0BF0C5 n 791
 world tick 219
 world updates 560
 random isaac.count 74
@@ -6843,7 +6843,7 @@ aievents tick 219
 client tick 219
 client ticksRun 532
 cunit1000011214 #place FF01FC81
-@ 28 update 580 frame 136 tick 239 zone gz1g hash 6BDCE6AC n 789
+@ 28 update 580 frame 136 tick 239 zone gz1g hash CE87EE71 n 789
 world tick 239
 world updates 580
 world objects 777
@@ -6859,7 +6859,7 @@ random crt.rand 0x4C62EDEA
 player0 sessionKind 4
 player0 lastTick 221
 player0 units 0
-player0 objects 7
+player0 objects 11
 player0 var.gtime 6.21111107
 obj699 #ai A4E18502
 obj699 #unit 6A2FFD1C
@@ -6884,11 +6884,11 @@ aievents tick 239
 script #ggroup 389CDF48
 client tick 238
 client ticksRun 552
-client objects 730
+client objects 734
 client units 4
-client synchronised 5
+client synchronised 9
 - cunit1000011214
-@ 29 update 600 frame 140 tick 259 zone gz1g hash 07BAF426 n 789
+@ 29 update 600 frame 140 tick 259 zone gz1g hash A42D9EA9 n 789
 world tick 259
 world updates 600
 random isaac.count 30
@@ -6913,12 +6913,12 @@ obj1936 #vitals C52002E3
 aievents tick 259
 client tick 258
 client ticksRun 572
-@ 30 update 620 frame 147 tick 259 zone gz1g hash 62439F23 n 789
+@ 30 update 620 frame 147 tick 259 zone gz1g hash 03BCAB20 n 789
 world updates 620
 world paused 1
 client tick 259
 client paused 1
 client ticksRun 592
-@ 31 update 640 frame 151 tick 259 zone gz1g hash 0B577DA6 n 789
+@ 31 update 640 frame 151 tick 259 zone gz1g hash 4CD690C1 n 789
 world updates 640
 client ticksRun 612

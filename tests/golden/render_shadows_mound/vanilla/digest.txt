@@ -602,7 +602,7 @@ cunit148 #vitals C17C1FEE
 cunit187 #place F3DF9084
 cunit187 #unit D3B5CFA9
 cunit187 #vitals 1DDF30F4
-@ 1 update 40 frame 7 tick 2454 zone gz1g hash 6DD46F15 n 792
+@ 1 update 40 frame 7 tick 2454 zone gz1g hash D988A522 n 792
 world tick 2454
 world updates 42
 world timeBase 5.91888809
@@ -630,7 +630,7 @@ player0 sessionKind 1
 player0 lastTick 2443
 player0 items 3
 player0 units 1
-player0 objects 7
+player0 objects 12
 player0 members 1
 player0 member0.unit 1000011214
 player0 var.AnimPray 1.0
@@ -5269,21 +5269,21 @@ obj1844 mana 1000.0
 obj1844 pos.x 190.537003
 obj1844 pos.y 141.222
 obj1844 pos.z 0.0
-obj1844 # 97F1C6AC
+obj1844 # AB2F4B50
 + obj1845 87 stto6
 obj1845 hp 1000.0
 obj1845 mana 1000.0
 obj1845 pos.x 178.244995
 obj1845 pos.y 131.880997
 obj1845 pos.z 0.0
-obj1845 # E7FD892F
+obj1845 # DB2304D3
 + obj1846 87 stto6
 obj1846 hp 1000.0
 obj1846 mana 1000.0
 obj1846 pos.x 205.095001
 obj1846 pos.y 125.888
 obj1846 pos.z 0.0
-obj1846 # 1BE94EF4
+obj1846 # 7FB8A39B
 + obj1848 82 naflbu6
 obj1848 hp 1000.0
 obj1848 mana 1000.0
@@ -6267,7 +6267,7 @@ obj2003 mana 1000.0
 obj2003 pos.x 194.699997
 obj2003 pos.y 129.600006
 obj2003 pos.z -0.0500000007
-obj2003 # E7248202
+obj2003 # EDC77595
 + obj2004 87 stto5
 obj2004 hp 1000.0
 obj2004 mana 1000.0
@@ -6309,7 +6309,7 @@ obj1288918 mana 1000.0
 obj1288918 pos.x 183.395004
 obj1288918 pos.y 120.634003
 obj1288918 pos.z 0.0
-obj1288918 # BFBC219F
+obj1288918 # 8362AC63
 + obj1000011214 80 unhuma ""
 obj1000011214 dead 0
 obj1000011214 hp 38.9624481
@@ -6350,7 +6350,8 @@ script #instances 70CD2B32
 client tick 2453
 client ticksRun 13
 client tickFraction 0.0370370373
-client objects 730
+client objects 735
+client synchronised 10
 - cunit2
 - cunit129
 - cunit148
@@ -6371,7 +6372,7 @@ cunit1922 #vitals 1F5A7471
 cunit1000011214 #place 9F1D99B9
 cunit1000011214 #unit 638F5C6A
 cunit1000011214 #vitals 95F03AB2
-@ 2 update 60 frame 11 tick 2474 zone gz1g hash 71E90984 n 792
+@ 2 update 60 frame 11 tick 2474 zone gz1g hash 842070F3 n 792
 world tick 2474
 world updates 62
 random isaac.count 210
@@ -6401,7 +6402,7 @@ cunit1916 #unit 0707EB2A
 cunit1921 #place 8F4F2889
 cunit1922 #place 19277FE1
 cunit1000011214 #place 3C3B6754
-@ 3 update 80 frame 15 tick 2494 zone gz1g hash A18D388D n 792
+@ 3 update 80 frame 15 tick 2494 zone gz1g hash 98FDDC8B n 792
 world tick 2494
 world updates 82
 random isaac.count 90
@@ -6424,7 +6425,7 @@ client tick 2493
 client ticksRun 53
 cunit1916 #place A45830BF
 cunit1922 #place 4F1DF5CB
-@ 4 update 100 frame 19 tick 2514 zone gz1g hash 9F4E1322 n 792
+@ 4 update 100 frame 19 tick 2514 zone gz1g hash 2532D4C5 n 792
 world tick 2514
 world updates 102
 random isaac.count 225
@@ -6455,7 +6456,7 @@ aievents tick 2514
 client tick 2513
 client ticksRun 73
 cunit1916 #place 2D04DB2D
-@ 5 update 120 frame 23 tick 2534 zone gz1g hash 9BD80442 n 792
+@ 5 update 120 frame 23 tick 2534 zone gz1g hash 33AE792C n 792
 world tick 2534
 world updates 122
 random isaac.count 105
@@ -6475,7 +6476,7 @@ aievents tick 2534
 client tick 2533
 client ticksRun 93
 cunit1916 #place 2586FBEE
-@ 6 update 140 frame 27 tick 2554 zone gz1g hash E99C4892 n 792
+@ 6 update 140 frame 27 tick 2554 zone gz1g hash 9957C304 n 792
 world tick 2554
 world updates 142
 random isaac.count 231

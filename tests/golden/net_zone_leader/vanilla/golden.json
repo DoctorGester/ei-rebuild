@@ -1,20 +1,27 @@
 {
   "scenario": "net_zone_leader",
   "install": "vanilla",
-  "recorded": "2026-11-11",
-  "commit": "da6e624e0",
+  "recorded": "2026-12-24",
+  "commit": "6e407e0ef",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "MF17g4a: the campfire runs on Campfire.lua (its missile records are the scripted cast's, its entry in the Lua state's casts), the casts carry over a base's script reset; outcomes and units the same.",
+  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
   "source": "image",
   "change": [
-    "digest: 93 of 93 records differ, first at record 0 (world update 20, tick 20, frame 3, zone -); outcomes the same; no unit position differs",
-    "  first difference at record 0 (world update 20, tick 20, frame 3, zone -): 1 fields",
-    "    missile0 (spell 39) #: FEC14634 in the old golden, 32FA1123 in the new run",
-    "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
-    "  missiles: 7 of 7 differ",
-    "    #: 7 missiles, 93 records, from 0; hash only (no numbers kept)"
+    "digest: 15 of 93 records differ, first at record 78 (world update 1580, tick 1262, frame 315, zone z7q3); outcomes CHANGED: party and items; no unit position differs",
+    "  first difference at record 78 (world update 1580, tick 1262, frame 315, zone z7q3): 6 fields",
+    "    player0 (player) objects: 8 in the old golden, 33 in the new run (d 25)",
+    "    obj4956 (93 stbr9) #: A3149D9A in the old golden, F2BEB2F7 in the new run",
+    "    obj4960 (93 stbr9) #: 566D3A9C in the old golden, FF1E7BE7 in the new run",
+    "    ... 3 more",
+    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
+    "    party and items: player0 objects: 8 in the old golden, 33 in the new run, from record 78 (+14 more)",
+    "  players: 1 of 1 differ",
+    "    objects: 1 player, 15 records, from 78; max |d| 25 at player0 objects, record 78: 8 -> 33",
+    "  objects: 3 of 2967 differ",
+    "    fields: 3 objects, 15 records, from 78; hash only (no numbers kept)",
+    "... 3 more lines"
   ]
 }

@@ -29,58 +29,29 @@ namespace {
 
 constexpr float kHearingScale = 2.0f;   // the units' perception scale
 
-// Distance limits.
-constexpr float kViewRange = 100.0f;        // objects seen around the camera
 constexpr float kHearingMargin = 5.0f;    // added to the units' hearing radius when a player is synced
 
 constexpr MapObjectType kTypeNoSync = MapObjectType::MagicTrap;   // never sent
 
-
-// Whether `point` lies outside the camera's view range around the player's last position, in the ground plane; NaN
-// counts as inside.
-bool OutOfView(const Vector3& point, const PlayerServer* state) {
-    return DistanceSquaredXY(point, state->lastPosition) >= kViewRange * kViewRange;
-}
-
-// The main menu's scene is sent whole, wherever the player's last position is: the menu's camera is the client's own
-// path, started by the menu screen that the server's game state message opens, so the server learns it a world
-// update after that message. With the view range, a return from a game (the camera still over the game's map) sent
-// the menu's objects (the signpost, the troll, the fire) an update after the menu was shown, and its first frames
-// had the menu's map and lights without them (docs/notes/world.md, "The view range").
+// The main menu's timed objects are sent whole, wherever the player's last position is: the menu's camera is the client's
+// own path, started by the menu screen that the server's game state message opens, so the server learns it a world update
+// after that message (docs/notes/world.md, "What a player is sent").
 bool SeesWholeZone(const WorldServer* world) { return world->zoneMode == ZoneMode::MainMenu; }
 
-// The map objects a player should know: around its camera (or all of them), its own units, the
-// objects named in scripts, and every unit within hearing range of one of its units. `out` is the
-// objects are appended to `out`.
+// The map objects a player should know, appended to `out`: every one of the zone that is not a unit (all of it is seen
+// however far it lies: the view has no far plane), its own units, the objects named in scripts, and every unit within
+// hearing range of one of its units. Out of battle, and in it with the spectator's switch, the units too.
 void CollectMapObjects(WorldServer* world, Player* player, PlayerServer* state, std::vector<MapObject*>& out) {
-    if (world->zoneMode == ZoneMode::Battle && options::g_options.drawVisibleOnly == 0) {
-        // Every map object near the camera, and the player's units anywhere; nothing else.
-        for (auto node = world->mapObjects.map.begin(); node != world->mapObjects.map.end() && node->second; ++node) {
-            MapObject* object = node->second;
-            if (object->MapType() == kTypeNoSync) continue;
-            if (!OutOfView(object->localPosition, state)) {
-                out.push_back(object);
-                continue;
-            }
-            if (Unit* unit = UnitOrNull(object); unit && unit->player == player) out.push_back(object);
-        }
-        return;
+    const bool battle = world->zoneMode == ZoneMode::Battle;
+    const bool spectator = battle && options::g_options.drawVisibleOnly == 0;
+    MapObjectIdMap& source = battle && !spectator ? world->otherMapObjects : world->mapObjects;
+    for (auto node = source.map.begin(); node != source.map.end() && node->second; ++node) {
+        MapObject* object = node->second;
+        if (object->MapType() == kTypeNoSync) continue;
+        if (world->zoneMode == ZoneMode::Base && (object->flags & MapObjectFlag::Invisible)) continue;
+        out.push_back(object);
     }
-
-    MapObjectIdMap& source = world->zoneMode == ZoneMode::Battle ? world->otherMapObjects : world->mapObjects;
-    if (world->zoneMode == ZoneMode::Base) {
-        for (auto node = source.map.begin(); node != source.map.end() && node->second; ++node) {
-            MapObject* object = node->second;
-            if (object->MapType() != kTypeNoSync && !(object->flags & MapObjectFlag::Invisible)) out.push_back(object);
-        }
-    } else {
-        for (auto node = source.map.begin(); node != source.map.end() && node->second; ++node) {
-            MapObject* object = node->second;
-            if (object->MapType() == kTypeNoSync) continue;
-            if (SeesWholeZone(world) || !OutOfView(object->localPosition, state)) out.push_back(object);
-        }
-    }
-    if (world->zoneMode != ZoneMode::Battle) return;
+    if (!battle || spectator) return;
 
     // The units always sent.
     for (const ScriptObjectRef& unit : state->partyUnits) out.push_back(unit.object);

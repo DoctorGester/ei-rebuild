@@ -2,7 +2,9 @@
 // ground and models drawn there first: per texel, how much of the sky above its surface the depth around it hides
 // (1 open .. 0 closed), by horizons as HBAO finds them. The texel's point and the points around it are the depth
 // taken back into the landscape's space; in each of four directions on the screen the steepest point within the
-// radius above the surface's own plane, faded with its distance, is the horizon. The directions turn and the steps
+// radius above the surface's own plane, faded with its distance, is the horizon. The ground looks for the models alone: what
+// the ground hides of itself is its height field's (render_terrain.cpp, WorkOutGround), smooth where the depth has flat
+// triangles, whose creases drew each triangle of a cliff. The directions turn and the steps
 // shift per texel by a 4 x 4 pattern fixed to the screen, which occlusion_blur.hlsl averages away.
 #include "fullscreen.hlsli"
 #ifdef EI_FRAGMENT
@@ -22,7 +24,9 @@ struct OcclusionParams {
 };
 ConstantBuffer<OcclusionParams> params : FS_BLOCK(0);
 Texture2D<float> depth : FS_TEXTURE(0);
-SamplerState point_smp : FS_SAMPLER(0);   // unused: the depth is read with Load
+SamplerState point_smp : FS_SAMPLER(0);   // unused: the depths are read with Load
+Texture2D<float> mesh_depth : FS_TEXTURE(1);   // the models' alone, 1 where there is none
+SamplerState mesh_smp : FS_SAMPLER(1);
 
 static const int kDirections = 4;
 static const int kSteps = 4;
@@ -38,6 +42,30 @@ float3 point_at(int2 texel, float z) {
 }
 
 float depth_at(int2 texel) { return depth.Load(int3(clamp(texel, int2(0, 0), int2(params.size) - 1), 0)); }
+
+// How much of the sky over `p`, of normal `n`, the depths of `from` around the texel hide, over the four directions.
+float hidden_by(Texture2D<float> from, float2 pos, float3 p, float3 n, float radius, float turn, float shift) {
+    float hidden = 0.0;
+    [unroll] for (int d = 0; d < kDirections; ++d) {
+        float a = (d + turn) * (6.2831853 / kDirections);
+        float2 dir = float2(cos(a), sin(a));
+        float horizon = 0.0;
+        [unroll] for (int s = 0; s < kSteps; ++s) {
+            float2 at = pos + dir * max(1.0, radius * (s + shift) / kSteps);
+            int2 t = int2(floor(at));
+            if (any(t < 0) || any(t >= int2(params.size))) break;
+            float zs = from.Load(int3(t, 0));
+            if (zs >= 1.0) continue;
+            float3 h = point_at(t, zs) - p;
+            float h2 = dot(h, h);
+            if (h2 < 1e-8) continue;
+            float rise = dot(h, n) * rsqrt(h2) - params.angleBias;
+            horizon = max(horizon, saturate(rise) * saturate(1.0 - h2 * params.inverseRadiusSquared));
+        }
+        hidden += horizon;
+    }
+    return hidden;
+}
 
 float ps_main(float4 pos : SV_Position) : SV_Target0 {
     int2 c = int2(pos.xy);
@@ -60,25 +88,10 @@ float ps_main(float4 pos : SV_Position) : SV_Target0 {
     int k = (c.x & 3) + (c.y & 3) * 4;
     float turn = (kPattern[k] + 0.5) / 16.0;
     float shift = (kPattern[(k * 7 + 5) & 15] + 0.5) / 16.0;
-    float hidden = 0.0;
-    [unroll] for (int d = 0; d < kDirections; ++d) {
-        float a = (d + turn) * (6.2831853 / kDirections);
-        float2 dir = float2(cos(a), sin(a));
-        float horizon = 0.0;
-        [unroll] for (int s = 0; s < kSteps; ++s) {
-            float2 at = pos.xy + dir * max(1.0, radius * (s + shift) / kSteps);
-            int2 t = int2(floor(at));
-            if (any(t < 0) || any(t >= int2(params.size))) break;
-            float zs = depth.Load(int3(t, 0));
-            if (zs >= 1.0) continue;
-            float3 h = point_at(t, zs) - p;
-            float h2 = dot(h, h);
-            if (h2 < 1e-8) continue;
-            float rise = dot(h, n) * rsqrt(h2) - params.angleBias;
-            horizon = max(horizon, saturate(rise) * saturate(1.0 - h2 * params.inverseRadiusSquared));
-        }
-        hidden += horizon;
-    }
+    float hidden;
+    // The ground is what lies before the models' own depth here.
+    [branch] if (z < mesh_depth.Load(int3(c, 0))) hidden = hidden_by(mesh_depth, pos.xy, p, n, radius, turn, shift);
+    else hidden = hidden_by(depth, pos.xy, p, n, radius, turn, shift);
     return saturate(1.0 - params.strength * hidden / kDirections);
 }
 #endif

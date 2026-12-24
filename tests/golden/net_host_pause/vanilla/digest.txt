@@ -6673,7 +6673,7 @@ cunit999742 #unit 866BC1B7
 cunit1000011214 #place 995D7D49
 cunit1000011214 #unit 1B12E9E7
 cunit1000063817 #unit 41C69EEC
-@ 76 update 1540 frame 307 tick 1177 zone z3q2 hash BA50486C n 1193
+@ 76 update 1540 frame 307 tick 1177 zone z3q2 hash 0FC090CC n 1193
 world tick 1177
 world updates 1540
 world timeBase 2.71444416
@@ -6712,7 +6712,7 @@ random crt.rand 0x0D2753D2
 player0 partyId 1
 player0 sessionKind 1
 player0 lastTick 1159
-player0 objects 10
+player0 objects 14
 player0 member0.unit 1000000013
 player0 var.gtime 1.19000018
 player0 var.z.MPGame1 -
@@ -16081,9 +16081,9 @@ script #runs F80920E1
 script #run -
 client tick 1177
 client ticksRun 17
-client objects 989
+client objects 993
 client units 9
-client synchronised 9
+client synchronised 13
 + cunit4517 80 unanwibo ""
 cunit4517 #place C81E66C4
 cunit4517 #unit 0EF81CCE
@@ -16131,7 +16131,7 @@ cunit1000000013 #vitals 68C46754
 - cunit1000011214
 - cunit1000063817
 - cunit1007671245
-@ 77 update 1560 frame 311 tick 1197 zone z3q2 hash 294AE618 n 1193
+@ 77 update 1560 frame 311 tick 1197 zone z3q2 hash 9A840E3B n 1193
 world tick 1197
 world updates 1560
 random isaac.count 140
@@ -16253,7 +16253,7 @@ cunit4895 #place 764E9EA1
 cunit4896 #place E426D304
 cunit1000324 #place 378DC63C
 cunit1000000013 #place FCC5B9F3
-@ 78 update 1580 frame 315 tick 1217 zone z3q2 hash 267B98AB n 1193
+@ 78 update 1580 frame 315 tick 1217 zone z3q2 hash 2B47FA97 n 1193
 world tick 1217
 world updates 1580
 random isaac.count 16
@@ -16361,7 +16361,7 @@ cunit4895 #place D7F93724
 cunit4895 #unit 4B2162ED
 cunit4896 #place 709DE8A5
 cunit4896 #unit AFF3347A
-@ 79 update 1600 frame 319 tick 1237 zone z3q2 hash 597F9784 n 1193
+@ 79 update 1600 frame 319 tick 1237 zone z3q2 hash D500E68B n 1193
 world tick 1237
 world updates 1600
 random isaac.count 147
@@ -16469,7 +16469,7 @@ cunit4895 #place B82CD3FE
 cunit4895 #unit FF221964
 cunit4896 #place 67E86262
 cunit4896 #unit 89F30321
-@ 80 update 1620 frame 323 tick 1257 zone z3q2 hash C5015D6F n 1193
+@ 80 update 1620 frame 323 tick 1257 zone z3q2 hash 4986B649 n 1193
 world tick 1257
 world updates 1620
 random isaac.count 249
@@ -16581,7 +16581,7 @@ cunit4768 #unit 38CA0B94
 cunit4895 #place DC9C9175
 cunit4895 #unit 4B2162ED
 cunit4896 #place 1A77E6C1
-@ 81 update 1640 frame 327 tick 1277 zone z3q2 hash 10C53DDD n 1192
+@ 81 update 1640 frame 327 tick 1277 zone z3q2 hash F9FAE45D n 1192
 world tick 1277
 world updates 1640
 random isaac.count 125
@@ -16591,7 +16591,7 @@ random isaac.c 0x00000022
 random isaac.results 0xEC440402
 random isaac.memory 0xBC9357E2
 random crt.rand 0xBFA30BC5
-player0 objects 9
+player0 objects 13
 obj4517 #ai BADF7C6E
 obj4517 #vitals 530E4FF4
 obj4518 pos.x 37.5271835
@@ -16665,9 +16665,9 @@ obj1000000013 #vitals 994D7493
 aievents tick 1277
 client tick 1277
 client ticksRun 117
-client objects 988
+client objects 992
 client units 8
-client synchronised 8
+client synchronised 12
 cunit4517 #place C50ED44A
 cunit4518 #place 04BF1E1B
 cunit4518 #unit BAFB6747
@@ -16676,7 +16676,7 @@ cunit4651 #unit BAFB6747
 - cunit4768
 cunit4895 #place 64FC21FE
 cunit4896 #place EEFF4091
-@ 82 update 1660 frame 331 tick 1297 zone z3q2 hash 145C4086 n 1192
+@ 82 update 1660 frame 331 tick 1297 zone z3q2 hash FD3EEF95 n 1192
 world tick 1297
 world updates 1660
 random isaac.count 248
@@ -16687,7 +16687,7 @@ random isaac.results 0x80F14F39
 random isaac.memory 0x4E846938
 random crt.rand 0x714B4736
 player0 lastTick 1283
-player0 objects 8
+player0 objects 12
 player0 var.gtime 1.32777798
 obj4517 #ai B50CE41E
 obj4517 #vitals 5CB8D5CB
@@ -16774,7 +16774,7 @@ cunit4895 #place 36719FEA
 cunit4895 #unit 2C9F1D93
 cunit4896 #place 9FF041AA
 cunit4896 #unit 01211EF2
-@ 83 update 1680 frame 335 tick 1317 zone z3q2 hash E9AC7B6A n 1191
+@ 83 update 1680 frame 335 tick 1317 zone z3q2 hash 7D889A32 n 1191
 world tick 1317
 world updates 1680
 random isaac.count 114
@@ -16837,15 +16837,15 @@ obj1000000013 #vitals 3293E1B2
 aievents tick 1317
 client tick 1317
 client ticksRun 157
-client objects 987
+client objects 991
 client units 7
-client synchronised 7
+client synchronised 11
 - cunit4518
 cunit4651 #place 13D985CC
 cunit4895 #place 36BA2572
 cunit4896 #place FAA7F980
 cunit4896 #unit B522657B
-@ 84 update 1700 frame 339 tick 1337 zone z3q2 hash A90428F6 n 1191
+@ 84 update 1700 frame 339 tick 1337 zone z3q2 hash EED7D122 n 1191
 world tick 1337
 world updates 1700
 random isaac.count 234
@@ -16923,7 +16923,7 @@ cunit4767 #unit 7632E21D
 cunit4895 #place E4B7EB50
 cunit4896 #place 6B74D4B7
 cunit4896 #unit AD715217
-@ 85 update 1720 frame 343 tick 1357 zone z3q2 hash A3A54B82 n 1191
+@ 85 update 1720 frame 343 tick 1357 zone z3q2 hash E5C0C125 n 1191
 world tick 1357
 world updates 1720
 random isaac.count 103
@@ -16999,7 +16999,7 @@ cunit4767 #place 39FD545A
 cunit4767 #unit ED1FB251
 cunit4895 #place E98D912E
 cunit4896 #place E4D304BC
-@ 86 update 1740 frame 347 tick 1377 zone z3q2 hash 666C58AD n 1191
+@ 86 update 1740 frame 347 tick 1377 zone z3q2 hash 1FA2A2BB n 1191
 world tick 1377
 world updates 1740
 random isaac.count 217

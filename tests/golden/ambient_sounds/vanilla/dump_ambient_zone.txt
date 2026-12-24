@@ -1,6 +1,6 @@
 # ei state digest 2; groups timed,missile,aievents,script,client,cunit; dump ambient_zone
 # compact (tools/golden.py): objects as hashes of their fields
-@ 5 update 100 frame 20 tick 100 zone gz15h hash F6BC21F4 n 1412
+@ 5 update 100 frame 20 tick 100 zone gz15h hash C31617E4 n 1412
 + world world
 world tick 100
 world updates 100
@@ -138,7 +138,7 @@ player0 lastTick 70
 player0 items 0
 player0 ids 0
 player0 units 1
-player0 objects 13
+player0 objects 48
 player0 money 0
 player0 partyItems 0
 player0 members 1
@@ -10078,7 +10078,7 @@ client paused 0
 client ticksRun 43
 client tickFraction 0.0
 client partyDanger 2
-client objects 1247
+client objects 1282
 client units 3
 client synchronised 3
 + cunit43399 80 unhuma ""

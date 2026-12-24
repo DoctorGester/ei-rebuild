@@ -602,7 +602,7 @@ cunit148 #vitals C17C1FEE
 cunit187 #place F3DF9084
 cunit187 #unit D3B5CFA9
 cunit187 #vitals 1DDF30F4
-@ 1 update 40 frame 7 tick 947 zone gz15h hash 65BFB5F5 n 1421
+@ 1 update 40 frame 7 tick 947 zone gz15h hash 3221B455 n 1421
 world tick 947
 world updates 42
 world paused 1
@@ -634,7 +634,7 @@ player0 sessionKind 1
 player0 lastTick 947
 player0 items 1
 player0 units 1
-player0 objects 44
+player0 objects 55
 player0 members 1
 player0 entrance 3
 player0 member0.unit 1000011834
@@ -5941,7 +5941,7 @@ obj42934 mana 1000.0
 obj42934 pos.x 154.565994
 obj42934 pos.y 308.306
 obj42934 pos.z 12.3500004
-obj42934 # 7B3F74B0
+obj42934 # F6F7A53A
 + obj42935 84 stbr18
 obj42935 hp 1000.0
 obj42935 mana 1000.0
@@ -6207,7 +6207,7 @@ obj42978 mana 0.0
 obj42978 pos.x 211.804993
 obj42978 pos.y 328.024994
 obj42978 pos.z -0.0500000007
-obj42978 # 8AFAC3A3
+obj42978 # 1A3D1172
 + obj42979 93 stbuho57
 obj42979 hp 0.0
 obj42979 mana 0.0
@@ -6221,35 +6221,35 @@ obj42980 mana 0.0
 obj42980 pos.x 223.091995
 obj42980 pos.y 290.457001
 obj42980 pos.z 0.0
-obj42980 # E3348F14
+obj42980 # 73F35DC5
 + obj42981 93 stbuho57
 obj42981 hp 0.0
 obj42981 mana 0.0
 obj42981 pos.x 238.311996
 obj42981 pos.y 292.619995
 obj42981 pos.z 0.0
-obj42981 # FE8C7D47
+obj42981 # 6E4BAF96
 + obj42982 93 stbuho57
 obj42982 hp 0.0
 obj42982 mana 0.0
 obj42982 pos.x 236.671997
 obj42982 pos.y 322.148987
 obj42982 pos.z 0.0
-obj42982 # 81D470D0
+obj42982 # D24CE38D
 + obj42983 93 stbuho57
 obj42983 hp 0.0
 obj42983 mana 0.0
 obj42983 pos.x 217.947998
 obj42983 pos.y 329.653015
 obj42983 pos.z 0.0
-obj42983 # 7FB00E80
+obj42983 # EF77DC51
 + obj42984 93 stbuho57
 obj42984 hp 0.0
 obj42984 mana 0.0
 obj42984 pos.x 232.682007
 obj42984 pos.y 333.078003
 obj42984 pos.z 0.0
-obj42984 # 0306E30F
+obj42984 # 509E7052
 + obj42985 93 stbuho57
 obj42985 hp 0.0
 obj42985 mana 0.0
@@ -7544,7 +7544,7 @@ obj43212 mana 1000.0
 obj43212 pos.x 216.246002
 obj43212 pos.y 229.171997
 obj43212 pos.z 11.1999998
-obj43212 # 13EE68A1
+obj43212 # 9E26B92B
 + obj43224 84 stbuho63
 obj43224 hp 1000.0
 obj43224 mana 1000.0
@@ -7558,7 +7558,7 @@ obj43225 mana 0.0
 obj43225 pos.x 92.3093033
 obj43225 pos.y 322.477997
 obj43225 pos.z -0.449999988
-obj43225 # B73DEFB9
+obj43225 # CFF2AFB6
 + obj43228 84 stst129
 obj43228 hp 1000.0
 obj43228 mana 1000.0
@@ -8577,14 +8577,14 @@ obj338772 mana 0.0
 obj338772 pos.x 175.450348
 obj338772 pos.y 83.7111969
 obj338772 pos.z 0.0
-obj338772 # DD5D1B95
+obj338772 # F65D7667
 + obj338773 93 stga6
 obj338773 hp 0.0
 obj338773 mana 0.0
 obj338773 pos.x 175.834976
 obj338773 pos.y 69.4335175
 obj338773 pos.z 0.0
-obj338773 # 75D1E518
+obj338773 # 26497645
 + obj338774 93 stga6
 obj338774 hp 0.0
 obj338774 mana 0.0
@@ -10633,9 +10633,9 @@ script #runs 8F0E1077
 client tick 947
 client paused 1
 client ticksRun 13
-client objects 1278
+client objects 1289
 client units 10
-client synchronised 43
+client synchronised 52
 - cunit2
 - cunit129
 - cunit148
@@ -10680,7 +10680,7 @@ cunit914720 #vitals 8FC93AF9
 cunit1000011834 #place 0BB966B4
 cunit1000011834 #unit 4C2E833D
 cunit1000011834 #vitals 61015752
-@ 2 update 60 frame 11 tick 950 zone gz15h hash 25BF19F4 n 1421
+@ 2 update 60 frame 11 tick 950 zone gz15h hash 173E83ED n 1421
 world tick 950
 world updates 62
 world paused 0
@@ -10767,7 +10767,7 @@ client synchronised 10
 cunit156773 #place B2F8991A
 cunit914700 #place CACFD11B
 cunit914700 #unit 08892DC9
-@ 3 update 80 frame 15 tick 970 zone gz15h hash F4AB651D n 1421
+@ 3 update 80 frame 15 tick 970 zone gz15h hash 47D22697 n 1421
 world tick 970
 world updates 82
 random isaac.count 88
@@ -10866,7 +10866,7 @@ cunit914706 #place E735EEF0
 cunit914707 #place AF0FBD52
 cunit914720 #place 9A31B6D9
 cunit1000011834 #place 3648E289
-@ 4 update 100 frame 19 tick 990 zone gz15h hash 20F6F0BA n 1416
+@ 4 update 100 frame 19 tick 990 zone gz15h hash 841B370F n 1416
 world tick 990
 world updates 102
 world timeBase 0.0
@@ -10881,7 +10881,7 @@ random isaac.memory 0xC59A1130
 random crt.rand 0x73DF6E65
 player0 lastTick 982
 player0 items 0
-player0 objects 39
+player0 objects 50
 player0 var.gtime 7.03888941
 player0 var.q.gz15h.q61h 2.0
 player0 var.q.gz15h.q61h.3 2.0
@@ -10996,7 +10996,7 @@ script #instances CFF42981
 script #run E903D375
 client tick 989
 client ticksRun 73
-client objects 1274
+client objects 1285
 client units 5
 client synchronised 5
 cunit43400 #place 744825E5
