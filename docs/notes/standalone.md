@@ -505,6 +505,12 @@ from there, started from anywhere, with no launcher, no DLL of ours and no file 
 
 ### The x64 build
 
+**The version** is the release's git tag; nothing in the source names it. `src/version.cmake` (the target ei_version, in
+every build) writes `version.h` for the exe's properties (`src/main.rc`): a release build has the version the Release
+workflow makes (EI_VERSION), a checkout's `git describe` (1.5.1-5-gabcdef012, the commits since as the fourth number),
+a GitHub source archive's the same line (`src/version_archive.txt`, export-subst). The Release workflow raises the last
+tag's patch, minor or major number itself unless given a version.
+
 Every Windows build is x64 (release, verify, debug, asan, play; vcvars64).
 - **What it builds:** ei-rebuild.exe, ei_unit_check, ei_text_check, ei_input_check, ei_ui_check and
   ei_perf_check. The verify and asan builds link the harness in. ASan uses clang_rt.asan_dynamic-x86_64.dll, copied

@@ -1,19 +1,25 @@
-# Release: run by hand (Actions > Release > Run workflow) with a version such as v0.1.0. It builds ei-rebuild.exe for
-# x64 (build.cmd release, the build checks included; the bare exe and ei-rebuild-windows-x64.zip), the Linux build
-# (ei-rebuild-linux-x64.tar.gz: built in an Ubuntu 22.04 container for an old glibc, its port checks run) and the macOS
-# app (ei-rebuild-macos.zip: a universal arm64 + x86_64 ei-rebuild.app, ad-hoc signed only, its port checks run), then
-# tags the chosen commit, pushes the tag and publishes a GitHub release with the four. Each archive holds ei-convert,
-# ei-effects (the effect viewer) and the examples folder beside the game: the build's copy of the repository's
-# examples, which ei-convert --example-mod reads from beside itself (a mod added under examples ships with no change
-# here). The goldens need the game's data and are not run here.
+# Release: run by hand (Actions > Release > Run workflow). The version is the last release's with its patch, minor or
+# major number raised, or one given by hand (v1.2.3-beta.1); nothing in the source names it (src/version.cmake). It
+# builds ei-rebuild.exe for x64 (build.cmd release, the build checks included; the bare exe and
+# ei-rebuild-windows-x64.zip), the Linux build (ei-rebuild-linux-x64.tar.gz: built in an Ubuntu 22.04 container for an
+# old glibc, its port checks run) and the macOS app (ei-rebuild-macos.zip: a universal arm64 + x86_64 ei-rebuild.app,
+# ad-hoc signed only, its port checks run), then tags the chosen commit, pushes the tag and publishes a GitHub release
+# with the four. Each archive holds ei-convert, ei-effects (the effect viewer) and the examples folder beside the game:
+# the build's copy of the repository's examples, which ei-convert --example-mod reads from beside itself (a mod added
+# under examples ships with no change here). The goldens need the game's data and are not run here.
 name: Release
 
 on:
   workflow_dispatch:
     inputs:
+      raise:
+        description: "The number to raise from the last release"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
       version:
-        description: "Version tag to create, e.g. v0.1.0"
-        required: true
+        description: "Or the version itself, e.g. v1.2.3-beta.1 (empty: the raised one)"
+        required: false
       ref:
         description: "Commit or branch to release"
         required: false
@@ -29,23 +35,45 @@ permissions:
 jobs:
   version:
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
-      - name: Check the version
+      - name: The version
+        id: version
+        env:
+          RAISE: ${{ inputs.raise }}
+          GIVEN: ${{ inputs.version }}
         run: |
-          if ! [[ "${{ inputs.version }}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+          version="$GIVEN"
+          if [ -z "$version" ]; then
+            # The highest full release (no -beta.1) of all tags.
+            last=$(git tag -l 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            if [ -z "$last" ]; then echo "No release to raise the version of: give one"; exit 1; fi
+            IFS=. read -r major minor patch <<< "${last#v}"
+            case "$RAISE" in
+              major) version="v$((major + 1)).0.0" ;;
+              minor) version="v$major.$((minor + 1)).0" ;;
+              *) version="v$major.$minor.$((patch + 1))" ;;
+            esac
+          fi
+          if ! [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
             echo "Version must look like v1.2.3 or v1.2.3-beta.1"; exit 1
           fi
-          if git rev-parse -q --verify "refs/tags/${{ inputs.version }}" >/dev/null; then
-            echo "Tag ${{ inputs.version }} already exists"; exit 1
+          if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            echo "Tag $version already exists"; exit 1
           fi
+          echo "Releasing $version" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   windows:
     needs: version
     runs-on: windows-2022
+    env:
+      EI_VERSION: ${{ needs.version.outputs.version }}   # src/version.cmake
     steps:
       # The generated-file checks compare bytes, so keep the repository's LF line endings.
       - run: git config --global core.autocrlf false
@@ -74,7 +102,7 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $version = "${{ inputs.version }}"
+          $version = "${{ needs.version.outputs.version }}"
           $guide = "${{ github.server_url }}/${{ github.repository }}/blob/$version/docs/modding.md"
           $out = "dist"
           $dir = "$out/ei-rebuild-windows-x64"
@@ -205,7 +233,7 @@ jobs:
           cp $exe $convert $effects build/linux/third_party_notices.txt dist/ei-rebuild-linux-x64/
           cp -R build/linux/examples dist/ei-rebuild-linux-x64/
           cat > dist/ei-rebuild-linux-x64/README.txt <<EOF
-          Evil Islands rebuild ${{ inputs.version }} for Linux (x86-64)
+          Evil Islands rebuild ${{ needs.version.outputs.version }} for Linux (x86-64)
 
           ei-rebuild plays an installed Evil Islands 1.06 (the GOG or the Rebirth edition); the game's data is not
           in this archive. Copy ei-rebuild into the game folder and run it there, or run it from anywhere with the
@@ -231,7 +259,7 @@ jobs:
           menu's list. Keep the examples folder beside ei-convert: examples/readme.txt lists its mods.
           ./ei-convert "/path/to/Evil Islands" converted writes all of the game's data as such files into the folder
           converted (about 350 MB; it only reads the install). The modding guide:
-          ${{ github.server_url }}/${{ github.repository }}/blob/${{ inputs.version }}/docs/modding.md
+          ${{ github.server_url }}/${{ github.repository }}/blob/${{ needs.version.outputs.version }}/docs/modding.md
 
           ei-effects, the effect viewer, plays the game's particle effects and a mod's on a figure and edits them
           live: run it as ei-rebuild (in the game folder, or with EI_GAME_ROOT); --mod <folder> plays a mod's effects.
@@ -329,7 +357,7 @@ jobs:
               echo "$program links a library outside the system"; exit 1
             fi
           done
-          version="${{ inputs.version }}"
+          version="${{ needs.version.outputs.version }}"
           plutil -replace CFBundleShortVersionString -string "${version#v}" $app/Contents/Info.plist
           plutil -replace CFBundleVersion -string "${version#v}" $app/Contents/Info.plist
           codesign --force --deep --sign - $app
@@ -342,7 +370,7 @@ jobs:
           mkdir -p dist/ei-rebuild-macos
           cp -R $app $convert $effects build/macos/examples build/macos/third_party_notices.txt dist/ei-rebuild-macos/
           cat > dist/ei-rebuild-macos/README.txt <<EOF
-          Evil Islands rebuild ${{ inputs.version }} for macOS (Apple silicon and Intel, macOS $MACOSX_TARGET or newer)
+          Evil Islands rebuild ${{ needs.version.outputs.version }} for macOS (Apple silicon and Intel, macOS $MACOSX_TARGET or newer)
 
           ei-rebuild.app plays an installed Evil Islands 1.06 (the GOG or the Rebirth edition, its folder copied from
           a Windows install); the game's data is not in this archive.
@@ -375,7 +403,7 @@ jobs:
           menu's list. Keep the examples folder beside ei-convert: examples/readme.txt lists its mods.
           ./ei-convert "/path/to/Evil Islands" converted writes all of the game's data as such files into the folder
           converted (about 350 MB; it only reads the install). The modding guide:
-          ${{ github.server_url }}/${{ github.repository }}/blob/${{ inputs.version }}/docs/modding.md
+          ${{ github.server_url }}/${{ github.repository }}/blob/${{ needs.version.outputs.version }}/docs/modding.md
 
           ei-effects, the effect viewer, plays the game's particle effects and a mod's on a figure and edits them
           live: EI_GAME_ROOT="/path/to/Evil Islands" ./ei-effects (clear its quarantine flag as the app's);
@@ -391,7 +419,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [windows, linux, macos]
+    needs: [version, windows, linux, macos]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -406,8 +434,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "${{ inputs.version }}" -m "Release ${{ inputs.version }}"
-          git push origin "${{ inputs.version }}"
+          git tag -a "${{ needs.version.outputs.version }}" -m "Release ${{ needs.version.outputs.version }}"
+          git push origin "${{ needs.version.outputs.version }}"
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -426,8 +454,8 @@ jobs:
           - **Mods**: each archive holds `ei-convert`, which writes the game's data as editable files, and the
             examples folder: `ei-convert --example-mod "<game folder>"` makes the example mod from your own install
             into its `starter\Mods` (no game data is shipped). The archives' README.txt and
-            [the modding guide](${{ github.server_url }}/${{ github.repository }}/blob/${{ inputs.version }}/docs/modding.md)
+            [the modding guide](${{ github.server_url }}/${{ github.repository }}/blob/${{ needs.version.outputs.version }}/docs/modding.md)
             say more.
           EOF
-          gh release create "${{ inputs.version }}" dist/ei-rebuild.exe dist/ei-rebuild-windows-x64.zip \
-            dist/ei-rebuild-linux-x64.tar.gz dist/ei-rebuild-macos.zip --title "${{ inputs.version }}" --notes-file notes.md --generate-notes $flags
+          gh release create "${{ needs.version.outputs.version }}" dist/ei-rebuild.exe dist/ei-rebuild-windows-x64.zip \
+            dist/ei-rebuild-linux-x64.tar.gz dist/ei-rebuild-macos.zip --title "${{ needs.version.outputs.version }}" --notes-file notes.md --generate-notes $flags

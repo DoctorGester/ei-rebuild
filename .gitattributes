@@ -1,3 +1,4 @@
 config/harness/** -text
 *.md text eol=lf
 *.lua text eol=lf
+src/version_archive.txt text eol=lf export-subst

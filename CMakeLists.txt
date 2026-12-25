@@ -399,7 +399,14 @@ endif()
 add_executable(ei-rebuild WIN32 src/main.cpp ${EI_PROGRAM_SOURCES} ${EI_RESOURCES})
 if(WIN32)
     set_property(SOURCE src/main.rc APPEND PROPERTY OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/assets/icon/ei-rebuild.ico)
-    set_property(SOURCE src/main.rc APPEND PROPERTY INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/assets/icon)
+    # The version from git (src/version.cmake), looked up in every build.
+    set(EI_VERSION_DIR ${CMAKE_BINARY_DIR}/version)
+    add_custom_target(ei_version COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+        -DOUT=${EI_VERSION_DIR}/version.h -P ${CMAKE_SOURCE_DIR}/src/version.cmake
+        BYPRODUCTS ${EI_VERSION_DIR}/version.h COMMENT "The version, from git" VERBATIM)
+    add_dependencies(ei-rebuild ei_version)
+    set_property(SOURCE src/main.rc APPEND PROPERTY OBJECT_DEPENDS ${EI_VERSION_DIR}/version.h)
+    set_property(SOURCE src/main.rc APPEND PROPERTY INCLUDE_DIRECTORIES ${CMAKE_SOURCE_DIR}/assets/icon ${EI_VERSION_DIR})
 endif()
 # On macOS an application bundle (ei-rebuild.app/Contents/MacOS/ei-rebuild; docs/notes/macos.md) with its icon.
 if(APPLE)

@@ -3,11 +3,9 @@
 // never loaded. The icon (assets/icon/ei-rebuild.ico, 16 to 256 px) is the first icon group, which Explorer shows and
 // SDL takes for the window (SDL_RegisterApp).
 #include <winver.h>
+#include "version.h"   // written by src/version.cmake
 
 1 ICON "ei-rebuild.ico"
-
-#define EI_VERSION_NUMBER 1,6,0,0
-#define EI_VERSION_TEXT "1.6.0.0"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION EI_VERSION_NUMBER
