@@ -29,9 +29,9 @@ constexpr float kExtentStep = 8.0f;
 constexpr float kPlaneStep = 8.0f;   // the height at which the map's texels stay on the ground (FitMap)
 constexpr float kDepthMargin = 2.0f;
 // The view has no far plane (renderer.md, "The view's depth"): the map covers the ground up to kShadowReach world
-// units along the view (the old far plane's distance, so the map's texels are as fine as they were), and its shadows
+// units along the view (its texels coarser the farther it reaches; the near map has the closest ground), and its shadows
 // fade out over the last kShadowFade of that distance from the camera, so no line marks where they end.
-constexpr float kShadowReach = 100.0f;
+constexpr float kShadowReach = 250.0f;
 constexpr float kShadowFade = 20.0f;
 // The sun at least this far above the horizon (the old shadows' 20 degrees).
 constexpr float kLeastElevation = 20.0f * kPi / 180.0f;

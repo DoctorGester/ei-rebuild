@@ -39,6 +39,8 @@ constexpr int kLayers = 2;   // the ground, the water
 constexpr int kWaterRecords = terrain::kSectorVertices;
 // Light lost under water per squared depth and absorption (1 / 15): the dimming of the ground under water.
 constexpr float kWaterFalloff = 0.06666667f;
+// The most absorption taken (a wholly opaque water's is infinite, which the triangles can't be filled with).
+constexpr float kMostAbsorption = 1.0e4f;
 
 // --- A vertex -------------------------------------------------------------------------------------------
 
@@ -48,7 +50,8 @@ constexpr float kWaterFalloff = 0.06666667f;
 // page's layer in the page textures' array and its animation (the GPU works the animated tiles' frames out: `base`,
 // `frames`, `seed`, `rate`, terrain_common.hlsli).
 // The depth-only passes read the first two.
-// `normal` is the record's; `loss` on the ground layer the light lost under the water, on the water layer the vertex's
+// `normal` is the record's; `loss` on the ground layer the root of the light lost under the water, negative above it (it
+// runs evenly down a slope, so the pixels' square of it ends at the water's surface), on the water layer the vertex's
 // wave phase offset (Terrain::wavePhases); the GPU lights both layers. `depth`: on the water layer the depth over the ground (the ground record's: negative where the
 // ground is above the water); on the ground layer the same where the record's water is a swamp (terrain_ground.hlsl's muddy
 // rim), else -1. `shore`: on the ground layer 1 where it lies under water that is not a swamp (no muddy rim where a swamp
@@ -131,12 +134,13 @@ static VertexRest MakeRest(const SectorData* sector, int index) {
     } else {
         vertex.depth = SwampDepth(sector, index);
         vertex.extra = GridPlace(sector, index);
-        if (const SectorVertex* water = WaterAbove(sector, index)) {
-            const terrain::Terrain* owner = sector->owner;
-            if (owner && water->waterMaterial < std::ssize(owner->materials)) {
-                const terrain::TerrainMaterial& material = owner->materials[water->waterMaterial];
-                vertex.loss = kWaterFalloff * material.absorption * record.depth * record.depth;
-                vertex.shore = WaterKind(material) != 1.0f ? 1.0f : 0.0f;
+        const terrain::Terrain* owner = sector->owner;
+        if (owner && sector->hasWater && index + kWaterRecords < std::ssize(sector->records)) {
+            const SectorVertex& water = sector->records[index + kWaterRecords];
+            if (water.waterMaterial < std::ssize(owner->materials)) {
+                const terrain::TerrainMaterial& material = owner->materials[water.waterMaterial];
+                vertex.loss = std::sqrt(kWaterFalloff * std::min(material.absorption, kMostAbsorption)) * record.depth;
+                if (WaterAbove(sector, index)) vertex.shore = WaterKind(material) != 1.0f ? 1.0f : 0.0f;
             }
         }
     }

@@ -650,8 +650,9 @@ depth a step at d is about d^2 / near x 6e-8 units: 0.0006 at 100, 0.0054 at 300
   is hazed into the fog's colour towards the eye's level (none from a rise of 11.5 degrees up, all of it at the eye's
   level and below), so the fogged distance and the map's edge meet a sky of the same colour; pitched up, what lies
   past the map's edge was the dome's lower part, darker than the fog, and the edge drew a line against it.
-- The sun's shadow map covers the ground within kShadowReach (100 units) along the view (the fit's sixth plane,
-  render_shadows.cpp's ViewPlanes), so its texels stay as fine as with a far plane, and its shadows fade out over the
+- The sun's shadow map covers the ground within kShadowReach (250 units) along the view (the fit's sixth plane,
+  render_shadows.cpp's ViewPlanes), so its texels stay fine (100 units, the old far plane's, left distant
+  palms without shadows, GitHub issue 32; the near map keeps the closest as they were), and its shadows fade out over the
   last 20 units of distance from the camera (`ShadowParams::fadeFrom` / `fadeLength`): no line marks where they end.
   The clouds' shadows have no end.
 - Cost: what is in view is drawn, so a pitched-up view across the map draws more (zone1 from its middle: twice the
@@ -1069,7 +1070,9 @@ The light objects stay the game's (the sun, its colour and the ambient, the torc
 colours and ranges); what they light is done per pixel.
 - **The ground.** The world's draw hands over the frame's light (`render::SceneLighting`: the sun, the ambient, the
   landscape's point lights, the camera); the terrain shader lights each pixel by the game's vertex lighting rules
-  (ambient times one less the water's loss, the sun's facing over the material's colour, each point light's falloff, its
+  (ambient times one less the water's loss (1/15 of the absorption times the depth squared: the vertices carry its
+  signed root, `VertexRest::loss`, and the pixels square what is over 0, so the dark ends at the water's surface; the
+  loss itself blended up a river's cliff drew black wedges far above the water), the sun's facing over the material's colour, each point light's falloff, its
   specular part) from the vertex normals and material colours. A point light's falloff is the one the vertices took,
   interpolated (`point_lights.hlsli`'s ground_falloff: worked out at the corners of the pixel's one-unit cell and
   blended bilinearly; the light's edge runs out over the cell past its range, up to `kGroundReach`, 1.5 units, which the
@@ -2272,8 +2275,8 @@ then, per pixel:
   0.07).
 - **Which layer a pixel is** comes from the batch (each layer its own program), never from an interpolated attribute.
   With multisampling a pixel on a triangle's edge is shaded at its centre for each triangle covering any of its
-  samples, so the attributes are carried past the triangle: the ground's `loss` (0 on dry ground, more under the
-  water) falls below 0 there at the shore, and a test of its sign gave the ground's edge samples the water's look and
+  samples, so the attributes are carried past the triangle: the ground's `loss` (then 0 on dry ground, more under the
+  water) fell below 0 there at the shore, and a test of its sign gave the ground's edge samples the water's look and
   its near-0 alpha (a dotted cyan line along the shore's triangle edges). A per-pixel test of an attribute against a
   value its vertices sit at (0, -1) goes wrong the same way. Check: scenario `render_shore_seams` (the user's save on
   zone 1's beach, msaa 8 against 1, `smoothedges`).

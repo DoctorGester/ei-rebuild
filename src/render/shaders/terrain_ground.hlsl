@@ -1,6 +1,6 @@
 // The landscape's ground (render_terrain.cpp: the zone's ground mesh), lit here (scene_lighting.hlsli): the vertices
 // carry the normal, the material colour (colour word) and how readily rain pools there (its alpha: `pool`, the
-// puddles'), the light lost under the water (`loss`, 0 or more; `rest.x`) and
+// puddles'), the root of the light lost under the water (`loss`, negative above it; `rest.x`; the pixels square it) and
 // the vertex's node in the zone's ground grid (`rest.w`), where the normal and the ground's own occlusion of the ambient
 // light are read per pixel; the screen's (ambient_occlusion.hlsli) darkens more. `depth` (`rest.y`) is the depth of a swamp over the ground (-1
 // where there is none near), for the swamps' muddy rim, and `otherWater` (`rest.z`) 1 where it lies under water that is
@@ -228,7 +228,8 @@ float4 Shade(VsOut i) {
     float3 n = surface_normal(ground.xyz * 2.0 - 1.0);
     float footprint = length(fwidth(i.world.xy));
     float open = fs.wet > 0.0 || fs.snow > 0.0 || fs.rain > 0.0 ? roof_open(i.shadow.xyz, n) : 1.0;
-    i.loss = max(i.loss, 0.0);   // past the triangle's edge (above) it can fall below 0
+    i.loss = max(i.loss, 0.0);
+    i.loss *= i.loss;
     float occlusion = ground.w * ambient_occlusion(i.pos.xy, i.pos.z, fs.occlusionOn, fs.occlusionDepthOffset,
                                                    fs.occlusionDepthScale, fs.occlusionScale, fs.occlusionTexel);
     if (fs.occlusionView != 0) return float4(occlusion.xxx, 1.0);   // the harness's occlusion view
