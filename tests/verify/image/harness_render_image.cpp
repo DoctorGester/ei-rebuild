@@ -336,10 +336,11 @@ bool RenderStep(const std::string& verb, const std::string& argument, std::vecto
             failures->push_back("meshcache needs on, off or check");
         }
     } else if (verb == "shadowcheck") {
-        // shadowcheck <least casters> [<least casters outside the view> (R20)]
+        // shadowcheck <least casters> [<least casters outside the view> (R20) [<most near side> [<least far side>]]]
         int least = 1, leastOutside = 0;
         float mostNear = 0.0f;   // the near map's largest side (0: not asked)
-        if (std::sscanf(argument.c_str(), "%d %d %f", &least, &leastOutside, &mostNear) < 1) {
+        float leastFar = 0.0f;   // the far map's smallest side, larger than the wide one's (0: not asked)
+        if (std::sscanf(argument.c_str(), "%d %d %f %f", &least, &leastOutside, &mostNear, &leastFar) < 1) {
             failures->push_back("shadowcheck needs the least number of casters");
             return true;
         }
@@ -354,10 +355,12 @@ bool RenderStep(const std::string& verb, const std::string& argument, std::vecto
                       info.receivingTerrain, info.receivingDecals, info.groundDecals, least, info.offScreen, info.lost,
                       info.outsideCasters, info.outsideDraws);
         Log("harness: %s", text);
+        Log("harness: shadowcheck: the far map over %.0f units", static_cast<double>(info.farExtent));
         frames->push_back(text);
         if (!info.made || info.casters < least || info.receivingMeshes < 1 || info.receivingTerrain < 1 ||
             info.receivingDecals < info.groundDecals || info.lost > 0 || info.outsideCasters < leastOutside ||
-            (mostNear > 0.0f && (info.nearExtent <= 0.0f || info.nearExtent > mostNear)))
+            (mostNear > 0.0f && (info.nearExtent <= 0.0f || info.nearExtent > mostNear)) ||
+            (leastFar > 0.0f && (info.farExtent < leastFar || info.farExtent <= info.extent)))
             failures->push_back(text);
     } else if (verb == "cloudcheck") {
         // cloudcheck <least light> <most light> [<least cover> <most cover>]

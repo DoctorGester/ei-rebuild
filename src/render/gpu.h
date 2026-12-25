@@ -89,6 +89,7 @@ enum class Format : std::uint8_t {
     Bc1,
     Bc2,
     Bc3,
+    Depth16,
     Depth32Float,
 };
 // The most samples, up to `most` (a power of two), a target of `colour` with a `depth` buffer (None: without) is drawn

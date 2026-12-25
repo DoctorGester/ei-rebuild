@@ -145,6 +145,7 @@ static SDL_GPUTextureFormat ToSdl(Format f) {
     case Format::Bc1: return SDL_GPU_TEXTUREFORMAT_BC1_RGBA_UNORM;
     case Format::Bc2: return SDL_GPU_TEXTUREFORMAT_BC2_RGBA_UNORM;
     case Format::Bc3: return SDL_GPU_TEXTUREFORMAT_BC3_RGBA_UNORM;
+    case Format::Depth16: return SDL_GPU_TEXTUREFORMAT_D16_UNORM;
     case Format::Depth32Float: return SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
     case Format::None: break;
     }

@@ -650,10 +650,9 @@ depth a step at d is about d^2 / near x 6e-8 units: 0.0006 at 100, 0.0054 at 300
   is hazed into the fog's colour towards the eye's level (none from a rise of 11.5 degrees up, all of it at the eye's
   level and below), so the fogged distance and the map's edge meet a sky of the same colour; pitched up, what lies
   past the map's edge was the dome's lower part, darker than the fog, and the edge drew a line against it.
-- The sun's shadow map covers the ground within kShadowReach (250 units) along the view (the fit's sixth plane,
-  render_shadows.cpp's ViewPlanes), so its texels stay fine (100 units, the old far plane's, left distant
-  palms without shadows, GitHub issue 32; the near map keeps the closest as they were), and its shadows fade out over the
-  last 20 units of distance from the camera (`ShadowParams::fadeFrom` / `fadeLength`): no line marks where they end.
+- The sun's wide shadow map covers the ground within kShadowReach (100 units) along the view (render_shadows.cpp's
+  WithinPlane), so its texels stay fine, and a far map (`FitFar`, "The far map" below) all of it up to kFarReach
+  (250 units; without it distant palms had no shadows, GitHub issue 32). The shadows fade out over the last 20 units of distance from the camera (`ShadowParams::fadeFrom` / `fadeLength`): no line marks where they end.
   The clouds' shadows have no end.
 - Cost: what is in view is drawn, so a pitched-up view across the map draws more (zone1 from its middle: twice the
   ground pages and half again the meshes, about 0.3 ms more a frame at 1080p and 4K).
@@ -1221,7 +1220,7 @@ passes) and the ground prints sample it (`shaders/shadow_receiver.hlsli`) and lo
 - **Soft edges** (PCSS, contact-hardening; the user wanted the old decals' softness). After the casters two small passes
   make the map's depth range per 16 x 16-texel cell (`shaders/shadow_reduce.hlsl`: nearest and farthest texel;
   `shadow_dilate.hlsl`: the same over the cells within the widest filter's reach and one cell more, plus the cell's own
-  nearest; one 256 x 512 RGBA32F image, the near map's cells under the wide one's). Details: "shaders/shadow_receiver.hlsli" below. Radius = the mean blocker
+  nearest; one 256 x 768 RGBA32F image, the near map's cells under the wide one's, then the far one's). Details: "shaders/shadow_receiver.hlsli" below. Radius = the mean blocker
   distance x `kSunSize` (0.02, about four times the real sun's angular radius), at least 6.7 texels of the near map or 4
   of the wide one, to `kWidestRadius` (0.6 units); 16 to 64 bilinear comparisons (2.5 a texel of the radius) on a Vogel disc across the light (drawn onto the map by `disc`), turned per
   2 x 2 quad by interleaved gradient noise, each of the quad's pixels on its own quarter of the spiral. The least
@@ -1230,12 +1229,20 @@ passes) and the ground prints sample it (`shaders/shadow_receiver.hlsli`) and lo
 - **The near map.** The wide map's texels are 0.02-0.04 units, several pixels at 4K, so the ground nearest the camera has
   a map of its own (`FitNear`: from the nearest visible ground to about 1.5 times that far, usually 40-56 units a side):
   the same axes and depth range, so its uv is the wide map's scaled and shifted (`nearScale`, `nearShift`) and its
-  casters are the same draws through a crop of clip space (`ShadowCasterVsParams`). One 4096 x 8192 texture holds both,
-  the near one below. The receivers go over to the wide map across the last twelfth of its side; the ground's own
+  casters are the same draws through a crop of clip space (`ShadowCasterVsParams`). One 4096 x 12288 texture holds them
+  and the far one, the near one below the wide one. The receivers go over to the wide map across the last twelfth of its side; the ground's own
   shadow is read from the wide map's cells alone. No near map when it would be over 3/4 of the wide one. Cost on an RTX
-  4070 Ti SUPER at 4K in a forest: 0.9 ms of GPU time with the wider filters, and 64 MB. Tried and left out: units
+  4070 Ti SUPER at 4K in a forest: 0.9 ms of GPU time with the wider filters. Tried and left out: units
   shadowing themselves (hardly visible), a fixed-width filter (as calm, but it blurs the leaves' shapes). Check:
   render_shadows_near.
+- **The far map.** The same axes, depth range and casters once more over all the visible ground up to kFarReach
+  (`FitFar`), only when some of it lies outside the wide map's area (a camera looking across, not down). The receivers go over to it across the last twelfth of
+  the wide map's side (`farScale`, `farShift`, `farBias`: its larger texels need the more bias); the ground's own casters
+  have a second 1024 x 1024 part for it. Stretching the wide map to 250 units instead was tried: the shadows 30-100 units
+  away went visibly softer, while with the far map they are as without it. Cost on an RTX 4070 Ti SUPER at 4K in the
+  open desert: up to 0.3 ms of GPU time when it is drawn.
+  The three maps are 16-bit depth (`kMapFormat`: a step is under 0.01 units, the bias 0.04), 96 MB together; at 32 bits
+  they took 192 MB and the suites' 16 games filled the 16 GB card, and the driver reset. Check: render_far_ground.
 - **Casters outside the view** (shadows popped in at the screen's edge with their objects). The world's draw
   (WorldClient::Render, after its object draws; `world_client_shadow_casters.cpp`) walks the objects that can reach the
   map and hands over the meshes the game did not draw, reading the game's objects only (nothing the goldens record

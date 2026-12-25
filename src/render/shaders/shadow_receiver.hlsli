@@ -47,6 +47,14 @@ struct ShadowParams {
     float nearNarrowest;
     float nearSearchRadius;
     float nearMargin;     // from this far inside its edge (uv) the wide map alone is used
+    // The far map, likewise (farScale 0: none), read outside the wide one's area; `farBias`: its depth bias more;
+    // `wideMargin`: from this far inside the wide map's edge (its uv) the far map alone is used.
+    float farScale;
+    float2 farShift;
+    float farNarrowest;
+    float farSearchRadius;
+    float farBias;
+    float wideMargin;
 };
 ConstantBuffer<ShadowParams> shadow : FS_BLOCK(SHADOW_BLOCK_SLOT);
 Texture2D<float> shadow_map : FS_TEXTURE(SHADOW_MAP_SLOT);
@@ -59,11 +67,12 @@ static const int kSearchTaps = 8;
 static const float kTapsPerTexel = 2.5;
 static const float kLeastTaps = 16.0;
 static const float kMostTaps = 64.0;
-static const float kNearFade = 1.0 / 12.0;   // the near map gives way to the wide one over this share of its side
+static const float kMaps = 3.0;             // kMaps
+static const float kNearFade = 1.0 / 12.0;   // a map gives way to the next wider one over this share of its side
 static const float kShadowCell = 16.0;   // kRangeCell
 static const float kQuadReach = 0.25;    // the most a quad neighbour's result moves a pixel's (shadow_amount)
 
-// The range of a map (0 the wide one, 1 the near one below it in the texture) at `uv`, bilinear between the four cells around it and clamped at the map's edges, done by hand: a
+// The range of a map (0 the wide one, 1 the near one below it in the texture, 2 the far one below that) at `uv`, bilinear between the four cells around it and clamped at the map's edges, done by hand: a
 // filtered read of RGBA32F is optional on some devices.
 float4 range_at(float2 uv, int map) {
     uint w, h;
@@ -115,7 +124,7 @@ float shadow_filter(int map, float2 uv, float z, float2 slope, float radius, flo
     for (int k = 0; k < n; ++k) {
         float2 unit = shadow_quad_disc(k, n, quad, turn);
         float2 o = on_map(unit * radius);
-        float hit = shadow_map.SampleCmpLevelZero(shadow_smp, float2(uv.x + o.x, (uv.y + o.y + map) * 0.5), z + dot(slope, o));
+        float hit = shadow_map.SampleCmpLevelZero(shadow_smp, float2(uv.x + o.x, (uv.y + o.y + map) / kMaps), z + dot(slope, o));
         float w = 1.0 - dot(unit, unit);
         lit += hit * w;
         weights += w;
@@ -191,7 +200,7 @@ float shadow_pixel(int map, float2 uv, float z, float2 slope, float softness, fl
 // ground's nearest depth of each range cell around it (from kGroundBias behind it, `slope` its plane across the map),
 // weighed by a tent two cells wide each way: coarse and soft, so the small steps of a crest cast no spikes.
 static const float kGroundBias = 0.3;
-float ground_hidden(float2 uv, float z, float2 slope) {
+float ground_hidden(int map, float2 uv, float z, float2 slope) {
     uint w, h;
     shadow_range.GetDimensions(w, h);
     int2 size = int2(w, w);
@@ -205,7 +214,7 @@ float ground_hidden(float2 uv, float z, float2 slope) {
             float2 t = max(0.0, 2.0 - abs(at - p));
             float k = t.x * t.y;
             float2 o = (at - p) / float2(size);
-            float ground = shadow_range.Load(int3(clamp(int2(at), 0, size - 1), 0)).w;
+            float ground = shadow_range.Load(int3(clamp(int2(at), 0, size - 1) + int2(0, map * int(w)), 0)).w;
             sum += k * (ground < zb + dot(slope, o) ? 1.0 : 0.0);
             weight += k;
         }
@@ -240,7 +249,11 @@ float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front)
     float2 turn = pixel_turn(floor(pixel * 0.5));
     float h = 0.0, radius = 0.0, ground = 0.0;
     float2 grad = 0.0;
-    if (all(uv >= 0.0) && all(uv <= 1.0) && s.z <= 1.0) {
+    float2 inside = min(uv, 1.0 - uv);
+    // How much of the pixel is the wide (and near) map's; the rest is the far one's.
+    float wide = shadow.farScale > 0.0 ? saturate((min(inside.x, inside.y) - shadow.wideMargin) / kNearFade)
+                                       : (min(inside.x, inside.y) >= 0.0 ? 1.0 : 0.0);
+    if (wide > 0.0 && s.z <= 1.0) {
         float close = 0.0;
         if (shadow.nearScale > 0.0) {
             // The same through the near map, `grad` and `radius` brought to the wide map's units.
@@ -264,7 +277,21 @@ float shadow_amount(float3 s, float3 dsx, float3 dsy, float2 pixel, float front)
             grad = lerp(wideGrad, grad, close);
             radius = lerp(wideRadius, radius, close);
         }
-        ground = ground_hidden(uv, z, slope);
+        ground = ground_hidden(0, uv, z, slope);
+    }
+    if (shadow.farScale > 0.0 && wide < 1.0 && s.z <= 1.0) {
+        float k = shadow.farScale;
+        float2 at3 = uv * k + shadow.farShift;
+        if (all(at3 >= 0.0) && all(at3 <= 1.0)) {
+            float2 farGrad;
+            float farRadius;
+            float farHidden = shadow_pixel(2, at3, z - shadow.farBias, slope / k, shadow.softness * k, shadow.farSearchRadius,
+                                           min(max(shadow.farNarrowest, foot * k * 0.5), shadow.farSearchRadius), turn, quad, farGrad, farRadius);
+            h = lerp(farHidden, h, wide);
+            grad = lerp(farGrad * k, grad, wide);
+            radius = lerp(farRadius / k, radius, wide);
+            ground = lerp(ground_hidden(2, at3, z, slope / k), ground, wide);
+        }
     }
     // The quad's neighbours, each extrapolated to this pixel (fine derivatives: the pixel and its neighbour in the
     // quad's row or column).

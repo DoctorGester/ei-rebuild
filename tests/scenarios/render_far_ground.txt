@@ -5,7 +5,7 @@
 # shore, and from the map's middle looking south and north. "groundreach" measures each frame's ground through the
 # camera's clip planes: no run of it may be cut by the view's far side (71-108 of 451-519 were before), and from the
 # corner and looking south it reaches past 150 units (121 before). The haze (GH8: from 90 units by day, 50 at night, as
-# the original's fog started) at dusk from the corner, hour 20. Frames for the eye (build/captures/r62, build/gh8).
+# the original's fog started; the sun's shadows reach there on a map of their own, shadowcheck) at dusk from the corner, hour 20. Frames for the eye (build/captures/r62, build/gh8).
 render checkall
 timeout 60
 resolution 1920x1080
@@ -24,6 +24,7 @@ move 400 20
 camera 60 60 45 50 30
 frames 3
 freeze
+shadowcheck 1 0 0 120
 capture far_corner
 groundreach 150
 unfreeze

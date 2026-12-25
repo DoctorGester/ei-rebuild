@@ -376,6 +376,7 @@ struct ShadowFrame {
     float normalOffset = 0.0f;     // ShadowNormalOffset's with the map
     int cellsAround = 1;           // the dilation of the map's depth range (shaders/shadow_dilate.hlsl)
     int nearCellsAround = 1;       // the near map's
+    int farCellsAround = 1;        // the far map's
     PointShadowFrame point;
     void Clear() {
         haveSun = false;
@@ -391,7 +392,7 @@ struct ShadowFrame {
         params = ShadowParams{};
         cloudParams = ShadowParams{};
         normalOffset = 0.0f;
-        cellsAround = nearCellsAround = 1;
+        cellsAround = nearCellsAround = farCellsAround = 1;
         point.Clear();
     }
 };
@@ -955,7 +956,7 @@ struct WorldView {
 // None without ground drawn, or when its clip matrix has no inverse or puts the eye at infinity.
 std::optional<WorldView> WorldCamera(const Frame& frame);
 // NoShadowTexture: 1 x 1 at the far plane, for a receiver drawn without a map.
-gpu::Texture MakeShadowDepth(int width, int height, const char* label);
+gpu::Texture MakeShadowDepth(int width, int height, const char* label, gpu::Format format = gpu::Format::Depth32Float);
 gpu::Sampler ShadowCompareSampler();
 const gpu::Texture& NoShadowTexture();
 // The casters' draws into a depth map (shaders/shadow_caster.hlsl), the sun's and the point lights'. Each draw's
@@ -987,7 +988,9 @@ public:
     // Uploads the instances and the indirect draws, before the pass (whose first Draw applies the pipeline and
     // bindings anew); false when they could not be (nothing is drawn).
     bool Upload();
-    void Draw(std::size_t from, std::size_t to, const gpu_shaders::ShadowCasterVsParams& crop = kWholeMap);
+    // `depth`: the map's format (Depth32Float or Depth16).
+    void Draw(std::size_t from, std::size_t to, const gpu_shaders::ShadowCasterVsParams& crop = kWholeMap,
+              gpu::Format depth = gpu::Format::Depth32Float);
     void Clear();
     // The calls Draw made since the last Clear.
     std::size_t Calls() const { return calls; }

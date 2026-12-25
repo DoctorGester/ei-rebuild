@@ -88,7 +88,7 @@ OcclusionInfo OcclusionState();
 struct ShadowInfo {
     bool made = false;
     int size = 0;
-    float extent = 0.0f, nearExtent = 0.0f;   // world units a side: the wide map, the near one (0: none)
+    float extent = 0.0f, nearExtent = 0.0f, farExtent = 0.0f;   // world units a side: the wide map, the near one, the far one (0: none)
     int casters = 0, casterDraws = 0, receivingMeshes = 0, receivingTerrain = 0;
     int offScreen = 0, lost = 0;
     int outsideCasters = 0, outsideDraws = 0;
