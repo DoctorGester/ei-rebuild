@@ -1071,7 +1071,8 @@ colours and ranges); what they light is done per pixel.
   landscape's point lights, the camera); the terrain shader lights each pixel by the game's vertex lighting rules
   (ambient times one less the water's loss (1/15 of the absorption times the depth squared: the vertices carry its
   signed root, `VertexRest::loss`, and the pixels square what is over 0, so the dark ends at the water's surface; the
-  loss itself blended up a river's cliff drew black wedges far above the water), the sun's facing over the material's colour, each point light's falloff, its
+  loss itself blended up a river's cliff drew black wedges far above the water; a dry vertex without water of its own
+  takes the root of the water its tile's others lie under, `DryLoss`), the sun's facing over the material's colour, each point light's falloff, its
   specular part) from the vertex normals and material colours. A point light's falloff is the one the vertices took,
   interpolated (`point_lights.hlsli`'s ground_falloff: worked out at the corners of the pixel's one-unit cell and
   blended bilinearly; the light's edge runs out over the cell past its range, up to `kGroundReach`, 1.5 units, which the

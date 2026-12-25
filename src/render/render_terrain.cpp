@@ -147,6 +147,20 @@ static VertexRest MakeRest(const SectorData* sector, int index) {
     return vertex;
 }
 
+// A tile's dry ground vertices (`rest`, kTileVertices of the ground records `records`) take their `loss` from the waters
+// its other vertices lie under, as if those reached them: a record without water of its own has 0 and another water's
+// differs, and blended to either the dark climbed the bank above the water.
+static void DryLoss(const SectorData* sector, const std::uint16_t* records, VertexRest* rest) {
+    for (int wet = 0; wet < kTileVertices; ++wet) {
+        const float depth = sector->records[records[wet]].depth;
+        if (rest[wet].loss <= 0.0f || depth <= 0.0f) continue;
+        const float level = sector->vertices[records[wet]].z + depth, perDepth = rest[wet].loss / depth;
+        for (int dry = 0; dry < kTileVertices; ++dry)
+            if (rest[dry].loss <= 0.0f)
+                rest[dry].loss = std::min(rest[dry].loss, perDepth * (level - sector->vertices[records[dry]].z));
+    }
+}
+
 static std::uint32_t Byte(float v) {
     float c = v < 0.0f ? 0.0f : v > 1.0f ? 1.0f : v;
     return static_cast<std::uint32_t>(c * 255.0f + 0.5f);
@@ -906,6 +920,8 @@ static void WriteSlot(int k) {
             WriteBytes(mesh.streams[kColours], at(kColours, 0), colours.data(), n * sizeof(ColourPair), kBytes);
             rest.resize(n);
             for (std::uint32_t i = 0; i < n; ++i) rest[i] = MakeRest(sector, l.records[i]);
+            for (std::uint32_t i = 0; layer == 0 && i + kTileVertices <= n; i += kTileVertices)
+                DryLoss(sector, &l.records[i], &rest[i]);
             WriteBytes(mesh.streams[kRest], at(kRest, 0), rest.data(), n * sizeof(VertexRest), kBytes);
             WriteBytes(mesh.streams[kUvs], at(kUvs, 0), l.uvs.data(), n * sizeof(VertexUv), kBytes);
         }
