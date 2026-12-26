@@ -126,19 +126,33 @@ double FreeDiskSpace(std::string_view path);
 // before the game reads its data, and at a switch of mods between the game's stop and its new start
 // (app/main_loop.cpp); false (no mod) when the folder is not there.
 bool SwitchMod(std::string_view gameFolder, std::string_view modFolder);
-// The translation the game plays in (docs/notes/mods.md, "Translations"), below the mod: a file in its folders, its
-// archives too, stands for the game folder's. As SwitchMod otherwise; each keeps the other's folder.
-bool SwitchTranslation(std::string_view gameFolder, std::string_view translationFolder);
-// The translation's folder in full (SwitchTranslation's TranslationRoot), empty without one.
-std::string TranslationFolder();
-// The file a translation has in its folder's root: its name, the code page of its texts and its font
-// (engine/data/translation.h).
-inline constexpr const char* kTranslationFile = "translation.toml";
-// Whose file a read of `path` finds: the game folder's, the mod's or the translation's.
-enum class FileOrigin { Game, Mod, Translation };
+// The language of the game's texts and the one of its voices (docs/notes/mods.md, "Languages"), each a folder or a .zip
+// (LanguageRoot), below the mod: a file in the folders of the first's Text\ and of the second's Sound\, its archives too,
+// stands for the game folder's. As SwitchMod otherwise; each keeps the other folders. False (the game's own) when the
+// folder has no Text\, no Sound\.
+bool SwitchLanguage(std::string_view gameFolder, std::string_view folder);
+bool SwitchVoices(std::string_view gameFolder, std::string_view folder);
+// The two folders in full (LanguageRoot's), empty for the game's own.
+std::string LanguageFolder();
+std::string VoicesFolder();
+// What a language's folder holds: its texts' files, its voices' and the file that names it, the code page of its texts
+// and its font (engine/data/language.h).
+inline constexpr const char* kLanguageText = "Text";
+inline constexpr const char* kLanguageSound = "Sound";
+inline constexpr const char* kLanguageFile = "language.toml";
+// Whose file a read of `path` finds: the game folder's (the voices' too, which hold no texts), the mod's or the
+// language's.
+enum class FileOrigin { Game, Mod, Language };
 FileOrigin OriginOf(std::string_view path);
 // Whose `place` is, a file or folder of a layer in full (LayerFile, FolderLayer), not mapped again.
 FileOrigin OriginOfPlace(std::string_view place);
+// The system's fonts for the texts of the two-byte code page `page` (Korean, Chinese), the best first; `index` in a
+// collection. Any may be missing.
+struct SystemFont {
+    std::string path;
+    int index = 0;
+};
+std::vector<SystemFont> SystemFonts(unsigned page);
 // The mod's folder in full (SwitchMod's ModRoot), empty without one.
 std::string ModFolder();
 // The mod's name, its saves' folder: its folder's last part (a zip's without ".zip"), empty without one.
@@ -147,8 +161,8 @@ std::string ModName();
 // itself, or its one entry when that is a folder and only it holds a config.reg (a zip of the mod's folder). Empty
 // when `path` is neither a folder nor a zip.
 std::string ModRoot(std::string_view path);
-// The same for a translation, by its kTranslationFile.
-std::string TranslationRoot(std::string_view path);
+// The same for a language: the folder with its Text\, Sound\ or kLanguageFile.
+std::string LanguageRoot(std::string_view path);
 
 // One entry of a folder search.
 struct FolderEntry {

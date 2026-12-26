@@ -1,7 +1,7 @@
 #pragma once
 
 // Text in UTF-8: every string inside the game is UTF-8. Text in a code page is converted where it crosses into the game:
-// - the texts of the game, a translation or a mod, in the code page its folder states (engine/data/translation.h);
+// - the texts of the game, a language or a mod, in the code page its folder states (engine/data/language.h);
 // - names (of files, models, records) and the maps, in 1251 whatever the texts are in;
 // - what the game stores, the saves and the network's messages: "stored text" (below), the same in every language.
 // A colour escape ("\007C" and three raw colour bytes, built by the game) is kept as it is. See
@@ -18,7 +18,7 @@ namespace text {
 inline constexpr unsigned kUtf8CodePage = 65001;
 std::string FromCodePage(std::string_view bytes, unsigned page);
 
-// The names of files, models and records are Russian in every translation: 1251. These convert them for the UTF-8 files
+// The names of files, models and records are Russian in every language: 1251. These convert them for the UTF-8 files
 // they are written to and read from (TOML, glTF, a loose file's name) and for looking an entry up by a text name (the
 // people's, "pers <name>").
 inline constexpr unsigned kNameCodePage = 1251;

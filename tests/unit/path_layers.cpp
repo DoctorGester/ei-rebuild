@@ -149,49 +149,59 @@ std::string Read(const char* path) {
 std::string OriginName(std::string_view path) {
     switch (platform::OriginOf(path)) {
     case platform::FileOrigin::Mod: return "mod";
-    case platform::FileOrigin::Translation: return "translation";
+    case platform::FileOrigin::Language: return "language";
     default: return "game";
     }
 }
 
-// A translation (SwitchTranslation) over the game folder `game` (`g`), alone, under the mod `mod`, and as a zip.
-void TranslationChecks(const fs::path& game, const std::string& g, const std::string& mod) {
-    const fs::path folder = game / "starter" / "Translations" / "Polski";
-    const std::string t = Game(folder);
-    Write(folder / "translation.toml", "name = \"Polski\"");
-    Write(folder / "readme.txt", "translation");
-    Write(folder / "Res" / "texts.res", "translation");
-    Write(folder / "Config" / "ai.reg", "translation");
-    Write(folder / "Maps" / "zone1.mob", "translation");
+// The languages of the texts and of the voices (SwitchLanguage, SwitchVoices) over the game folder `game` (`g`), alone,
+// under the mod `mod`, and as a zip.
+void LanguageChecks(const fs::path& game, const std::string& g, const std::string& mod) {
+    const fs::path pol = game / "Languages" / "POL", rus = game / "Languages" / "RUS";
+    const std::string p = Game(pol), r = Game(rus);
+    Write(pol / "Text" / "readme.txt", "POL");
+    Write(pol / "Text" / "Res" / "texts.res", "POL");
+    Write(pol / "Text" / "Config" / "ai.reg", "POL");
+    Write(pol / "Text" / "Maps" / "zone1.mob", "POL");
+    Write(pol / "Sound" / "Res" / "speech.res", "POL");
+    Write(rus / "Sound" / "Res" / "speech.res", "RUS");
+    Write(game / "res" / "speech.res", "game");
     Write(game / "res" / "texts" / "loose.txt", "game");
     platform::SwitchMod(g, "");
-    Expect("a translation", platform::SwitchTranslation(g, t) ? "yes" : "no", "yes");
-    Expect("its folder", platform::TranslationFolder(), t);
+    Expect("a language", platform::SwitchLanguage(g, p) ? "yes" : "no", "yes");
+    Expect("its folder", platform::LanguageFolder(), p);
     Expect("no mod with it", platform::ModFolder(), "");
-    Expect("its archive", Read(".\\res\\texts.res"), "translation");
-    Expect("the archive's origin", OriginName(".\\res\\texts.res"), "translation");
+    Expect("its archive", Read(".\\res\\texts.res"), "POL");
+    Expect("the archive's origin", OriginName(".\\res\\texts.res"), "language");
     Expect("the game's loose files of the archive", Read(".\\res\\texts\\loose.txt"), "(failed)");
-    Expect("a translation's root file", Read(".\\readme.txt"), "game");
+    Expect("a file of its Text itself", Read(".\\readme.txt"), "game");
     Expect("a file it lacks", Read(".\\maps\\zone2.mob"), "game");
     Expect("that file's origin", OriginName(".\\maps\\zone2.mob"), "game");
+    Expect("the game's voices with it", Read(".\\res\\speech.res"), "game");
     Expect("its saves are the game's", platform::SystemPath(".\\saves\\current\\info.sav", platform::PathUse::Write),
            ".\\saves\\current\\info.sav");
+    Expect("another language's voices", platform::SwitchVoices(g, r) ? "yes" : "no", "yes");
+    Expect("the voices' archive", Read(".\\res\\speech.res"), "RUS");
+    Expect("the texts kept", Read(".\\res\\texts.res"), "POL");
+    Expect("a language without texts", platform::SwitchLanguage(g, r) ? "yes" : "no", "no");
+    Expect("the voices kept", platform::VoicesFolder(), r);
+    platform::SwitchLanguage(g, p);
     platform::SwitchMod(g, mod);
-    Expect("the translation kept under a mod", platform::TranslationFolder(), t);
-    Expect("the mod's file over the translation's", Read(".\\config\\ai.reg"), "mod");
+    Expect("the languages kept under a mod", platform::LanguageFolder() + " " + platform::VoicesFolder(), p + " " + r);
+    Expect("the mod's file over the language's", Read(".\\config\\ai.reg"), "mod");
     Expect("the mod file's origin", OriginName(".\\config\\ai.reg"), "mod");
-    Expect("the translation's file under a mod", Read(".\\maps\\zone1.mob"), "translation");
-    Expect("the translation's archive under a mod", Read(".\\res\\texts.res"), "translation");
-    Expect("a missing translation", platform::SwitchTranslation(g, g + "\\starter\\Translations\\None") ? "yes" : "no", "no");
+    Expect("the language's file under a mod", Read(".\\maps\\zone1.mob"), "POL");
+    Expect("the language's archive under a mod", Read(".\\res\\texts.res"), "POL");
+    Expect("a missing language", platform::SwitchLanguage(g, g + "\\Languages\\None") ? "yes" : "no", "no");
     Expect("the mod kept", platform::ModFolder(), mod);
-    WriteZip(game / "starter" / "Translations" / "Zip.zip",
-             {{"Korean/translation.toml", ""}, {"Korean/Config/ai.reg", "zip"}, {"Korean/Res/texts.res", "zip"}});
+    WriteZip(game / "Languages" / "KOR.zip", {{"KOR/Text/Config/ai.reg", "zip"}, {"KOR/Text/Res/texts.res", "zip"}});
     platform::SwitchMod(g, "");
-    Expect("a zip translation", platform::SwitchTranslation(g, g + "\\starter\\Translations\\Zip.zip") ? "yes" : "no", "yes");
-    Expect("its folder in the zip", platform::TranslationFolder(), g + "\\starter\\Translations\\Zip.zip\\Korean");
+    Expect("a zipped language", platform::SwitchLanguage(g, g + "\\Languages\\KOR.zip") ? "yes" : "no", "yes");
+    Expect("its folder in the zip", platform::LanguageFolder(), g + "\\Languages\\KOR.zip\\KOR");
     Expect("the zip's archive", Read(".\\res\\texts.res"), "zip");
-    platform::SwitchTranslation(g, "");
-    Expect("no translation", Read(".\\res\\texts.res"), "game");
+    platform::SwitchLanguage(g, "");
+    platform::SwitchVoices(g, "");
+    Expect("the game's own again", Read(".\\res\\texts.res") + Read(".\\res\\speech.res"), "gamegame");
 }
 
 } // namespace
@@ -286,7 +296,7 @@ int RunPathLayersChecks() {
         Expect("the mod's file again", platform::SystemPath(".\\config\\ai.reg", platform::PathUse::Read),
                m + "\\config\\ai.reg");
         ZipChecks(game, g);
-        TranslationChecks(game, g, m);
+        LanguageChecks(game, g, m);
         platform::SwitchMod(g, "");
     }
     platform::SetCurrentFolder(before, &code);

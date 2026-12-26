@@ -115,7 +115,8 @@ ignores them): [video] VideoZBufferDepthInBits, VideoRefreshRate, Antialiasing, 
 | `FlyingHPScale` | `100` | 50 .. 400 (percent) | The damage numbers' size: percent of their size at the screen's height (the original's 8 x 12 pixel digits up to 1024x768, growing with the height above it). The options screen's damage numbers size slider sets it in steps of 5. |
 | `Difficulty Level` | `0` | 0 or 1 | 1 Easy, 0 Hard, as the new game's question names them: scales the monsters' attack, defence and armour. Network games always play at 0. |
 | `Mod` |  | a folder | The mod to play (docs/notes/mods.md): its folder, relative to the exe's folder (Rebirth's starter\Mods\LostInAstral) or in full. Its files take the place of the game's, its config.reg's archives are combined with the game's, and its saves are kept apart (saves\<the folder's name>). Read at the start. Empty: the game without a mod. |
-| `Translation` |  | a folder | The translation to play in (docs/notes/mods.md, "Translations"): its folder or .zip, relative to the exe's folder (starter\Translations\Polski) or in full. Its files take the place of the game's, below a mod's; its translation.toml states their encoding. Read at the start. Empty: the game's own texts. |
+| `Language` |  | a folder | The language of the texts (docs/notes/mods.md, "Languages"): a folder or .zip with a Text folder, relative to the exe's folder (Languages\POL) or in full. The files in Text take the place of the game's, below a mod's. Read at the start. Empty: the game's own texts. |
+| `Voices` |  | a folder | The language of the voices: a folder or .zip with a Sound folder, as Language. Empty: the game's own voices. |
 
 ## [network]
 

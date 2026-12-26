@@ -324,8 +324,9 @@ long ModManagerFile(const char* which, const char* name);
 void PlayStream(const char* name);
 // The "mod" step's switch of mods (app::RequestModSwitch; `folder` in full, empty for none): false when refused.
 bool SwitchMod(const char* folder);
-// The "translation" step's switch (app::RequestTranslationSwitch), as SwitchMod.
-bool SwitchTranslation(const char* folder);
+// The "language" and "voices" steps' switches (app::RequestLanguageSwitch, RequestVoicesSwitch), as SwitchMod.
+bool SwitchLanguage(const char* folder);
+bool SwitchVoices(const char* folder);
 // Whether the switch asked for is still to be made (at the main loop's next pass).
 bool ModSwitchPending();
 // The maps folder's MapFileExists.

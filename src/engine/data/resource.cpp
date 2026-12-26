@@ -2,7 +2,7 @@
 #include "engine/core/core_streams.h"
 #include "engine/data/resource.h"
 #include "engine/data/map_folder.h"
-#include "engine/data/translation.h"
+#include "engine/data/language.h"
 #include "engine/mods/mod_folders.h"
 #include "engine/models/figure_gltf.h"
 #include "engine/models/texture_png.h"
@@ -153,7 +153,7 @@ bool MappedResource::OpenResource(const std::string& path) {
     // which archive this is.
     if (modfolders::Active()) modfolders::OnOpenResource(this, path);
     CloseResource();
-    codePage = translation::PageOf(path);
+    codePage = language::PageOf(path);
     FindLooseFiles(path);
     if (!archive.Open(path, platform::FileMode::Read)) {
         // Only the archive's folder: an archive of no entries.
@@ -212,7 +212,7 @@ void MappedResource::FindLooseFiles(const std::string& path) {
     for (std::size_t i = 0; i < layers.size(); ++i) {
         LooseFiles& loose = i + 1 < layers.size() ? looseOver.emplace_back() : looseOwn;
         loose.folder = std::move(layers[i].folder);
-        loose.codePage = translation::PageOfPlace(loose.folder);
+        loose.codePage = language::PageOfPlace(loose.folder);
         for (platform::LayerFile& file : layers[i].files) {
             file.name = text::ToNameText(file.name);
             if (LooseKey(file.name) == kTextsToml) {
@@ -765,7 +765,7 @@ void MMIOResource::FreeAllFiles() {}
 
 RecordFile FindRecordFile(const std::string& path, bool readOriginal) {
     RecordFile record;
-    record.codePage = translation::PageOf(path);
+    record.codePage = language::PageOf(path);
     const std::size_t slash = path.find_last_of("\\/");
     const std::string folder = slash == std::string::npos ? std::string(".") : path.substr(0, slash);
     const std::string name = path.substr(slash + 1);

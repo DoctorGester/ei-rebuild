@@ -110,9 +110,9 @@ private:
     std::unordered_map<std::uint64_t, int> kerning;
 };
 
-// The font for the characters the interface's own fonts lack (a translation's: Korean, Chinese), `bytes` a TrueType or
-// OpenType file; empty for none. The fonts asked for from now on have it. False, and none, for a file that is no font.
-bool SetSecondFont(std::string bytes);
+// The font for the characters the interface's own fonts lack (Korean, Chinese), `bytes` a TrueType or OpenType
+// file, `index` the font's number in a collection; empty for none. The fonts asked for from now on have it. False, and none, for a file that is no font.
+bool SetSecondFont(std::string bytes, int index = 0);
 // Whether the font for `face`, or the second one, has every character of `text`.
 bool Draws(std::string_view face, std::u32string_view text);
 // What tells the fonts kept apart: the face, the size, the smoothing and the second font.

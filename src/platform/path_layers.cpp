@@ -1,5 +1,5 @@
 // The layered path map (path_layers.h; docs/notes/mods.md) and what stands over the game
-// folder: the mod and the translation (platform.h, SwitchMod, SwitchTranslation).
+// folder: the mod and the languages (platform.h, SwitchMod, SwitchLanguage, SwitchVoices).
 #include "platform/path_layers.h"
 
 #include "lib/text_case.h"
@@ -218,7 +218,7 @@ std::vector<FolderSearch> PathLayers::Searches(std::string_view pattern) const {
     return searches;
 }
 
-// ---- The mod and the translation -----------------------------------------------------------------------------------
+// ---- The mod and the languages -------------------------------------------------------------------------------------
 
 namespace {
 
@@ -227,7 +227,7 @@ bool HasExtension(std::string_view name, std::string_view extension) {
            text::CompareIgnoringCase(name.substr(name.size() - extension.size()), extension) == 0;
 }
 
-// The layer of `folder`, a mod's or a translation's: the files of its folders, not its root's (config.reg, its readme,
+// The layer of `folder`, a mod's or a language's: the files of its folders, not its root's (config.reg, its readme,
 // Rebirth's plugin); with `archives` its .res files too.
 PathLayer FoldersLayer(const std::string& folder, bool archives) {
     PathLayer layer;
@@ -243,11 +243,11 @@ PathLayer FoldersLayer(const std::string& folder, bool archives) {
     return layer;
 }
 
-// The folders of loose files that go with a translation's archives ("Res\texts" for its Res\texts.res).
-std::vector<std::string> ArchiveFolders(const std::string& translation) {
+// The folders of loose files that go with a language's archives ("Res\texts" for its Res\texts.res).
+std::vector<std::string> ArchiveFolders(const std::string& language) {
     std::vector<std::string> folders;
     for (const std::string_view folder : {"Res", "Maps"}) {
-        const std::string pattern = Joined(Joined(translation, folder), "*");
+        const std::string pattern = Joined(Joined(language, folder), "*");
         for (const FolderEntry& entry : SearchFolder(pattern, pattern))
             if (!entry.folder && (HasExtension(entry.name, ".res") || HasExtension(entry.name, ".mq")))
                 folders.push_back(Joined(folder, entry.Title()));
@@ -255,16 +255,33 @@ std::vector<std::string> ArchiveFolders(const std::string& translation) {
     return folders;
 }
 
-// The mod's and the translation's folders over `game` from now on (each in full, or empty). The overlays so far are
-// never deleted: other threads may still map a path through them.
-void Overlay(const std::string& game, const std::string& mod, const std::string& translation) {
-    if (game.empty() || (mod.empty() && translation.empty())) {
+// The layer of a language's texts or voices, `folder` its Text or Sound.
+PathLayer LanguageLayer(const std::string& folder) {
+    PathLayer layer = FoldersLayer(folder, true);
+    layer.owns = [folders = ArchiveFolders(folder)](std::string_view relative) {
+        return std::any_of(folders.begin(), folders.end(), [&](const std::string& each) { return InFolder(relative, each); });
+    };
+    return layer;
+}
+
+// What stands over the game folder, each folder in full or empty.
+struct Chosen {
+    std::string mod, language, voices;
+};
+Chosen CurrentChoice() { return {ModFolder(), LanguageFolder(), VoicesFolder()}; }
+
+// `chosen` over `game` from now on. The overlays so far are never deleted: other threads may still map a path through
+// them.
+void Overlay(const std::string& game, const Chosen& chosen) {
+    const std::string& mod = chosen.mod;
+    if (game.empty() || (mod.empty() && chosen.language.empty() && chosen.voices.empty())) {
         g_overlays.store(nullptr, std::memory_order_release);
         return;
     }
     auto* made = new Overlays;
     made->mod = mod;
-    made->translation = translation;
+    made->language = chosen.language;
+    made->voices = chosen.voices;
     made->map.bases = {game};
     if (!mod.empty()) {
         made->modName = mod.substr(mod.find_last_of('\\') + 1);
@@ -280,29 +297,27 @@ void Overlay(const std::string& game, const std::string& mod, const std::string&
             made->map.layers.push_back(written);
         }
     }
-    if (!translation.empty()) {
-        PathLayer layer = FoldersLayer(translation, true);
-        layer.owns = [folders = ArchiveFolders(translation)](std::string_view relative) {
-            return std::any_of(folders.begin(), folders.end(), [&](const std::string& folder) { return InFolder(relative, folder); });
-        };
-        made->layers.push_back(std::move(layer));
-    }
+    if (!chosen.voices.empty()) made->layers.push_back(LanguageLayer(Joined(chosen.voices, kLanguageSound)));
+    if (!chosen.language.empty()) made->layers.push_back(LanguageLayer(Joined(chosen.language, kLanguageText)));
     made->map.layers.insert(made->map.layers.end(), made->layers.begin(), made->layers.end());
     g_overlays.store(made, std::memory_order_release);
 }
 
 // The folder in full whose files `path` (a folder or a zip) holds: itself, or its one entry when that is a folder and
-// only it has the file `mark`; empty when `path` is neither.
-std::string RootWith(std::string_view path, std::string_view mark) {
+// only it has one of `marks` (a file or a folder); empty when `path` is neither.
+std::string RootWith(std::string_view path, std::initializer_list<std::string_view> marks) {
+    const auto marked = [&](const std::string& folder) {
+        return std::any_of(marks.begin(), marks.end(), [&](std::string_view mark) { return Exists(Joined(folder, mark)); });
+    };
     const std::string named = FullGamePath(path);
     const std::string full = named.empty() ? named : FullGamePath(SystemPath(named, PathUse::Read));
     if (full.empty() || !IsFolderPath(full)) return {};
-    if (Exists(Joined(full, mark))) return full;
+    if (marked(full)) return full;
     const std::string pattern = Joined(full, "*");
     std::vector<FolderEntry> entries;
     for (FolderEntry& entry : SearchFolder(pattern, pattern))
         if (!entry.IsDots()) entries.push_back(std::move(entry));
-    if (entries.size() == 1 && entries[0].folder && Exists(Joined(entries[0].path, mark))) return entries[0].path;
+    if (entries.size() == 1 && entries[0].folder && marked(entries[0].path)) return entries[0].path;
     return full;
 }
 
@@ -312,14 +327,34 @@ const Overlays* CurrentOverlays() { return g_overlays.load(std::memory_order_acq
 
 bool SwitchMod(std::string_view gameFolder, std::string_view modFolder) {
     const std::string folder = ModRoot(modFolder);
-    Overlay(FullGamePath(gameFolder), folder, TranslationFolder());
+    Chosen chosen = CurrentChoice();
+    chosen.mod = folder;
+    Overlay(FullGamePath(gameFolder), chosen);
     return modFolder.empty() || !folder.empty();
 }
 
-bool SwitchTranslation(std::string_view gameFolder, std::string_view translationFolder) {
-    const std::string folder = TranslationRoot(translationFolder);
-    Overlay(FullGamePath(gameFolder), ModFolder(), folder);
-    return translationFolder.empty() || !folder.empty();
+namespace {
+
+// `named`'s root when it holds the folder `part` (Text or Sound), else empty.
+std::string LanguageWith(std::string_view named, const char* part) {
+    const std::string root = LanguageRoot(named);
+    return root.empty() || !IsFolderPath(Joined(root, part)) ? std::string() : root;
+}
+
+} // namespace
+
+bool SwitchLanguage(std::string_view gameFolder, std::string_view folder) {
+    Chosen chosen = CurrentChoice();
+    chosen.language = LanguageWith(folder, kLanguageText);
+    Overlay(FullGamePath(gameFolder), chosen);
+    return folder.empty() || !chosen.language.empty();
+}
+
+bool SwitchVoices(std::string_view gameFolder, std::string_view folder) {
+    Chosen chosen = CurrentChoice();
+    chosen.voices = LanguageWith(folder, kLanguageSound);
+    Overlay(FullGamePath(gameFolder), chosen);
+    return folder.empty() || !chosen.voices.empty();
 }
 
 std::string ModFolder() {
@@ -332,23 +367,28 @@ std::string ModName() {
     return overlays ? overlays->modName : std::string();
 }
 
-std::string TranslationFolder() {
+std::string LanguageFolder() {
     const Overlays* overlays = CurrentOverlays();
-    return overlays ? overlays->translation : std::string();
+    return overlays ? overlays->language : std::string();
+}
+
+std::string VoicesFolder() {
+    const Overlays* overlays = CurrentOverlays();
+    return overlays ? overlays->voices : std::string();
 }
 
 FileOrigin OriginOfPlace(std::string_view place) {
     const Overlays* overlays = CurrentOverlays();
     std::string_view rest;
     if (overlays && PathBelow(place, overlays->mod, &rest)) return FileOrigin::Mod;
-    if (overlays && PathBelow(place, overlays->translation, &rest)) return FileOrigin::Translation;
+    if (overlays && PathBelow(place, overlays->language, &rest)) return FileOrigin::Language;
     return FileOrigin::Game;
 }
 
 FileOrigin OriginOf(std::string_view path) { return OriginOfPlace(FullGamePath(SystemPath(path, PathUse::Read))); }
 
-std::string ModRoot(std::string_view path) { return RootWith(path, "config.reg"); }
+std::string ModRoot(std::string_view path) { return RootWith(path, {"config.reg"}); }
 
-std::string TranslationRoot(std::string_view path) { return RootWith(path, kTranslationFile); }
+std::string LanguageRoot(std::string_view path) { return RootWith(path, {kLanguageText, kLanguageSound, kLanguageFile}); }
 
 } // namespace platform

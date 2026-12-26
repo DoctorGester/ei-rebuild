@@ -1,8 +1,8 @@
-// The main menu's list of mods (mod_list.h).
+// The main menu's lists of mods and languages (mod_list.h).
 #include "engine/mods/mod_list.h"
 
 #include "engine/data/registry.h"
-#include "engine/data/translation.h"
+#include "engine/data/language.h"
 
 #include "lib/text_case.h"
 #include "platform/path_layers.h"
@@ -15,7 +15,7 @@ namespace modlist {
 namespace {
 
 constexpr const char* kModsFolder = "starter\\Mods";
-constexpr const char* kTranslationsFolder = "starter\\Translations";
+constexpr const char* kLanguagesFolder = "Languages";
 
 std::string WithoutSlash(std::string folder) {
     while (folder.size() > 3 && (folder.back() == '\\' || folder.back() == '/')) folder.pop_back();
@@ -57,7 +57,7 @@ std::string DetailsOf(FileRegistry& registry) {
 bool ModEntry(const std::string& path, const std::string& name, const Texts& texts, Entry* entry) {
     const std::string root = platform::ModRoot(path);
     FileRegistry registry;
-    if (root.empty() || !registry.Open(root + "\\config.reg", translation::InfoOf(root).codePage)) return false;
+    if (root.empty() || !registry.Open(root + "\\config.reg", language::InfoOf(root).codePage)) return false;
     entry->folder = root;
     entry->setting = SettingOf(platform::FullGamePath(path));
     entry->title = name;
@@ -71,18 +71,15 @@ bool ModEntry(const std::string& path, const std::string& name, const Texts& tex
     return true;
 }
 
-
-// The entry for the translation at `path` (a folder or a .zip: platform::TranslationRoot); false when it has no
-// translation.toml.
-bool TranslationEntry(const std::string& path, const std::string& name, const std::function<bool(std::string_view)>& drawable,
-                      Entry* entry) {
-    const std::string root = platform::TranslationRoot(path);
-    std::string bytes;
-    if (root.empty() || !platform::ReadLayerFile(root + "\\" + platform::kTranslationFile, &bytes)) return false;
+// The entry for the language at `path` (a folder or a .zip: platform::LanguageRoot); false when it lacks `part`.
+bool LanguageEntry(const std::string& path, const std::string& name, const char* part,
+                   const std::function<bool(std::string_view)>& drawable, Entry* entry) {
+    const std::string root = platform::LanguageRoot(path);
+    if (root.empty() || !platform::PathExists(root + "\\" + part)) return false;
     entry->folder = root;
     entry->setting = SettingOf(platform::FullGamePath(path));
-    const std::string title = translation::InfoOf(root).name;
-    entry->title = !title.empty() && drawable(title) ? title : name;
+    const language::Info info = language::LanguageInfoOf(root);
+    entry->title = !info.name.empty() && drawable(info.name) ? info.name : info.plainName.empty() ? name : info.plainName;
     return true;
 }
 
@@ -122,11 +119,11 @@ std::vector<Entry> Scan(const std::string& gameFolder, const std::string& curren
                       [&](const std::string& path, const std::string& name, Entry* entry) { return ModEntry(path, name, texts, entry); });
 }
 
-std::vector<Entry> ScanTranslations(const std::string& gameFolder, const std::string& current, const std::string& own,
-                                    const std::function<bool(std::string_view)>& drawable) {
-    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kTranslationsFolder, current, Entry{own, {}, {}, {}},
+std::vector<Entry> ScanLanguages(const std::string& gameFolder, const char* part, const std::string& current,
+                                 const std::string& own, const std::function<bool(std::string_view)>& drawable) {
+    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kLanguagesFolder, current, Entry{own, {}, {}, {}},
                       [&](const std::string& path, const std::string& name, Entry* entry) {
-                          return TranslationEntry(path, name, drawable, entry);
+                          return LanguageEntry(path, name, part, drawable, entry);
                       });
 }
 

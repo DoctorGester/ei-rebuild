@@ -90,7 +90,7 @@ struct RecordFile {
     bool found = false;     // the original
     bool replaced = false;  // the last of `tomls` replaces what lies below it
     std::string original;   // its bytes
-    unsigned codePage = 1251;   // of the texts in them (engine/data/translation.h)
+    unsigned codePage = 1251;   // of the texts in them (engine/data/language.h)
     std::vector<TomlFile> tomls;
 
     bool Any() const { return found || !tomls.empty(); }
@@ -110,7 +110,7 @@ bool IsReplaceKey(std::string_view key, const toml::Value& value);
 // name as the archive names its entries (1251, ASCII letters in lower case).
 struct LooseFiles {
     std::string folder;
-    unsigned codePage = 1251;   // of its files' texts (translation::PageOfPlace)
+    unsigned codePage = 1251;   // of its files' texts (language::PageOfPlace)
     std::map<std::string, platform::LayerFile, std::less<>> byName;
     // The folder's texts.toml (docs/notes/mods.md, "Records as TOML"; not among byName), read with the folder: its
     // keys (in 1251, as the entries' names) and UTF-8 texts in the file's order.
@@ -151,7 +151,7 @@ public:
     RecordFile FindRecord(std::string_view name);
     // The text `name` (a texts archive's entry, docs/notes/mods.md "Records as TOML") in Sources(): a folder's file
     // of the name, then the folder's texts.toml; an archive's entry. `*page` is the text's code page: 0 for the TOML's
-    // (UTF-8), else its place's (translation.h).
+    // (UTF-8), else its place's (language.h).
     void* FindText(std::string_view name, std::uint32_t* size, unsigned* page);
 
     // Fills `names` with the names in Sources() that match `pattern` (drive, directory, name and extension matched
@@ -181,7 +181,7 @@ public:
     // The archive's own entries that are figure models as glTF (LooseFiles::models), read at their first use.
     std::map<std::string, std::string, std::less<>> modelEntries;
     bool modelEntriesRead = false;
-    unsigned codePage = 1251;   // of the texts among its own entries (translation::PageOf its path)
+    unsigned codePage = 1251;   // of the texts among its own entries (language::PageOf its path)
     // The figure files made from each glTF read (by where it was read; none when it fails to parse): docs/notes/mods.md,
     // "Models as glTF".
     std::map<std::string, std::optional<std::map<std::string, std::string>>> madeModels;

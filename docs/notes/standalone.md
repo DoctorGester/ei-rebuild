@@ -32,7 +32,7 @@ the address of the text, not the text: read the cell's pointer first.
      else `platform::DefaultGameFolder()` (the exe's own; on macOS beside the app or chosen);
   2. pins the settings file EI_SETTINGS_PATH names, if any;
   3. starts the one-instance check, SDL's video and the renderer's device in the background (`app::StartVideo`);
-  4. applies the settings' `[game] Mod` and `Translation` (`app::UseFolders`);
+  4. applies the settings' `[game] Mod`, `Language` and `Voices` (`app::UseFolders`);
   5. calls WinMain (`app::GameMain`) with what follows `--` (`platform::ArgumentsAfterSeparator`). Nothing of ours
      calls GetCommandLineA.
 
@@ -376,14 +376,14 @@ Byte-equality compares, hashing, copying and formatting work unchanged on UTF-8.
 ### The code page
 
 The original drew its bytes through Windows' ANSI calls, so a translation showed right only on a Windows whose locale for
-old programs was the translation's. Ours never guesses: a folder of translated files says its code page in a
-`translation.toml` (mods.md, "Translations"). There are three kinds of text:
+old programs was the translation's. Ours never guesses from the texts: a folder of translated files says its code page by its
+name (Languages\POL) or in a `language.toml` (mods.md, "Languages"). There are three kinds of text:
 
 - **The game's texts** (texts.res, credits.scr, a registry's strings, an .ini file, sysmsg.txt): the code page of the
-  folder the file came from: the game folder's, the mod's or the translation's (`translation::PageOf(path)`, of a mapped
+  folder the file came from: the game folder's, the mod's or the language's (`language::PageOf(path)`, of a mapped
   path `PageOfPlace`); 1251 for a folder that says nothing. `text::FromCodePage(bytes, page)` reads 1250, 1251, 1252
   (one byte a character), 936, 949 and 950 (one or two) and UTF-8.
-- **Names** of files, figures, database records and text keys are Russian or English in every translation: always 1251
+- **Names** of files, figures, database records and text keys are Russian or English in every language: always 1251
   (`text::FromNameText` / `ToNameText`), where TOML, glTF and loose files hold them in UTF-8.
 - **Stored text** (saves, the network, .mob files, scripts): `text::ToStoredText` writes 1251 when that holds every
   character, else UTF-8 behind the mark EF BB BF; `FromStoredText` reads both. So a save or a message does not depend on
@@ -397,11 +397,11 @@ Other points:
   the original's wrapping, which broke only at spaces. Lines break beside any ideograph (`text::BreaksBetween`; Korean
   breaks at its spaces).
 - **Fonts:** a character Liberation lacks is drawn from the second font (`render::text::SetSecondFont`), the
-  `font` of the translation, the mod or the game folder; without one, as a box.
+  `font` of the language, the mod or the game folder, else the system's for Korean and Chinese; without one, as a box.
 - **Known limits:** an old save the original wrote under another locale holds that locale's bytes and reads as 1251. A
   vanilla peer sees the UTF-8 bytes of a name 1251 cannot hold. The texts our game adds to the original's (the options'
   new rows) are in Russian for a Russian game, else in English. A mod's own texts are in the mod's language.
-- **Check:** tests/unit/asset_text.cpp, tests/scenarios/translations.txt.
+- **Check:** tests/unit/asset_text.cpp, tests/scenarios/languages.txt.
 
 ### The helpers (src/engine/core/asset_text.h)
 

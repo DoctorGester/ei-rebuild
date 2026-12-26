@@ -1,0 +1,92 @@
+# Languages (docs/notes/mods.md, "Languages"): small ones of our own (tools/make_languages.py) in the run's overlay of the
+# game folder's Languages\, the texts' and the voices' chosen apart in the main menu's lists (the only ones: no
+# starter\Mods here) and by the "language" and "voices" steps.
+# - POL, code page 1250 by its name: its Text\Res\texts.res in place of the game's, its outro.res too (its 13 bytes, and
+#   no credits.scr: the game's archive is not asked). It has no Sound, so the voices' list lacks it.
+# - RUS, voices alone: its Sound\Res\sfx.res of one file, the texts still POL's.
+# - K.zip, code page 949 by its language.toml: loose files over the game's texts, in two-byte text and in a texts.toml's
+#   UTF-8.
+# - A mod over POL (make_mod_s19d.py toml): its text stands over the language's, the rest is the language's.
+# - A save named in Korean under K.zip loads in the game's own language, its name whole.
+# prepare: make_languages.py
+# prepare: make_mod_s19d.py toml
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+timeout 60
+resolution 1280x720
+fullscreen 0
+reject Script error
+waitmenu
+droplist expect Как в игре
+modtext quit Прервать игру
+droplist open
+frames 3
+droplist isopen 1
+droplist pick 2
+frames 20
+waitmenu
+droplist expect Polski
+droplist note Text language
+modtext quit Wyjdź z gry, żółwiu
+modfile outro.res outro.rtf 13
+modfile outro.res credits.scr -
+expectlog texts: code page 1251 of the game folder's, 1251 of the mod's, 1250 of the language's
+droplist second expect As installed
+droplist second open
+frames 3
+droplist second pick 1
+frames 20
+waitmenu
+droplist second expect Русский
+droplist expect Polski
+modtext quit Wyjdź z gry, żółwiu
+modfile sfx.res own.wav 7
+modlist sfx.res * 1
+mod harness_saves\s19d_mod
+waitmenu
+modtext quit MF3 mod text
+modtext version_name Wersja próbna
+mod none
+waitmenu
+voices none
+waitmenu
+language harness_saves\Languages\K.zip
+waitmenu
+modtext quit 게임 끝내기
+modtext version_name 한국어 1.06
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+console @GodMode(0,1)
+waitwindow 15 battle
+key esc
+waitwindow 10 escmenu
+clickregion 0
+waitwindow 10 saveload
+typeunicode 한글 żółw
+frames 5
+clickregion 0
+waitline 15 Saved save1
+waitwindow 10 battle
+key esc
+waitwindow 10 escmenu
+clickregion 3
+waitwindow 10 msgbox
+clickregion 0
+waitmenu
+language none
+waitmenu
+droplist expect Как в игре
+modtext quit Прервать игру
+clickregion 1
+waitwindow 10 saveload
+frames 5
+freeze
+capture saves
+unfreeze
+clickregion 0
+waitwindow 15 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+report
+quit

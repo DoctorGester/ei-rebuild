@@ -60,8 +60,10 @@ int main(int argc, char** argv) {
     // The one-instance check, SDL's video and the renderer's device (~290 ms on a thread of its own): GameMain's
     // start-up runs beside it.
     app::StartVideo();
-    // The settings' [game] Mod and Translation: their files then stand over the game folder's, and a mod's saves keep apart.
-    app::UseFolders(folder, settings::GetString(settings::kGame, "Mod"), settings::GetString(settings::kGame, "Translation"));
+    // The settings' [game] Mod, Language and Voices: their files then stand over the game folder's, and a mod's saves keep
+    // apart.
+    app::UseFolders(folder, {settings::GetString(settings::kGame, "Mod"), settings::GetString(settings::kGame, "Language"),
+                             settings::GetString(settings::kGame, "Voices")});
     const int result = app::GameMain(arguments.data());
     ei::Log("exit: the game's main returned");
     return result;

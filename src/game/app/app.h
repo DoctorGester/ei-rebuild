@@ -89,18 +89,23 @@ void UpdateCursorConfinement();
 void StartVideo();
 // WinMain: the application's start-up, main loop and shutdown.
 int GameMain(char* commandLine);
-// The mod the game plays and the translation it plays in (docs/notes/mods.md): the settings' [game] Mod and Translation,
-// each a folder (or a .zip) relative to the exe's folder or in full, empty for none (platform::SwitchMod and
-// SwitchTranslation over `gameFolder`); each, or its folder missing, is logged. main's, before GameMain, and each switch.
-void UseFolders(const std::string& gameFolder, const std::string& mod, const std::string& translation);
+// The mod the game plays, the language of its texts and the one of its voices (docs/notes/mods.md): the settings' [game]
+// Mod, Language and Voices, each a folder (or a .zip) relative to the exe's folder or in full, empty for none.
+struct Folders {
+    std::string mod, language, voices;
+};
+// Each over `gameFolder` from now on (platform::SwitchMod, SwitchLanguage, SwitchVoices); each, or its folder missing, is
+// logged. main's, before GameMain, and each switch.
+void UseFolders(const std::string& gameFolder, const Folders& folders);
 // A switch of mods (docs/notes/mods.md, "Switching mods"), `setting` as UseFolders': at the main loop's next pass the game
 // stops (StopGame), the mod changes, the settings' Mod takes `setting` and the game starts again (StartGame) in its
 // main menu; the renderer, the window and the audio device stay. Only in the main menu (its window on top) with no
 // network session: false and nothing asked otherwise.
 bool RequestModSwitch(const std::string& setting);
-// The same for the translation (the settings' Translation).
-bool RequestTranslationSwitch(const std::string& setting);
-// The game folder UseFolders was given (the main menu's lists scan its starter\Mods and starter\Translations).
+// The same for the languages (the settings' Language and Voices).
+bool RequestLanguageSwitch(const std::string& setting);
+bool RequestVoicesSwitch(const std::string& setting);
+// The game folder UseFolders was given (the main menu's lists scan its starter\Mods and Languages).
 const std::string& GameFolder();
 // Whether a switch asked for is still to be made.
 bool ModSwitchPending();

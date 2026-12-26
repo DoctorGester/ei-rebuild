@@ -12,7 +12,7 @@ Contents: [Quick start](#quick-start) · [A mod's folder](#a-mods-folder)
 · [Installing and choosing a mod](#installing-and-choosing-a-mod)
 · [How the game finds a file](#how-the-game-finds-a-file)
 · [ei-convert: the game's data as editable files](#ei-convert-the-games-data-as-editable-files)
-· [Records as TOML](#records-as-toml) · [Texts](#texts) · [Translations](#translations) · [Databases](#databases) · [Textures as PNG](#textures-as-png)
+· [Records as TOML](#records-as-toml) · [Texts](#texts) · [Languages](#languages) · [Databases](#databases) · [Textures as PNG](#textures-as-png)
 · [Models as glTF](#models-as-gltf) · [Animations as glTF](#animations-as-gltf) · [Maps as folders](#maps-as-folders)
 · [Map objects](#map-objects) · [Zones](#zones) · [Scripts](#scripts) · [Effects](#effects) · [Spells](#spells)
 · [What stays in the original formats](#what-stays-in-the-original-formats)
@@ -247,42 +247,55 @@ The example mod's axe: lighter than a stone axe, and it hits harder.\r
 - A file of the entry's own name in `Res\texts\` also works (`Res\texts\string quit`, plain text in the mod's
   encoding); it comes before the folder's texts.toml.
 - Texts in `texts.toml` may hold any letters. A `texts.res` or a file of plain text is read as Russian text (code page
-  1251) unless a `translation.toml` in the mod's folder says otherwise ([Translations](#translations)).
+  1251) unless a `language.toml` in the mod's folder says otherwise ([Languages](#languages)).
 
-## Translations
+## Languages
 
-A translation of the game is a folder (or a .zip) of its own, not a mod: the player chooses it in the main menu's list of
-translations and can play any mod with it.
+The languages of the game are folders (or .zip files) in `Languages` in the game folder, not mods: the player chooses the
+language of the texts and that of the voices apart in the main menu, and can play any mod with them.
 
-1. Make a folder `starter\Translations\Polski` in the game folder.
-2. Put the translated files in it, in the game's own folders: `Res\texts.res`, `Res\menus.res`, `Maps\*.mq` and so on.
-   They take the place of the game's; whatever is not there is the game's.
-3. Add a file `translation.toml` (saved as UTF-8):
-
-```toml
-name = "Polski"      # the name in the menu
-encoding = 1250      # how the texts in the .res and .mq files are written
+```
+Languages\
+  POL\
+    Text\           the texts: the game's own folders below it
+      Res\texts.res, menus.res, ...
+      Maps\*.mq, ...
+    Sound\          the voices (a language may have only one of the two)
+      Res\speech.res, sfx.res
+    language.toml   only when needed, below
 ```
 
-| Encoding | Languages |
-|---|---|
-| `1251` | Russian and other Cyrillic (also when the line is left out) |
-| `1250` | Polish, Czech, Slovak, Hungarian |
-| `1252` | English, German, French, Spanish, Italian |
-| `936` | Chinese, simplified |
-| `950` | Chinese, traditional |
-| `949` | Korean |
-| `"utf-8"` | any |
+The files take the place of the game's; whatever is not there is the game's. An archive (`.res`, `.mq`) replaces the
+game's whole.
 
-- **Chinese and Korean need a font**, since the game's own has no such letters. Put a .ttf or .otf file in the folder and
-  name it: `font = "NotoSerifKR-Regular.otf"`. It draws only the characters the game's font lacks. Google's Noto Serif CJK
-  is free to share (keep its licence file beside it) and suits the game's look.
-- Windows' locale for old programs does not matter, and the language can be changed without leaving the game.
+A folder with one of these names needs nothing more:
+
+| Folder | Language | Encoding |
+|---|---|---|
+| `RUS`, `UKR`, `BEL`, `BUL` | Russian, Ukrainian, Belarusian, Bulgarian | `1251` |
+| `ENG`, `DEU`, `FRA`, `SPA`, `ITA`, `POR` | English, German, French, Spanish, Italian, Portuguese | `1252` |
+| `POL`, `CES`, `SLK`, `HUN` | Polish, Czech, Slovak, Hungarian | `1250` |
+| `KOR` | Korean | `949` |
+| `ZHS` | Chinese, simplified | `936` |
+| `ZHT` | Chinese, traditional | `950` |
+
+For another name, or to change what the name says, add a file `language.toml` (saved as UTF-8) beside `Text`:
+
+```toml
+name = "Polski (new)"   # the name in the menu
+encoding = 1250         # how the texts in the .res and .mq files are written; "utf-8" too; 1251 without the line
+font = "MyFont.otf"     # a .ttf, .otf or .ttc in the folder, for letters the game's font lacks
+```
+
+- **Chinese and Korean** letters are not in the game's font. Without a `font` line the system's own font for them is used,
+  so nothing has to be added where the system has one (Windows does); without any they show as boxes.
+- Windows' locale for old programs does not matter, and a language can be changed without leaving the game.
 - Saves are shared by all languages: one made in Korean loads in a Russian game.
-- Single texts can be changed without an archive, as in a mod: `Res\texts\texts.toml` ([Texts](#texts)), always UTF-8.
-- A translation copied over the game's own files works too: put `translation.toml` beside the game's exe. The same file in
-  a mod's folder tells the encoding of that mod's texts.
-- A zip has `translation.toml` at its root or in its one folder.
+- Single texts can be changed without an archive, as in a mod: `Text\Res\texts\texts.toml` ([Texts](#texts)), always UTF-8.
+- A few lines the game has are missing from some languages' voices; they are silent.
+- Translated files copied over the game's own work too: put `language.toml` beside the game's exe. The same file in a
+  mod's folder tells the encoding of that mod's texts.
+- A zip has `Text` and `Sound` at its root or in its one folder.
 - The options this version adds have Russian and English names only.
 
 ## Databases
@@ -2019,7 +2032,7 @@ is (and can still be replaced by a loose file of the same name in the archive's 
 - `.mob.toml` is the whole zone: a game update to the zone's objects is not seen through a mod's copy.
 - Map changes need the whole map in the mod ([Maps as folders](#maps-as-folders)).
 - glTF: no textures in the file, one mesh per part, node rotation and scale left out, no vertex animation from Blender.
-- A letter that neither the game's font nor a translation's has, such as a Korean save name in a Russian game, shows as a
+- A letter that neither the game's font nor the language's has, such as a Korean save name in a Russian game, shows as a
   box.
 - A zone's `.lua` stands for its whole script; it cannot add to the `.mob`'s script (copy ei-convert's file and add to
   it).

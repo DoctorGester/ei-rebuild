@@ -4,7 +4,7 @@
 // EI_Plugin.ini), on every system, with the rules of the Windows profile reads the original made: sections and keys
 // matched without case, the first match counts, a line starting with ';' and a line without '=' skipped, a value
 // trimmed and freed of one pair of matching quotes. The file is read when the path is set (platform::ReadWholeFile) and
-// taken from its code page (engine/data/translation.h) into UTF-8; a missing file reads as empty. Lists are comma-separated values
+// taken from its code page (engine/data/language.h) into UTF-8; a missing file reads as empty. Lists are comma-separated values
 // ("1, 2, 3"), each item trimmed.
 
 #include <cstdint>

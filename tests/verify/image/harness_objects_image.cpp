@@ -721,7 +721,8 @@ long ModManagerFile(const char* which, const char* name) {
 void PlayStream(const char* name) { g_clientWorld.sounds->RequestStream(name, StreamSwitch::Now); }
 
 bool SwitchMod(const char* folder) { return app::RequestModSwitch(folder); }
-bool SwitchTranslation(const char* folder) { return app::RequestTranslationSwitch(folder); }
+bool SwitchLanguage(const char* folder) { return app::RequestLanguageSwitch(folder); }
+bool SwitchVoices(const char* folder) { return app::RequestVoicesSwitch(folder); }
 
 bool ModSwitchPending() { return app::ModSwitchPending(); }
 

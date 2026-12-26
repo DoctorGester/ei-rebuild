@@ -2,7 +2,7 @@
 #include "engine/data/ini_file.h"
 
 #include "engine/core/asset_text.h"
-#include "engine/data/translation.h"
+#include "engine/data/language.h"
 #include "lib/str.h"
 #include "lib/text_case.h"
 #include "platform/platform.h"
@@ -27,7 +27,7 @@ std::string_view Trim(std::string_view text) {
 void IniFile::Load(std::string_view path) {
     std::string bytes;
     platform::ReadWholeFile(std::string(path), &bytes);   // a missing file leaves it empty
-    text = text::FromCodePage(bytes, translation::PageOf(path));
+    text = text::FromCodePage(bytes, language::PageOf(path));
 }
 
 std::vector<std::string_view> IniFile::Entries(std::string_view section) const {

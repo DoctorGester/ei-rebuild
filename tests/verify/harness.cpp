@@ -1068,7 +1068,8 @@ bool CopiedForWrite(const char* original) {
 // on top (a read takes its copy when there is one; mp\ and the "hidefile" files read from it alone, missing until the
 // game writes them; every write goes there, a file the write keeps copied there first unless CopiedForWrite says
 // no), the user's key bindings and address book below it (the committed copies, harness_settings.h), the mod's layer
-// and the translation's under those (the settings' Mod and Translation, platform::SwitchMod); the saves in harness_saves\ (with a mod in harness_saves\<mod>\).
+// and the languages' under those (the settings' Mod, Language and Voices); the saves in harness_saves\ (with a mod in
+// harness_saves\<mod>\).
 platform::PathLayers MakeLayers(const platform::Overlays* over) {
     platform::PathLayers map;
     for (const char* root : g_rootDirs)
@@ -1794,14 +1795,13 @@ void PostRegionMouse(const std::string& verb, int index) {
 }
 
 // "droplist open | pick <n> | expect <text> | isopen <0|1>" on the first drop-down list of the window on top, with
-// "second" before them on the second (the
-// options' resolution row): a click on its row; a click on entry <n> of the open list (scrolled into view first); the
+// "second" or "third" before them on that one: a click on its row; a click on entry <n> of the open list (scrolled into view first); the
 // chosen entry's text is <text>; the list is open or not. Each logs the list's state. "" or the failure.
 std::string DropListStep(std::string argument) {
     int which = 0;
-    if (argument.starts_with("second ")) {
-        which = 1;
-        argument.erase(0, 7);
+    if (argument.starts_with("second ") || argument.starts_with("third ")) {
+        which = argument[0] == 's' ? 1 : 2;
+        argument.erase(0, argument.find(' ') + 1);
     }
     void* window = TopWindow();
     image::DropListInfo list;
@@ -3537,10 +3537,10 @@ void RunSteps() {
         } else if (s.verb == "speed") {
             g_heldTickLength = std::strtoul(s.argument.c_str(), nullptr, 10);
             if (g_heldTickLength) TickLength() = g_heldTickLength;
-        } else if (s.verb == "translation") {
+        } else if (s.verb == "language" || s.verb == "voices") {
             const std::string folder = starter::ModStepPath(s.argument);
-            if (!image::SwitchTranslation(folder.c_str())) {
-                g_failures.push_back("translation " + s.argument + ": the switch refused (not in the main menu?)");
+            if (!(s.verb == "voices" ? image::SwitchVoices : image::SwitchLanguage)(folder.c_str())) {
+                g_failures.push_back(s.verb + " " + s.argument + ": the switch refused (not in the main menu?)");
                 continue;
             }
             g_waitingModSwitch = true;
@@ -4223,7 +4223,7 @@ bool LoadScenario(const char* path) {
         }
         // A "mod" line after the game's first window wait is a switch of mods in the run (a step); before it, the
         // settings' Mod at the start.
-        const bool modStep = (g_steps.back().verb == "mod" || g_steps.back().verb == "translation") &&
+        const bool modStep = (g_steps.back().verb == "mod" || g_steps.back().verb == "language" || g_steps.back().verb == "voices") &&
                              std::any_of(g_steps.begin(), g_steps.end() - 1, [](const Step& step) {
                                  return step.verb == "waitmenu" || step.verb == "waitwindow";
                              });

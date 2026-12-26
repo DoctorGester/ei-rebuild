@@ -47,7 +47,7 @@ class FileRegistry {
 public:
     // Reads the registry at `path` (FindRecordFile: the file and its TOML files over it). Returns 0 when there is
     // neither, or the file is not a registry.
-    // The texts are in code page `page`, or that of the file's place (engine/data/translation.h).
+    // The texts are in code page `page`, or that of the file's place (engine/data/language.h).
     bool Open(const std::string& path, std::optional<unsigned> page = {});
     // Reads the registry image of `size` bytes in memory, its texts in code page `page`. Returns 0 if it is not a registry.
     bool Attach(const void* image, std::size_t size, unsigned page = 1251);

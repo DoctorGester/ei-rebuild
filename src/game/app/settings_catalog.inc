@@ -218,10 +218,12 @@ EI_SETTING(kGame, "Mod", Text(""), kLeftOut, "a folder",
            "starter\\Mods\\LostInAstral) or in full. Its files take the place of the game's, its config.reg's "
            "archives are combined with the game's, and its saves are kept apart (saves\\<the folder's name>). "
            "Read at the start. Empty: the game without a mod.")
-EI_SETTING(kGame, "Translation", Text(""), kLeftOut, "a folder",
-           "The translation to play in (docs/notes/mods.md, \"Translations\"): its folder or .zip, relative to the exe's "
-           "folder (starter\\Translations\\Polski) or in full. Its files take the place of the game's, below a mod's; "
-           "its translation.toml states their encoding. Read at the start. Empty: the game's own texts.")
+EI_SETTING(kGame, "Language", Text(""), kLeftOut, "a folder",
+           "The language of the texts (docs/notes/mods.md, \"Languages\"): a folder or .zip with a Text folder, relative to "
+           "the exe's folder (Languages\\POL) or in full. The files in Text take the place of the game's, below a mod's. "
+           "Read at the start. Empty: the game's own texts.")
+EI_SETTING(kGame, "Voices", Text(""), kLeftOut, "a folder",
+           "The language of the voices: a folder or .zip with a Sound folder, as Language. Empty: the game's own voices.")
 
 // [network]
 EI_SETTING(kNetwork, "Master Server Name", Text("a3master.nival.com"), kWritten, "host[:port]",

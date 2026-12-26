@@ -13,7 +13,7 @@ int RunBoundedTextChecks();    // bounded_text.cpp: str::BoundedLength and str::
 int RunTaggedStreamChecks();   // tagged_stream.cpp: ByteStream::ReadTagged's block sizes
 int RunGameBufferChecks();     // game_buffer.cpp: the byte buffers, their cursor and the LZ coder
 int RunPlatformTextChecks();   // platform_text.cpp: Cyrillic names through the environment and the current folder
-int RunAssetTextChecks();      // asset_text.cpp: the texts' code pages, stored text, translation.toml, the letters' case
+int RunAssetTextChecks();      // asset_text.cpp: the texts' code pages, stored text, language.toml, the letters' case
 int RunModHashChecks();        // mod_hash.cpp: a mod's content hash, a folder's and its zip's
 int RunPathLayersChecks();     // path_layers.cpp: the mod's path map (sets the program's mod: last)
 int RunWeatherFieldChecks();   // weather_field.cpp: the rain's and the snow's particles move smoothly

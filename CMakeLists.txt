@@ -354,7 +354,7 @@ target_sources(ei_render PRIVATE ${EI_FONT_HEADERS})
 # (src/platform/win32, the one place of the game's code that includes <windows.h>, or src/platform/posix; one file per
 # area).
 file(GLOB EI_PLATFORM_SOURCES CONFIGURE_DEPENDS src/platform/sdl/*.cpp src/platform/${EI_SYSTEM}/*.cpp)
-list(APPEND EI_PLATFORM_SOURCES ${CMAKE_SOURCE_DIR}/src/platform/files.cpp ${CMAKE_SOURCE_DIR}/src/platform/path_layers.cpp
+list(APPEND EI_PLATFORM_SOURCES ${CMAKE_SOURCE_DIR}/src/platform/files.cpp ${CMAKE_SOURCE_DIR}/src/platform/path_layers.cpp ${CMAKE_SOURCE_DIR}/src/platform/system_fonts.cpp
      ${CMAKE_SOURCE_DIR}/src/platform/zip_folders.cpp ${CMAKE_SOURCE_DIR}/src/platform/seams.cpp)
 # What a harness run answers itself: the sockets (src/platform/<system>/sockets.cpp), the platform's seams
 # (src/platform/seams.cpp: the file calls' paths, the write watch, the isolated run) and SDL's areas
@@ -542,7 +542,7 @@ if(WIN32)
                    tests/unit/particle_record.cpp src/engine/particles/particle_expr.cpp src/engine/particles/particle_record.cpp src/engine/core/random.cpp src/lib/crt.cpp
                    tests/unit/effect_inputs.cpp src/game/effects/effect_inputs.cpp src/game/net/net_delta.cpp
                    src/audio/audio.cpp src/game/app/settings_document.cpp src/engine/core/core_streams.cpp src/engine/data/ini_file.cpp
-                   src/game/saves/save_picture.cpp src/lib/qoi.cpp src/engine/core/asset_text.cpp src/engine/data/translation.cpp src/lib/code_pages.cpp src/lib/hash_map.cpp src/lib/ipv4.cpp
+                   src/game/saves/save_picture.cpp src/lib/qoi.cpp src/engine/core/asset_text.cpp src/engine/data/language.cpp src/lib/code_pages.cpp src/lib/hash_map.cpp src/lib/ipv4.cpp
                    src/lib/text_case.cpp src/lib/calendar.cpp src/lib/str.cpp src/lib/crt_format.cpp
                    tests/unit/spell_behaviour.cpp src/game/spells/spell_behaviour.cpp
                    ${EI_PROGRAM_SOURCES} ${EI_GAME_CALLS} ${EI_SDL_CALLS})
@@ -580,7 +580,7 @@ else()
     add_executable(ei_port_check tests/port/port_check.cpp tests/unit/asset_text.cpp src/lib/text_case.cpp src/lib/calendar.cpp src/lib/ipv4.cpp src/lib/str.cpp src/lib/crt_format.cpp
                    src/game/app/settings_document.cpp tests/unit/settings_file.cpp tests/unit/ini_file.cpp
                    tests/unit/ipv4.cpp tests/unit/maths.cpp tests/unit/save_picture.cpp tests/unit/audio_mix.cpp
-                   tests/unit/display_sizes.cpp tests/unit/path_layers.cpp tests/unit/mod_hash.cpp src/engine/mods/mod_hash.cpp tests/unit/weather_field.cpp tests/unit/rain_spell.cpp src/game/effects/rain_spell.cpp tests/unit/toml.cpp src/lib/toml.cpp tests/unit/texture_png.cpp src/engine/models/texture_png.cpp src/game/effects/weather_field.cpp src/audio/audio.cpp src/engine/data/ini_file.cpp src/engine/core/asset_text.cpp src/engine/data/translation.cpp src/lib/code_pages.cpp src/game/saves/save_picture.cpp src/lib/qoi.cpp src/video/bink_file.cpp
+                   tests/unit/display_sizes.cpp tests/unit/path_layers.cpp tests/unit/mod_hash.cpp src/engine/mods/mod_hash.cpp tests/unit/weather_field.cpp tests/unit/rain_spell.cpp src/game/effects/rain_spell.cpp tests/unit/toml.cpp src/lib/toml.cpp tests/unit/texture_png.cpp src/engine/models/texture_png.cpp src/game/effects/weather_field.cpp src/audio/audio.cpp src/engine/data/ini_file.cpp src/engine/core/asset_text.cpp src/engine/data/language.cpp src/lib/code_pages.cpp src/game/saves/save_picture.cpp src/lib/qoi.cpp src/video/bink_file.cpp
                    tests/unit/map_folder.cpp src/engine/data/map_folder.cpp src/lib/png.cpp
                    tests/unit/figure_gltf.cpp src/engine/models/figure_gltf.cpp src/engine/models/figure_gltf_animation.cpp src/lib/json.cpp src/lib/vecmath.cpp tests/unit/lua_number.cpp
                    tests/unit/spell_behaviour.cpp src/game/spells/spell_behaviour.cpp

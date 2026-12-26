@@ -21,8 +21,8 @@
 //                                  "waitwindow" line the line is a step instead: a switch of mods in the main menu
 //                                  (app::RequestModSwitch; "none": the game's own files), the next step once it is
 //                                  made
-//   translation <folder>           the settings' [game] Translation, a folder named as mod's; a step after a
-//                                  "waitmenu" line too (app::RequestTranslationSwitch)
+//   language|voices <folder>       the settings' [game] Language or Voices, a folder named as mod's; a step after a
+//                                  "waitmenu" line too (app::RequestLanguageSwitch, RequestVoicesSwitch)
 // Without them the environment variables EI_RESOLUTION and EI_WIDESCREEN (same values) apply, and
 // without those the registry snapshot's values (harness_settings.h), but for the resolution: a window (FullScreen 0
 // unless a "fullscreen" line says otherwise; H31) of 960x720 on the vanilla data and 1280x720 on Rebirth's (the shape

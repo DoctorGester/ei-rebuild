@@ -1,8 +1,8 @@
-// The texts' code pages (src/engine/core/asset_text.h, lib/code_pages.h): the translations' texts into UTF-8, stored text
+// The texts' code pages (src/engine/core/asset_text.h, lib/code_pages.h): the languages' texts into UTF-8, stored text
 // both ways, where a line of Chinese breaks, how long a text is read, and the case of the letters of code page 1250; the
-// folder's translation.toml (engine/data/translation.h). ei_unit_check (unit_check.cpp) and ei_port_check run it.
+// folder's language.toml (engine/data/language.h). ei_unit_check (unit_check.cpp) and ei_port_check run it.
 #include "../../src/engine/core/asset_text.h"
-#include "../../src/engine/data/translation.h"
+#include "../../src/engine/data/language.h"
 #include "../../src/lib/code_pages.h"
 #include "../../src/lib/text_case.h"
 
@@ -28,14 +28,14 @@ void ExpectStored(const char* what, const std::string& text, std::string_view by
     Expect(what, stored == bytes && text::FromStoredText(stored) == text);
 }
 
-// translation.toml with `toml` in it, read.
-translation::Info InfoWith(const std::string& toml) {
+// language.toml with `toml` in it, read.
+language::Info InfoWith(const std::string& toml) {
     namespace fs = std::filesystem;
-    const fs::path folder = fs::temp_directory_path() / "ei_translation_check";
+    const fs::path folder = fs::temp_directory_path() / "ei_language_check";
     fs::create_directories(folder);
-    std::ofstream(folder / platform::kTranslationFile, std::ios::binary) << toml;
-    const translation::Info info = translation::InfoOf(folder.string());
-    fs::remove(folder / platform::kTranslationFile);
+    std::ofstream(folder / platform::kLanguageFile, std::ios::binary) << toml;
+    const language::Info info = language::InfoOf(folder.string());
+    fs::remove(folder / platform::kLanguageFile);
     fs::remove(folder);
     return info;
 }
@@ -77,11 +77,15 @@ int RunAssetTextChecks() {
     Expect("the time a text is read", text::ReadingLength("Привет") == 6 && text::ReadingLength("새 게임") == 7 &&
                                           text::ReadingLength("游戏。") == 6);
 
-    const translation::Info korean = InfoWith("name = \"한국어\"\nencoding = 949\nfont = \"Korean.otf\"\n");
-    Expect("translation.toml", korean.name == "한국어" && korean.codePage == 949 && korean.font.ends_with("\\Korean.otf"));
-    Expect("UTF-8 in translation.toml", InfoWith("encoding = \"utf-8\"\n").codePage == 65001);
+    const language::Info korean = InfoWith("name = \"한국어\"\nencoding = 949\nfont = \"Korean.otf\"\n");
+    Expect("language.toml", korean.name == "한국어" && korean.codePage == 949 && korean.font.ends_with("\\Korean.otf"));
+    Expect("UTF-8 in language.toml", InfoWith("encoding = \"utf-8\"\n").codePage == 65001);
     Expect("an encoding we do not know", InfoWith("encoding = 1\n").codePage == 1251);
-    Expect("no translation.toml", translation::InfoOf("no such folder").codePage == 1251);
+    Expect("no language.toml", language::InfoOf("no such folder").codePage == 1251);
+    const language::Info polish = language::LanguageInfoOf("C:\\None\\Languages\\pol.zip\\POL");
+    Expect("a language told by its folder", polish.name == "Polski" && polish.codePage == 1250);
+    Expect("a zip's", language::LanguageInfoOf("C:\\None\\Languages\\ZHT.zip").codePage == 950);
+    Expect("no language's folder", language::LanguageInfoOf("C:\\None\\Languages\\Mine").codePage == 1251);
 
     std::string word = "ZAŻÓŁĆ GĘŚLĄ JAŹŃ ŠŽŸŒ";
     text::LowerInPlace(word.data(), word.size());

@@ -32,13 +32,16 @@ struct FontFile {
     int winAscent = 0, winDescent = 0;     // OS/2: GDI's tmAscent / tmDescent
     int averageWidth = 0;                  // OS/2 xAvgCharWidth: tmAveCharWidth
     int hheaAscent = 0, hheaDescent = 0, hheaLineGap = 0;
+    int index = 0;                         // the font's number in a collection (.ttc)
     std::string bytes;                     // `data`'s, of a font read from a file (SetSecondFont)
 
     const unsigned char* Table(const char* tag) const {
         if (data.size() < 12) return nullptr;
-        const int tables = ReadU16(&data[4]);
+        const std::size_t start = static_cast<std::size_t>(stbtt_GetFontOffsetForIndex(data.data(), index));
+        if (start + 12 > data.size()) return nullptr;
+        const int tables = ReadU16(&data[start + 4]);
         for (int i = 0; i < tables; ++i) {
-            const std::size_t record = 12 + 16 * static_cast<std::size_t>(i);
+            const std::size_t record = start + 12 + 16 * static_cast<std::size_t>(i);
             if (record + 16 > data.size()) return nullptr;
             if (std::memcmp(&data[record], tag, 4) != 0) continue;
             const std::size_t offset = (std::size_t(data[record + 8]) << 24) | (std::size_t(data[record + 9]) << 16) |
@@ -49,7 +52,8 @@ struct FontFile {
     }
 
     bool Parse() {
-        if (!stbtt_InitFont(&info, data.data(), stbtt_GetFontOffsetForIndex(data.data(), 0))) return false;
+        const int start = stbtt_GetFontOffsetForIndex(data.data(), index);
+        if (start < 0 || !stbtt_InitFont(&info, data.data(), start)) return false;
         if (const unsigned char* head = Table("head")) unitsPerEm = ReadU16(head + 18);
         stbtt_GetFontVMetrics(&info, &hheaAscent, &hheaDescent, &hheaLineGap);
         winAscent = hheaAscent;
@@ -94,12 +98,13 @@ static std::shared_ptr<FontFile> ParseFontFile(std::span<const unsigned char> da
 static std::shared_ptr<const FontFile> g_secondFont;
 static int g_secondFontNumber = 0;
 
-bool SetSecondFont(std::string bytes) {
+bool SetSecondFont(std::string bytes, int index) {
     ++g_secondFontNumber;
     g_secondFont.reset();
     if (bytes.empty()) return true;
     auto font = std::make_shared<FontFile>();
     font->bytes = std::move(bytes);
+    font->index = index;
     font->data = {reinterpret_cast<const unsigned char*>(font->bytes.data()), font->bytes.size()};
     if (font->data.size() < 12 || !font->Parse()) return false;
     g_secondFont = std::move(font);

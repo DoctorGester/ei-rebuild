@@ -57,7 +57,8 @@ const char* const kQuitText = "quit_msg";
 const char* const kVersionKey = "version_name";
 const char* const kCameraPath = "MainMenu.cam";
 constexpr Rect kModRow = {16, 566, 256, 582};           // the list of mods
-constexpr Rect kTranslationRow = {16, 530, 256, 546};   // the list of translations, above the mod's details
+constexpr Rect kVoicesRow = {16, 530, 256, 546};        // the languages of the voices, above the mod's details
+constexpr Rect kLanguageRow = {16, 494, 256, 510};      // the languages of the texts
 const char* const kExitMovie = "Movies\\Exit.bik";
 const char* const kIntroMovie = "Movies\\Intro.bik";
 
@@ -99,7 +100,7 @@ void MainMenu::AddVersionLine() {
     });
 }
 
-// --- The lists of mods and translations ----------------------------------------------------------------
+// --- The lists of mods and languages -------------------------------------------------------------------
 
 namespace {
 // The list's texts, which the game's texts lack: in Russian where the game's are (GameTextsInRussian), else in English.
@@ -132,11 +133,20 @@ void MainMenu::AddLists() {
     mods = modlist::Scan(app::GameFolder(), platform::ModFolder(), ModListTexts());
     modShown = modlist::IndexOf(mods, platform::ModFolder());
     modList = AddList(this, kModRow, mods, modShown);
-    translations = modlist::ScanTranslations(
-        app::GameFolder(), platform::TranslationFolder(), GameTextsInRussian() ? "Без перевода" : "No translation",
-        [](std::string_view name) { return render::text::Draws("Times New Roman", text::CodePoints(name)); });
-    translationShown = modlist::IndexOf(translations, platform::TranslationFolder());
-    translationList = AddList(this, kTranslationRow, translations, translationShown);
+    const bool russian = GameTextsInRussian();
+    const auto scan = [&](const char* part, const std::string& current, const char* label) {
+        std::vector<modlist::Entry> found = modlist::ScanLanguages(
+            app::GameFolder(), part, current, russian ? "Как в игре" : "As installed",
+            [](std::string_view name) { return render::text::Draws("Times New Roman", text::CodePoints(name)); });
+        for (modlist::Entry& entry : found) entry.details = label;
+        return found;
+    };
+    languages = scan(platform::kLanguageText, platform::LanguageFolder(), russian ? "Язык текста" : "Text language");
+    languageShown = modlist::IndexOf(languages, platform::LanguageFolder());
+    languageList = AddList(this, kLanguageRow, languages, languageShown);
+    voices = scan(platform::kLanguageSound, platform::VoicesFolder(), russian ? "Язык озвучки" : "Voice language");
+    voicesShown = modlist::IndexOf(voices, platform::VoicesFolder());
+    voicesList = AddList(this, kVoicesRow, voices, voicesShown);
 }
 
 // --- Create ----------------------------------------------------------------
@@ -175,7 +185,8 @@ void MainMenu::CreateScreen() {
 void MainMenu::Update() {
     UiContainer::Update();
     TakePick(modList, mods, &modShown, app::RequestModSwitch);
-    TakePick(translationList, translations, &translationShown, app::RequestTranslationSwitch);
+    TakePick(languageList, languages, &languageShown, app::RequestLanguageSwitch);
+    TakePick(voicesList, voices, &voicesShown, app::RequestVoicesSwitch);
     int serverHour = static_cast<int>(g_serverWorld.TimeOfDay());
     if (serverHour != static_cast<int>(hour) && rain) {
         if (serverHour == kRainStartHour) g_serverWorld.SetWeather(kWeatherRain, kWeatherStrength);
