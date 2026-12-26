@@ -42,6 +42,14 @@ void MapInPlace(char* text, std::size_t size, CaseMap map) {
     }
 }
 
+// Latin Extended-A (Ą ą, Ł ł, Œ œ, Š š ...): the letters stand in pairs, the capital first, on an even code point or, in
+// two stretches, an odd one. Left out: ı and İ (their pairs are ASCII's), ĸ, ŉ, Ÿ and ſ.
+bool IsExtendedPair(unsigned c) {
+    return (c >= 0x100 && c <= 0x137 && c != 0x130 && c != 0x131) || (c >= 0x139 && c <= 0x148) ||
+           (c >= 0x14A && c <= 0x177) || (c >= 0x179 && c <= 0x17E);
+}
+bool UpperIsOdd(unsigned c) { return (c >= 0x139 && c <= 0x148) || c >= 0x179; }
+
 } // namespace
 
 unsigned LowerCodePoint(unsigned c) {
@@ -49,14 +57,10 @@ unsigned LowerCodePoint(unsigned c) {
     if (c >= 0xC0 && c <= 0xDE) return c == 0xD7 ? c : c + 0x20;   // Latin-1, not ×
     if (c >= 0x400 && c <= 0x40F) return c + 0x50;                  // Ѐ-Џ
     if (c >= 0x410 && c <= 0x42F) return c + 0x20;                  // А-Я
-    switch (c) {
-    case 0x152: return 0x153;   // Œ
-    case 0x160: return 0x161;   // Š
-    case 0x178: return 0xFF;    // Ÿ
-    case 0x17D: return 0x17E;   // Ž
-    case 0x490: return 0x491;   // Ґ
-    default: return c;
-    }
+    if (IsExtendedPair(c)) return UpperIsOdd(c) == ((c & 1) != 0) ? c + 1 : c;
+    if (c == 0x178) return 0xFF;    // Ÿ
+    if (c == 0x490) return 0x491;   // Ґ
+    return c;
 }
 
 unsigned UpperCodePoint(unsigned c) {
@@ -64,14 +68,10 @@ unsigned UpperCodePoint(unsigned c) {
     if (c >= 0xE0 && c <= 0xFE) return c == 0xF7 ? c : c - 0x20;   // Latin-1, not ÷
     if (c >= 0x430 && c <= 0x44F) return c - 0x20;                  // а-я
     if (c >= 0x450 && c <= 0x45F) return c - 0x50;                  // ѐ-џ
-    switch (c) {
-    case 0x153: return 0x152;
-    case 0x161: return 0x160;
-    case 0xFF: return 0x178;
-    case 0x17E: return 0x17D;
-    case 0x491: return 0x490;
-    default: return c;
-    }
+    if (IsExtendedPair(c)) return UpperIsOdd(c) == ((c & 1) != 0) ? c : c - 1;
+    if (c == 0xFF) return 0x178;
+    if (c == 0x491) return 0x490;
+    return c;
 }
 
 void LowerInPlace(char* text, std::size_t size) { MapInPlace(text, size, LowerCodePoint); }

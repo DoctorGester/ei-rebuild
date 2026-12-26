@@ -859,7 +859,7 @@ std::string MeshJson(const Part& part, int material, GlbWriter& glb) {
     if (r.indices.empty()) ei.push_back("\"indices\":false");
     if (!r.skipped.empty()) ei.push_back("\"skipped\":" + Num(glb.View(r.skipped.data(), r.skipped.size(), GlbWriter::Target::None)));
 
-    std::string mesh = "{\"name\":" + json::String(text::FromAssetText(part.name)) + ",\"primitives\":[" + primitive + "]";
+    std::string mesh = "{\"name\":" + json::String(text::FromNameText(part.name)) + ",\"primitives\":[" + primitive + "]";
     if (!weights.empty()) mesh += ",\"weights\":[" + Join(weights) + "]";
     mesh += ",\"extras\":{";
     if (!names.empty()) mesh += "\"targetNames\":[" + Join(names) + "],";
@@ -888,7 +888,7 @@ std::string ToGlb(const Figure& figure, std::string_view name) {
     }
     for (std::size_t i = 0; i < figure.parts.size(); ++i) {
         const Part& part = figure.parts[i];
-        std::string node = "{\"name\":" + json::String(text::FromAssetText(part.name));
+        std::string node = "{\"name\":" + json::String(text::FromNameText(part.name));
         if (part.bone.size() >= 3) {
             node += ",\"translation\":" + Floats(ToGltfAxes(VectorAt(part.bone, 0)));
         }
@@ -921,7 +921,7 @@ std::string ToGlb(const Figure& figure, std::string_view name) {
         // A parent the link list names that is no linked part: kept by name (the node is a root).
         if (part.linked && !part.parent.empty() &&
             std::find(roots.begin(), roots.end(), static_cast<int>(i)) != roots.end())
-            ei.push_back("\"parent\":" + json::String(text::FromAssetText(part.parent)));
+            ei.push_back("\"parent\":" + json::String(text::FromNameText(part.parent)));
         nodes.push_back(node + ",\"extras\":{\"ei\":{" + Join(ei) + "}}}");
     }
     // The animations (figure_gltf_animation.cpp); one that would have no channel is carried as it is.
@@ -942,7 +942,7 @@ std::string ToGlb(const Figure& figure, std::string_view name) {
                          : file.in == RawFile::In::Bon ? "bon"
                          : file.in == RawFile::In::Anm ? "anm"
                                                        : "folder";
-        raw.push_back("{\"name\":" + json::String(text::FromAssetText(file.name)) + ",\"in\":\"" + in +
+        raw.push_back("{\"name\":" + json::String(text::FromNameText(file.name)) + ",\"in\":\"" + in +
                       "\",\"view\":" +
                       Num(file.bytes.empty() ? -1 : glb.View(file.bytes.data(), file.bytes.size(), GlbWriter::Target::None)) + "}");
     }
@@ -954,7 +954,7 @@ std::string ToGlb(const Figure& figure, std::string_view name) {
 
     while (glb.bin.size() % 4) glb.bin.push_back('\0');
     std::string jsonText = "{\"asset\":{\"version\":\"2.0\",\"generator\":\"ei-convert (docs/notes/mods.md, Models as glTF)\"}"
-                           ",\"scene\":0,\"scenes\":[{\"name\":" + json::String(text::FromAssetText(name)) +
+                           ",\"scene\":0,\"scenes\":[{\"name\":" + json::String(text::FromNameText(name)) +
                            ",\"nodes\":[" + Join(rootList) + "],\"extras\":{\"ei\":{" + sceneEi + "}}}]";
     if (!nodes.empty()) jsonText += ",\"nodes\":[" + Join(nodes) + "]";
     if (!meshes.empty()) jsonText += ",\"meshes\":[" + Join(meshes) + "]";
@@ -1398,7 +1398,7 @@ bool FromGltf(std::string_view bytes, const ReadUri& readUri, Figure* out, std::
         if (part.linked && node.parent && linked[cgltf_node_index(data, node.parent)])
             part.parent = NameOf(node.parent->name);
         else if (part.linked && ei["parent"].IsString())
-            part.parent = text::ToAssetText(ei["parent"].String());
+            part.parent = text::ToNameText(ei["parent"].String());
         if (node.has_rotation || node.has_scale || node.has_matrix)
             if (notes) notes->lines.push_back(part.name + ": its node's rotation and scale are left out");
         // The bone: ei-convert's versions; a node without them (another tool's) has one of its translation.
@@ -1418,7 +1418,7 @@ bool FromGltf(std::string_view bytes, const ReadUri& readUri, Figure* out, std::
     for (int i = 0; i < sceneEi["files"].Size(); ++i) {
         const json::Value& file = sceneEi["files"].At(i);
         RawFile raw;
-        raw.name = text::ToAssetText(file["name"].String());
+        raw.name = text::ToNameText(file["name"].String());
         const std::string& in = file["in"].String();
         raw.in = in == "mod"   ? RawFile::In::Mod
                  : in == "bon" ? RawFile::In::Bon

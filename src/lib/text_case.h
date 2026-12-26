@@ -7,8 +7,8 @@
 // functions (_stricmp, _strnicmp, _memicmp, _mbsicmp, _mbslwr and so str::MakeLower, tolower / toupper, the character
 // classes) and of Rebirth's CharUpperA / CharLowerA, use this table, whatever the locale:
 //   - ASCII A-Z / a-z;
-//   - Latin-1 U+00C0-U+00DE / U+00E0-U+00FE (not U+00D7 / U+00F7) and the other letters of code page 1252
-//     (Œ œ, Š š, Ž ž, Ÿ ÿ);
+//   - Latin-1 U+00C0-U+00DE / U+00E0-U+00FE (not U+00D7 / U+00F7), Ÿ ÿ and the pairs of Latin
+//     Extended-A, U+0100-U+017E (every letter of code pages 1250 and 1252; not the Turkish i's);
 //   - Cyrillic U+0400-U+042F / U+0430-U+045F and Ґ ґ (every letter of code page 1251, the assets').
 // Each pair is two UTF-8 bytes on both sides, so a case change never changes a text's length in bytes.
 // Everything else (other scripts, bytes that are not UTF-8) stays as it is.

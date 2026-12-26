@@ -122,7 +122,7 @@ bool MaterialFile::Read(const RecordFile& file) {
         bytes.resize(std::max<std::size_t>(bytes.size(), 2));
         const std::size_t nameLength = lib::Load<std::uint16_t>(bytes.data());
         bytes.resize(std::max(bytes.size(), 2 + nameLength + sizeof(MaterialColors)));
-        unreadName = text::FromAssetText(std::string_view(bytes).substr(2, nameLength));
+        unreadName = text::FromNameText(std::string_view(bytes).substr(2, nameLength));
         colors = lib::Load<MaterialColors>(bytes.data() + 2 + nameLength);
     }
     MergeTomls(file, [this](const toml::Value& root, const std::string& path) { MergeToml(root, path); });
@@ -145,7 +145,7 @@ void MaterialFile::MergeToml(const toml::Value& root, const std::string& path) {
         const std::string_view key = root.KeyAt(i);
         const toml::Value value = root.ValueAt(i);
         bool known = key == "name" || key == "power" || IsReplaceKey(key, value);
-        if (key == "name" && toml::Read(value, &unreadName)) unreadName = text::ToAssetText(unreadName);
+        if (key == "name" && toml::Read(value, &unreadName)) unreadName = text::ToNameText(unreadName);
         if (key == "power") toml::Read(value, &colors.power);
         for (int c = 0; c < 4; ++c) {
             if (key != kColorKeys[c]) continue;
@@ -163,7 +163,7 @@ void MaterialFile::MergeToml(const toml::Value& root, const std::string& path) {
 
 std::string MaterialFile::ToToml() const {
     toml::Writer writer;
-    writer.Pair("name", toml::String(text::FromAssetText(unreadName)));
+    writer.Pair("name", toml::String(text::FromNameText(unreadName)));
     MaterialColors copy = colors;
     for (int c = 0; c < 4; ++c) {
         const Vector4& color = ColorOf(copy, c);

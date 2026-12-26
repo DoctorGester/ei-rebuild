@@ -1,8 +1,9 @@
 #pragma once
 
-// Text in UTF-8: every string inside the game is UTF-8. Text in the asset code page (kAssetCodePage, 1251) is
-// converted where it crosses into the game: the assets where they are read, the saves and the network both ways
-// (they stay in the asset code page, as the original's, so saves and vanilla peers read the same bytes). A colour
+// Text in UTF-8: every string inside the game is UTF-8. Text in the asset code page (AssetCodePage: the one the game's
+// texts are written in, 1251 for the Russian game) is converted where it crosses into the game: the assets where they
+// are read, the saves and the network both ways (they stay in the asset code page, as the original's, so saves and
+// vanilla peers read the same bytes). A colour
 // escape ("\007C" and three raw colour bytes, built by the game) is kept as it is both ways. See
 // docs/notes/standalone.md section 4.
 
@@ -13,8 +14,30 @@
 
 namespace text {
 
-// The code page of the assets', the saves' and the network's text: 1250, 1251 or 1252 (asset_text.cpp has their tables).
-inline constexpr unsigned kAssetCodePage = 1251;
+// The code pages of the game's translations (lib/code_pages.h has their tables): 1250 Polish, 1251 Russian, 1252 English,
+// German and French. The original left the choice to the system's locale; ours reads it off the texts (DetectCodePage).
+
+// The code page of the assets', the saves' and the network's text: the game's texts' (TextManager::ChooseCodePage),
+// 1251 before they are open and for texts that do not tell.
+inline constexpr unsigned kDefaultCodePage = 1251;
+unsigned AssetCodePage();
+void SetAssetCodePage(unsigned page);
+
+// The code page `bytes`, a text or many, are written in, by the letters past ASCII: Cyrillic ones stand next to each
+// other, a Latin alphabet's among ASCII letters, and 1250's and 1252's alphabets differ. `otherwise` for a text with
+// (next to) none, and where 1250 and 1252 fit alike and it is one of them.
+unsigned DetectCodePage(std::string_view bytes, unsigned otherwise);
+// The code page that has the letters of `text` (UTF-8), 1252 before 1251 and 1250 where several do; `otherwise` as above.
+unsigned CodePageFor(std::string_view text, unsigned otherwise);
+
+// `bytes` in code page `page` as UTF-8 (colour escapes kept).
+std::string FromCodePage(std::string_view bytes, unsigned page);
+
+// The names of files, models and records are Russian in every translation: 1251, whatever the texts' code page. These
+// convert them for the UTF-8 files they are written to and read from (TOML, glTF, a loose file's name).
+inline constexpr unsigned kNameCodePage = 1251;
+std::string FromNameText(std::string_view bytes);
+std::string ToNameText(std::string_view text);
 
 // `bytes`, text in the asset code page, as UTF-8.
 std::string FromAssetText(std::string_view bytes);

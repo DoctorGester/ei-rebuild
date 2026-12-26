@@ -678,6 +678,7 @@ void WorldClient::Create() {
     texts->Create();
     texts->AddSource(g_textFolder + "texts.res");
     texts->AddSource(g_textFolder + "textsLmp.res");
+    texts->ChooseCodePage();
 
     listManager = std::make_unique<LightningManager>();
     listManager->Init(this);

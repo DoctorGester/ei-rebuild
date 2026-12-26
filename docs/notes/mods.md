@@ -169,7 +169,7 @@ asked. With a mod a `t\` or `s\` name not found is looked for once more without 
 - Names: an entry's name is the file's path below the folder, a sub-folder's file as `<sub>\<name>`. The archives' own
   names have sub-folders (sfx.res `weapons\Slash\Stone\1.wav`, speech.res `t\Briefing\z41_1\4.mp3`, a .mq's
   `z3q1\quest.reg`), so a sub-folder is part of the name, not flattened away. Matched without case on every system
-  (ASCII letters, as the archives' own lookup); a file name in Unicode is the asset code page's (1251) for the match.
+  (ASCII letters, as the archives' own lookup); a file name in Unicode is code page 1251's (`text::ToNameText`) for the match.
   Two files of one name (a system that tells case apart): the first by name is read, the other logged ("warning: loose
   files: ...").
 - Each folder is read once, when its archive opens (`FindLooseFiles`; the platform's `FilesByLayer`: the folder in each
@@ -270,7 +270,7 @@ folder. Rebirth's install has such a zip beside the folder (LostInAstral.zip, th
 
 The game's record files can be TOML. Every original still loads; a file of its name plus `.toml` found where the
 original would be (the same places, "Loose files": the archive's folder in each layer, the mod's archives, the game's
-folder, the archive) is read instead, or merged over it. TOML is UTF-8; the in-memory records keep the asset code page
+folder, the archive) is read instead, or merged over it. TOML is UTF-8; the in-memory records keep their names' code page
 (1251). The reader is tomlc17 (third_party/tomlc17, unmodified, its README names the
 commit), the writer our own (src/lib/toml.h: floats as the shortest text that reads back to the same bits).
 

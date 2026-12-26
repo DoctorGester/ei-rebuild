@@ -62,7 +62,7 @@ void CreditsScreen::CreateScreen() {
         std::string script;
         std::memmove(str::SetLength(script, static_cast<int>(size)), data, size);
         str::CutAtNull(script);
-        text::FromAssetText(&script);   // the headers' text in UTF-8 (the pages are RTF)
+        script = text::FromCodePage(script, text::DetectCodePage(script, text::AssetCodePage()));   // the headers' text in UTF-8 (the pages are RTF)
         RemoveCarriageReturns(&script);
         TitlesTokenizer newLines{{0, &script, "\n"}};
         newLines.Start();

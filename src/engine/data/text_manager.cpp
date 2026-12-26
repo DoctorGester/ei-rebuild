@@ -8,6 +8,7 @@
 #include "engine/core/text_split.h"
 #include "lib/str.h"
 #include "lib/text_case.h"
+#include "platform/log.h"
 
 #include <cstdint>
 #include <cstring>
@@ -304,13 +305,13 @@ std::unordered_map<const void*, ConvertedText>& ConvertedTexts() {
 }
 
 // A text of the database at `data` (`*size` bytes) in `source` as the game reads it: its UTF-8 copy (`*size`
-// becomes the copy's length).
-void* AsGameText(const MappedResource* source, void* data, std::uint32_t* size) {
+// becomes the copy's length). `codePage` is the text's.
+void* AsGameText(const MappedResource* source, void* data, std::uint32_t* size, unsigned codePage) {
     ConvertedText& entry = ConvertedTexts()[data];
     if (entry.text.empty() || entry.source != source || entry.size != *size) {
         entry.source = source;
         entry.size = *size;
-        entry.text = text::FromAssetText(std::string_view(static_cast<const char*>(data), *size));
+        entry.text = text::FromCodePage(std::string_view(static_cast<const char*>(data), *size), codePage);
     }
     *size = static_cast<std::uint32_t>(entry.text.size());
     return entry.text.data();
@@ -323,13 +324,13 @@ void ForgetConvertedTexts(const MappedResource* source) {
 }
 
 // The lookup: the data of file `key` in the first archive of `list` that has it, its archive
-// into `*source` (when not null). With `utf8` a text of a texts.toml too (MappedResource::FindText; *utf8 true then).
-void* FindFile(TextSources* list, std::string_view key, std::uint32_t* size, MappedResource** source, bool* utf8) {
+// into `*source` (when not null). With `codePage` a text of a texts.toml too (MappedResource::FindText).
+void* FindFile(TextSources* list, std::string_view key, std::uint32_t* size, MappedResource** source, unsigned* codePage) {
     // A key that is text (the people's names, "pers <name>") back in the archive's code page.
     std::string assetKey;
     if (text::ToAssetText(key, &assetKey)) key = assetKey;
     for (const TextSource& archive : list->archives) {
-        void* data = utf8 ? archive.source->FindText(key, size, utf8) : archive.source->GetFile(key, size);
+        void* data = codePage ? archive.source->FindText(key, size, codePage) : archive.source->GetFile(key, size);
         if (data) {
             if (source) *source = archive.source;
             return data;
@@ -376,6 +377,14 @@ bool TextManager::AddSource(const std::string& path) {
     return sources.Add(path);
 }
 
+void TextManager::ChooseCodePage() {
+    unsigned page = 0;
+    for (const TextSource& archive : sources.archives)
+        if (page == 0) page = archive.source->TextsCodePage(0);
+    text::SetAssetCodePage(page != 0 ? page : text::kDefaultCodePage);
+    ei::Log("texts: code page %u%s", text::AssetCodePage(), page != 0 ? "" : " (the texts do not tell)");
+}
+
 void TextManager::RemoveSource(const std::string& path) { sources.Remove(path); }
 
 void TextManager::ClearSources() { sources.Clear(); }
@@ -392,9 +401,9 @@ void* TextSources::Find(std::string_view key, std::uint32_t* size) {
 
 void* TextSources::FindKeyText(std::string_view key, std::uint32_t* size) {
     MappedResource* source = nullptr;
-    bool utf8 = false;
-    void* data = FindFile(this, key, size, &source, &utf8);
-    return data && !utf8 ? AsGameText(source, data, size) : data;
+    unsigned codePage = 0;
+    void* data = FindFile(this, key, size, &source, &codePage);
+    return data && codePage != 0 ? AsGameText(source, data, size, codePage) : data;
 }
 
 std::vector<std::string> TextSources::ListKeys(const char* pattern) {

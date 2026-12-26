@@ -493,10 +493,10 @@ long ModFile(const char* path, const char* name) {
     if (res.OpenResource(path)) {
         std::uint32_t size = 0;
         // Rebirth's ResOverride; as the texts read it, a texts.toml's text too (docs/notes/mods.md, "Records as TOML")
-        bool utf8 = false;
-        void* data = res.FindText(name, &size, &utf8);
+        unsigned codePage = 0;
+        void* data = res.FindText(name, &size, &codePage);
         got = data ? static_cast<long>(size) : 0;
-        if (data && !utf8) res.CloseFile(data);
+        if (data && codePage != 0) res.CloseFile(data);
     }
     return got;
 }

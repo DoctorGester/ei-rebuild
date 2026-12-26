@@ -2,6 +2,8 @@
 // docs/notes/ui-native.md, section 2.
 #include "render_text.h"
 
+#include "lib/code_pages.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -397,23 +399,12 @@ TextFont* GetTextFont(std::string_view face, int pixels, bool smoothing) {
 // ---- Code page ----------------------------------------------------------------------------------------
 
 std::u32string DecodeCp1251(const char* text, int count) {
-    // Windows-1251 0x80..0xBF; 0xC0..0xFF are U+0410..U+044F.
-    static constexpr char16_t kHigh[64] = {
-        0x0402, 0x0403, 0x201A, 0x0453, 0x201E, 0x2026, 0x2020, 0x2021, 0x20AC, 0x2030, 0x0409, 0x2039, 0x040A, 0x040C, 0x040B, 0x040F,
-        0x0452, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x0098, 0x2122, 0x0459, 0x203A, 0x045A, 0x045C, 0x045B, 0x045F,
-        0x00A0, 0x040E, 0x045E, 0x0408, 0x00A4, 0x0490, 0x00A6, 0x00A7, 0x0401, 0x00A9, 0x0404, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x0407,
-        0x00B0, 0x00B1, 0x0406, 0x0456, 0x0491, 0x00B5, 0x00B6, 0x00B7, 0x0451, 0x2116, 0x0454, 0x00BB, 0x0458, 0x0405, 0x0455, 0x0457,
-    };
     if (!text) return {};
     const std::size_t length = count < 0 ? std::strlen(text) : static_cast<std::size_t>(count);
     std::u32string out;
     out.reserve(length);
-    for (std::size_t i = 0; i < length; ++i) {
-        const unsigned char byte = static_cast<unsigned char>(text[i]);
-        if (byte < 0x80) out.push_back(byte);
-        else if (byte < 0xC0) out.push_back(kHigh[byte - 0x80]);
-        else out.push_back(char32_t(0x0410 + (byte - 0xC0)));
-    }
+    for (std::size_t i = 0; i < length; ++i)
+        out.push_back(::text::CharacterOf(static_cast<unsigned char>(text[i]), 1251));
     return out;
 }
 

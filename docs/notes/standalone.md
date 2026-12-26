@@ -368,11 +368,32 @@ intro_sort.h, calendar.h; platform/platform.h); no MFC or STLport class is left.
 
 ## 4. UTF-8 instead of cp1251
 
-Every string inside the game is UTF-8. Text in the asset code page (`text::kAssetCodePage`, 1251) is
+Every string inside the game is UTF-8. Text in the asset code page (`text::AssetCodePage`, below) is
 converted where it crosses into the game and back where it leaves: the assets when they are read, the saves and the
 network both ways. So the files the game writes and the network's messages carry the original's bytes: saves stay
 byte-identical to vanilla's, and vanilla peers read and send cp1251. The system calls are the wide ones.
 Byte-equality compares, hashing, copying and formatting work unchanged on UTF-8.
+
+### The code page
+
+The original drew its bytes through Windows' ANSI calls, so a translation showed right only on a Windows whose locale for
+old programs was the translation's. Ours reads the language off the texts themselves (`text::DetectCodePage`):
+
+- **How:** by the letters past ASCII. Russian ones stand next to each other; a Latin alphabet's stand among ASCII letters.
+  Of the Latin ones 1250 (Polish, Czech, Slovak, Hungarian) and 1252 (German, French and the western languages) are told
+  apart by whose alphabet the letters are. Fewer than one such letter in 2000 ASCII ones does not tell (the English
+  game's texts hold one Russian line).
+- **The asset code page** is that of the game's texts (`TextManager::ChooseCodePage`, chosen again when the mod is
+  switched): the first text archive or texts.toml with 64 KB of texts or more that tells, a mod's before the game's; 1251
+  when none does. The saves, the network, the .mob files, the scripts and the text keys are in it, so every byte goes
+  through and back.
+- **Each archive's texts are read in the archive's own code page:** a Russian mod's texts are right beside a German
+  game's. So are a registry file's strings (a mod's title), credits.scr and an .ini file.
+- **Names of files, figures and database records** are Russian in every translation: always 1251
+  (`text::FromNameText` / `ToNameText`), where TOML, glTF and loose files hold them in UTF-8.
+- **Not told:** Chinese (936, 950) and Korean (949) texts, two bytes a character; they are read as 1251. Texts our game
+  adds to the original's (the options' new rows) are in Russian for a Russian game, else in English.
+- **Check:** tests/unit/asset_text.cpp.
 
 ### The helpers (src/engine/core/asset_text.h)
 
@@ -414,7 +435,7 @@ Byte-equality compares, hashing, copying and formatting work unchanged on UTF-8.
   SDL's (UTF-8). The harness's saves redirect, overlay and settings snapshot work on the UTF-8 path before the wide
   call.
 - **The .ini files** are read by the game's own parser (`IniFile`, ini_file.h) through `platform::ReadWholeFile`, their
-  text taken from the asset code page into UTF-8.
+  text taken from the file's code page (`DetectCodePage`) into UTF-8.
 - **ANSI still:** OutputDebugString.
 - **The environment and the command line** are read wide too (`platform::EnvironmentVariable`, the arguments after
   `--`), so a Cyrillic `EI_GAME_ROOT` or install folder arrives as UTF-8. The check: tests/unit/platform_text.cpp (a
@@ -438,7 +459,7 @@ Byte-equality compares, hashing, copying and formatting work unchanged on UTF-8.
 
 Every site that treats text as bytes was decided. Identifiers were left: ASCII names, keys, file names, numbers, and
 bytes compared and copied whole. Display text was fixed.
-- **Case** (src/lib/text_case.h): a small table covering ASCII, Latin-1, the rest of code page 1252's letters, and
+- **Case** (src/lib/text_case.h): a small table covering ASCII, Latin-1, Latin Extended-A (code pages 1250 and 1252), and
   Cyrillic U+0400-U+045F with Ґ ґ.
   - **Lengths:** each pair is two UTF-8 bytes both ways, so a case change never changes a length.
   - **Compares:** `text::CompareIgnoringCase` folds every byte. "Р" D0 A0 and "Ѡ" D1 A0 share a trail, so folding only

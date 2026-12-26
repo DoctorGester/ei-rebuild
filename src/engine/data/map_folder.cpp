@@ -212,7 +212,7 @@ std::string HeaderToml(const MapData& map) {
     toml::Writer w;
     w.Comment("A map (docs/notes/mods.md, \"Maps as folders\"): this header and the PNG layers beside it. Heights are");
     w.Comment("in 1/65534 of height_range, in cells (a cell is the vertices' spacing; a sector is 32 x 32 cells).");
-    w.Pair("name", toml::String(text::FromAssetText(map.name)));
+    w.Pair("name", toml::String(text::FromNameText(map.name)));
     w.Pair("height_range", toml::Float(h.heightRange));
     w.Pair("sectors", IntArray({h.sectorsX, h.sectorsY}));
     w.Pair("pages", toml::Int(h.pages));
@@ -281,7 +281,7 @@ bool ReadHeader(std::string_view text, std::string_view path, MapData& map, std:
         const toml::Value value = root.ValueAt(i);
         if (key == "name") {
             if (!value.IsString() || value.String().empty()) return bad(key);
-            read.name = text::ToAssetText(value.String());
+            read.name = text::ToNameText(value.String());
         } else if (key == "height_range") {
             if (!toml::Read(value, &heightRange)) return bad(key);
         } else if (key == "sectors") {

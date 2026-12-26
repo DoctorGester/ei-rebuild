@@ -240,7 +240,8 @@ const UiKeyName* KeyNamesEnd() { return g_keyNames + kUiKeyNameCount; }
 
 bool GameTextsInRussian() {
     const std::string title = g_clientWorld.texts->GetString("option_group_video");
-    return std::any_of(title.begin(), title.end(), [](char c) { return (c & 0x80) != 0; });
+    // Cyrillic letters in UTF-8 begin with D0 or D1.
+    return std::any_of(title.begin(), title.end(), [](char c) { return c == '\xD0' || c == '\xD1'; });
 }
 
 const ActionDefinition kActionDefinitions[60] = /*00787070*/ {

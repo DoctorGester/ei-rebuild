@@ -85,7 +85,7 @@ bool ReadValue(ImageReader& image, std::size_t offset, RegistryValue* value) {
             std::uint16_t length = 0;
             std::string text;
             if (!image.Load(offset, &length) || !image.Text(offset + 2, length, &text)) return false;
-            value->strings.push_back(text::FromAssetText(text));
+            value->strings.push_back(std::move(text));
             offset += 2 + length;
         } else {
             std::uint32_t word = 0;
@@ -95,6 +95,18 @@ bool ReadValue(ImageReader& image, std::size_t offset, RegistryValue* value) {
         }
     }
     return true;
+}
+
+// The sections' strings, in the file's own code page (a Russian mod's config.reg stands beside a German game), in UTF-8.
+void ToGameText(std::vector<RegistrySection>* sections) {
+    std::string all;
+    for (const RegistrySection& section : *sections)
+        for (const RegistryValue& value : section.values)
+            for (const std::string& each : value.strings) (all += each) += '\n';
+    const unsigned page = text::DetectCodePage(all, text::AssetCodePage());
+    for (RegistrySection& section : *sections)
+        for (RegistryValue& value : section.values)
+            for (std::string& each : value.strings) each = text::FromCodePage(each, page);
 }
 
 // The sections of the binary image, in slot order (each key in its section's slot order).
@@ -120,6 +132,7 @@ bool ReadImage(ImageReader& image, std::vector<RegistrySection>* sections) {
             if (!ReadValue(image, at + sizeof(key) + key.nameLength, &value)) return false;
         }
     }
+    ToGameText(sections);
     return true;
 }
 

@@ -25,6 +25,7 @@
 int RunSettingsFileChecks();
 int RunIniFileChecks();
 int RunIpv4Checks();
+int RunAssetTextChecks();
 int RunMathsChecks();
 int RunSavePictureChecks();
 int RunAudioMixChecks();
@@ -60,6 +61,7 @@ int main() {
     Check(RunSettingsFileChecks() == 0, "existing settings checks");
     Check(RunIniFileChecks() == 0, "ini file checks");
     Check(RunIpv4Checks() == 0, "IPv4 text as Winsock read it");
+    Check(RunAssetTextChecks() == 0, "the translations' code pages told apart");
     Check(RunMathsChecks() == 0, "maths functions as on Windows");
     Check(RunSavePictureChecks() == 0, "save pictures and QOI");
     Check(RunAudioMixChecks() == 0, "the audio mixer on an offline output");

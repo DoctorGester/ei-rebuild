@@ -131,7 +131,7 @@ std::string LittleDiskSpaceWarning() {
     std::string bytes;
     if (platform::ReadWholeFile(".\\res\\sysmsg.txt", &bytes)) {
         const std::vector<std::string> lines = str::Lines(bytes);
-        if (lines.size() >= 2) return text::FromAssetText(lines[1]);
+        if (lines.size() >= 2) return text::FromCodePage(lines[1], text::DetectCodePage(lines[1], text::AssetCodePage()));
     }
     return "Not enough free disk space - play on your own risk!";
 }

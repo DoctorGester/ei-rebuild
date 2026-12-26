@@ -2,6 +2,8 @@
 // fonts. No Windows calls. See docs/notes/ui-native.md, "The titles' rich text".
 #include "render_rich_text.h"
 
+#include "lib/code_pages.h"
+
 #include <algorithm>
 #include <map>
 #include <memory>
@@ -10,28 +12,17 @@ namespace render::text {
 
 // ---- Reading -----------------------------------------------------------------------------------------
 
-// Windows-1252's 0x80..0x9F; the rest of its upper half is Latin-1.
-constexpr char16_t kCp1252High[32] = {
-    0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008D, 0x017D, 0x008F,
-    0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178};
-
 constexpr int kCyrillicCodePage = 1251;
 constexpr int kWesternCodePage = 1252;
+constexpr int kCentralCodePage = 1250;
 
-// A byte of text in `codePage` (1251, else 1252) as a code point.
-static char32_t DecodeByte(unsigned char byte, int codePage) {
-    if (byte < 0x80) return byte;
-    if (codePage == kCyrillicCodePage) {
-        const char c = static_cast<char>(byte);
-        const std::u32string decoded = DecodeCp1251(&c, 1);
-        return decoded.empty() ? byte : decoded[0];
-    }
-    return byte < 0xA0 ? kCp1252High[byte - 0x80] : byte;
-}
+// A byte of text in `codePage` (1250 or 1251, else 1252) as a code point.
+static char32_t DecodeByte(unsigned char byte, int codePage) { return ::text::CharacterOf(byte, static_cast<unsigned>(codePage)); }
 
-// \fcharset to a code page: 204 Cyrillic, 0 Western, the document's \ansicpg for the rest.
+// \fcharset to a code page: 204 Cyrillic, 238 Central European, 0 Western, the document's \ansicpg for the rest.
 static int CodePageOfCharset(int charset, int ansi) {
     if (charset == 204) return kCyrillicCodePage;
+    if (charset == 238) return kCentralCodePage;
     if (charset == 0) return kWesternCodePage;
     return ansi;
 }

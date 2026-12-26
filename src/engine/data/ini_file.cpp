@@ -26,7 +26,7 @@ std::string_view Trim(std::string_view text) {
 void IniFile::Load(std::string_view path) {
     std::string bytes;
     platform::ReadWholeFile(std::string(path), &bytes);   // a missing file leaves it empty
-    text = text::FromAssetText(bytes);
+    text = text::FromCodePage(bytes, text::DetectCodePage(bytes, text::AssetCodePage()));
 }
 
 std::vector<std::string_view> IniFile::Entries(std::string_view section) const {

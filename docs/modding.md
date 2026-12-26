@@ -246,7 +246,8 @@ The example mod's axe: lighter than a stone axe, and it hits harder.\r
   Its first line is the name, the rest the description.
 - A file of the entry's own name in `Res\texts\` also works (`Res\texts\string quit`, plain text in the asset code
   page); it comes before the folder's texts.toml.
-- The game holds its text in code page 1251 (Cyrillic and Latin): a character outside it is shown as `?`.
+- Texts in `texts.toml` may hold any letters. A `texts.res` or a file of plain text is read in the code page of its own
+  letters: 1251 for Russian, 1250 for Polish and Czech, 1252 for German, French and other western languages.
 
 ## Databases
 
@@ -1982,7 +1983,8 @@ is (and can still be replaced by a loose file of the same name in the archive's 
 - `.mob.toml` is the whole zone: a game update to the zone's objects is not seen through a mod's copy.
 - Map changes need the whole map in the mod ([Maps as folders](#maps-as-folders)).
 - glTF: no textures in the file, one mesh per part, node rotation and scale left out, no vertex animation from Blender.
-- Text is shown in code page 1251.
+- Saves and network games hold text in one code page, that of the game's texts (1250, 1251 or 1252): a character outside
+  it, such as a Russian name in a German game's save, becomes `?`.
 - A zone's `.lua` stands for its whole script; it cannot add to the `.mob`'s script (copy ei-convert's file and add to
   it).
 - Rebirth's mod plugins (`.plg` DLLs) are never loaded. Lost in Astral's shop fix (fixshops.plg) is not needed: every

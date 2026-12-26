@@ -231,7 +231,7 @@ past it stop the scroll; "fits" is the text's pixel bottom at most the page bott
 where RichEdit's EM_FORMATRANGE said all characters fitted.
 
 **The RTF subset** (outro.rtf, written by Word 2000; the same in vanilla's and Rebirth's outro.res): the font table (with
-\fcharset: 204 decodes \'xx as Windows-1251, 0 as 1252), the colour table, \pard / \plain, \par, \line, \tab, \b, \i, \fs, \f,
+\fcharset: 204 decodes \'xx as Windows-1251, 238 as 1250, 0 as 1252), the colour table, \pard / \plain, \par, \line, \tab, \b, \i, \fs, \f,
 \cf, \ql / \qc / \qr (\qj as left), \li / \fi / \ri, \tx / \tqr, \u / \uc and the escaped characters; \stylesheet, \info and
 every \* group are skipped, other words left out. Formats are kept per group.
 

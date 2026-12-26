@@ -419,7 +419,7 @@ void ConvertModels(MappedResource& archive, const std::vector<std::string>& name
         ++count.files;
         std::string glb;
         const std::vector<std::string> lines = convert_models::RoundTrip(group, files, &glb);
-        const std::string where = folderRelative + "\\" + text::FromAssetText(group.name);
+        const std::string where = folderRelative + "\\" + text::FromNameText(group.name);
         if (!lines.empty()) {
             ++count.failed;
             std::printf("FAILED model %s:\n", where.c_str());
@@ -431,7 +431,7 @@ void ConvertModels(MappedResource& archive, const std::vector<std::string>& name
         fs::create_directories(path.parent_path());
         fs::remove(path);
         std::ofstream(path, std::ios::binary) << glb;
-        for (const std::string& name : group.files) g_converted.push_back(folderRelative + "\\" + text::FromAssetText(name));
+        for (const std::string& name : group.files) g_converted.push_back(folderRelative + "\\" + text::FromNameText(name));
     }
     for (const std::string& line : left) std::printf("ei-convert: left as it is: %s\\%s\n", folderRelative.c_str(), line.c_str());
     g_counts["model files left as they are"].files += static_cast<int>(left.size());
@@ -457,13 +457,13 @@ void ConvertArchive(const fs::path& archivePath) {
         if (!data) continue;
         const std::string bytes(static_cast<const char*>(data), size);
         archive.CloseFile(data);
-        const std::string original = folderRelative + "\\" + text::FromAssetText(name);
+        const std::string original = folderRelative + "\\" + text::FromNameText(name);
         const fs::path output = PathOf(original + ".toml");
         const std::string extension = Extension(name);
         const std::string lower = Lower(name);
         if (texts) {
-            textEntries.emplace_back(name, text::FromAssetText(bytes));
-            textsToml.Pair(text::FromAssetText(name), toml::Text(textEntries.back().second));
+            textEntries.emplace_back(name, text::FromCodePage(bytes, archive.TextCodePage(text::AssetCodePage())));
+            textsToml.Pair(text::FromNameText(name), toml::Text(textEntries.back().second));
             g_converted.push_back(original);
         } else if (extension == ".reg") {
             ConvertFile("registry", original, bytes, output, original, ConvertRegistry);
@@ -494,7 +494,7 @@ void ConvertArchive(const fs::path& archivePath) {
     if (document.Parse(textsToml.text, folderRelative + "\\texts.toml")) {
         const toml::Value root = document.Root();
         for (int i = 0; i < root.Size(); ++i)
-            byName[Lower(text::ToAssetText(root.KeyAt(i)))] = std::string(root.ValueAt(i).String());
+            byName[Lower(text::ToNameText(root.KeyAt(i)))] = std::string(root.ValueAt(i).String());
     } else {
         std::printf("FAILED texts %s: %s\n", folderRelative.c_str(), document.Error().c_str());
     }
@@ -537,7 +537,7 @@ void ConvertMapArchive(const fs::path& archivePath) {
         std::ofstream(path, std::ios::binary) << bytes;
     }
     for (const std::string& original : converted.originals)
-        g_converted.push_back(folderRelative + "\\" + text::FromAssetText(original));
+        g_converted.push_back(folderRelative + "\\" + text::FromNameText(original));
 }
 
 // A .mob's chunks but its scripts as <name>.mob.toml beside it, written only when the round trip holds. The .mob is not

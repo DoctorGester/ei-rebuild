@@ -533,7 +533,7 @@ if(WIN32)
     add_executable(ei_unit_check tests/unit/unit_check.cpp tests/unit/settings_file.cpp tests/unit/hash_map.cpp
                    tests/unit/ini_file.cpp tests/unit/ipv4.cpp tests/unit/maths.cpp tests/unit/save_picture.cpp
                    tests/unit/audio_mix.cpp tests/unit/display_sizes.cpp tests/unit/bounded_text.cpp
-                   tests/unit/tagged_stream.cpp tests/unit/game_buffer.cpp tests/unit/platform_text.cpp
+                   tests/unit/tagged_stream.cpp tests/unit/game_buffer.cpp tests/unit/platform_text.cpp tests/unit/asset_text.cpp
                    tests/unit/path_layers.cpp tests/unit/mod_hash.cpp src/engine/mods/mod_hash.cpp
                    tests/unit/weather_field.cpp tests/unit/rain_spell.cpp src/game/effects/rain_spell.cpp tests/unit/toml.cpp src/lib/toml.cpp
                    tests/unit/texture_png.cpp src/engine/models/texture_png.cpp tests/unit/map_folder.cpp
@@ -577,7 +577,7 @@ else()
     # as tools/ui_check runs them on Direct3D 12), the game window's pixels and the cursor's hold, and on Linux the
     # window's present after resizes, read back from the X server.
     enable_testing()
-    add_executable(ei_port_check tests/port/port_check.cpp src/lib/text_case.cpp src/lib/calendar.cpp src/lib/ipv4.cpp src/lib/str.cpp src/lib/crt_format.cpp
+    add_executable(ei_port_check tests/port/port_check.cpp tests/unit/asset_text.cpp src/lib/text_case.cpp src/lib/calendar.cpp src/lib/ipv4.cpp src/lib/str.cpp src/lib/crt_format.cpp
                    src/game/app/settings_document.cpp tests/unit/settings_file.cpp tests/unit/ini_file.cpp
                    tests/unit/ipv4.cpp tests/unit/maths.cpp tests/unit/save_picture.cpp tests/unit/audio_mix.cpp
                    tests/unit/display_sizes.cpp tests/unit/path_layers.cpp tests/unit/mod_hash.cpp src/engine/mods/mod_hash.cpp tests/unit/weather_field.cpp tests/unit/rain_spell.cpp src/game/effects/rain_spell.cpp tests/unit/toml.cpp src/lib/toml.cpp tests/unit/texture_png.cpp src/engine/models/texture_png.cpp src/game/effects/weather_field.cpp src/audio/audio.cpp src/engine/data/ini_file.cpp src/engine/core/asset_text.cpp src/game/saves/save_picture.cpp src/lib/qoi.cpp src/video/bink_file.cpp

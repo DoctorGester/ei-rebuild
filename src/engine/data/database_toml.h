@@ -122,7 +122,7 @@ constexpr std::uint32_t NamedBits(Names names) {
 
 // ---- Values written --------------------------------------------------------------------------------------------
 
-inline std::string ValueText(const std::string& value) { return toml::String(text::FromAssetText(value)); }
+inline std::string ValueText(const std::string& value) { return toml::String(text::FromNameText(value)); }
 inline std::string ValueText(std::int32_t value) { return toml::Int(value); }
 inline std::string ValueText(std::uint32_t value) { return toml::Int(value); }
 inline std::string ValueText(std::uint8_t value) { return toml::Int(value); }
@@ -134,7 +134,7 @@ template <std::size_t N>
 std::string ValueText(Chars<N> field) {
     std::size_t length = 0;
     while (length < N && field.value[length] != '\0') ++length;
-    return toml::String(text::FromAssetText(std::string_view(field.value, length)));
+    return toml::String(text::FromNameText(std::string_view(field.value, length)));
 }
 template <class E>
     requires std::is_enum_v<E>
@@ -301,7 +301,7 @@ void PairWriter::Unread(std::string_view key, T&& field) {
 inline bool ReadValue(const toml::Value& value, std::string& field) {
     std::string read;
     if (!toml::Read(value, &read)) return false;
-    field = text::ToAssetText(read);
+    field = text::ToNameText(read);
     return true;
 }
 inline bool ReadValue(const toml::Value& value, std::int32_t& field) { return toml::Read(value, &field); }

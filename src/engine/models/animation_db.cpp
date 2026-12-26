@@ -257,7 +257,7 @@ std::unique_ptr<AnimationDatabase> ReadAnimationDatabase(const RecordFile& file)
 
 void AnimationDatabase::MergeToml(const toml::Value& root, const std::string& path) {
     std::string name;
-    if (toml::Read(root["name"], &name)) unreadName = text::ToAssetText(name);
+    if (toml::Read(root["name"], &name)) unreadName = text::ToNameText(name);
     toml::Read(root["start"], &start);
     toml::Read(root["length"], &length);
     toml::Read(root["end"], &end);
@@ -273,7 +273,7 @@ void AnimationDatabase::MergeToml(const toml::Value& root, const std::string& pa
 
 std::string AnimationDatabase::ToToml() const {
     toml::Writer writer;
-    writer.Pair("name", toml::String(text::FromAssetText(unreadName)));
+    writer.Pair("name", toml::String(text::FromNameText(unreadName)));
     writer.Pair("start", toml::Float(start));
     writer.Pair("length", toml::Float(length));
     writer.Pair("end", toml::Float(end));

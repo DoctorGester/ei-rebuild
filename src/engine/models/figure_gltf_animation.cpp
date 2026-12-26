@@ -157,7 +157,7 @@ std::string AnimationJson(const Animation& animation, const std::vector<Part>& p
         rawRotations.insert(rawRotations.end(), t.rotations.begin(), t.rotations.end());
         rawPositions.insert(rawPositions.end(), t.positions.begin(), t.positions.end());
         rawVertices.insert(rawVertices.end(), t.vertices.begin(), t.vertices.end());
-        std::string track = "{\"name\":" + json::String(text::FromAssetText(t.name));
+        std::string track = "{\"name\":" + json::String(text::FromNameText(t.name));
         if (rotationKeys) track += ",\"rotations\":" + Num(static_cast<std::int64_t>(rotationKeys));
         if (positionKeys) track += ",\"positions\":" + Num(static_cast<std::int64_t>(positionKeys));
         if (t.frames || t.slots) track += ",\"frames\":" + Num(t.frames) + ",\"slots\":" + Num(t.slots);
@@ -175,7 +175,7 @@ std::string AnimationJson(const Animation& animation, const std::vector<Part>& p
     raw("rotations", rawRotations, "VEC4", 4);
     raw("positions", rawPositions, "VEC3", 3);
     raw("vertices", rawVertices, "VEC3", 3);
-    return "{\"name\":" + json::String(text::FromAssetText(animation.name)) + ",\"channels\":[" + Join(channels) +
+    return "{\"name\":" + json::String(text::FromNameText(animation.name)) + ",\"channels\":[" + Join(channels) +
            "],\"samplers\":[" + Join(samplers) + "],\"extras\":{\"ei\":{" + ei + "}}}";
 }
 
@@ -348,7 +348,7 @@ bool TracksFromExtras(const cgltf_data* data, const json::Value& ei, const std::
         if (rotationFloats > rotations.size() - r || positionFloats > positions.size() - p || vertexFloats > vertices.size() - v)
             return false;
         PlannedTrack& t = planned->emplace_back();
-        t.track.name = text::ToAssetText(entry["name"].String());
+        t.track.name = text::ToNameText(entry["name"].String());
         if (const auto found = nodeByKey.find(Key(t.track.name)); found != nodeByKey.end()) t.node = found->second;
         t.rotations.assign(rotations.begin() + static_cast<std::ptrdiff_t>(r), rotations.begin() + static_cast<std::ptrdiff_t>(r + rotationFloats));
         t.positions.assign(positions.begin() + static_cast<std::ptrdiff_t>(p), positions.begin() + static_cast<std::ptrdiff_t>(p + positionFloats));

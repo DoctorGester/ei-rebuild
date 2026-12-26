@@ -118,7 +118,7 @@ inline json::Value Extras(const cgltf_data* data, const cgltf_extras& extras) {
     return value;
 }
 
-inline std::string NameOf(const char* name) { return name ? text::ToAssetText(name) : std::string(); }
+inline std::string NameOf(const char* name) { return name ? text::ToNameText(name) : std::string(); }
 
 // An accessor's floats (its count times its components), or none.
 inline std::vector<float> Floats(const cgltf_accessor* accessor) {

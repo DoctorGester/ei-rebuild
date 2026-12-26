@@ -107,6 +107,8 @@ public:
     bool FindHeader();
 
     bool AddSource(const std::string& path);
+    // The asset code page (text::AssetCodePage) from the archives' texts: the first archive's that tells.
+    void ChooseCodePage();
     void RemoveSource(const std::string& path);
     void ClearSources();
     // The names matching `pattern` ("pers *") of every archive.
