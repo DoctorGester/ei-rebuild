@@ -207,7 +207,7 @@ void RainSnow::Flush(SceneRenderer* renderer) {
     indices.clear();
 }
 
-void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind kind) {
+void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind particles) {
     render::BeginWeatherTime();
     flushed = 0;
     const WorldClient* client = world;
@@ -227,7 +227,7 @@ void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind kind) {
     Vector3 ahead = {pose.focus.x - pose.position.x, pose.focus.y - pose.position.y, 0.0f};
     const float aheadLength = Length(ahead);
     ahead = aheadLength > 1e-3f ? ahead * (kAhead / aheadLength) : Vector3{};
-    const bool rain = kind == weather::Kind::Rain;
+    const bool rain = particles == weather::Kind::Rain;
     if (rain)
         view.centre = {pose.focus.x + ahead.x, pose.focus.y + ahead.y,
                        pose.focus.z - kBelowFocus + 0.5f * weather::kBoxHeight};
@@ -261,7 +261,7 @@ void RainSnow::DrawParticles(SceneRenderer* renderer, weather::Kind kind) {
     const float margin = rain ? kStreakTicks * (Length(wind) + kMostRainFall) : 0.0f;
     const float reach = rain ? margin : weather::kMostDrift;
     const Frustum frustum(projector, view.centre);
-    const weather::Field field(kind, view);
+    const weather::Field field(particles, view);
     const int perParticle = rain ? 6 : 4;
     vertices.clear();
     indices.clear();

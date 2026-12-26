@@ -272,8 +272,8 @@ void ClientVisuals::Load(ByteStream* stream) {
             break;
         case VisualSection::RainKind:
             if (version == kRainKindVersion && size == sizeof(std::uint32_t)) {
-                const auto kind = body.ReadAs<std::uint32_t>();
-                if (kind <= static_cast<std::uint32_t>(weather::RainKind::Downpour)) rainKind = static_cast<weather::RainKind>(kind);
+                const auto rain = body.ReadAs<std::uint32_t>();
+                if (rain <= static_cast<std::uint32_t>(weather::RainKind::Downpour)) rainKind = static_cast<weather::RainKind>(rain);
             }
             break;
         case VisualSection::ParticleGenerator:
