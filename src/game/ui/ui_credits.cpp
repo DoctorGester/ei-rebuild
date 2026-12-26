@@ -55,14 +55,15 @@ void CreditsScreen::CreateScreen() {
     MappedResource* currentArchive = &archive;
     currentArchive->OpenResource((options::g_options.resourcesPath + "outro.res"));
     std::uint32_t size = 0;
-    void* data = currentArchive->GetFile("credits.scr", &size);
+    unsigned page = 0;
+    void* data = currentArchive->FindText("credits.scr", &size, &page);
     if (!data) {
         nextLine = lines.size();
     } else {
         std::string script;
         std::memmove(str::SetLength(script, static_cast<int>(size)), data, size);
         str::CutAtNull(script);
-        script = text::FromCodePage(script, text::DetectCodePage(script, text::AssetCodePage()));   // the headers' text in UTF-8 (the pages are RTF)
+        if (page != 0) script = text::FromCodePage(script, page);   // the headers' text in UTF-8 (the pages are RTF)
         RemoveCarriageReturns(&script);
         TitlesTokenizer newLines{{0, &script, "\n"}};
         newLines.Start();

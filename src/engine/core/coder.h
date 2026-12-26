@@ -156,7 +156,7 @@ struct BufferCursor {
         static_assert(lib::kFormatValue<T>, "a message value: plain bytes without padding, one size in every build");
         ReadBytes(&value, sizeof(T));
     }
-    // A zero-terminated text, in the asset code page on the wire (asset_text.h) as vanilla peers send it.
+    // A zero-terminated text, stored text on the wire (asset_text.h).
     void PutString(const std::string& s);
     // The text runs to its zero byte, or to the limit without one (the original read on past a packet's end
     // until it met a zero byte).

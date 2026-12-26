@@ -23,7 +23,7 @@ systems.
 | `tests/verify/platform/` | the harness's platform backend: harness_platform.cpp (the window, events, clocks, cursor, mouse and clipboard on SDL, in place of platform_sdl.cpp), game_answers.cpp (the seams, in place of seams.cpp) and game_sockets.cpp (the sockets area, in place of the system's sockets.cpp) |
 | `src/platform/files.cpp` | the folder calls (create, remove, rename, copy, exists, free space) on std::filesystem, every system, each path through `seams.h` |
 | `src/platform/seams.h`, `seams.cpp` | the questions the backends ask that a harness run answers itself (below, "The harness's answers"): `SystemPath(path, use)`, `SystemSearches(pattern)`, the file write watch (`WriteFailsAsFull`, `WriteFailed`), `IsolatedRun()`; seams.cpp is the game's answers (the path itself or the mod's map, no watch, not isolated); also each backend's `NativePath` |
-| `src/platform/path_layers.h`, `.cpp` | the layered path map the game's mod and the harness's overlay share (mods.md), the mod (`SwitchMod`); each backend's one-folder `SearchFolder` |
+| `src/platform/path_layers.h`, `.cpp` | the layered path map the game's mod and the harness's overlay share (mods.md), the mod and the translation (`SwitchMod`, `SwitchTranslation`); each backend's one-folder `SearchFolder` |
 | `src/platform/zip_folders.h`, `.cpp` | a .zip file read as a folder (mods.md, "Zip mods"; miniz): every read of a path through a zip (File, MappedFile, ReadWholeFile, the folder search, PathExists / IsFile, the path map's lookups) asks it before the system; read only |
 | `src/platform/win32/*.cpp` | the Windows remainder, one file per area, in every build: text.cpp (UTF-8 to the wide calls, `text::Wide` / `Narrow`), paths.cpp, machine.cpp, files.cpp (whole files, folder searches, File, MappedFile), other_game.cpp (the one-instance check), keyboard.cpp (key names, layouts, sdl_keys' layout answers), sockets.cpp |
 | `src/platform/posix/*.cpp` | the remainder on Linux and macOS, the same areas: paths.cpp, machine.cpp, files.cpp (files, mappings and folder searches with Windows' case rules), other_game.cpp (the one-instance lock), keyboard.cpp (key names and layout answers from SDL's keymap), sockets.cpp |
@@ -302,12 +302,13 @@ driver changed them (render.cpp's `CheckFloatControl`; float-maths.md, "The cont
 
 What needed no system at all is standard C++, each checked equal to the call it replaced:
 
-- **Asset text** (asset_text.cpp): the code page's upper half as a table (1250, 1251 and 1252, taken from
-  MultiByteToWideChar: every byte one character, the undefined ones the C1 control of their number) and a strict UTF-8
+- **Asset text** (asset_text.cpp, src/lib/code_pages.h): the one-byte code pages' upper halves as tables (1250, 1251 and
+  1252, taken from MultiByteToWideChar: every byte one character, the undefined ones the C1 control of their number), the
+  two-byte ones' (936, 949, 950) generated (tools/gen_code_pages.py) and a strict UTF-8
   decoder (MB_ERR_INVALID_CHARS's rules: shortest form, no surrogates, nothing past U+10FFFF, nothing cut short); a
   character the code page lacks becomes '?', one past U+FFFF "??" (WideCharToMultiByte's two units). Checked against
   MultiByteToWideChar / WideCharToMultiByte on 10.2 million cases. `text::CodePoints` (the interface's drawing and
-  measuring) decodes UTF-8 the same way; text that is not UTF-8 is taken in the asset code page.
+  measuring) decodes UTF-8 the same way; text that is not UTF-8 is taken as 1251.
 - **Formatting**: the script errors are `std::vsnprintf` into a 1 KB buffer (the formats use
   only %s and %d).
 - **The titles' twips** (ui_scrolling_surface.cpp): MulDiv's rounding (half away from zero, -1 for a zero divisor or an

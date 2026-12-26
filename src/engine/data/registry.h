@@ -4,6 +4,7 @@
 // or its TOML (docs/notes/mods.md, "Records as TOML"). More: docs/notes/items_spells.md, "Registry files".
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -46,9 +47,10 @@ class FileRegistry {
 public:
     // Reads the registry at `path` (FindRecordFile: the file and its TOML files over it). Returns 0 when there is
     // neither, or the file is not a registry.
-    bool Open(const std::string& path);
-    // Reads the registry image of `size` bytes in memory. Returns 0 if it is not a registry.
-    bool Attach(const void* image, std::size_t size);
+    // The texts are in code page `page`, or that of the file's place (engine/data/translation.h).
+    bool Open(const std::string& path, std::optional<unsigned> page = {});
+    // Reads the registry image of `size` bytes in memory, its texts in code page `page`. Returns 0 if it is not a registry.
+    bool Attach(const void* image, std::size_t size, unsigned page = 1251);
     // Reads `file`: the original's image, then each TOML file over it (bottom first). Returns 0 when there is
     // neither, or the original is not a registry.
     bool Load(const RecordFile& file);

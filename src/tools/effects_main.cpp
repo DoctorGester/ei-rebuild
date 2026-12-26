@@ -13,6 +13,7 @@
 #include "tools/imgui_layer.h"
 
 #include "engine/core/engine_globals.h"
+#include "engine/data/translation.h"
 #include "engine/core/program_window.h"
 #include "engine/scene/device.h"
 #include "engine/scene/scene_renderer.h"
@@ -120,6 +121,7 @@ int main(int argc, char** argv) {
     } else {
         platform::SwitchMod(folder, "");
     }
+    translation::Refresh(folder);
 
     platform::StartWindowSystem("ei-effects");
     render::PrepareDevice(1);

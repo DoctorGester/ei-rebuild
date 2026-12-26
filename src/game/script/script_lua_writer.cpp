@@ -141,10 +141,10 @@ bool IsUtf8(std::string_view bytes) {
     return true;
 }
 
-// A comment's lines as Lua comment text: UTF-8 (a script's bytes are the asset code page's unless they are UTF-8 already),
+// A comment's lines as Lua comment text: UTF-8 (a script's bytes are 1251 unless they are UTF-8 already),
 // each line trimmed, blank lines at the ends dropped.
 std::vector<std::string> CommentLines(const std::string& bytes) {
-    const std::string text = IsUtf8(bytes) ? bytes : text::FromAssetText(bytes);
+    const std::string text = IsUtf8(bytes) ? bytes : text::FromStoredText(bytes);
     std::vector<std::string> lines;
     for (std::size_t at = 0; at <= text.size();) {
         std::size_t end = text.find('\n', at);

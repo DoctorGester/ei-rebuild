@@ -43,12 +43,12 @@ std::string ByteStream::ReadString() {
     std::string text;
     unsigned char byte;
     while (Read(&byte, 1) && byte) text.push_back(static_cast<char>(byte));
-    text::FromAssetText(&text);
+    text::FromStoredText(&text);
     return text;
 }
 
 void ByteStream::WriteString(std::string_view text) {
-    const std::string bytes = text::ToAssetText(text.substr(0, text.find('\0')));
+    const std::string bytes = text::ToStoredText(text.substr(0, text.find('\0')));
     Write(bytes.data(), static_cast<std::uint32_t>(bytes.size() + 1));   // data() ends in a zero byte
 }
 
@@ -129,7 +129,7 @@ void ByteStream::ReadText(char* buffer, int capacity) {
     }
     buffer[capacity - 1] = 0;
     std::string text(buffer);
-    text::FromAssetText(&text);
+    text::FromStoredText(&text);
     text::CopyFitting(buffer, static_cast<std::size_t>(capacity), text);
 }
 

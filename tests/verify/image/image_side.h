@@ -221,8 +221,8 @@ struct DropListInfo {
     std::string text, note;
     Rect row{};
 };
-bool DropList(void* window, DropListInfo* info);
-bool DropListEntry(void* window, int index, Point* centre);
+bool DropList(void* window, int index, DropListInfo* info);
+bool DropListEntry(void* window, int listIndex, int index, Point* centre);
 bool SaveLoadSliding(void* window);
 bool OptionsSliding(void* window);
 int DialogueState(void* window);                // the base screen's dialogue state (BriefingScreen::state), else -1
@@ -324,6 +324,8 @@ long ModManagerFile(const char* which, const char* name);
 void PlayStream(const char* name);
 // The "mod" step's switch of mods (app::RequestModSwitch; `folder` in full, empty for none): false when refused.
 bool SwitchMod(const char* folder);
+// The "translation" step's switch (app::RequestTranslationSwitch), as SwitchMod.
+bool SwitchTranslation(const char* folder);
 // Whether the switch asked for is still to be made (at the main loop's next pass).
 bool ModSwitchPending();
 // The maps folder's MapFileExists.

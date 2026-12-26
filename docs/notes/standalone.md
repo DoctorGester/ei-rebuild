@@ -32,7 +32,7 @@ the address of the text, not the text: read the cell's pointer first.
      else `platform::DefaultGameFolder()` (the exe's own; on macOS beside the app or chosen);
   2. pins the settings file EI_SETTINGS_PATH names, if any;
   3. starts the one-instance check, SDL's video and the renderer's device in the background (`app::StartVideo`);
-  4. applies the settings' `[game] Mod` (`app::UseMod`);
+  4. applies the settings' `[game] Mod` and `Translation` (`app::UseFolders`);
   5. calls WinMain (`app::GameMain`) with what follows `--` (`platform::ArgumentsAfterSeparator`). Nothing of ours
      calls GetCommandLineA.
 
@@ -368,44 +368,48 @@ intro_sort.h, calendar.h; platform/platform.h); no MFC or STLport class is left.
 
 ## 4. UTF-8 instead of cp1251
 
-Every string inside the game is UTF-8. Text in the asset code page (`text::AssetCodePage`, below) is
-converted where it crosses into the game and back where it leaves: the assets when they are read, the saves and the
-network both ways. So the files the game writes and the network's messages carry the original's bytes: saves stay
+Every string inside the game is UTF-8. The game's files are read in the code page their folder states and the text the
+game stores (saves, the network, the .mob files) is code page 1251 wherever that holds it, so a Russian game's saves stay
 byte-identical to vanilla's, and vanilla peers read and send cp1251. The system calls are the wide ones.
 Byte-equality compares, hashing, copying and formatting work unchanged on UTF-8.
 
 ### The code page
 
 The original drew its bytes through Windows' ANSI calls, so a translation showed right only on a Windows whose locale for
-old programs was the translation's. Ours reads the language off the texts themselves (`text::DetectCodePage`):
+old programs was the translation's. Ours never guesses: a folder of translated files says its code page in a
+`translation.toml` (mods.md, "Translations"). There are three kinds of text:
 
-- **How:** by the letters past ASCII. Russian ones stand next to each other; a Latin alphabet's stand among ASCII letters.
-  Of the Latin ones 1250 (Polish, Czech, Slovak, Hungarian) and 1252 (German, French and the western languages) are told
-  apart by whose alphabet the letters are. Fewer than one such letter in 2000 ASCII ones does not tell (the English
-  game's texts hold one Russian line).
-- **The asset code page** is that of the game's texts (`TextManager::ChooseCodePage`, chosen again when the mod is
-  switched): the first text archive or texts.toml with 64 KB of texts or more that tells, a mod's before the game's; 1251
-  when none does. The saves, the network, the .mob files, the scripts and the text keys are in it, so every byte goes
-  through and back.
-- **Each archive's texts are read in the archive's own code page:** a Russian mod's texts are right beside a German
-  game's. So are a registry file's strings (a mod's title), credits.scr and an .ini file.
-- **Names of files, figures and database records** are Russian in every translation: always 1251
+- **The game's texts** (texts.res, credits.scr, a registry's strings, an .ini file, sysmsg.txt): the code page of the
+  folder the file came from: the game folder's, the mod's or the translation's (`translation::PageOf(path)`, of a mapped
+  path `PageOfPlace`); 1251 for a folder that says nothing. `text::FromCodePage(bytes, page)` reads 1250, 1251, 1252
+  (one byte a character), 936, 949 and 950 (one or two) and UTF-8.
+- **Names** of files, figures, database records and text keys are Russian or English in every translation: always 1251
   (`text::FromNameText` / `ToNameText`), where TOML, glTF and loose files hold them in UTF-8.
-- **Not told:** Chinese (936, 950) and Korean (949) texts, two bytes a character; they are read as 1251. Texts our game
-  adds to the original's (the options' new rows) are in Russian for a Russian game, else in English.
-- **Check:** tests/unit/asset_text.cpp.
+- **Stored text** (saves, the network, .mob files, scripts): `text::ToStoredText` writes 1251 when that holds every
+  character, else UTF-8 behind the mark EF BB BF; `FromStoredText` reads both. So a save or a message does not depend on
+  the language of the game that wrote it: a save named in Korean loads in a Russian game, its name whole.
+
+Other points:
+- **Two-byte tables:** `src/lib/code_pages_two_byte.inc`, written by `tools/gen_code_pages.py` (`--check` compares them
+  with Windows' own conversion: 936 and 949 are the same, 950 has 249 characters more, which Windows gives private
+  codes).
+- **Spaces between two ideographs** go in a two-byte code page's text (`FromCodePage`): the translators put them in for
+  the original's wrapping, which broke only at spaces. Lines break beside any ideograph (`text::BreaksBetween`; Korean
+  breaks at its spaces).
+- **Fonts:** a character Liberation lacks is drawn from the second font (`render::text::SetSecondFont`), the
+  `font` of the translation, the mod or the game folder; without one, as a box.
+- **Known limits:** an old save the original wrote under another locale holds that locale's bytes and reads as 1251. A
+  vanilla peer sees the UTF-8 bytes of a name 1251 cannot hold. The texts our game adds to the original's (the options'
+  new rows) are in Russian for a Russian game, else in English. A mod's own texts are in the mod's language.
+- **Check:** tests/unit/asset_text.cpp, tests/scenarios/translations.txt.
 
 ### The helpers (src/engine/core/asset_text.h)
 
-- **Conversion:**
-  - `text::FromAssetText` turns asset bytes into UTF-8; ASCII is left alone.
-  - `text::ToAssetText(text, &out)` converts back for a lookup. It returns false for ASCII or for text that is not
-    valid UTF-8.
-  - `text::ToAssetText(text)` converts back for writing. A character the code page lacks becomes '?'
-    (`WC_NO_BEST_FIT_CHARS`, never a look-alike).
-  - Every byte of 1250-1252 maps to one character and back, so a round trip restores an asset's bytes.
+- **Conversion:** `FromCodePage`, `FromNameText`, `FromStoredText` turn bytes into UTF-8, ASCII left alone;
+  `ToNameText(text, &out)` converts back for a lookup and returns false for ASCII or for text 1251 does not hold.
 - **Lengths that mean time or a limit:** `text::CharacterCount` counts characters; a colour escape `\007C`+3 bytes
-  counts by its bytes. A briefing phrase lasts 0.05 s per character.
+  counts by its bytes. A briefing phrase without a voice lasts 0.05 s per character, an ideograph or a Hangul syllable
+  counted twice (`ReadingLength`).
 - **Cuts by character:** `CharacterLength`, `CharacterBytes`, `FittingBytes`, `CopyFitting`.
 - **Typing:** `Typed`, `TypedLength`, `NextCharacter`, `PreviousCharacter`, `CharacterStart`.
 
@@ -435,7 +439,7 @@ old programs was the translation's. Ours reads the language off the texts themse
   SDL's (UTF-8). The harness's saves redirect, overlay and settings snapshot work on the UTF-8 path before the wide
   call.
 - **The .ini files** are read by the game's own parser (`IniFile`, ini_file.h) through `platform::ReadWholeFile`, their
-  text taken from the file's code page (`DetectCodePage`) into UTF-8.
+  text taken from the code page of the file's folder into UTF-8.
 - **ANSI still:** OutputDebugString.
 - **The environment and the command line** are read wide too (`platform::EnvironmentVariable`, the arguments after
   `--`), so a Cyrillic `EI_GAME_ROOT` or install folder arrives as UTF-8. The check: tests/unit/platform_text.cpp (a
@@ -478,27 +482,27 @@ bytes compared and copied whole. Display text was fixed.
     SayMessage would never arrive.
 - **Byte indexing:** ASCII prefixes, markers and separators are left; a UTF-8 byte never equals one. Script `StrLen` /
   `StrMid` count characters, and the new game's name is cut to 10 characters.
-- **Word wrap:** the chat overlay's `AddLine` takes a character as its whole sequence. The other wrappers break only at
-  ASCII spaces and newlines. `DrawWrappedText` (WrapText) keeps the original's look: a word wider than the box stays
+- **Word wrap:** the chat overlay's `AddLine` takes a character as its whole sequence. The other wrappers break at
+  ASCII spaces, newlines and beside an ideograph. `DrawWrappedText` (WrapText) keeps the original's look: a word wider than the box stays
   whole on a line of its own. The only text of a player's making that goes through it is a server's name in the
   connect list's details (cut at 90 bytes, about 45 letters, which ends inside the panel), so no overflow shows.
 - **Check:** utf8_typing's `utf8text` (compares, case, classes, the name filter) and `chatwrap`.
 
 ### Saves, network and the harness
 
-- **Saves:** mp\<n>.mp, info.sav and the .mob chunks are in the asset code page on disk.
-  - **Writing:** every text a stream writes goes through `ByteStream::WriteString` (the asset code page, '?' for a
-    missing character, then the terminator).
+- **Saves:** mp\<n>.mp, info.sav and the .mob chunks hold stored text ("The code page").
+  - **Writing:** every text a stream writes goes through `ByteStream::WriteString` (`ToStoredText`, then the
+    terminator).
   - **Reading:** every text it reads goes through `ReadString` / `ReadInto` / `ReadText`, which convert to UTF-8.
     `ReadText` cuts to its buffer at a character's end.
   - **Fixed-size bytes:** what a stream writes as fixed-size bytes stays bytes (ASCII file names).
-  - So a save written by the image is byte-identical to vanilla's.
+  - So a Russian game's save is byte-identical to vanilla's.
 - **Network:** the same streams carry the world's messages. The session layer converts in
   `BufferCursor::PutString` / `TakeString` and `GameBuffer::WriteString` / `ReadString`, so the update budget counts
   the original's bytes.
 - **Colour escapes:** "\007C" and three raw colour bytes keep their five bytes; only the text between escapes is
   converted. Converting the whole string once left the top panel's text unconverted in the save.
-- **Harness digests:** the digest's reader converts each text to the asset code page (`Text`), so it hashes the
+- **Harness digests:** the digest's reader converts each text with `ToStoredText` (`Text`), so it hashes the
   original's bytes.
 
 ### The drop-in exe

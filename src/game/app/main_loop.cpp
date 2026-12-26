@@ -17,6 +17,7 @@
 #include "engine/core/random.h"
 #include "engine/core/text_split.h"
 #include "engine/data/ini_file.h"
+#include "engine/data/translation.h"
 #include "engine/scene/device.h"
 #include "game/app/present_window.h"
 #include "engine/models/dib.h"
@@ -35,6 +36,7 @@
 #include "game/ui/screen_layout.h"
 #include "game/sound/sound.h"
 #include "engine/models/texture.h"
+#include "render/render_text.h"
 #include "game/ui/ui.h"
 #include "game/ui/ui_cursor.h"
 #include "game/ui/ui_screens.h"
@@ -125,13 +127,14 @@ void FillEngineConfig(const GameOptions& options) {
 constexpr int kExitDeclined = 0xDEAD;   // WinMain's result when the player gives up at a warning
 constexpr double kLittleDiskSpace = 314572800.0;   // 300 MB
 
-// The low disk space warning: line 1 of .\res\sysmsg.txt (in the asset code page) when the file has two lines or more
+// The low disk space warning: line 1 of .\res\sysmsg.txt when the file has two lines or more
 // (line 0 was the DirectX version check's), else the built-in text.
 std::string LittleDiskSpaceWarning() {
+    constexpr const char* kSystemMessages = ".\\res\\sysmsg.txt";
     std::string bytes;
-    if (platform::ReadWholeFile(".\\res\\sysmsg.txt", &bytes)) {
+    if (platform::ReadWholeFile(kSystemMessages, &bytes)) {
         const std::vector<std::string> lines = str::Lines(bytes);
-        if (lines.size() >= 2) return text::FromCodePage(lines[1], text::DetectCodePage(lines[1], text::AssetCodePage()));
+        if (lines.size() >= 2) return text::FromCodePage(lines[1], translation::PageOf(kSystemMessages));
     }
     return "Not enough free disk space - play on your own risk!";
 }
@@ -528,10 +531,12 @@ void ShutDown() {
     ei::Log("exit: the settings saved");
 }
 
-// ---- A switch of mods ------------------------------------------------------------------------------
+// ---- A switch of mods or of the translation ------------------------------------------------------------------------------
 
-std::string g_gameFolder;                  // the game folder (UseMod at the start)
-std::optional<std::string> g_modRequest;   // the settings' Mod a switch asked for, taken at the loop's next pass
+std::string g_gameFolder;                  // the game folder (UseFolders at the start)
+std::string g_modPlayed, g_translationPlayed;   // the settings' Mod and Translation as UseFolders was given them
+// The settings' Mod and Translation a switch asked for, taken at the loop's next pass.
+std::optional<std::string> g_modRequest, g_translationRequest;
 
 // In the main menu (its window on top, no request pending) with no network session.
 bool ModSwitchAllowed() {
@@ -541,13 +546,14 @@ bool ModSwitchAllowed() {
 }
 
 void TakeModSwitch() {
-    if (!g_modRequest) return;
-    const std::string mod = *std::exchange(g_modRequest, std::nullopt);
+    if (!ModSwitchPending()) return;
+    const std::string mod = std::exchange(g_modRequest, std::nullopt).value_or(g_modPlayed);
+    const std::string translation = std::exchange(g_translationRequest, std::nullopt).value_or(g_translationPlayed);
     if (!ModSwitchAllowed()) {
         ei::Log("mod: the switch to \"%s\" refused: not in the main menu, or a network session", mod);
         return;
     }
-    ei::Log("mod: switching to \"%s\"", mod);
+    ei::Log("mod: switching to \"%s\", translation \"%s\"", mod, translation);
     const auto began = std::chrono::steady_clock::now();
     // The game's loading picture (the one a level's load draws) goes up before the stop (nothing can be drawn while
     // the worlds are gone), and each long part of the start steps it again (StartGame), from the new mod's Movies folder.
@@ -555,14 +561,31 @@ void TakeModSwitch() {
     StopGame();
     // The mod-folder layer forgets the old mod after the switch: a thread that asks it in between (the music stream)
     // reads the old mod again, which the reset then drops.
-    UseMod(g_gameFolder, mod);
+    UseFolders(g_gameFolder, mod, translation);
     modfolders::Reset();
     settings::SetString(settings::kGame, "Mod", mod);
+    settings::SetString(settings::kGame, "Translation", translation);
     settings::Save();
     g_clock = LoopClock{};
     StartGame({}, true);
     ei::Log("mod: the reload took %d ms (the sound and the music are silent from the stop until the menu's zone is made)",
             static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - began).count()));
+}
+
+bool RequestSwitch(std::optional<std::string>* request, const std::string& setting) {
+    if (!ModSwitchAllowed()) {
+        ei::Log("mod: a switch to \"%s\" asked for outside the main menu, or in a network session: refused", setting);
+        return false;
+    }
+    *request = setting;
+    return true;
+}
+
+// The folder in full of the settings' Mod or Translation, relative to the exe's folder or in full; empty for none.
+std::string FolderOfSetting(const std::string& setting) {
+    if (setting.empty() || setting[0] == '\\' || setting[0] == '/' || (setting.size() >= 2 && setting[1] == ':')) return setting;
+    const std::string program = platform::ProgramPath();
+    return program.substr(0, program.find_last_of("\\/") + 1) + setting;
 }
 
 // ---- The frame step's state ------------------------------------------------------------------------
@@ -573,36 +596,28 @@ std::uint32_t g_movieFrame = /*0079BC58*/ {};   // the number of the next frame 
 
 } // namespace
 
-void UseMod(const std::string& gameFolder, const std::string& setting) {
+void UseFolders(const std::string& gameFolder, const std::string& mod, const std::string& translation) {
     g_gameFolder = gameFolder;
-    if (setting.empty()) {
-        platform::SwitchMod(gameFolder, "");
-        return;
-    }
-    std::string folder = setting;
-    const bool full = setting[0] == '\\' || setting[0] == '/' || (setting.size() >= 2 && setting[1] == ':');
-    if (!full) {
-        const std::string program = platform::ProgramPath();
-        folder = program.substr(0, program.find_last_of("\\/") + 1) + setting;
-    }
-    if (platform::SwitchMod(gameFolder, folder)) {
-        ei::Log("mod: %s (its saves in saves\\%s)", platform::ModFolder(), platform::ModName());
-    } else {
-        ei::Log("mod: no folder %s; the game without a mod", folder);
-    }
+    g_modPlayed = mod;
+    g_translationPlayed = translation;
+    const std::string modFolder = FolderOfSetting(mod), translationFolder = FolderOfSetting(translation);
+    if (!platform::SwitchMod(gameFolder, modFolder)) ei::Log("mod: no folder %s; the game without a mod", modFolder);
+    else if (!mod.empty()) ei::Log("mod: %s (its saves in saves\\%s)", platform::ModFolder(), platform::ModName());
+    if (!platform::SwitchTranslation(gameFolder, translationFolder))
+        ei::Log("translation: no folder %s; the game's own texts", translationFolder);
+    else if (!translation.empty()) ei::Log("translation: %s", platform::TranslationFolder());
+    translation::Refresh(gameFolder);
+    std::string font;
+    const std::string fontFile = translation::FontFile();
+    if (!fontFile.empty() && !platform::ReadLayerFile(fontFile, &font)) ei::Log("translation: no font %s", fontFile);
+    if (!render::text::SetSecondFont(std::move(font))) ei::Log("translation: %s is no font the game reads", fontFile);
 }
 
-bool RequestModSwitch(const std::string& setting) {
-    if (!ModSwitchAllowed()) {
-        ei::Log("mod: a switch to \"%s\" asked for outside the main menu, or in a network session: refused",
-                setting);
-        return false;
-    }
-    g_modRequest = setting;
-    return true;
-}
+bool RequestModSwitch(const std::string& setting) { return RequestSwitch(&g_modRequest, setting); }
 
-bool ModSwitchPending() { return g_modRequest.has_value(); }
+bool RequestTranslationSwitch(const std::string& setting) { return RequestSwitch(&g_translationRequest, setting); }
+
+bool ModSwitchPending() { return g_modRequest || g_translationRequest; }
 
 const std::string& GameFolder() { return g_gameFolder; }
 

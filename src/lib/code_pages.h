@@ -1,12 +1,17 @@
 #pragma once
 
-// The 8-bit code pages of the game's translations: 1250, 1251 and 1252.
+// The code pages of the game's texts and its translations: 1250 (Polish, Czech), 1251 (Russian) and 1252 (the western
+// languages), a byte a character; 936 (Simplified Chinese), 949 (Korean) and 950 (Traditional Chinese), one byte or two;
+// and 65001, UTF-8. Where a line of Chinese may break.
+
+#include <string>
+#include <string_view>
 
 namespace text {
 
-// The characters of the asset code page's bytes 0x80..0xFF, as Windows maps them (MultiByteToWideChar, which the
+// The characters of a one-byte code page's bytes 0x80..0xFF, as Windows maps them (MultiByteToWideChar, which the
 // conversions used before): every byte is one character, a byte the code page leaves undefined the C1 control of its
-// number, so every byte maps to a character and back and ToAssetText restores the asset's bytes. Bytes below 0x80 are
+// number, so every byte maps to a character and back. Bytes below 0x80 are
 // ASCII.
 inline constexpr char16_t kUpperHalf1250[128] = {
     0x20AC, 0x0081, 0x201A, 0x0083, 0x201E, 0x2026, 0x2020, 0x2021, 0x0088, 0x2030, 0x0160, 0x2039, 0x015A, 0x0164, 0x017D, 0x0179,
@@ -44,5 +49,31 @@ constexpr const char16_t* UpperHalf(unsigned page) {
 
 // The character of one byte in code page `page`.
 constexpr char32_t CharacterOf(unsigned char byte, unsigned page) { return byte < 0x80 ? byte : UpperHalf(page)[byte - 0x80]; }
+
+// Whether the characters of code page `page` past ASCII are two bytes.
+constexpr bool IsTwoBytePage(unsigned page) { return page == 936 || page == 949 || page == 950; }
+// Whether text in `page` can be read (text::FromCodePage).
+constexpr bool IsKnownPage(unsigned page) {
+    return IsTwoBytePage(page) || page == 1250 || page == 1251 || page == 1252 || page == 65001;
+}
+// The characters of `bytes` in the two-byte code page `page`; a byte that starts none is a '?'.
+std::u32string TwoByteCharacters(std::string_view bytes, unsigned page);
+
+// Chinese and Japanese characters and their punctuation: written without spaces, a line breaks between any two.
+constexpr bool IsIdeographic(char32_t c) {
+    return (c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFF00 && c <= 0xFFEF) ||
+           (c >= 0x20000 && c <= 0x3FFFF);
+}
+// Whether `c` is as wide as two Latin letters: the characters a two-byte code page holds in two bytes, Korean's too.
+constexpr bool IsWide(char32_t c) { return IsIdeographic(c) || (c >= 0x1100 && c <= 0x11FF) || (c >= 0xAC00 && c <= 0xD7AF); }
+// Whether a line may end after `left` and go on with `right` with no space between them: never before a closing mark nor
+// after an opening one.
+constexpr bool BreaksBetween(char32_t left, char32_t right) {
+    constexpr std::u32string_view kClosing = U"\uFF0C\u3002\uFF0E\uFF01\uFF1F\uFF1A\uFF1B\u3001\uFF09\u300D\u300F\u3009\u300B"
+                                             U"\u3011\u3015\uFF1E\u201D\u2019\u2026\u2014,.!?:;)]}\"'";
+    constexpr std::u32string_view kOpening = U"\uFF08\u300C\u300E\u3008\u300A\u3010\u3014\uFF1C\u201C\u2018([{";
+    return (IsIdeographic(left) || IsIdeographic(right)) && kClosing.find(right) == std::u32string_view::npos &&
+           kOpening.find(left) == std::u32string_view::npos;
+}
 
 } // namespace text

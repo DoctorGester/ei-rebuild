@@ -74,17 +74,20 @@ private:
     std::string Find(std::string_view relative, std::size_t from, std::size_t* layer = nullptr) const;
 };
 
-// The mod the game plays (platform.h, SwitchMod): its folder, its name (the folder's last part: its saves' folder), its
-// layer (read only for a zip, with the layer of the files the game writes for it, `saves\<name>iles\`, above) over the game folder (every file in its folders, not its own root's files such as config.reg, and no .res
-// archive: the mod's config.reg [RES] combines those with the game's inside them) and the game's map with it. Null
-// without one.
-struct Mod {
-    std::string folder;
-    std::string name;
-    PathLayer layer;
-    PathLayers map;
+// What stands over the game folder: the mod the game plays (platform.h, SwitchMod) and, below it, the translation
+// (SwitchTranslation). The mod's layer has every file in its folders, not its own root's files such as config.reg, and
+// no .res archive (its config.reg [RES] combines those with the game's inside them); its name, the folder's last part,
+// is its saves' folder. The translation's has every file in its folders, its archives too: one replaces the game's whole,
+// the folder of loose files the game has for that archive with it. A zip's layer is read only.
+struct Overlays {
+    std::string mod;           // its folder, empty for none
+    std::string modName;
+    std::string translation;   // its folder, empty for none
+    std::vector<PathLayer> layers;   // the mod's and the translation's, those there are
+    PathLayers map;            // the game's map with them (above a zip mod the files the game writes for it, saves\<name>\files\)
 };
-const Mod* CurrentMod();
+// Null without a mod and a translation.
+const Overlays* CurrentOverlays();
 
 // Each backend's folder search: the entries `systemPattern` (mapped) matches, their paths in the folder of
 // `gamePattern` (as the game named it, made absolute), in the system's order ("." and ".." too on Windows).

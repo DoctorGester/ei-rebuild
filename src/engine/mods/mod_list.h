@@ -4,7 +4,9 @@
 // starter\Mods that hold a config.reg (platform::ModRoot), by their [MOD] Title, and the entry for the game without a
 // mod.
 
+#include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace modlist {
@@ -13,7 +15,7 @@ struct Entry {
     std::string title;     // the shown text (UTF-8)
     std::string details;   // config.reg's version, author and date ("v. 1.0.2 | Matilda | 27.01.2006"), those it has
     std::string folder;    // the mod's folder in full (platform::ModRoot: in a zip for one), empty for the game without a mod
-    std::string setting;   // [game] Mod for it (as app::UseMod reads it), empty for none
+    std::string setting;   // [game] Mod (or Translation) for it (as app::UseFolders reads it), empty for none
 };
 
 // The list's own texts (UTF-8), in the game's language (the menu picks them: GameTextsInRussian).
@@ -29,7 +31,14 @@ struct Texts {
 // outside starter\Mods too: its title is the folder's name then.
 std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts);
 
-// The entry of `entries` for the mod played now (`current` as Scan's); 0 for none or a folder not in the list.
+// The translations, the folders and .zip files of the game folder's starter\Translations with a translation.toml, by
+// their folder's or zip's name after the entry `own` for the game's own texts; the one played (`current`:
+// platform::TranslationFolder) among them, as Scan's. The title is translation.toml's name when `drawable` says its
+// characters can be drawn (a font for them comes with the translation, once it is played), else the folder's name.
+std::vector<Entry> ScanTranslations(const std::string& gameFolder, const std::string& current, const std::string& own,
+                                    const std::function<bool(std::string_view)>& drawable);
+
+// The entry of `entries` for the mod or translation played now (`current` as Scan's); 0 for none or a folder not in the list.
 int IndexOf(const std::vector<Entry>& entries, const std::string& current);
 
 // The settings' [game] Mod of `folder` (in full): relative to the exe's folder when it is below it, else in full.

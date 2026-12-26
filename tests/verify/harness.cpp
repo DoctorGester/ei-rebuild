@@ -104,7 +104,7 @@
 //                             the same at the centre of clickable region <n> of the window on top
 //                             of the interface (its regions as the screen's code numbers them;
 //                             placed with the game's own scaling, so Rebirth's widescreen layout too)
-//   droplist open | pick <n> | expect <text> | isopen <0|1>
+//   droplist [second] open | pick <n> | expect <text> | isopen <0|1>
 //                             the first drop-down list of the window on top (the options' resolution row):
 //                             click its row; click entry <n> of the open list (scrolled into view first);
 //                             fail unless the chosen entry reads <text> ("1280 x 720"); fail unless the
@@ -1068,8 +1068,8 @@ bool CopiedForWrite(const char* original) {
 // on top (a read takes its copy when there is one; mp\ and the "hidefile" files read from it alone, missing until the
 // game writes them; every write goes there, a file the write keeps copied there first unless CopiedForWrite says
 // no), the user's key bindings and address book below it (the committed copies, harness_settings.h), the mod's layer
-// under those (the settings' Mod, platform::SwitchMod); the saves in harness_saves\ (with a mod in harness_saves\<mod>\).
-platform::PathLayers MakeLayers(const platform::Mod* mod) {
+// and the translation's under those (the settings' Mod and Translation, platform::SwitchMod); the saves in harness_saves\ (with a mod in harness_saves\<mod>\).
+platform::PathLayers MakeLayers(const platform::Overlays* over) {
     platform::PathLayers map;
     for (const char* root : g_rootDirs)
         if (*root) map.bases.push_back(platform::FullGamePath(root));
@@ -1089,12 +1089,12 @@ platform::PathLayers MakeLayers(const platform::Mod* mod) {
         return settings::PinnedFile(std::string(relative).c_str(), file) ? std::string(file) : std::string();
     };
     map.layers = {overlay, pinned};
-    if (mod) map.layers.push_back(mod->layer);
+    if (over) map.layers.insert(map.layers.end(), over->layers.begin(), over->layers.end());
     map.writesToTop = true;
     map.copiesUp = [](std::string_view relative, const std::string& from) {
         return !OverlayOnly(std::string(relative).c_str()) && CopiedForWrite(from.c_str());
     };
-    map.saves = overlay.folder + (mod ? "\\" + mod->name : std::string());
+    map.saves = overlay.folder + (over && !over->mod.empty() ? "\\" + over->modName : std::string());
     return map;
 }
 
@@ -1103,25 +1103,25 @@ platform::PathLayers MakeLayers(const platform::Mod* mod) {
 const platform::PathLayers& Layers() {
     const char* folder = image::DataFolder();
     if (folder && *folder && !g_rootDirs[1][0]) sys::CopyText(g_rootDirs[1], sys::FullPath(folder).c_str());
-    const platform::Mod* mod = platform::CurrentMod();
+    const platform::Overlays* over = platform::CurrentOverlays();
     const bool second = g_rootDirs[1][0] != 0;
-    // The last map asked for, else the one made before for the same folders and mod (a switch of mods makes a new Mod).
+    // The last map asked for, else the one made before for the same folders and overlays (a switch of mods makes new ones).
     struct Made {
         bool second;
-        const platform::Mod* mod;
+        const platform::Overlays* over;
         platform::PathLayers map;
     };
     static std::atomic<const Made*> last = nullptr;
     static std::mutex lock;
     static std::vector<const Made*> made;
     const Made* found = last.load(std::memory_order_acquire);
-    if (!found || found->second != second || found->mod != mod) {
+    if (!found || found->second != second || found->over != over) {
         std::lock_guard<std::mutex> hold(lock);
         found = nullptr;
         for (const Made* each : made)
-            if (each->second == second && each->mod == mod) found = each;
+            if (each->second == second && each->over == over) found = each;
         if (!found) {
-            found = new Made{second, mod, MakeLayers(mod)};
+            found = new Made{second, over, MakeLayers(over)};
             made.push_back(found);
         }
         last.store(found, std::memory_order_release);
@@ -1793,13 +1793,19 @@ void PostRegionMouse(const std::string& verb, int index) {
     PostLayoutMouse(verb, point);
 }
 
-// "droplist open | pick <n> | expect <text> | isopen <0|1>" on the first drop-down list of the window on top (the
+// "droplist open | pick <n> | expect <text> | isopen <0|1>" on the first drop-down list of the window on top, with
+// "second" before them on the second (the
 // options' resolution row): a click on its row; a click on entry <n> of the open list (scrolled into view first); the
 // chosen entry's text is <text>; the list is open or not. Each logs the list's state. "" or the failure.
-std::string DropListStep(const std::string& argument) {
+std::string DropListStep(std::string argument) {
+    int which = 0;
+    if (argument.starts_with("second ")) {
+        which = 1;
+        argument.erase(0, 7);
+    }
     void* window = TopWindow();
     image::DropListInfo list;
-    if (!window || !image::DropList(window, &list)) return "droplist " + argument + ": no drop-down list in the window on top";
+    if (!window || !image::DropList(window, which, &list)) return "droplist " + argument + ": no drop-down list in the window on top";
     const std::size_t space = argument.find(' ');
     const std::string word = argument.substr(0, space);
     const std::string rest = space == std::string::npos ? std::string() : argument.substr(space + 1);
@@ -1814,7 +1820,7 @@ std::string DropListStep(const std::string& argument) {
         const int index = std::atoi(rest.c_str());
         Point centre{};
         if (!list.open) return "droplist pick " + rest + ": the list is not open";
-        if (!image::DropListEntry(window, index, &centre))
+        if (!image::DropListEntry(window, which, index, &centre))
             return "droplist pick " + rest + ": no such entry (" + std::to_string(list.count) + ")";
         PostLayoutMouse("clickregion", centre);
         return "";
@@ -3531,6 +3537,14 @@ void RunSteps() {
         } else if (s.verb == "speed") {
             g_heldTickLength = std::strtoul(s.argument.c_str(), nullptr, 10);
             if (g_heldTickLength) TickLength() = g_heldTickLength;
+        } else if (s.verb == "translation") {
+            const std::string folder = starter::ModStepPath(s.argument);
+            if (!image::SwitchTranslation(folder.c_str())) {
+                g_failures.push_back("translation " + s.argument + ": the switch refused (not in the main menu?)");
+                continue;
+            }
+            g_waitingModSwitch = true;
+            return;
         } else if (s.verb == "mod") {
             // A switch of mods in the main menu (app::RequestModSwitch); the next step runs once it is made.
             const std::string folder = starter::ModStepPath(s.argument);
@@ -4209,7 +4223,7 @@ bool LoadScenario(const char* path) {
         }
         // A "mod" line after the game's first window wait is a switch of mods in the run (a step); before it, the
         // settings' Mod at the start.
-        const bool modStep = g_steps.back().verb == "mod" &&
+        const bool modStep = (g_steps.back().verb == "mod" || g_steps.back().verb == "translation") &&
                              std::any_of(g_steps.begin(), g_steps.end() - 1, [](const Step& step) {
                                  return step.verb == "waitmenu" || step.verb == "waitwindow";
                              });

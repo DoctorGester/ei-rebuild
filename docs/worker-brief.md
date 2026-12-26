@@ -72,7 +72,7 @@ The user's standing decisions:
 - Zero MFC and STLport in game code, a minimal CRT of our own; hunt dead code.
 - One uniform code path over branches that run only in edge cases.
 - Renderer upgrades replace the old look (no render flags). The interface is drawn natively (no GDI).
-- Text is UTF-8 everywhere; saves stay cp1251 on disk, converted at load and save.
+- Text is UTF-8 everywhere; saves stay cp1251 on disk (marked UTF-8 for what 1251 lacks), converted at load and save.
 - Client-only effects use their own random generator, so client draws never move game state.
 - Floating point is plain C++ on SSE; fix rounding issues by judgement, no tests that hang on rounding.
 - Rebirth's fixes are always on; widescreen is one layout for any aspect ratio.

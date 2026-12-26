@@ -91,6 +91,7 @@ RecordFile ResourceManager::FindRecord(std::string_view name) {
         if (!found.found) continue;
         record.found = true;
         record.original = std::move(found.original);
+        record.codePage = found.codePage;
         break;
     }
     return record;

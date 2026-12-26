@@ -1,4 +1,5 @@
-// The layered path map (path_layers.h; docs/notes/mods.md) and the mod the game plays (platform.h, SwitchMod).
+// The layered path map (path_layers.h; docs/notes/mods.md) and what stands over the game
+// folder: the mod and the translation (platform.h, SwitchMod, SwitchTranslation).
 #include "platform/path_layers.h"
 
 #include "lib/text_case.h"
@@ -57,7 +58,7 @@ bool InFolder(std::string_view relative, std::string_view folder) {
 constexpr std::string_view kSaves = "saves";
 constexpr std::string_view kHeroes = "mp";   // the multiplayer heroes' folder: a mod's own, below its saves
 
-std::atomic<const Mod*> g_mod{nullptr};
+std::atomic<const Overlays*> g_overlays{nullptr};
 
 } // namespace
 
@@ -217,69 +218,137 @@ std::vector<FolderSearch> PathLayers::Searches(std::string_view pattern) const {
     return searches;
 }
 
-// ---- The mod -------------------------------------------------------------------------------------------------------
+// ---- The mod and the translation -----------------------------------------------------------------------------------
 
-const Mod* CurrentMod() { return g_mod.load(std::memory_order_acquire); }
+namespace {
 
-bool SwitchMod(std::string_view gameFolder, std::string_view modFolder) {
-    // The mod played so far is never deleted: other threads may still map a path through it.
-    const std::string game = FullGamePath(gameFolder);
-    const std::string folder = ModRoot(modFolder);
-    if (game.empty() || folder.empty()) {
-        g_mod.store(nullptr, std::memory_order_release);
-        return modFolder.empty();
-    }
-    auto* mod = new Mod;
-    mod->folder = folder;
-    mod->name = folder.substr(folder.find_last_of('\\') + 1);
-    if (InZip(folder) && mod->name.size() > 4 &&
-        text::CompareIgnoringCase(std::string_view(mod->name).substr(mod->name.size() - 4), ".zip") == 0)
-        mod->name.resize(mod->name.size() - 4);   // the zip itself is the mod's folder
-    // The mod's folders' files, not its root's (config.reg, its readme, Rebirth's plugin) and no archive.
-    mod->layer.folder = folder;
-    mod->layer.place = [folder](std::string_view relative) -> std::string {
+bool HasExtension(std::string_view name, std::string_view extension) {
+    return name.size() > extension.size() &&
+           text::CompareIgnoringCase(name.substr(name.size() - extension.size()), extension) == 0;
+}
+
+// The layer of `folder`, a mod's or a translation's: the files of its folders, not its root's (config.reg, its readme,
+// Rebirth's plugin); with `archives` its .res files too.
+PathLayer FoldersLayer(const std::string& folder, bool archives) {
+    PathLayer layer;
+    layer.folder = folder;
+    layer.readOnly = InZip(folder);
+    layer.place = [folder, archives](std::string_view relative) -> std::string {
         if (relative.empty()) return folder;
         const std::string path = Joined(folder, relative);
-        if (relative.size() >= 4 && text::CompareIgnoringCase(relative.substr(relative.size() - 4), ".res") == 0) return {};
+        if (!archives && HasExtension(relative, ".res")) return {};
         if (relative.find('\\') == std::string_view::npos && !IsFolderPath(path)) return {};
         return path;
     };
-    mod->map.bases = {game};
-    mod->map.saves = Joined(Joined(game, kSaves), mod->name);
-    mod->map.layers = {mod->layer};
-    if (InZip(folder)) {
-        // A zip is read only: what the game writes for it (config\tutorial.ini, addrbook.ini) is kept in the mod's
-        // saves folder, standing over the zip.
-        mod->layer.readOnly = true;
-        PathLayer written;
-        written.folder = Joined(mod->map.saves, "files");
-        mod->map.layers = {written, mod->layer};
+    return layer;
+}
+
+// The folders of loose files that go with a translation's archives ("Res\texts" for its Res\texts.res).
+std::vector<std::string> ArchiveFolders(const std::string& translation) {
+    std::vector<std::string> folders;
+    for (const std::string_view folder : {"Res", "Maps"}) {
+        const std::string pattern = Joined(Joined(translation, folder), "*");
+        for (const FolderEntry& entry : SearchFolder(pattern, pattern))
+            if (!entry.folder && (HasExtension(entry.name, ".res") || HasExtension(entry.name, ".mq")))
+                folders.push_back(Joined(folder, entry.Title()));
     }
-    g_mod.store(mod, std::memory_order_release);
-    return true;
+    return folders;
 }
 
-std::string ModFolder() {
-    const Mod* mod = CurrentMod();
-    return mod ? mod->folder : std::string();
+// The mod's and the translation's folders over `game` from now on (each in full, or empty). The overlays so far are
+// never deleted: other threads may still map a path through them.
+void Overlay(const std::string& game, const std::string& mod, const std::string& translation) {
+    if (game.empty() || (mod.empty() && translation.empty())) {
+        g_overlays.store(nullptr, std::memory_order_release);
+        return;
+    }
+    auto* made = new Overlays;
+    made->mod = mod;
+    made->translation = translation;
+    made->map.bases = {game};
+    if (!mod.empty()) {
+        made->modName = mod.substr(mod.find_last_of('\\') + 1);
+        if (InZip(mod) && HasExtension(made->modName, ".zip"))
+            made->modName.resize(made->modName.size() - 4);   // the zip itself is the mod's folder
+        made->map.saves = Joined(Joined(game, kSaves), made->modName);
+        made->layers.push_back(FoldersLayer(mod, false));
+        if (InZip(mod)) {
+            // A zip is read only: what the game writes for it (config\tutorial.ini, addrbook.ini) is kept in the mod's
+            // saves folder, standing over the zip.
+            PathLayer written;
+            written.folder = Joined(made->map.saves, "files");
+            made->map.layers.push_back(written);
+        }
+    }
+    if (!translation.empty()) {
+        PathLayer layer = FoldersLayer(translation, true);
+        layer.owns = [folders = ArchiveFolders(translation)](std::string_view relative) {
+            return std::any_of(folders.begin(), folders.end(), [&](const std::string& folder) { return InFolder(relative, folder); });
+        };
+        made->layers.push_back(std::move(layer));
+    }
+    made->map.layers.insert(made->map.layers.end(), made->layers.begin(), made->layers.end());
+    g_overlays.store(made, std::memory_order_release);
 }
 
-std::string ModName() {
-    const Mod* mod = CurrentMod();
-    return mod ? mod->name : std::string();
-}
-
-std::string ModRoot(std::string_view path) {
+// The folder in full whose files `path` (a folder or a zip) holds: itself, or its one entry when that is a folder and
+// only it has the file `mark`; empty when `path` is neither.
+std::string RootWith(std::string_view path, std::string_view mark) {
     const std::string named = FullGamePath(path);
     const std::string full = named.empty() ? named : FullGamePath(SystemPath(named, PathUse::Read));
     if (full.empty() || !IsFolderPath(full)) return {};
-    if (Exists(Joined(full, "config.reg"))) return full;
+    if (Exists(Joined(full, mark))) return full;
     const std::string pattern = Joined(full, "*");
     std::vector<FolderEntry> entries;
     for (FolderEntry& entry : SearchFolder(pattern, pattern))
         if (!entry.IsDots()) entries.push_back(std::move(entry));
-    if (entries.size() == 1 && entries[0].folder && Exists(Joined(entries[0].path, "config.reg"))) return entries[0].path;
+    if (entries.size() == 1 && entries[0].folder && Exists(Joined(entries[0].path, mark))) return entries[0].path;
     return full;
 }
+
+} // namespace
+
+const Overlays* CurrentOverlays() { return g_overlays.load(std::memory_order_acquire); }
+
+bool SwitchMod(std::string_view gameFolder, std::string_view modFolder) {
+    const std::string folder = ModRoot(modFolder);
+    Overlay(FullGamePath(gameFolder), folder, TranslationFolder());
+    return modFolder.empty() || !folder.empty();
+}
+
+bool SwitchTranslation(std::string_view gameFolder, std::string_view translationFolder) {
+    const std::string folder = TranslationRoot(translationFolder);
+    Overlay(FullGamePath(gameFolder), ModFolder(), folder);
+    return translationFolder.empty() || !folder.empty();
+}
+
+std::string ModFolder() {
+    const Overlays* overlays = CurrentOverlays();
+    return overlays ? overlays->mod : std::string();
+}
+
+std::string ModName() {
+    const Overlays* overlays = CurrentOverlays();
+    return overlays ? overlays->modName : std::string();
+}
+
+std::string TranslationFolder() {
+    const Overlays* overlays = CurrentOverlays();
+    return overlays ? overlays->translation : std::string();
+}
+
+FileOrigin OriginOfPlace(std::string_view place) {
+    const Overlays* overlays = CurrentOverlays();
+    std::string_view rest;
+    if (overlays && PathBelow(place, overlays->mod, &rest)) return FileOrigin::Mod;
+    if (overlays && PathBelow(place, overlays->translation, &rest)) return FileOrigin::Translation;
+    return FileOrigin::Game;
+}
+
+FileOrigin OriginOf(std::string_view path) { return OriginOfPlace(FullGamePath(SystemPath(path, PathUse::Read))); }
+
+std::string ModRoot(std::string_view path) { return RootWith(path, "config.reg"); }
+
+std::string TranslationRoot(std::string_view path) { return RootWith(path, kTranslationFile); }
 
 } // namespace platform

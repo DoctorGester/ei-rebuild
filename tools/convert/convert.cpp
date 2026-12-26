@@ -31,6 +31,7 @@
 // loader, every field compared (floats by their bits). Exit code 0 when every round trip holds.
 #include "engine/data/registry.h"
 #include "engine/data/resource.h"
+#include "engine/data/translation.h"
 #include "engine/core/asset_text.h"
 #include "engine/models/material.h"
 #include "game/objects/object3d.h"
@@ -462,7 +463,7 @@ void ConvertArchive(const fs::path& archivePath) {
         const std::string extension = Extension(name);
         const std::string lower = Lower(name);
         if (texts) {
-            textEntries.emplace_back(name, text::FromCodePage(bytes, archive.TextCodePage(text::AssetCodePage())));
+            textEntries.emplace_back(name, text::FromCodePage(bytes, archive.codePage));
             textsToml.Pair(text::FromNameText(name), toml::Text(textEntries.back().second));
             g_converted.push_back(original);
         } else if (extension == ".reg") {
@@ -631,6 +632,7 @@ void ConvertAll(const std::vector<fs::path>& sources) {
         const std::string extension = Extension(Utf8(source.filename()));
         const bool archive = extension == ".res" || extension == ".mpr";
         g_options.source = archive ? source.parent_path() : source;
+        translation::Refresh(Utf8(g_options.source));
         if (extension == ".res") {
             ConvertArchive(source);
         } else if (extension == ".mpr") {

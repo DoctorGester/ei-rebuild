@@ -432,19 +432,20 @@ void InterfaceSize(int* width, int* height) {
     *height = g_interface.height;
 }
 namespace {
-UiDropList* FindDropList(UiWindow* window) {
+// The one after `*skip` others below `window`, in the order they were added.
+UiDropList* FindDropList(UiWindow* window, int* skip) {
     auto* container = dynamic_cast<UiContainer*>(window);
     if (!container) return nullptr;
     for (const auto& owned : container->children) {
         UiWindow* child = owned.get();
-        if (auto* list = dynamic_cast<UiDropList*>(child)) return list;
-        if (UiDropList* inner = FindDropList(child)) return inner;
+        if (auto* list = dynamic_cast<UiDropList*>(child); list && (*skip)-- == 0) return list;
+        if (UiDropList* inner = FindDropList(child, skip)) return inner;
     }
     return nullptr;
 }
 } // namespace
-bool DropList(void* window, DropListInfo* info) {
-    const UiDropList* list = FindDropList(static_cast<UiWindow*>(window));
+bool DropList(void* window, int index, DropListInfo* info) {
+    const UiDropList* list = FindDropList(static_cast<UiWindow*>(window), &index);
     if (!list) return false;
     info->open = list->open;
     info->value = list->value;
@@ -457,8 +458,8 @@ bool DropList(void* window, DropListInfo* info) {
     info->row = list->row;
     return true;
 }
-bool DropListEntry(void* window, int index, Point* centre) {
-    UiDropList* list = FindDropList(static_cast<UiWindow*>(window));
+bool DropListEntry(void* window, int listIndex, int index, Point* centre) {
+    UiDropList* list = FindDropList(static_cast<UiWindow*>(window), &listIndex);
     if (!list || !list->open || index < 0 || index >= std::ssize(list->texts)) return false;
     list->ScrollTo(index);
     const Rect entry = list->EntryRect(index);
@@ -720,6 +721,7 @@ long ModManagerFile(const char* which, const char* name) {
 void PlayStream(const char* name) { g_clientWorld.sounds->RequestStream(name, StreamSwitch::Now); }
 
 bool SwitchMod(const char* folder) { return app::RequestModSwitch(folder); }
+bool SwitchTranslation(const char* folder) { return app::RequestTranslationSwitch(folder); }
 
 bool ModSwitchPending() { return app::ModSwitchPending(); }
 

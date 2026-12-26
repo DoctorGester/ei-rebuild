@@ -90,6 +90,7 @@ struct RecordFile {
     bool found = false;     // the original
     bool replaced = false;  // the last of `tomls` replaces what lies below it
     std::string original;   // its bytes
+    unsigned codePage = 1251;   // of the texts in them (engine/data/translation.h)
     std::vector<TomlFile> tomls;
 
     bool Any() const { return found || !tomls.empty(); }
@@ -106,12 +107,13 @@ void MergeTomls(const RecordFile& file, const std::function<void(const toml::Val
 bool IsReplaceKey(std::string_view key, const toml::Value& value);
 
 // An archive's loose files in one folder (docs/notes/mods.md, "Loose files"): the folder in full and its files by
-// name as the archive names its entries (the asset code page, ASCII letters in lower case).
+// name as the archive names its entries (1251, ASCII letters in lower case).
 struct LooseFiles {
     std::string folder;
+    unsigned codePage = 1251;   // of its files' texts (translation::PageOfPlace)
     std::map<std::string, platform::LayerFile, std::less<>> byName;
     // The folder's texts.toml (docs/notes/mods.md, "Records as TOML"; not among byName), read with the folder: its
-    // keys (in the asset code page, as the entries' names) and UTF-8 texts in the file's order.
+    // keys (in 1251, as the entries' names) and UTF-8 texts in the file's order.
     std::string textsPath;
     std::vector<std::pair<std::string, std::string>> texts;
     std::map<std::string, std::size_t, std::less<>> textIndex;   // by LooseKey
@@ -148,14 +150,9 @@ public:
     // The record file `name` in Sources() (its TOML files in the folders; the original as GetFile finds it).
     RecordFile FindRecord(std::string_view name);
     // The text `name` (a texts archive's entry, docs/notes/mods.md "Records as TOML") in Sources(): a folder's file
-    // of the name, then the folder's texts.toml; an archive's entry. `*codePage` is the text's: 0 for the TOML's (UTF-8),
-    // a file's or an archive's own (text::DetectCodePage), else the asset code page.
-    void* FindText(std::string_view name, std::uint32_t* size, unsigned* codePage);
-    // The code page of the texts among this archive's own entries (read off their bytes once); `otherwise` when they do
-    // not tell.
-    unsigned TextCodePage(unsigned otherwise);
-    // The code page of the texts in Sources(): the first's that has many and tells, or `otherwise`.
-    unsigned TextsCodePage(unsigned otherwise);
+    // of the name, then the folder's texts.toml; an archive's entry. `*page` is the text's code page: 0 for the TOML's
+    // (UTF-8), else its place's (translation.h).
+    void* FindText(std::string_view name, std::uint32_t* size, unsigned* page);
 
     // Fills `names` with the names in Sources() that match `pattern` (drive, directory, name and extension matched
     // separately with * and ?), or with every name when `pattern` is null: a folder's files by name, an archive's
@@ -184,7 +181,7 @@ public:
     // The archive's own entries that are figure models as glTF (LooseFiles::models), read at their first use.
     std::map<std::string, std::string, std::less<>> modelEntries;
     bool modelEntriesRead = false;
-    std::optional<unsigned> entriesCodePage;   // TextCodePage's, 0 when the entries do not tell
+    unsigned codePage = 1251;   // of the texts among its own entries (translation::PageOf its path)
     // The figure files made from each glTF read (by where it was read; none when it fails to parse): docs/notes/mods.md,
     // "Models as glTF".
     std::map<std::string, std::optional<std::map<std::string, std::string>>> madeModels;
@@ -261,9 +258,10 @@ private:
     // Figure set `figure`'s .mod and .bon as the sources hold them, joined by each worn model of theirs (the top
     // source's of a name); none when no part joins.
     std::optional<WornSetFiles> JoinedSet(const std::string& figure, const std::vector<Source>& sources);
-    // GetFile's search; with `codePage` (FindText) a folder's texts.toml too.
-    void* Find(std::string_view name, std::uint32_t* size, unsigned* codePage);
-    void* FindFile(std::string_view name, std::uint32_t* size, unsigned* codePage);
+    // GetFile's search; the code page of the found file's text into `*page` (when not null); with `tomlTexts` (FindText) a
+    // folder's texts.toml too.
+    void* Find(std::string_view name, std::uint32_t* size, unsigned* page = nullptr, bool tomlTexts = false);
+    void* FindFile(std::string_view name, std::uint32_t* size, unsigned* page, bool tomlTexts);
     // The loose file at `path` loaded as `name` (shared when loaded already); null when it cannot be read.
     void* LoadLooseFile(std::string_view name, const std::string& path, std::uint32_t* size);
 };

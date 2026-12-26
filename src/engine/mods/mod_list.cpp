@@ -2,6 +2,7 @@
 #include "engine/mods/mod_list.h"
 
 #include "engine/data/registry.h"
+#include "engine/data/translation.h"
 
 #include "lib/text_case.h"
 #include "platform/path_layers.h"
@@ -14,6 +15,7 @@ namespace modlist {
 namespace {
 
 constexpr const char* kModsFolder = "starter\\Mods";
+constexpr const char* kTranslationsFolder = "starter\\Translations";
 
 std::string WithoutSlash(std::string folder) {
     while (folder.size() > 3 && (folder.back() == '\\' || folder.back() == '/')) folder.pop_back();
@@ -55,7 +57,7 @@ std::string DetailsOf(FileRegistry& registry) {
 bool ModEntry(const std::string& path, const std::string& name, const Texts& texts, Entry* entry) {
     const std::string root = platform::ModRoot(path);
     FileRegistry registry;
-    if (root.empty() || !registry.Open(root + "\\config.reg")) return false;
+    if (root.empty() || !registry.Open(root + "\\config.reg", translation::InfoOf(root).codePage)) return false;
     entry->folder = root;
     entry->setting = SettingOf(platform::FullGamePath(path));
     entry->title = name;
@@ -69,33 +71,63 @@ bool ModEntry(const std::string& path, const std::string& name, const Texts& tex
     return true;
 }
 
-} // namespace
 
-std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts) {
-    std::vector<Entry> entries;
-    entries.push_back(Entry{texts.noMod, {}, {}, {}});
-    std::vector<platform::FolderEntry> mods;
-    for (platform::FolderEntry& found : platform::FolderEntries(WithoutSlash(gameFolder) + "\\" + kModsFolder + "\\*"))
-        if (found.folder ? !found.IsDots() : IsZip(found.name)) mods.push_back(std::move(found));
-    std::sort(mods.begin(), mods.end(), [](const platform::FolderEntry& a, const platform::FolderEntry& b) {
+// The entry for the translation at `path` (a folder or a .zip: platform::TranslationRoot); false when it has no
+// translation.toml.
+bool TranslationEntry(const std::string& path, const std::string& name, const std::function<bool(std::string_view)>& drawable,
+                      Entry* entry) {
+    const std::string root = platform::TranslationRoot(path);
+    std::string bytes;
+    if (root.empty() || !platform::ReadLayerFile(root + "\\" + platform::kTranslationFile, &bytes)) return false;
+    entry->folder = root;
+    entry->setting = SettingOf(platform::FullGamePath(path));
+    const std::string title = translation::InfoOf(root).name;
+    entry->title = !title.empty() && drawable(title) ? title : name;
+    return true;
+}
+
+// `first`, then the entries `make(path, name, &entry)` has for the folders and .zip files of the game folder's `folder`,
+// by name, and the one for `current` when it is not among them.
+std::vector<Entry> ScanFolder(const std::string& folder, const std::string& current, Entry first,
+                              const std::function<bool(const std::string&, const std::string&, Entry*)>& make) {
+    std::vector<Entry> entries{std::move(first)};
+    std::vector<platform::FolderEntry> all;
+    for (platform::FolderEntry& found : platform::FolderEntries(folder + "\\*"))
+        if (found.folder ? !found.IsDots() : IsZip(found.name)) all.push_back(std::move(found));
+    std::sort(all.begin(), all.end(), [](const platform::FolderEntry& a, const platform::FolderEntry& b) {
         return text::CompareIgnoringCase(a.name, b.name) < 0;
     });
-    for (const platform::FolderEntry& mod : mods) {
+    for (const platform::FolderEntry& found : all) {
         Entry entry;
-        if (ModEntry(mod.path, mod.folder ? mod.name : mod.Title(), texts, &entry)) entries.push_back(std::move(entry));
+        if (make(found.path, found.folder ? found.name : found.Title(), &entry)) entries.push_back(std::move(entry));
     }
     if (!current.empty() && IndexOf(entries, current) == 0) {
-        const std::string folder = WithoutSlash(current);
-        const std::string name = folder.substr(folder.find_last_of('\\') + 1);
+        const std::string played = WithoutSlash(current);
+        const std::string name = played.substr(played.find_last_of('\\') + 1);
         Entry entry;
-        if (!ModEntry(folder, name, texts, &entry)) {
-            entry.folder = platform::FullGamePath(folder);
+        if (!make(played, name, &entry)) {
+            entry.folder = platform::FullGamePath(played);
             entry.setting = SettingOf(entry.folder);
             entry.title = name;
         }
         entries.push_back(std::move(entry));
     }
     return entries;
+}
+
+} // namespace
+
+std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts) {
+    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kModsFolder, current, Entry{texts.noMod, {}, {}, {}},
+                      [&](const std::string& path, const std::string& name, Entry* entry) { return ModEntry(path, name, texts, entry); });
+}
+
+std::vector<Entry> ScanTranslations(const std::string& gameFolder, const std::string& current, const std::string& own,
+                                    const std::function<bool(std::string_view)>& drawable) {
+    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kTranslationsFolder, current, Entry{own, {}, {}, {}},
+                      [&](const std::string& path, const std::string& name, Entry* entry) {
+                          return TranslationEntry(path, name, drawable, entry);
+                      });
 }
 
 int IndexOf(const std::vector<Entry>& entries, const std::string& current) {

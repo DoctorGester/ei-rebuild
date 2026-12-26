@@ -15,6 +15,7 @@ struct TextToken {
     std::uint32_t colour = 0;
     std::string text;
     int width = 0;                   // its width in the token's font
+    bool joined = false;             // follows the word before it without a gap
 };
 
 // A laid out line of a scrolling text: the fields PlaceWords reads.

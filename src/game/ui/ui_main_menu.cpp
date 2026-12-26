@@ -12,6 +12,7 @@
 
 #include "engine/core/base_manager.h"
 #include "engine/core/core_maths.h"
+#include "engine/core/asset_text.h"
 #include "engine/data/text_manager.h"
 #include "game/objects/object3d.h"
 #include "engine/core/random.h"
@@ -28,6 +29,7 @@
 #include "game/app/singletons.h"
 #include "engine/scene/scene_renderer.h"
 #include "engine/models/figure_manager.h"
+#include "render/render_text.h"
 
 
 namespace {
@@ -54,7 +56,8 @@ const char* const kQuitTitle = "quit";
 const char* const kQuitText = "quit_msg";
 const char* const kVersionKey = "version_name";
 const char* const kCameraPath = "MainMenu.cam";
-constexpr Rect kModRow = {16, 566, 256, 582};   // the list of mods
+constexpr Rect kModRow = {16, 566, 256, 582};           // the list of mods
+constexpr Rect kTranslationRow = {16, 530, 256, 546};   // the list of translations, above the mod's details
 const char* const kExitMovie = "Movies\\Exit.bik";
 const char* const kIntroMovie = "Movies\\Intro.bik";
 
@@ -96,7 +99,7 @@ void MainMenu::AddVersionLine() {
     });
 }
 
-// --- The list of mods ----------------------------------------------------------------
+// --- The lists of mods and translations ----------------------------------------------------------------
 
 namespace {
 // The list's texts, which the game's texts lack: in Russian where the game's are (GameTextsInRussian), else in English.
@@ -104,17 +107,36 @@ modlist::Texts ModListTexts() {
     if (GameTextsInRussian()) return {"Нет мода", "(одиночная игра)", "(сетевая игра)"};
     return {"No mod", "(single player)", "(multiplayer)"};
 }
+
+// A list of `entries` at `row` with entry `chosen` shown; null when there is nothing to choose.
+UiDropList* AddList(MainMenu* menu, Rect row, const std::vector<modlist::Entry>& entries, int chosen) {
+    if (entries.size() < 2) return nullptr;
+    UiDropList* list = menu->AddChild(std::make_unique<UiDropList>(menu, row, UiDropList::Arrow::Gold));
+    for (const modlist::Entry& entry : entries) list->AddText(entry.title, entry.details);
+    list->SetValue(chosen);
+    list->TakeChanged();
+    return list;
+}
+
+// The entry picked in `list` since the last call asked for with `request`; a refused one (a network session) leaves the
+// list as it was.
+void TakePick(UiDropList* list, const std::vector<modlist::Entry>& entries, int* shown, bool (*request)(const std::string&)) {
+    if (!list || !list->TakeChanged() || list->value == *shown) return;
+    if (request(entries[static_cast<std::size_t>(list->value)].setting)) *shown = list->value;
+    else list->SetValue(*shown);
+    list->TakeChanged();
+}
 } // namespace
 
-void MainMenu::AddModList() {
-    modList = nullptr;
+void MainMenu::AddLists() {
     mods = modlist::Scan(app::GameFolder(), platform::ModFolder(), ModListTexts());
-    if (mods.size() < 2) return;
-    modList = AddChild(std::make_unique<UiDropList>(this, kModRow, UiDropList::Arrow::Gold));
-    for (const modlist::Entry& mod : mods) modList->AddText(mod.title, mod.details);
     modShown = modlist::IndexOf(mods, platform::ModFolder());
-    modList->SetValue(modShown);
-    modList->TakeChanged();
+    modList = AddList(this, kModRow, mods, modShown);
+    translations = modlist::ScanTranslations(
+        app::GameFolder(), platform::TranslationFolder(), GameTextsInRussian() ? "Без перевода" : "No translation",
+        [](std::string_view name) { return render::text::Draws("Times New Roman", text::CodePoints(name)); });
+    translationShown = modlist::IndexOf(translations, platform::TranslationFolder());
+    translationList = AddList(this, kTranslationRow, translations, translationShown);
 }
 
 // --- Create ----------------------------------------------------------------
@@ -133,7 +155,7 @@ void MainMenu::CreateScreen() {
         buttons[i] = AddRegion();
         buttons[i]->SetRect(g_menuRects[i]);
     }
-    AddModList();
+    AddLists();
     g_clientWorld.sounds->RequestStream(options::kDefaultStreamingSound, StreamSwitch::Now);
     savedEdgeFade = options::g_options.borderFogDistance;
     options::g_options.borderFogDistance = kMenuEdgeFade;
@@ -152,13 +174,8 @@ void MainMenu::CreateScreen() {
 
 void MainMenu::Update() {
     UiContainer::Update();
-    if (modList && modList->TakeChanged() && modList->value != modShown) {
-        const int picked = modList->value;
-        // A refused switch (a network session) leaves the list as it was.
-        if (app::RequestModSwitch(mods[picked].setting)) modShown = picked;
-        else modList->SetValue(modShown);
-        modList->TakeChanged();
-    }
+    TakePick(modList, mods, &modShown, app::RequestModSwitch);
+    TakePick(translationList, translations, &translationShown, app::RequestTranslationSwitch);
     int serverHour = static_cast<int>(g_serverWorld.TimeOfDay());
     if (serverHour != static_cast<int>(hour) && rain) {
         if (serverHour == kRainStartHour) g_serverWorld.SetWeather(kWeatherRain, kWeatherStrength);

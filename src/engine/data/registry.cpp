@@ -97,20 +97,9 @@ bool ReadValue(ImageReader& image, std::size_t offset, RegistryValue* value) {
     return true;
 }
 
-// The sections' strings, in the file's own code page (a Russian mod's config.reg stands beside a German game), in UTF-8.
-void ToGameText(std::vector<RegistrySection>* sections) {
-    std::string all;
-    for (const RegistrySection& section : *sections)
-        for (const RegistryValue& value : section.values)
-            for (const std::string& each : value.strings) (all += each) += '\n';
-    const unsigned page = text::DetectCodePage(all, text::AssetCodePage());
-    for (RegistrySection& section : *sections)
-        for (RegistryValue& value : section.values)
-            for (std::string& each : value.strings) each = text::FromCodePage(each, page);
-}
-
-// The sections of the binary image, in slot order (each key in its section's slot order).
-bool ReadImage(ImageReader& image, std::vector<RegistrySection>* sections) {
+// The sections of the binary image, in slot order (each key in its section's slot order), their strings from code page
+// `page` in UTF-8.
+bool ReadImage(ImageReader& image, unsigned page, std::vector<RegistrySection>* sections) {
     RegistryHeader header;
     if (!image.Load(0, &header) || header.magic != kRegistryMagic) return false;
     for (std::size_t i = 0; i < header.sectionSlots; ++i) {
@@ -132,7 +121,9 @@ bool ReadImage(ImageReader& image, std::vector<RegistrySection>* sections) {
             if (!ReadValue(image, at + sizeof(key) + key.nameLength, &value)) return false;
         }
     }
-    ToGameText(sections);
+    for (RegistrySection& section : *sections)
+        for (RegistryValue& value : section.values)
+            for (std::string& text : value.strings) text = text::FromCodePage(text, page);
     return true;
 }
 
@@ -227,8 +218,9 @@ std::string ToToml(const RegistryValue& value) {
 
 } // namespace
 
-bool FileRegistry::Open(const std::string& path) {
-    const RecordFile file = FindRecordFile(path);
+bool FileRegistry::Open(const std::string& path, std::optional<unsigned> page) {
+    RecordFile file = FindRecordFile(path);
+    if (page) file.codePage = *page;
     if (!file.Any()) {
         game::DebugLog("CMappedFile::Open().\nUnable to open file \"%s\".\n", path);
         return false;
@@ -236,10 +228,10 @@ bool FileRegistry::Open(const std::string& path) {
     return Load(file);
 }
 
-bool FileRegistry::Attach(const void* image, std::size_t size) {
+bool FileRegistry::Attach(const void* image, std::size_t size, unsigned page) {
     Close();
     ImageReader reader(image, size);
-    if (ReadImage(reader, &sections)) return true;
+    if (ReadImage(reader, page, &sections)) return true;
     game::DebugLog(kNotRegistry);
     Close();
     return false;
@@ -248,7 +240,7 @@ bool FileRegistry::Attach(const void* image, std::size_t size) {
 bool FileRegistry::Load(const RecordFile& file) {
     Close();
     if (!file.Any()) return false;
-    if (file.found && !Attach(file.original.data(), file.original.size())) return false;
+    if (file.found && !Attach(file.original.data(), file.original.size(), file.codePage)) return false;
     MergeTomls(file, [this](const toml::Value& root, const std::string& path) { MergeToml(root, path); });
     return true;
 }

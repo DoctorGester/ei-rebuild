@@ -128,7 +128,7 @@ std::string Chunk::ReadString() {
         *p++ = static_cast<char>(c);
     }
     str::CutAtNull(text);
-    text::FromAssetText(&text);   // .mob text (unit names, dialogue) in UTF-8
+    text::FromStoredText(&text);   // .mob text (unit names, dialogue) in UTF-8
     return text;
 }
 
@@ -141,7 +141,7 @@ std::string Chunk::ReadEncodedString() {
     if (parent) parent->Advance(static_cast<int>(length));
     consumed += static_cast<int>(length);
     std::string text = decoder.Decode();
-    text::FromAssetText(&text);   // the scripts' literals in UTF-8
+    text::FromStoredText(&text);   // the scripts' literals in UTF-8
     return text;
 }
 

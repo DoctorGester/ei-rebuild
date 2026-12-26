@@ -326,9 +326,9 @@ void ForgetConvertedTexts(const MappedResource* source) {
 // The lookup: the data of file `key` in the first archive of `list` that has it, its archive
 // into `*source` (when not null). With `codePage` a text of a texts.toml too (MappedResource::FindText).
 void* FindFile(TextSources* list, std::string_view key, std::uint32_t* size, MappedResource** source, unsigned* codePage) {
-    // A key that is text (the people's names, "pers <name>") back in the archive's code page.
-    std::string assetKey;
-    if (text::ToAssetText(key, &assetKey)) key = assetKey;
+    // A key that is text (the people's names, "pers <name>") as the archives name their entries.
+    const std::string entry = text::ToNameText(key);
+    key = entry;
     for (const TextSource& archive : list->archives) {
         void* data = codePage ? archive.source->FindText(key, size, codePage) : archive.source->GetFile(key, size);
         if (data) {
@@ -377,14 +377,6 @@ bool TextManager::AddSource(const std::string& path) {
     return sources.Add(path);
 }
 
-void TextManager::ChooseCodePage() {
-    unsigned page = 0;
-    for (const TextSource& archive : sources.archives)
-        if (page == 0) page = archive.source->TextsCodePage(0);
-    text::SetAssetCodePage(page != 0 ? page : text::kDefaultCodePage);
-    ei::Log("texts: code page %u%s", text::AssetCodePage(), page != 0 ? "" : " (the texts do not tell)");
-}
-
 void TextManager::RemoveSource(const std::string& path) { sources.Remove(path); }
 
 void TextManager::ClearSources() { sources.Clear(); }
@@ -419,7 +411,7 @@ std::vector<std::string> TextSources::ListKeys(const char* pattern) {
 std::vector<std::string> TextManager::ListKeys(const char* pattern) {
     std::vector<std::string> keys = sources.ListKeys(pattern);
     // The names in UTF-8, as Find takes them (one person's key holds Cyrillic).
-    for (std::string& name : keys) text::FromAssetText(&name);
+    for (std::string& name : keys) name = text::FromNameText(name);
     return keys;
 }
 

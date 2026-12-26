@@ -450,12 +450,11 @@ RichText ReadRtf(std::string_view rtf) { return RtfReader(rtf).Read(); }
 
 int TwipsToPixels(int twips, int dpi) { return MulDivRounded(twips, dpi, kTwipsPerInch); }
 
-// BoldFont's fonts by face, size and smoothing, kept for the process like GetTextFont's (render_text.cpp).
+// BoldFont's fonts by FontKey, kept for the process like GetTextFont's (render_text.cpp).
 static std::map<std::string, std::unique_ptr<TextFont>> g_boldFonts;
 
 TextFont* BoldFont(std::string_view face, int pixels, bool smoothing) {
-    std::string key(face);
-    key += '|' + std::to_string(pixels) + (smoothing ? "|1" : "|0");
+    const std::string key = FontKey(face, pixels, smoothing);
     auto found = g_boldFonts.find(key);
     if (found != g_boldFonts.end()) return found->second.get();
     std::unique_ptr<TextFont>& slot = g_boldFonts[key];

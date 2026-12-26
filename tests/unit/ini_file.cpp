@@ -1,5 +1,5 @@
 // IniFile (src/engine/data/ini_file.h), the game's .ini reader, on a file written for it: case, comments, quotes, lines
-// without '=', the first of two keys, lists, numbers, the asset code page and a missing file. ei_unit_check
+// without '=', the first of two keys, lists, numbers, 1251 text and a missing file. ei_unit_check
 // (unit_check.cpp) and Linux's ei_port_check run these and count their failures. The game's own files (movie.ini, the
 // lights tables) read as Windows' profile calls read them (C73 compared every one in the installs).
 #include "engine/data/ini_file.h"
@@ -66,7 +66,7 @@ int RunIniFileChecks() {
     CHECK(ini.GetKeyNames("sunlight") == (std::vector<std::string>{"time00", "time06", "Text"}));
     CHECK(ini.GetIntArray("sunlight", "time00") == (std::vector<std::uint32_t>{63, 93, 157}));
     CHECK(ini.GetList("sunlight", "time06", ',') == (std::vector<std::string>{"255", "248", "207"}));
-    CHECK(ini.GetString("sunlight", "Text", "") == "\xD0\x90\xD0\xB1");   // the asset code page's bytes as UTF-8
+    CHECK(ini.GetString("sunlight", "Text", "") == "\xD0\x90\xD0\xB1");   // 1251's bytes as UTF-8
     CHECK(ini.GetKeyNames("Empty").empty() && ini.GetList("Empty", "x", ',').empty());
     CHECK(ini.GetString("Last", "End", "") == "1");             // no line end after the last line
 

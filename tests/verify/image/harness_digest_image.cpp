@@ -75,10 +75,10 @@ int IdOf(const ScriptEffect<T>& effect) {
     return effect ? effect->id : kNoObjectId;
 }
 
-// Our text, UTF-8, in the asset code page game.exe's text is in, so both sides digest the same bytes. Our std::string
+// Our text, UTF-8, as stored text, 1251 as game.exe's, so both sides digest the same bytes. Our std::string
 // members as game.exe's CStrings (read as const char*).
-std::string Text(const char* s) { return ::text::ToAssetText(digest::Text(s)); }
-std::string Text(const std::string& s) { return ::text::ToAssetText(s.c_str()); }
+std::string Text(const char* s) { return ::text::ToStoredText(digest::Text(s)); }
+std::string Text(const std::string& s) { return ::text::ToStoredText(s.c_str()); }
 
 int IdOf(const EngineObject* object) { return object ? object->id : -1; }
 

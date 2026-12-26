@@ -77,11 +77,11 @@ public:
     }
     void WriteId(const EngineObject* object) { WriteValue<std::int32_t>(object ? object->id : kNoObjectId); }
 
-    // Text in the streams (the saves, the network's messages and recordings) is in the asset code page, as the
-    // original's: converted to UTF-8 where it is read and back where it is written (asset_text.h).
+    // Text in the streams (the saves, the network's messages and recordings) is stored text: converted to UTF-8 where it
+    // is read and back where it is written (asset_text.h).
     // Bytes up to a zero or a failed read (in UTF-8).
     std::string ReadString();
-    // `text` up to its first zero, in the asset code page (a character it has no byte for as '?'), and a zero.
+    // `text` up to its first zero, as stored text, and a zero.
     void WriteString(std::string_view text);
 
     // Reads a block WriteSized wrote (a two-byte size word, two more bytes when its bit 0 is set; the size is

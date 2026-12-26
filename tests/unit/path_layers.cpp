@@ -141,6 +141,59 @@ void ZipChecks(const fs::path& game, const std::string& g) {
            platform::SystemPath(".\\config\\keyboard.ini", platform::PathUse::Write), ".\\config\\keyboard.ini");
 }
 
+std::string Read(const char* path) {
+    std::string bytes;
+    return platform::ReadWholeFile(path, &bytes) ? bytes : "(failed)";
+}
+
+std::string OriginName(std::string_view path) {
+    switch (platform::OriginOf(path)) {
+    case platform::FileOrigin::Mod: return "mod";
+    case platform::FileOrigin::Translation: return "translation";
+    default: return "game";
+    }
+}
+
+// A translation (SwitchTranslation) over the game folder `game` (`g`), alone, under the mod `mod`, and as a zip.
+void TranslationChecks(const fs::path& game, const std::string& g, const std::string& mod) {
+    const fs::path folder = game / "starter" / "Translations" / "Polski";
+    const std::string t = Game(folder);
+    Write(folder / "translation.toml", "name = \"Polski\"");
+    Write(folder / "readme.txt", "translation");
+    Write(folder / "Res" / "texts.res", "translation");
+    Write(folder / "Config" / "ai.reg", "translation");
+    Write(folder / "Maps" / "zone1.mob", "translation");
+    Write(game / "res" / "texts" / "loose.txt", "game");
+    platform::SwitchMod(g, "");
+    Expect("a translation", platform::SwitchTranslation(g, t) ? "yes" : "no", "yes");
+    Expect("its folder", platform::TranslationFolder(), t);
+    Expect("no mod with it", platform::ModFolder(), "");
+    Expect("its archive", Read(".\\res\\texts.res"), "translation");
+    Expect("the archive's origin", OriginName(".\\res\\texts.res"), "translation");
+    Expect("the game's loose files of the archive", Read(".\\res\\texts\\loose.txt"), "(failed)");
+    Expect("a translation's root file", Read(".\\readme.txt"), "game");
+    Expect("a file it lacks", Read(".\\maps\\zone2.mob"), "game");
+    Expect("that file's origin", OriginName(".\\maps\\zone2.mob"), "game");
+    Expect("its saves are the game's", platform::SystemPath(".\\saves\\current\\info.sav", platform::PathUse::Write),
+           ".\\saves\\current\\info.sav");
+    platform::SwitchMod(g, mod);
+    Expect("the translation kept under a mod", platform::TranslationFolder(), t);
+    Expect("the mod's file over the translation's", Read(".\\config\\ai.reg"), "mod");
+    Expect("the mod file's origin", OriginName(".\\config\\ai.reg"), "mod");
+    Expect("the translation's file under a mod", Read(".\\maps\\zone1.mob"), "translation");
+    Expect("the translation's archive under a mod", Read(".\\res\\texts.res"), "translation");
+    Expect("a missing translation", platform::SwitchTranslation(g, g + "\\starter\\Translations\\None") ? "yes" : "no", "no");
+    Expect("the mod kept", platform::ModFolder(), mod);
+    WriteZip(game / "starter" / "Translations" / "Zip.zip",
+             {{"Korean/translation.toml", ""}, {"Korean/Config/ai.reg", "zip"}, {"Korean/Res/texts.res", "zip"}});
+    platform::SwitchMod(g, "");
+    Expect("a zip translation", platform::SwitchTranslation(g, g + "\\starter\\Translations\\Zip.zip") ? "yes" : "no", "yes");
+    Expect("its folder in the zip", platform::TranslationFolder(), g + "\\starter\\Translations\\Zip.zip\\Korean");
+    Expect("the zip's archive", Read(".\\res\\texts.res"), "zip");
+    platform::SwitchTranslation(g, "");
+    Expect("no translation", Read(".\\res\\texts.res"), "game");
+}
+
 } // namespace
 
 int RunPathLayersChecks() {
@@ -233,6 +286,7 @@ int RunPathLayersChecks() {
         Expect("the mod's file again", platform::SystemPath(".\\config\\ai.reg", platform::PathUse::Read),
                m + "\\config\\ai.reg");
         ZipChecks(game, g);
+        TranslationChecks(game, g, m);
         platform::SwitchMod(g, "");
     }
     platform::SetCurrentFolder(before, &code);

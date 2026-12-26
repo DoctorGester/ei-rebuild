@@ -8,15 +8,15 @@
 namespace platform {
 
 std::string SystemPath(std::string_view path, PathUse use) {
-    const Mod* mod = CurrentMod();
+    const Overlays* overlays = CurrentOverlays();
     if (use == PathUse::Layer) return std::string(path);
-    return mod ? mod->map.Map(path, use) : std::string(path);
+    return overlays ? overlays->map.Map(path, use) : std::string(path);
 }
 
 std::vector<FolderSearch> SystemSearches(std::string_view pattern) {
-    const Mod* mod = CurrentMod();
-    if (!mod) return {{std::string(pattern), {}}};
-    return mod->map.Searches(pattern);
+    const Overlays* overlays = CurrentOverlays();
+    if (!overlays) return {{std::string(pattern), {}}};
+    return overlays->map.Searches(pattern);
 }
 
 bool WriteFailsAsFull(std::string_view) { return false; }

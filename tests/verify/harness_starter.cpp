@@ -25,6 +25,8 @@ int g_fullScreen = -1;      // 0 / 1, -1: the snapshot's
 int g_music = -1;           // AudioStreaming (the streamed music's volume), -1: the snapshot's
 std::string g_modFolder;    // "mod": the settings' Mod, relative to the game folder or in full; empty: none
 char g_modPath[sys::kMaxPath];   // its full path (Install)
+std::string g_translation;       // "translation": the settings' Translation, as g_modFolder; its full path
+char g_translationPath[sys::kMaxPath];
 std::string g_savesDir;     // the run's harness_saves (Install)
 
 // Rebirth's starter switch CtfMon (Settings\CtfMon, read by addon.dll) is always off in a harness run (S3e).
@@ -96,6 +98,12 @@ bool Answer(const char* name, unsigned long* type, const unsigned char** data, u
         *size = static_cast<unsigned long>(std::strlen(g_modPath) + 1);
         return true;
     }
+    if (g_translationPath[0] && text::CompareIgnoringCase(name, "Translation") == 0) {
+        *type = kString;
+        *data = reinterpret_cast<const unsigned char*>(g_translationPath);
+        *size = static_cast<unsigned long>(std::strlen(g_translationPath) + 1);
+        return true;
+    }
     if (g_wideScreen >= 0 && text::CompareIgnoringCase(name, "WideScreen") == 0) {
         *dword = static_cast<unsigned long>(g_wideScreen);
         *type = kDword;
@@ -128,6 +136,10 @@ bool ParseStep(const std::string& verb, const std::string& argument) {
         g_modFolder = argument;
         return true;
     }
+    if (verb == "translation") {
+        g_translation = argument;
+        return true;
+    }
     return false;
 }
 
@@ -145,6 +157,10 @@ void Install(const char* savesDir) {
     if (!g_modFolder.empty()) {
         sys::CopyText(g_modPath, ModStepPath(g_modFolder).c_str());
         Log("harness: the settings' Mod: %s", g_modPath);
+    }
+    if (!g_translation.empty()) {
+        sys::CopyText(g_translationPath, ModStepPath(g_translation).c_str());
+        Log("harness: the settings' Translation: %s", g_translationPath);
     }
     const std::string resolution = platform::EnvironmentVariable("EI_RESOLUTION");
     if (!g_resolution[0] && !resolution.empty()) {

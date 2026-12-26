@@ -151,7 +151,7 @@ at the exit (scenario `rebirth_fixes_world`).
   saves\<slot>, scenario.sav gets the global state (header 0xDEAD), mission.sav the world (header 0x102, zone kinds 0 and
   2); prints "Saved <slot>". `SaveFileWrite` compresses with the LZ coder, checks by decompressing (mismatch: a 0 flag and
   the raw data; checksum above version 0x6B `h ^= dword; h *= (h & 0xFC) | 3`, flag byte above 0x71). The text in saves is
-  in the asset code page (standalone.md, "UTF-8"). `SaveWorld` writes names, state fields (alarms, tick, time, game
+  stored text: 1251, or marked UTF-8 (standalone.md, "The code page"). `SaveWorld` writes names, state fields (alarms, tick, time, game
   kind), the AI-graph state as a diff against the zone's file, map object identities, managers' objects and the map
   objects, changed objects, timed ids, missiles, the time wheel, the first command queue, diplomacy, countdowns, counted
   items, every player (party records, object and id lists), item records, .mob files, shared objects. `LoadSave` reads it

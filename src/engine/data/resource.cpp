@@ -2,6 +2,7 @@
 #include "engine/core/core_streams.h"
 #include "engine/data/resource.h"
 #include "engine/data/map_folder.h"
+#include "engine/data/translation.h"
 #include "engine/mods/mod_folders.h"
 #include "engine/models/figure_gltf.h"
 #include "engine/models/texture_png.h"
@@ -152,6 +153,7 @@ bool MappedResource::OpenResource(const std::string& path) {
     // which archive this is.
     if (modfolders::Active()) modfolders::OnOpenResource(this, path);
     CloseResource();
+    codePage = translation::PageOf(path);
     FindLooseFiles(path);
     if (!archive.Open(path, platform::FileMode::Read)) {
         // Only the archive's folder: an archive of no entries.
@@ -210,6 +212,7 @@ void MappedResource::FindLooseFiles(const std::string& path) {
     for (std::size_t i = 0; i < layers.size(); ++i) {
         LooseFiles& loose = i + 1 < layers.size() ? looseOver.emplace_back() : looseOwn;
         loose.folder = std::move(layers[i].folder);
+        loose.codePage = translation::PageOfPlace(loose.folder);
         for (platform::LayerFile& file : layers[i].files) {
             file.name = text::ToNameText(file.name);
             if (LooseKey(file.name) == kTextsToml) {
@@ -238,7 +241,6 @@ void MappedResource::ForgetLooseFiles() {
     folderMapMade = false;
     modelEntries.clear();
     modelEntriesRead = false;
-    entriesCodePage.reset();
     madeModels.clear();
     wornSets.clear();
     keptPngs.clear();
@@ -266,49 +268,19 @@ std::vector<MappedResource::Source> MappedResource::Sources() {
     return sources;
 }
 
-void* MappedResource::GetFile(std::string_view name, std::uint32_t* size) { return Find(name, size, nullptr); }
+void* MappedResource::GetFile(std::string_view name, std::uint32_t* size) { return Find(name, size); }
 
-void* MappedResource::FindText(std::string_view name, std::uint32_t* size, unsigned* codePage) {
-    *codePage = text::AssetCodePage();
-    return Find(name, size, codePage);
+void* MappedResource::FindText(std::string_view name, std::uint32_t* size, unsigned* page) {
+    *page = codePage;
+    return Find(name, size, page, true);
 }
 
-unsigned MappedResource::TextCodePage(unsigned otherwise) {
-    if (!entriesCodePage) {
-        // The entries' data lies between the header and the entry table.
-        std::string data(header.tableOffset > sizeof(header) ? header.tableOffset - sizeof(header) : 0, '\0');
-        if (image) std::memcpy(data.data(), image + sizeof(header), data.size());
-        else if (!archive.ReadAt(sizeof(header), data.data(), static_cast<unsigned>(data.size()))) data.clear();
-        entriesCodePage = text::DetectCodePage(data, 0);
-    }
-    return *entriesCodePage ? *entriesCodePage : otherwise;
-}
-
-// The least bytes of texts that speak for the whole game's: a mod's few texts of its own do not (each is still read in
-// its own code page).
-constexpr std::size_t kGameTextsBytes = 64 * 1024;
-
-unsigned MappedResource::TextsCodePage(unsigned otherwise) {
-    for (const Source& source : Sources()) {
-        unsigned page = 0;
-        if (source.loose) {
-            std::string texts;
-            for (const auto& [name, text] : source.loose->texts) texts += text;
-            if (texts.size() >= kGameTextsBytes) page = text::CodePageFor(texts, 0);
-        } else if (source.entries->header.tableOffset >= kGameTextsBytes) {
-            page = source.entries->TextCodePage(0);
-        }
-        if (page) return page;
-    }
-    return otherwise;
-}
-
-void* MappedResource::Find(std::string_view name, std::uint32_t* size, unsigned* codePage) {
-    void* data = FindFile(name, size, codePage);
+void* MappedResource::Find(std::string_view name, std::uint32_t* size, unsigned* page, bool tomlTexts) {
+    void* data = FindFile(name, size, page, tomlTexts);
     // Rebirth's ResOverride: with a mod a "t\" or "s\" name not found is looked for once more without the
     // prefix.
     if (!data && modfolders::Active() && name.size() >= 2 && (name[0] == 't' || name[0] == 's') && name[1] == '\\')
-        data = FindFile(name.substr(2), size, codePage);
+        data = FindFile(name.substr(2), size, page, tomlTexts);
     return data;
 }
 
@@ -455,7 +427,7 @@ void MappedResource::KeepPng(std::unique_ptr<LoadedFile> file) {
     }
 }
 
-void* MappedResource::FindFile(std::string_view name, std::uint32_t* size, unsigned* codePage) {
+void* MappedResource::FindFile(std::string_view name, std::uint32_t* size, unsigned* page, bool tomlTexts) {
     if (void* data = FolderMapFile(name, size)) return data;
     const std::string key = LooseKey(name);
     const std::string pngName = PngNameOf(name);
@@ -470,20 +442,19 @@ void* MappedResource::FindFile(std::string_view name, std::uint32_t* size, unsig
             if (void* data = ModelFile(name, source, size)) return data;
         if (!source.loose) {
             if (void* data = source.entries->EntryFile(name, size)) {
-                if (codePage) *codePage = source.entries->TextCodePage(*codePage);
+                if (page) *page = source.entries->codePage;
                 return data;
             }
             continue;
         }
         if (const auto file = source.loose->byName.find(key); file != source.loose->byName.end())
             if (void* data = LoadLooseFile(name, file->second.path, size)) {
-                if (codePage)
-                    *codePage = text::DetectCodePage(std::string_view(static_cast<const char*>(data), *size), *codePage);
+                if (page) *page = source.loose->codePage;
                 return data;
             }
-        if (codePage)
+        if (tomlTexts)
             if (const std::string* text = LooseText(*source.loose, key)) {
-                *codePage = 0;
+                *page = 0;
                 if (size) *size = static_cast<std::uint32_t>(text->size());
                 return const_cast<char*>(text->data());
             }
@@ -532,7 +503,7 @@ RecordFile MappedResource::FindRecord(std::string_view name) {
     }
     std::uint32_t size = 0;
     if (record.replaced) return record;
-    if (void* data = GetFile(name, &size)) {
+    if (void* data = Find(name, &size, &record.codePage)) {
         record.found = true;
         record.original.assign(static_cast<const char*>(data), size);
         CloseFile(data);
@@ -794,6 +765,7 @@ void MMIOResource::FreeAllFiles() {}
 
 RecordFile FindRecordFile(const std::string& path, bool readOriginal) {
     RecordFile record;
+    record.codePage = translation::PageOf(path);
     const std::size_t slash = path.find_last_of("\\/");
     const std::string folder = slash == std::string::npos ? std::string(".") : path.substr(0, slash);
     const std::string name = path.substr(slash + 1);

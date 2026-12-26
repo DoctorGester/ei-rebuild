@@ -10,7 +10,7 @@ usage: python tools/unpack_install.py INSTALL TARGET [--folders-only] [--force]
   --folders-only  only the archives' folders, no other file (a modder's start)
   --force         an existing TARGET is removed first (refused when it holds a link); without it a TARGET made from
                   the same INSTALL (its unpacked.txt) is kept as it is, and any other TARGET is refused
-Names in the archives are the asset code page's (1251); the files get them in Unicode. Each file keeps its entry's
+Names in the archives are code page 1251's; the files get them in Unicode. Each file keeps its entry's
 time. Nothing is ever written into INSTALL.
 """
 import argparse, mmap, os, shutil, struct, sys

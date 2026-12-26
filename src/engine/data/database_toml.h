@@ -4,7 +4,7 @@
 // "Databases as TOML"). A record type's fields are listed once, by a function `Fields(record, visit)` beside the
 // record's Serialize that calls `visit(key, field)` for each field (`visit.Unread(key, field)` for the bytes no code
 // uses, written only when not zero); from that list a table's records are written (WriteRecords) and a TOML file's
-// records merged over them by their key (MergeRecords). Strings are the asset code page's in memory, UTF-8 in TOML.
+// records merged over them by their key (MergeRecords). Strings are 1251 in memory, UTF-8 in TOML.
 
 #include "engine/core/asset_text.h"
 #include "lib/crt.h"

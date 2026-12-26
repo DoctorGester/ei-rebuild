@@ -126,6 +126,19 @@ double FreeDiskSpace(std::string_view path);
 // before the game reads its data, and at a switch of mods between the game's stop and its new start
 // (app/main_loop.cpp); false (no mod) when the folder is not there.
 bool SwitchMod(std::string_view gameFolder, std::string_view modFolder);
+// The translation the game plays in (docs/notes/mods.md, "Translations"), below the mod: a file in its folders, its
+// archives too, stands for the game folder's. As SwitchMod otherwise; each keeps the other's folder.
+bool SwitchTranslation(std::string_view gameFolder, std::string_view translationFolder);
+// The translation's folder in full (SwitchTranslation's TranslationRoot), empty without one.
+std::string TranslationFolder();
+// The file a translation has in its folder's root: its name, the code page of its texts and its font
+// (engine/data/translation.h).
+inline constexpr const char* kTranslationFile = "translation.toml";
+// Whose file a read of `path` finds: the game folder's, the mod's or the translation's.
+enum class FileOrigin { Game, Mod, Translation };
+FileOrigin OriginOf(std::string_view path);
+// Whose `place` is, a file or folder of a layer in full (LayerFile, FolderLayer), not mapped again.
+FileOrigin OriginOfPlace(std::string_view place);
 // The mod's folder in full (SwitchMod's ModRoot), empty without one.
 std::string ModFolder();
 // The mod's name, its saves' folder: its folder's last part (a zip's without ".zip"), empty without one.
@@ -134,6 +147,8 @@ std::string ModName();
 // itself, or its one entry when that is a folder and only it holds a config.reg (a zip of the mod's folder). Empty
 // when `path` is neither a folder nor a zip.
 std::string ModRoot(std::string_view path);
+// The same for a translation, by its kTranslationFile.
+std::string TranslationRoot(std::string_view path);
 
 // One entry of a folder search.
 struct FolderEntry {

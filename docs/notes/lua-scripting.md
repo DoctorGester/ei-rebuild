@@ -219,7 +219,7 @@ mobs, network quests, quest texts, console lines).
     lines, before the first item at or after its line (before a condition: inside the function, lined up with its
     `and`); one after a token of its line goes at the end of the first Lua line of the last item at or before that
     line; what follows the last item goes at the end of the file, and a text the parser stopped in drops what lies past
-    its error. Text is UTF-8 (the asset code page's bytes converted unless they already are UTF-8), each line trimmed,
+    its error. Text is UTF-8 (1251's bytes converted unless they already are UTF-8), each line trimmed,
     a block comment one `--` line per line. Comments inside a call's arguments go before the next item; `Dump` leaves
     comments out.
   - `GlobalVars { ... }`: the text's globals (a renamed one with its original name in a comment). A global the text

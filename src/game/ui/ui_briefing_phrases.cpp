@@ -163,7 +163,7 @@ void BriefingScreen::NextPhrase(bool skip) {
                 file = str::Format(kVoiceFormat, kVoiceFolders[folder], topic, number);
                 voice = g_clientWorld.sounds->Play2D(file, kSoundPriority, kSoundVolume, 0, {.speech = true, .compressed = true});
             }
-            phraseTime = static_cast<float>(text::CharacterCount(std::string_view(phrase))) *
+            phraseTime = static_cast<float>(text::ReadingLength(phrase)) *
                           kSecondsPerCharacter;
             if (firstPhrase) phraseTime += 1.0f;
             text->AddText(phrase);

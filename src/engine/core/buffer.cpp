@@ -136,13 +136,13 @@ bool GameBuffer::ReadString(std::string* s, int maxLength) {
     }
     const char* first = reinterpret_cast<const char*>(cur);
     s->assign(first, first + length);
-    text::FromAssetText(s);   // the wire's text is in the asset code page, as vanilla peers send it
+    text::FromStoredText(s);   // 1251, or our own mark and UTF-8
     cur += length;
     return true;
 }
 
 void GameBuffer::WriteString(std::string_view text) {
-    const std::string bytes = text::ToAssetText(text);   // in the asset code page, as vanilla peers read it
+    const std::string bytes = text::ToStoredText(text);
     const auto length = static_cast<std::uint32_t>(bytes.size());
     if (static_cast<int>(length) >= 0x80) {
         Put(length * 2 + 1);
@@ -155,7 +155,7 @@ void GameBuffer::WriteString(std::string_view text) {
 
 void BufferCursor::PutString(const std::string& s) {
     // The text up to its first zero byte, then its terminator (a std::string's data() ends in one).
-    const std::string bytes = text::ToAssetText(std::string_view(s).substr(0, s.find('\0')));
+    const std::string bytes = text::ToStoredText(std::string_view(s).substr(0, s.find('\0')));
     WriteBytes(bytes.data(), static_cast<std::uint32_t>(bytes.size() + 1));
 }
 
@@ -164,6 +164,6 @@ void BufferCursor::TakeString(std::string& s) {
     const std::size_t room = Room();
     const std::size_t length = str::BoundedLength(text, room);
     s.assign(text, text + length);
-    text::FromAssetText(&s);
+    text::FromStoredText(&s);
     p += length < room ? length + 1 : length;
 }

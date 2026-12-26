@@ -9,13 +9,14 @@ side.
 
 | File | What |
 |---|---|
-| `src/platform/path_layers.h`, `.cpp` | the layered path map (`PathLayers`, `PathLayer`), `FullGamePath`, `PathBelow`; the mod (`platform::SwitchMod`, `ModFolder`, `CurrentMod`) |
+| `src/platform/path_layers.h`, `.cpp` | the layered path map (`PathLayers`, `PathLayer`), `FullGamePath`, `PathBelow`; the mod and the translation (`platform::SwitchMod`, `ModFolder`, `SwitchTranslation`, `TranslationFolder`, `CurrentOverlays`), which of them a file is from (`OriginOf`) |
+| `src/engine/data/translation.h`, `.cpp` | a folder's `translation.toml`: the code page of its texts and its font ("Translations") |
 | `src/platform/seams.cpp` | the game's `SystemPath` / `SystemSearches`: the mod's map, the path itself without a mod |
 | `src/platform/files.cpp` | `FolderEntries`: each layer's search (the backends' `SearchFolder`) merged |
-| `src/main.cpp` | reads `[game] Mod` after EI_Plugin's values, calls `app::UseMod` (app/main_loop.cpp: the folder in full, `platform::SwitchMod`, the log) |
-| `src/game/app/main_loop.cpp` | `StartGame` / `StopGame` (the game's half of the start and the stop), `app::RequestModSwitch` and the switch (`TakeModSwitch`) |
-| `src/engine/mods/mod_list.h`, `.cpp` | the main menu's list of mods: `Scan` (starter\Mods\*\config.reg), `IndexOf`, `SettingOf` |
-| `src/game/ui/ui_main_menu.cpp` | `MainMenu::AddModList` (the list's drop-down control) and the pick's `RequestModSwitch` (in `Update`) |
+| `src/main.cpp` | reads `[game] Mod` and `Translation` after EI_Plugin's values, calls `app::UseFolders` (app/main_loop.cpp: the folders in full, `platform::SwitchMod` and `SwitchTranslation`, the second font, the log) |
+| `src/game/app/main_loop.cpp` | `StartGame` / `StopGame` (the game's half of the start and the stop), `app::RequestModSwitch`, `RequestTranslationSwitch` and the switch (`TakeModSwitch`) |
+| `src/engine/mods/mod_list.h`, `.cpp` | the main menu's lists: `Scan` (starter\Mods\*\config.reg), `ScanTranslations` (starter\Translations\*\translation.toml), `IndexOf`, `SettingOf` |
+| `src/game/ui/ui_main_menu.cpp` | `MainMenu::AddLists` (the two drop-down controls) and a pick's switch (in `Update`) |
 | `src/engine/mods/mod_folders.cpp` | Rebirth's mod-folder patches (rebirth.md, "Resources and paths"), whenever a mod is played: `ModPath()` is the Mod folder, `Active()` whether there is one; `Reset` at a switch |
 | `src/engine/mods/mod_hash.h`, `.cpp`, `mod_identity.h`, `.cpp` | the mod's content hash and the mod a game plays as our peers tell it at login, the refusal texts ("Mods in multiplayer"; network.md, "Mods") |
 | `src/engine/particles/particle_data.h`, `.cpp`, `particle_record.*`, `particle_expr.*` | the data effects, `Res\effects\<name>.effect.toml` merged through the layers (effects.md, "Data effects") |
@@ -84,9 +85,36 @@ macOS the app's MacOS folder, so give it in full there), or in full. Read at the
 ("mod: no folder ...") and the game runs without a mod. The log names the mod and its saves' folder.
 The file reads the same on every system: the game's path language has `\` between names (a `/` is read as one too), and a
 switch writes the setting that way: relative to the exe's folder (`starter\Mods\X`) when below it, else the full path with
-every `/` a `\` (`\home\user\mods\X` on Linux and macOS, which `UseMod` reads back as a full path). A relative setting
+every `/` a `\` (`\home\user\mods\X` on Linux and macOS, which `UseFolders` reads back as a full path). A relative setting
 written on Windows loads on Linux and the other way round; a full path names a place on its own system only.
 `run_all`'s settings-file check writes the install's full path in that form as `{install-game}`.
+
+## Translations
+
+`[game] Translation = starter\Translations\Polski`, or the main menu's second list: a folder or a .zip (its files at its
+root or below one folder, as a zip mod's) with a `translation.toml`, whose files take the place of the game's. The
+setting's rules are Mod's ("Choosing a mod"); a pick is a switch as a mod's ("Switching mods"), and neither changes the
+other's.
+
+    name = "한국어"
+    encoding = 949                       # 1250, 1251, 1252, 936, 949, 950 or "utf-8"; 1251 without the line
+    font = "NotoSerifKR-Regular.otf"     # optional: draws the characters the game's font lacks
+
+- **The layer** lies between the mod's and the game folder. It has every file of the folder's folders, not its root's,
+  and unlike a mod's the .res and .mq archives too: such an archive replaces the game's whole, with the game's folder of
+  loose files for it (`owns`, so an unpacked or converted install's `Res\texts\` does not stand over the translation's
+  `texts.res`). Loose files work as a mod's.
+- **Saves** are the game's (or the mod's): a translation has none of its own.
+- **The file in a mod's root or the game folder's** says the same of that folder: for a mod with texts in another code
+  page, and for a translation copied over the game's files.
+- **Reading it:** `translation::Refresh` at each `UseFolders`; a file that does not read, or an encoding we do not know,
+  is logged and the folder counts as 1251. The log's "texts: code page" line names the three pages in use.
+- **The list** has the first entry "No translation" and shows only when there is one to choose. A name the fonts in use
+  cannot draw (한국어 in a Russian game) shows as the folder's name.
+- **Fonts** are parsed by stb_truetype, which its author does not call safe against a hostile file; a translation is as
+  trusted as a mod.
+- **Checks:** `TranslationChecks` in tests/unit/path_layers.cpp; tests/scenarios/translations.txt (two of our own,
+  tools/make_translation.py: the list, the archives, two-byte texts, a mod over one, a save across languages).
 
 ## The layered path map
 
@@ -350,7 +378,7 @@ prepare tool that copies a camera path copies its TOML when the install has that
 The six game databases of database.res and databaselmp.res are record files as above: the same
 places, the same `<name>.toml`, the same merge order and `replace = true`, read by each database's `Read(RecordFile)`
 (its Load finds the file with `MappedResource::FindRecord`). Each record kind is an array of tables; each field has a
-name; numbers, strings (UTF-8; the asset code page in memory), arrays (damage per type, a model's speeds) and name
+name; numbers, strings (UTF-8), arrays (damage per type, a model's speeds) and name
 lists are TOML's own, a model's body slots and a prototype's gold rolls inline tables.
 
 | Original | Tables, each merged by |
@@ -1200,7 +1228,7 @@ The main menu has a drop-down list (`UiDropList`, ui-native.md "The drop-down li
 566)-(256, 582), with the gold arrow before the text, the native interface's own control, no GDI. It is in the main menu rather than the options window
 because the options window is on top of the menu when it is open and a switch is taken only with the menu's window
 on top (`ModSwitchAllowed`), and because the mod decides the menu's own zone and music, so the choice belongs where
-the change shows. `MainMenu::AddModList` makes it at every `CreateScreen` (a switch makes the menu again) from
+the change shows. `MainMenu::AddLists` makes it at every `CreateScreen` (a switch makes the menu again) from
 `modlist::Scan(app::GameFolder(), platform::ModFolder(), texts)`, its texts in the game's language (`ModListTexts`:
 Russian where `GameTextsInRussian`, else English; GitHub issue 5):
 - the entries: "No mod" ("Нет мода"; the game's own files), then each folder or .zip of the game folder's
@@ -1219,7 +1247,10 @@ Russian where `GameTextsInRussian`, else English; GitHub issue 5):
   `ei_settings.ini` at once. The setting is the folder relative to the exe's folder when it is below it
   (`starter\Mods\LostInAstral` for an exe dropped into the game folder), else in full (the harness's runs: the exe is in
   the build folder); "No mod" writes an empty `Mod`. A refused request (a network session) puts the list back.
-- while the list is open `MainMenu::OnEvent` sends every event to it (the stones under it and Esc do nothing).
+- the translations' list (`modlist::ScanTranslations`; "Translations" above) is the same control one row higher, (16,
+  530)-(256, 546); its pick calls `app::RequestTranslationSwitch`. The harness's `droplist second` steps name the second
+  list there is (the translations' when both show).
+- while a list is open `MainMenu::OnEvent` sends every event to it (the stones under it and Esc do nothing).
 
 Single / Multi only label the entries: a mod is not kept from a multiplayer game by them (the switch itself is offline
 only).
@@ -1240,8 +1271,8 @@ GameMain's game half is two functions that the program's start, its exit and a s
   renderer keeps no pointer into a world: the sun released after the lights would crash), both worlds' `Destroy`.
   The exit then sets the gamma back, destroys the renderer and saves the options.
 
-A switch, between the two: `app::UseMod` (`platform::SwitchMod`: the old `Mod` is never deleted, other threads may
-still map a path through it), then `modfolders::Reset` (the mod's archives closed, its folder, `[RES]` lists and Maps\
+A switch, between the two: `app::UseFolders` (`platform::SwitchMod`, `SwitchTranslation`: the old `Overlays` are never
+deleted, other threads may still map a path through them), then `modfolders::Reset` (the mod's archives closed, its folder, `[RES]` lists and Maps\
 listing read again at their next use, the maps folder the game's; after the switch, so a thread that asked the layer in
 between, the music stream, does not keep the old mod), the settings' `Mod` written, the loop's clock as at the start.
 The renderer, the window, the audio device (a new `SoundManager` closes and opens the output) and the settings stay.
@@ -1288,7 +1319,7 @@ back. Reload: made again from the new mod's files. The list to check when a swit
 | Owner | Globals | Switch | Why |
 |---|---|---|---|
 | Platform: window, events, input, instance lock, log (platform_sdl, other_game, log, main.cpp, present_window, app/app.cpp's confinement and resolution changes) | ~22 | keep | no file of a mod |
-| Path map (path_layers.cpp `g_mod`) | 1 | reload | `platform::SwitchMod` |
+| Path map (path_layers.cpp `g_overlays`; translation.cpp's `g_infos`) | 2 | reload | `app::UseFolders` |
 | Renderer (src/render: device, pipelines, frame, caches of textures, meshes, terrain pages, fonts, shadows, water, weather) | 264 | keep | caches key on game objects and forget them: `ForgetHolder` when a texture holder is freed, meshes and terrain pages checked for staleness and dropped after 600 frames unused |
 | The game's draw glue (renderer_scene/sprites/strip/lines, device_draw, figure_part_draw, world_client_draw/lights/shadow_casters/view, effects_weather, particle_manager, lightning's sprites, drawn_motion, camera, camera_trace) | ~50 | keep | per-frame scratch and the drawn view; the scene renderer's sun and the device's bindings let go by `StopGame` |
 | Audio device (audio.cpp) | 15 | keep | a new `SoundManager` closes and opens the output again |

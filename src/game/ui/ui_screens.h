@@ -548,9 +548,10 @@ public:
     // changing); at night before 6 with rain and an option bit, every 100 ms a 1 in 41 chance of a lightning
     // bolt at random; the hour kept.
     void Update() override;
-    // The list of mods (a drop-down list at the bottom left, only when starter\Mods holds a mod): `mods` are its entries,
-    // the one played shown. A pick asks for a switch of mods (app::RequestModSwitch).
-    void AddModList();
+    // The lists of mods and of translations (drop-down lists at the bottom left, each only when starter\Mods or
+    // starter\Translations holds one): `mods` and `translations` are their entries, the one played shown. A pick asks for
+    // a switch (app::RequestModSwitch, RequestTranslationSwitch).
+    void AddLists();
     // A message box's answer (the flow's party step 0 and the server flag cleared first): 0x10001 (the quit
     // box's yes) the exit movie and quit, 0x20001 the intro movie and the flow's state 3, 0xCCCCCCCC (the
     // titles closed) the version line again.
@@ -572,6 +573,9 @@ public:
     std::vector<modlist::Entry> mods;       // the list's entries
     UiDropList* modList = nullptr;          // null without a mod to choose
     int modShown = 0;                       // the entry the list showed when it was made, or last asked for
+    std::vector<modlist::Entry> translations;   // the same for the translations
+    UiDropList* translationList = nullptr;
+    int translationShown = 0;
 };
 
 // Trading between two players (screen 9, Xch_* texts). Multiplayer only.

@@ -32,6 +32,7 @@ struct FontFile {
     int winAscent = 0, winDescent = 0;     // OS/2: GDI's tmAscent / tmDescent
     int averageWidth = 0;                  // OS/2 xAvgCharWidth: tmAveCharWidth
     int hheaAscent = 0, hheaDescent = 0, hheaLineGap = 0;
+    std::string bytes;                     // `data`'s, of a font read from a file (SetSecondFont)
 
     const unsigned char* Table(const char* tag) const {
         if (data.size() < 12) return nullptr;
@@ -89,11 +90,29 @@ static std::shared_ptr<FontFile> ParseFontFile(std::span<const unsigned char> da
     return font;
 }
 
-// stb_truetype at one em height. Control characters (below U+0020) have no advance and no ink, as
-// they have in GDI's DrawText with the TrueType fonts the game uses.
+// SetSecondFont's, null for none, and its number, part of the key of the fonts kept.
+static std::shared_ptr<const FontFile> g_secondFont;
+static int g_secondFontNumber = 0;
+
+bool SetSecondFont(std::string bytes) {
+    ++g_secondFontNumber;
+    g_secondFont.reset();
+    if (bytes.empty()) return true;
+    auto font = std::make_shared<FontFile>();
+    font->bytes = std::move(bytes);
+    font->data = {reinterpret_cast<const unsigned char*>(font->bytes.data()), font->bytes.size()};
+    if (font->data.size() < 12 || !font->Parse()) return false;
+    g_secondFont = std::move(font);
+    return true;
+}
+
+// stb_truetype at one em height; a character the font lacks from the second font, at the same em height. Control
+// characters (below U+0020) have no advance and no ink, as they have in GDI's DrawText with the TrueType fonts the game
+// uses.
 class StbFont final : public Font {
 public:
-    StbFont(std::shared_ptr<FontFile> newFile, int pixels) : file(std::move(newFile)) {
+    StbFont(std::shared_ptr<FontFile> newFile, int pixels) : file(std::move(newFile)), second(g_secondFont) {
+        if (second) secondScale = static_cast<float>(pixels) / static_cast<float>(second->unitsPerEm);
         scale = static_cast<float>(pixels) / static_cast<float>(file->unitsPerEm);
         metrics.ascent = RoundToInt(file->winAscent * scale);
         metrics.descent = RoundToInt(file->winDescent * scale);
@@ -111,12 +130,12 @@ public:
     GlyphMetrics Glyph(char32_t ch) const override {
         GlyphMetrics glyph;
         if (ch < 0x20) return glyph;
-        const int index = stbtt_FindGlyphIndex(&file->info, static_cast<int>(ch));
+        const Found at = Find(ch);
         int advance = 0, bearing = 0;
-        stbtt_GetGlyphHMetrics(&file->info, index, &advance, &bearing);
-        glyph.advance = RoundToInt(advance * scale);
+        stbtt_GetGlyphHMetrics(at.info, at.index, &advance, &bearing);
+        glyph.advance = RoundToInt(advance * at.scale);
         int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-        stbtt_GetGlyphBitmapBox(&file->info, index, scale, scale, &x0, &y0, &x1, &y1);
+        stbtt_GetGlyphBitmapBox(at.info, at.index, at.scale, at.scale, &x0, &y0, &x1, &y1);
         if (x1 > x0 && y1 > y0) {
             glyph.left = x0;
             glyph.top = y0;
@@ -134,13 +153,30 @@ public:
     void Rasterise(char32_t ch, std::uint8_t* out, int pitch) const override {
         const GlyphMetrics glyph = Glyph(ch);
         if (glyph.width <= 0) return;
-        const int index = stbtt_FindGlyphIndex(&file->info, static_cast<int>(ch));
-        stbtt_MakeGlyphBitmap(&file->info, out, glyph.width, glyph.height, pitch, scale, scale, index);
+        const Found at = Find(ch);
+        stbtt_MakeGlyphBitmap(at.info, out, glyph.width, glyph.height, pitch, at.scale, at.scale, at.index);
     }
 
 private:
+    static constexpr char32_t kLastControl = 0x9F;
+    static constexpr int kWhiteSquare = 0x25A1;
+    struct Found {
+        const stbtt_fontinfo* info = nullptr;
+        int index = 0;
+        float scale = 1.0f;
+    };
+    // The glyph for `ch`: the font's own, the second font's, or a box (Liberation's own sign for a missing one is empty).
+    Found Find(char32_t ch) const {
+        const int index = stbtt_FindGlyphIndex(&file->info, static_cast<int>(ch));
+        const int other = index == 0 && second ? stbtt_FindGlyphIndex(&second->info, static_cast<int>(ch)) : 0;
+        if (other != 0) return {&second->info, other, secondScale};
+        const bool box = index == 0 && ch > kLastControl;
+        return {&file->info, box ? stbtt_FindGlyphIndex(&file->info, kWhiteSquare) : index, scale};
+    }
+
     std::shared_ptr<FontFile> file;
-    float scale = 1.0f;
+    std::shared_ptr<const FontFile> second;
+    float scale = 1.0f, secondScale = 1.0f;
     FontMetrics metrics;
 };
 
@@ -239,7 +275,8 @@ public:
         const int size = static_cast<int>(text.size());
         if (IsWhite(text[at])) return at + 1;
         int end = at;
-        while (end < size && !IsWhite(text[end]) && !IsLineBreak(text[end])) ++end;
+        while (end < size && !IsWhite(text[end]) && !IsLineBreak(text[end]) &&
+               (end == at || !::text::BreaksBetween(text[end - 1], text[end]))) ++end;
         return end;
     }
 
@@ -381,13 +418,24 @@ int TextFont::Advance(char32_t ch) {
     return advance;
 }
 
-// GetTextFont's fonts by face, size and smoothing (null: the face could not be loaded), kept for the process. Built
+bool Draws(std::string_view face, std::u32string_view text) {
+    const std::shared_ptr<FontFile> own = ParseFontFile(FontForFace(face));
+    const auto has = [](const FontFile* font, char32_t ch) {
+        return font && stbtt_FindGlyphIndex(&font->info, static_cast<int>(ch)) != 0;
+    };
+    return std::all_of(text.begin(), text.end(), [&](char32_t ch) { return has(own.get(), ch) || has(g_secondFont.get(), ch); });
+}
+
+std::string FontKey(std::string_view face, int pixels, bool smoothing) {
+    return std::string(face) + '|' + std::to_string(pixels) + (smoothing ? "|1|" : "|0|") + std::to_string(g_secondFontNumber);
+}
+
+// GetTextFont's fonts by FontKey (null: the face could not be loaded), kept for the process. Built
 // before main, so destroyed after the exit functions the game registers; the fonts hold only memory.
 static std::map<std::string, std::unique_ptr<TextFont>> g_textFonts;
 
 TextFont* GetTextFont(std::string_view face, int pixels, bool smoothing) {
-    std::string key(face);
-    key += '|' + std::to_string(pixels) + (smoothing ? "|1" : "|0");
+    const std::string key = FontKey(face, pixels, smoothing);
     auto found = g_textFonts.find(key);
     if (found != g_textFonts.end()) return found->second.get();
     std::unique_ptr<TextFont>& slot = g_textFonts[key];

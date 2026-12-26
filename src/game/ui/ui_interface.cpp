@@ -20,6 +20,7 @@
 #include "game/ui/ui_cursor.h"
 #include "game/ui/screen_layout.h"
 #include "game/world/world.h"
+#include "lib/code_pages.h"
 #include "lib/crt.h"
 #include "lib/rect.h"
 #include "lib/str.h"
@@ -369,16 +370,31 @@ void ClearUiDepth(float z, const Rect* rects, int count) {
 
 // --- Text layout ------------------------------------------------------------------------------------
 
-std::vector<std::string> Interface3D::WrapText(std::string_view text, int maxWidth, int font) const {
+std::vector<std::string> Interface3D::WrapText(std::string_view given, int maxWidth, int font) const {
     std::string ch, word, line;
-    std::string source(text);
+    std::string source(given);
     source += "\n";
     std::vector<std::string> lines;
     // Words collect characters up to a space or newline; a word that would make the line wider
     // than the width starts a new line (a newline then also ends the word's line).
     // (Up to the first NUL, as the C string it was.)
-    for (const char c : std::string_view(source).substr(0, source.find('\0'))) {
-        ch.assign(1, c);
+    const std::string_view all = std::string_view(source).substr(0, source.find('\0'));
+    char32_t before = 0;
+    for (std::size_t p = 0; p < all.size(); p += ch.size()) {
+        const char c = all[p];
+        ch.assign(all.substr(p, static_cast<std::size_t>(text::CharacterLength(all.substr(p)))));
+        const std::u32string points = text::CodePoints(ch);
+        const char32_t now = points.empty() ? 0 : points[0];
+        if (c != '\n' && c != ' ' && before != 0 && text::BreaksBetween(before, now)) {
+            if (TextExtent(line + word, font).w > maxWidth) {
+                lines.push_back(line);
+                line = word;
+            } else {
+                line += word;
+            }
+            word.clear();
+        }
+        before = c == '\n' || c == ' ' ? 0 : now;
         if (c == '\n') {
             if (TextExtent(line + word, font).w > maxWidth) {
                 lines.push_back(line);

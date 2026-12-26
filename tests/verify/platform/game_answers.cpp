@@ -20,17 +20,17 @@ namespace platform {
 // the game's own answer (seams.cpp), its mod's map.
 std::string SystemPath(std::string_view path, PathUse use) {
     if (hp::Answering()) return hp::MapPath(path, use);
-    const Mod* mod = CurrentMod();
+    const Overlays* overlays = CurrentOverlays();
     if (use == PathUse::Layer) return std::string(path);
-    return mod ? mod->map.Map(path, use) : std::string(path);
+    return overlays ? overlays->map.Map(path, use) : std::string(path);
 }
 
 // A folder search: the overlay's folder, the mod's and the game folder's (harness.cpp's MapSearches).
 std::vector<FolderSearch> SystemSearches(std::string_view pattern) {
     if (hp::Answering()) return hp::MapSearches(pattern);
-    const Mod* mod = CurrentMod();
-    if (!mod) return {{std::string(pattern), {}}};
-    return mod->map.Searches(pattern);
+    const Overlays* overlays = CurrentOverlays();
+    if (!overlays) return {{std::string(pattern), {}}};
+    return overlays->map.Searches(pattern);
 }
 
 // The game's file writes, watched (harness_crash.h): each failure is logged and the first real one fails the run;

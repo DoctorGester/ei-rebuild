@@ -5,6 +5,8 @@
 #include "game/ui/ui.h"
 #include "game/ui/ui_scroll_text.h"
 
+#include "engine/core/asset_text.h"
+#include "lib/code_pages.h"
 #include "lib/containers.h"
 #include "lib/crt.h"
 #include <cstdint>
@@ -38,12 +40,12 @@ constexpr int kFontSlots = 10;
 
 } // namespace
 
-int UiScrollText::NextToken(const std::string& text, int pos, std::string* out) {
-    int length = lib::Count(text);
-    while (pos < length && (text[pos] == ' ' || text[pos] == '\t')) ++pos;
+int UiScrollText::NextToken(const std::string& source, int pos, std::string* out) {
+    int length = lib::Count(source);
+    while (pos < length && (source[pos] == ' ' || source[pos] == '\t')) ++pos;
     if (pos >= length) return -1;
     // The rest of the text up to its first NUL, as the C string it was.
-    std::string rest = text.substr(static_cast<std::size_t>(pos));
+    std::string rest = source.substr(static_cast<std::size_t>(pos));
     str::CutAtNull(rest);
     const auto r = [&](std::size_t i) { return TokenAt(rest, i); };
     int count;
@@ -63,6 +65,16 @@ int UiScrollText::NextToken(const std::string& text, int pos, std::string* out) 
     } else {
         count = str::FindOneOf(rest, " \t\a\n");
         if (count == -1) count = lib::Count(rest);
+        const std::string word = str::Left(rest, count);
+        const std::u32string characters = text::CodePoints(word);
+        int bytes = 0;
+        for (std::size_t i = 0; i < characters.size(); ++i) {
+            if (i > 0 && text::BreaksBetween(characters[i - 1], characters[i])) {
+                count = bytes;
+                break;
+            }
+            bytes += text::TypedLength(static_cast<int>(characters[i]));
+        }
     }
     *out = str::Left(rest, count);
     return pos + count;
@@ -102,7 +114,11 @@ void UiScrollText::Tokenize(const std::string& text) {
             pos = NextToken(text, pos, &token);
         }
         if (format) tokens.push_back(std::move(*format));
-        if (word) tokens.push_back(TextToken{.text = token, .width = g_interface.TextExtent(token, font).w});
+        if (word) {
+            const int start = (pos == -1 ? lib::Count(text) : pos) - lib::Count(token);
+            const bool joined = !tokens.empty() && tokens.back().kind == TokenKind::Word && start > 0 && text[start - 1] != ' ' && text[start - 1] != '\t';
+            tokens.push_back(TextToken{.text = token, .width = g_interface.TextExtent(token, font).w, .joined = joined});
+        }
     } while (pos < static_cast<int>(text.size()));
 }
 
@@ -158,7 +174,7 @@ void UiScrollText::PlaceWords(int scroll) {
         for (int t = begin; t < end; ++t) {
             if (tokens[t].kind == TokenKind::Word) {
                 wordsWidth += tokens[t].width;
-                ++words;
+                if (!tokens[t].joined) ++words;
             }
         }
         // Left aligned (a third of the font's height apart), or justified over the width: the room
@@ -185,7 +201,7 @@ void UiScrollText::PlaceWords(int scroll) {
                 font = token.font;
             } else {
                 shownWords.push_back({token.text, word, font, colour});
-                word.left += token.width + gap;
+                word.left += token.width + (t + 1 < end && tokens[t + 1].joined ? 0 : gap);
             }
         }
         int height = lines[line].height;
@@ -282,7 +298,7 @@ void UiScrollText::Layout() {
                     break;
                 }
             } else {
-                x += token.width + height / 3;
+                x += token.width + (t + 1 < std::ssize(tokens) && tokens[t + 1].joined ? 0 : height / 3);
                 if (x >= width) {
                     if (firstToken != t) --t;    // the word starts the next line
                     break;
