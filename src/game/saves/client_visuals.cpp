@@ -31,6 +31,7 @@ constexpr std::uint32_t kPrintsVersion = 1;
 constexpr std::uint32_t kGeneratorVersion = 1;
 constexpr std::uint32_t kZoneVersion = 1;
 constexpr std::uint32_t kWeatherDelayVersion = 1;
+constexpr std::uint32_t kRainKindVersion = 1;
 constexpr std::uint32_t kParticleGeneratorVersion = 1;
 // A section's head: its kind, its version and its size, a u32 each.
 constexpr std::uint32_t kSectionHead = 12;
@@ -266,7 +267,13 @@ void ClientVisuals::Load(ByteStream* stream) {
         case VisualSection::WeatherDelay:
             if (version == kWeatherDelayVersion && size == sizeof(std::int32_t)) {
                 const auto delay = body.ReadAs<std::int32_t>();
-                if (delay <= kWeatherChangeDelay) weatherDelay = delay;
+                if (delay <= weather::kMostRainChecks) weatherDelay = delay;
+            }
+            break;
+        case VisualSection::RainKind:
+            if (version == kRainKindVersion && size == sizeof(std::uint32_t)) {
+                const auto kind = body.ReadAs<std::uint32_t>();
+                if (kind <= static_cast<std::uint32_t>(weather::RainKind::Downpour)) rainKind = static_cast<weather::RainKind>(kind);
             }
             break;
         case VisualSection::ParticleGenerator:
@@ -311,6 +318,11 @@ void ClientVisuals::Save(ByteStream* stream) const {
         body.WriteValue(*weatherDelay);
         WriteSection(stream, VisualSection::WeatherDelay, kWeatherDelayVersion, body);
     }
+    if (rainKind) {
+        body.Resize(0);
+        body.WriteValue(static_cast<std::uint32_t>(*rainKind));
+        WriteSection(stream, VisualSection::RainKind, kRainKindVersion, body);
+    }
     if (particleGenerator) {
         body.Resize(0);
         SaveGenerator(*particleGenerator, &body);
@@ -351,6 +363,7 @@ void ClientVisuals::Restore(WorldClient& world) {
     particleGenerator.reset();
     zone.reset();
     weatherDelay.reset();
+    rainKind.reset();
 }
 
 void ClientVisuals::RestorePrints(WorldClient& world, int away) const {

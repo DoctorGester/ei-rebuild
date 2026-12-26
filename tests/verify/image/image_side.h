@@ -399,6 +399,9 @@ CameraView ViewCamera();
 // "climate" (harness.cpp): the server world's climate (WorldServer::SetClimate: 0 none, 1 rain, 2 snow, 3 storms; a
 // change of climate clears the weather): with 0 no rain starts by chance (UpdateRain's rolls) during a scene's captures.
 void SetClimate(int climate);
+// "rain" (harness.cpp): a rain of kind `kind` (weather::RainKind) starts as a roll's does, lasting `checks` weather checks
+// at least; -1: it stops as a roll stops it.
+void SetRain(int kind, int checks);
 // "weatherstate" (harness.cpp): the server world's weather (0 clear, 1 light rain, 2 heavy rain), its fade and sight
 // factor, and the client's rain / snow layer (mode, the mode it heads for, density 0..64).
 struct WeatherState {

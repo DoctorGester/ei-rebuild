@@ -106,7 +106,7 @@ int WorldServer::SyncPlayer(Player* player) {
         }
         if (dirty & PlayerDirty::Weather) {
             int strength = lib::RoundEven(weatherStrength);
-            state->SendWeather(static_cast<std::uint8_t>(weather), static_cast<std::uint16_t>(strength));
+            state->SendWeather(static_cast<std::uint8_t>(weather), weather::PackRain(strength, rainKind));
         }
         if (player->dirty & PlayerDirty::Time) {
             const Clock clock = GetTime();

@@ -131,6 +131,7 @@ void WorldServer::SetClimate(int value) {
     if (value != climate && weather != 0) {
         weather = 0;
         weatherStrength = 20.0f;
+        rainKind = weather::RainKind::Steady;
         MarkPlayersDirty(lib::Bits(PlayerDirty::Weather));
     }
     climate = value;
@@ -139,6 +140,7 @@ void WorldServer::SetClimate(int value) {
 void WorldServer::SetWeather(int newWeather, float strength) {
     weather = newWeather;
     weatherStrength = strength;
+    rainKind = weather::RainKind::Steady;
     MarkPlayersDirty(lib::Bits(PlayerDirty::Weather));
 }
 

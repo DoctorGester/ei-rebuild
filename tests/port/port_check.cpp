@@ -32,6 +32,7 @@ int RunDisplaySizesChecks();
 int RunModHashChecks();
 int RunPathLayersChecks();
 int RunWeatherFieldChecks();
+int RunRainSpellChecks();
 int RunTomlChecks();
 int RunTexturePngChecks();
 int RunMapFolderChecks();
@@ -64,6 +65,7 @@ int main() {
     Check(RunAudioMixChecks() == 0, "the audio mixer on an offline output");
     Check(RunDisplaySizesChecks() == 0, "the resolution row's sizes from a display's modes");
     Check(RunWeatherFieldChecks() == 0, "the weather's particles move smoothly");
+    Check(RunRainSpellChecks() == 0, "the kinds of rain");
     Check(RunTomlChecks() == 0, "the TOML writer read back");
     Check(RunTexturePngChecks() == 0, "textures as PNG and back");
     Check(RunMapFolderChecks() == 0, "maps as folders and back");

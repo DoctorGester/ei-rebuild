@@ -12,6 +12,7 @@
 // back to the defaults for that part. One section is the server's, not the picture's: the weather's delay
 // (WeatherDelay), which mission.sav does not keep either.
 
+#include "game/effects/rain_spell.h"
 #include "engine/core/random.h"
 
 #include "render/kept_weather.h"
@@ -29,7 +30,7 @@ class WorldClient;
 // The sections of visuals.sav (a u32 each, then its version and its size in bytes); End closes the list.
 enum class VisualSection : std::uint32_t {
     End = 0, Weather = 1, Waves = 2, Units = 3, Prints = 4, Generator = 5, Zone = 6, WeatherDelay = 7,
-    ParticleGenerator = 8
+    ParticleGenerator = 8, RainKind = 9
 };
 
 // A unit's own wetness and snow, by its object id.
@@ -85,6 +86,7 @@ public:
     // The server's WorldServer::weatherDelay (a slot's file only: GameFlow::SaveGame sets it, GameFlow::LoadGame
     // gives it back before the zone loads; the delay goes on through the zones of a session, as the generator does).
     std::optional<std::int32_t> weatherDelay;
+    std::optional<weather::RainKind> rainKind;   // WorldServer::rainKind while it rains, as weatherDelay
 
 private:
     // The prints made again from `prints` into the client world's lists (all three, or none when a list is broken),

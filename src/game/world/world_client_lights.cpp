@@ -139,9 +139,10 @@ void HandOverClouds(const WorldClient* world, float hour) {
         else w.day = 1.0f;
     }
     const RainSnow& layer = world->rainSnow;
-    w.rain = layer.mode != 0 ? static_cast<float>(layer.density) / 64.0f : 0.0f;
+    w.rain = layer.mode != 0 ? layer.density / 64.0f : 0.0f;
     w.snow = layer.mode == 2;
     w.settled = layer.targetMode;
+    w.wetness = weather::RainWetness(layer.kind);
     w.windX = layer.wind.x;
     w.windY = layer.wind.y;
     w.time = static_cast<double>(world->tick) + static_cast<double>(world->tickFraction);

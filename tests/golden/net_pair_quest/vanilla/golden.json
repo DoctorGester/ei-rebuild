@@ -1,27 +1,17 @@
 {
   "scenario": "net_pair_quest",
   "install": "vanilla",
-  "recorded": "2026-12-24",
-  "commit": "6e407e0ef",
+  "recorded": "2026-12-26",
+  "commit": "4b65297f8",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
+  "reason": "GH35: a rolled rain has a kind: it builds up over its own time, wets the ground less when light or normal, and a save keeps the kind",
   "source": "image",
   "saves": "2 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "digest: 122 of 545 records differ, first at record 91 (world update 1840, tick 1592, frame 367, zone z9q2); outcomes CHANGED: party and items; no unit position differs",
-    "  first difference at record 91 (world update 1840, tick 1592, frame 367, zone z9q2): 3 fields",
-    "    player0 (player) objects: 14 in the old golden, 16 in the new run (d 2)",
-    "    client (client) objects: 1400 in the old golden, 1402 in the new run (d 2)",
-    "    client (client) synchronised: 12 in the old golden, 13 in the new run (d 1)",
-    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
-    "    party and items: player0 objects: 14 in the old golden, 16 in the new run, from record 91 (+121 more)",
-    "  players: 1 of 1 differ",
-    "    objects: 1 player, 122 records, from 91; max |d| 2 at player0 objects, record 91: 14 -> 16",
-    "  client: 1 of 1 differ",
-    "    objects: 1 client, 122 records, from 91; max |d| 2 at client objects, record 91: 1400 -> 1402",
-    "    synchronised: 1 client, 122 records, from 91; max |d| 1 at client synchronised, record 91: 12 -> 13"
+    "save current/z9q2.visuals.sav: 2 fields in 1 records differ: visuals 2",
+    "  visuals: 2 fields in 1 records; first visuals.weather wet: 0.105624117 in the old golden, 0.0897806138 in the new run; largest numeric d 0.0261 at visuals.weather puddles: 0.17432861 -> 0.148179293"
   ]
 }

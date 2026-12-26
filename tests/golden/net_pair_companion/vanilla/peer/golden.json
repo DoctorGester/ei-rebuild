@@ -1,23 +1,13 @@
 {
   "scenario": "net_pair_companion",
   "install": "vanilla",
-  "recorded": "2026-12-24",
-  "commit": "6e407e0ef",
+  "recorded": "2026-12-26",
+  "commit": "4b65297f8",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
+  "reason": "GH35: a rolled rain has a kind: it builds up over its own time, wets the ground less when light or normal, and a save keeps the kind",
   "side": "peer",
-  "source": "image",
-  "change": [
-    "digest: 113 of 245 records differ, first at record 132 (world update 2660, tick 1957, frame 531, zone -); outcomes the same; no unit position differs",
-    "  first difference at record 132 (world update 2660, tick 1957, frame 531, zone -): 2 fields",
-    "    client (client) objects: 992 in the old golden, 995 in the new run (d 3)",
-    "    client (client) synchronised: 12 in the old golden, 15 in the new run (d 3)",
-    "  outcomes: none changed; same: zone, deaths, spawns, money, quest variables, party and items, game result, script",
-    "  client: 1 of 1 differ",
-    "    objects: 1 client, 113 records, from 132; max |d| 4 at client objects, record 133: 991 -> 995",
-    "    synchronised: 1 client, 113 records, from 132; max |d| 4 at client synchronised, record 133: 11 -> 15"
-  ]
+  "source": "image"
 }

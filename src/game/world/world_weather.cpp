@@ -64,16 +64,23 @@ void TryLightningStrike(WorldServer* world) {
     world->timedObjects.Set(static_cast<unsigned>(lightning->id), lightning);
 }
 
-// Rain starts (1 in 101 per check) or stops (1 in 31); light rain in kind-1 weather, heavy otherwise.
+// Rain starts (1 in 101 per check) or stops (1 in 31): rain in kind-1 weather, of the kind the roll picks (a downpour's
+// checks to stop come after minutes), snow otherwise.
 void UpdateRain(WorldServer* world) {
     if (--world->weatherDelay > 0) return;
     if (world->weather == 0) {
-        if (g_random.Next() % 101 != 0) return;
+        const std::uint32_t roll = g_random.Next();
+        if (roll % 101 != 0) return;
         world->weatherDelay = kWeatherChangeDelay;
         if (world->climate == 1) {
+            // The rest of the roll picks the rain: no draw more than the original's.
+            const weather::RainSpell rain = weather::PickRain(roll / 101);
+            world->rainKind = rain.kind;
+            world->weatherDelay = rain.checks;
             world->weather = 1;
             world->weatherStrength = kRainLight;
         } else {
+            world->rainKind = weather::RainKind::Steady;
             world->weather = 2;
             world->weatherStrength = kRainHeavy;
         }

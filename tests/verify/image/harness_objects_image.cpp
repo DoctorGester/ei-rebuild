@@ -802,10 +802,18 @@ CameraView ViewCamera() {
 
 void SetClimate(int climate) { g_serverWorld.SetClimate(climate); }
 
+void SetRain(int kind, int checks) {
+    g_serverWorld.weather = kind < 0 ? 0 : 1;
+    g_serverWorld.weatherStrength = 20.0f;
+    if (kind >= 0) g_serverWorld.rainKind = static_cast<weather::RainKind>(kind);
+    g_serverWorld.weatherDelay = checks;
+    g_serverWorld.MarkPlayersDirty(lib::Bits(PlayerDirty::Weather));
+}
+
 WeatherState Weather() {
     const RainSnow& layer = g_clientWorld.rainSnow;
     return WeatherState{g_serverWorld.weather, g_serverWorld.weatherStrength, g_serverWorld.weatherFactor,
-                        layer.mode,           layer.targetMode,               layer.density};
+                        layer.mode,           layer.targetMode,               static_cast<int>(std::lround(layer.density))};
 }
 
 CameraView PlaceCamera(const CameraPlacement& placement) {

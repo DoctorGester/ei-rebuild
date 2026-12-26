@@ -78,6 +78,7 @@ struct CloudWeather {
     float day = 0.0f, rain = 0.0f;
     bool snow = false;
     int settled = 0;
+    float wetness = 1.0f;   // how wet a settled rain makes the ground, and how far the puddles fill
     float windX = 0.0f, windY = 0.0f;
     double time = 0.0;
 };

@@ -139,6 +139,9 @@
 //   climate <n>               the server world's climate (0 none, 1 rain, 2 snow, 3 storms; a change of
 //                             climate clears the weather): "climate 0" keeps rain from starting by chance
 //                             (one roll in 101 every 64 ticks on zone1) while a scene is captured dry
+//   rain light|normal|downpour|stop
+//                             a rain of that kind starts, or the rain stops, as the server's rolls do it; no roll
+//                             changes it for four minutes
 //   weatherstate <weather> [<least density>]
 //                             require the server world's weather (0 clear, 1 rain, 2 snow) and the client's
 //                             rain / snow layer heading for it with at least <least density> (0..64); logs
@@ -3225,6 +3228,16 @@ void RunSteps() {
                 image::SetClimate(climate);
             } else {
                 g_failures.push_back("climate needs 0, 1, 2 or 3");
+                Log("harness: %s", g_failures.back().c_str());
+            }
+        } else if (s.verb == "rain") {
+            constexpr int kChecks = 67;
+            if (s.argument == "light") image::SetRain(1, kChecks);
+            else if (s.argument == "normal") image::SetRain(2, kChecks);
+            else if (s.argument == "downpour") image::SetRain(3, kChecks);
+            else if (s.argument == "stop") image::SetRain(-1, kChecks);
+            else {
+                g_failures.push_back("rain needs light, normal, downpour or stop");
                 Log("harness: %s", g_failures.back().c_str());
             }
         } else if (s.verb == "weatherstate") {

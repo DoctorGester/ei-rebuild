@@ -560,6 +560,9 @@ public:
     // UpdateWeather's checks left before rain may start or stop again (10 after a change, counting down below 0 while
     // nothing changes). Not in mission.sav: a slot's visuals.sav keeps it (client_visuals.h, WeatherDelay).
     int weatherDelay = /*007C2DFC*/ 0;
+    // The rain's kind, sent with the weather: a roll's pick (UpdateRain), steady for a weather that was asked for. Kept
+    // as weatherDelay is.
+    weather::RainKind rainKind = weather::RainKind::Normal;
     std::vector<ZoneExit> exits;
     std::uint8_t loaded = 0;              // 0 while LoadSave runs
     MapObjectIdMap updateMap;

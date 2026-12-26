@@ -1602,10 +1602,12 @@ and each multiplayer client writes its own.
     (`InitFrom`, as World::Create does), so a save gives the same particles whatever the session before it drew.
   - Zone (6): the client world's tick when the picture was taken (i32) and the zone's map as the server named
     it (zero-terminated). Every file has it; an older file without it is taken as it is.
-  - WeatherDelay (7): the server's `WorldServer::weatherDelay` (i32, at most 10; world.md, "Weather across a load"):
+  - WeatherDelay (7): the server's `WorldServer::weatherDelay` (i32, at most 67; world.md, "Weather across a load"):
     not the picture's, but mission.sav does not keep it either. A slot's file only (GameFlow::SaveGame); GameFlow::LoadGame
     reads it from the slot's file before the zone loads (0 when there is none), not at the restore, which comes after
     the server's load.
+  - RainKind (9): the server's `WorldServer::rainKind` (u32; world.md, "The rains"), while it rains; kept and read as
+    WeatherDelay is.
 - **What depends on the frames drawn**: the generator's state at a save (its draws follow frames, the camera and what
   was drawn: idle picks, particles, sounds) and the footprints' places (a unit's animation's steps). Both are
   deterministic on the harness's virtual clock and are the same draws the client units' digests (cunit) already

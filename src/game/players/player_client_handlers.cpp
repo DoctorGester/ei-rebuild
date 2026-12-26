@@ -266,8 +266,8 @@ bool PlayerClient::OnTimedObjectRemoved() {
 bool PlayerClient::OnWeather() {
     std::uint8_t bytes[3];
     in.Read(bytes, 3);
-    const int strength = bytes[1] | (bytes[2] << 8);
-    g_clientWorld.rainSnow.Start(bytes[0], static_cast<float>(strength));
+    const weather::PackedRain rain = weather::UnpackRain(static_cast<std::uint16_t>(bytes[1] | (bytes[2] << 8)));
+    g_clientWorld.rainSnow.Start(bytes[0], static_cast<float>(rain.fade), rain.kind);
     return true;
 }
 

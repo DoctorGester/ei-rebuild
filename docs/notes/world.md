@@ -95,6 +95,20 @@ at the exit (scenario `rebirth_fixes_world`).
   at the zone's weather at once; LoadSave's SetTime runs UpdateWeather, which sets `weatherFactor` (0.9 in rain or
   snow, the units' sight) from it (no roll: below). Checked by render_weather_save and
   zone_visuals (`weatherstate`).
+- **The rains** (differs from the original on purpose, GH35; effects/rain_spell.h): a rain that a roll starts is light (40
+  of 100), normal (50) or a downpour (10); the rest of the starting roll's word picks it, so `g_random` is drawn no more
+  than before.
+  - **How long:** light and normal as the original's (10 checks, then 1 in 31 a check: 2 to 3 minutes on average). A
+    downpour's delay is 34 to 67 checks, 2 to 4 minutes, before the same rolls: about 5 minutes on average. The game's
+    rain rules (`weatherFactor` 0.9, the bolts) hold as long.
+  - **How it looks** (client only, `RainSnow`): it builds up over 10, 15 or 40 seconds and fades out over 10, 15 or 25,
+    and swells and slackens while it is up; the rain's sound, the rings and the cloud cover follow. A light rain makes
+    the ground half as wet and fills half the puddles, a normal one 0.85.
+  - **Steady:** a script's SetWeather, the main menu's rain and snow are as they were, whole within the fade they give.
+  - **The message** (0x70) carries the kind in its fade: 21, 22, 23 ticks (or 1, 2, 3 for a weather that is there at
+    once) where the original sends 20 (0): its players see the original's rain, and an original host's rain is steady.
+  - **A save** keeps the kind in visuals.sav while it rains (RainKind); without it a saved rain is a normal one.
+  - **Checks:** render_rain_kinds, tests/unit/rain_spell.cpp.
 - **The weather's rolls are not saved.** UpdateRain rolls on `g_random` (seeded from the system at every start, not
   saved) once its delay (`WorldServer::weatherDelay`: 10 after a change, counting down every check) runs out: rain
   starts 1 in 101, stops 1 in 31. Only Tick rolls (RollWeather, every 64 ticks); the original rolled in every

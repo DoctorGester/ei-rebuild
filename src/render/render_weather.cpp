@@ -62,7 +62,7 @@ struct Surfaces {
     bool kept = false;       // restored from a save's side file (RestoreWeather): it holds while settling
     float wet = 0.0f, puddles = 0.0f, snow = 0.0f;
     float rain = 0.0f;              // the rain falling this frame (0 .. 1)
-    float settledRain = 0.0f;       // the settled weather: 1 rain, else 0
+    float settledRain = 0.0f;       // the settled weather: a rain's wetness, else 0
     float settledSnow = 0.0f;       // 1 snow, else 0
 } g_surfaces;
 
@@ -273,7 +273,7 @@ void PrepareSurfaces(const ShadowFrame& shadow) {
     }
     const CloudWeather& weather = shadow.weather;
     surfaces.rain = weather.snow ? 0.0f : std::clamp(weather.rain, 0.0f, 1.0f);
-    const float rain = weather.settled == 1 ? 1.0f : 0.0f, snow = weather.settled == 2 ? 1.0f : 0.0f;
+    const float rain = weather.settled == 1 ? weather.wetness : 0.0f, snow = weather.settled == 2 ? 1.0f : 0.0f;
     surfaces.settledRain = rain;
     surfaces.settledSnow = snow;
     if (!surfaces.started) {

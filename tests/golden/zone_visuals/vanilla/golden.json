@@ -1,27 +1,17 @@
 {
   "scenario": "zone_visuals",
   "install": "vanilla",
-  "recorded": "2026-12-24",
-  "commit": "6e407e0ef",
+  "recorded": "2026-12-26",
+  "commit": "4b65297f8",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
+  "reason": "GH35: a rolled rain has a kind: it builds up over its own time, wets the ground less when light or normal, and a save keeps the kind",
   "source": "image",
   "saves": "10 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "digest: 19 of 23 records differ, first at record 1 (world update 40, tick 40, frame 7, zone gz1g); outcomes CHANGED: party and items; no unit position differs",
-    "  first difference at record 1 (world update 40, tick 40, frame 7, zone gz1g): 3 fields",
-    "    player0 (player) objects: 8 in the old golden, 12 in the new run (d 4)",
-    "    client (client) objects: 731 in the old golden, 735 in the new run (d 4)",
-    "    client (client) synchronised: 6 in the old golden, 10 in the new run (d 4)",
-    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
-    "    party and items: player0 objects: 8 in the old golden, 12 in the new run, from record 1 (+18 more)",
-    "  players: 1 of 1 differ",
-    "    objects: 1 player, 19 records, from 1; max |d| 4 at player0 objects, record 1: 8 -> 12",
-    "  client: 1 of 1 differ",
-    "    objects: 1 client, 19 records, from 1; max |d| 4 at client objects, record 1: 731 -> 735",
-    "    synchronised: 1 client, 18 records, from 1; max |d| 4 at client synchronised, record 1: 6 -> 10"
+    "save savea/visuals.sav: 1 fields in 1 records differ: visuals 1",
+    "  visuals: 1 fields in 1 records; first visuals.9 bytes: (none) in the old golden, 00000000 in the new run"
   ]
 }

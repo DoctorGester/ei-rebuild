@@ -32,43 +32,46 @@ namespace {
 constexpr float kFogCellOffset = 0.25f;
 constexpr float kFadePi = 3.14159f;   // sic
 constexpr float kVolumeScale = 100.0f;
-constexpr float kDensityScale = 64.0f;
 constexpr float kFogMinAlpha = 0.01f;
 constexpr float kFar = 1e30f;
 
 constexpr int kWeatherTextureKind = static_cast<int>(TextureKind::Effects);
 constexpr const char* kWeatherTextureName = "RainSnow";
 constexpr int kRainPriority = 1000;
-constexpr int kFullDensity = 64;
+constexpr float kFullDensity = 64.0f;
 constexpr const char* kRainSoundName = "nature\\rain\\circle.wav";
 
 } // namespace
 
 // --- Rain and snow ------------------------------------------------------------------------------
 
-// Fades the density (and the rain loop's volume) along half a cosine from fadeStart over
-// fadeDuration, towards targetMode; when done, switches mode and stops the sound if it is off.
+// Fades the layer along half a cosine from fadeStart over fadeDuration, towards targetMode; when done, switches mode and
+// stops the sound if it is off. A rain that is up stands at its kind's level for the moment, the rain loop's volume with
+// it.
 void RainSnow::UpdateFade(float now) {
-    // A NaN duration takes the last branch, which does the same as the first.
-    if (fadeDuration == 0.0f) {   // no fade running
+    // How far the fade is (a NaN duration is a fade that is done).
+    const float through = fadeDuration != 0.0f && (now - fadeStart) / fadeDuration <= 1.0f ? (now - fadeStart) / fadeDuration : 1.0f;
+    const float risen = (1.0f - lib::Cos(through * kFadePi)) * 0.5f;
+    const float level = targetMode == 0 ? (1.0f - risen) * fadeFrom
+                        : targetMode == 1 ? risen * weather::RainLevel(kind, now)
+                                          : risen;
+    if (through >= 1.0f) {
         mode = targetMode;
-        if (targetMode == 1 && sound) g_clientWorld.sounds->SetSoundVolume(sound, 100, 0);
-    } else if ((now - fadeStart) / fadeDuration <= 1.0f) {
-        float c = lib::Cos((now - fadeStart) / fadeDuration * kFadePi);
-        float level = (targetMode == 0 ? c + 1.0f : 1.0f - c) * 0.5f;
-        if (sound) g_clientWorld.sounds->SetSoundVolume(sound, std::lround(level * kVolumeScale), 0);
-        density = std::lround(level * kDensityScale);
-        return;
-    } else {
-        mode = targetMode;
-        if (targetMode == 1 && sound) g_clientWorld.sounds->SetSoundVolume(sound, 100, 0);
+        fadeDuration = 0.0f;
+        if (mode == 0) {
+            if (sound) g_clientWorld.sounds->StopSound(sound);
+            sound = 0;
+            density = kFullDensity;
+            return;
+        }
     }
-    if (mode == 0 && sound) {
-        g_clientWorld.sounds->StopSound(sound);
-        sound = 0;
-    }
-    density = 64;
-    fadeDuration = 0.0f;
+    // (A steady fade goes in whole steps of 64, as the original's.)
+    density = level * kFullDensity;
+    if (kind == weather::RainKind::Steady) density = std::round(density);
+    // A thinner rain is quieter, but not as much as it is thinner: its few drops are still heard.
+    const int loudness = std::lround((kind == weather::RainKind::Steady ? level : std::sqrt(level)) * kVolumeScale);
+    if (sound && loudness != volume) g_clientWorld.sounds->SetSoundVolume(sound, loudness, 0);
+    volume = loudness;
 }
 
 void RainSnow::SetWind(const Vector3& direction, float strength) {
@@ -91,17 +94,26 @@ void RainSnow::Clear() {
     targetMode = 0;
     fadeStart = 0.0f;
     fadeDuration = 0.0f;
+    fadeFrom = 1.0f;
+    kind = weather::RainKind::Steady;
+    volume = 0;
     density = kFullDensity;
 }
 
-void RainSnow::Start(int newMode, float duration) {
+void RainSnow::Start(int newMode, float duration, weather::RainKind newKind) {
     if (sound && newMode) {
         g_clientWorld.sounds->StopSound(sound);
         sound = 0;
     }
     if (newMode == 1) sound = g_clientWorld.sounds->Play2D(kRainSoundName, kRainPriority, 0, 0, {.loop = true});
+    volume = 0;
+    fadeFrom = density / kFullDensity;
     targetMode = newMode;
     if (mode == 0) mode = newMode;
+    kind = newKind;
+    // A rain with a kind takes its own time (a weather without a fade, a zone's first, is there at once).
+    if (duration != 0.0f && kind != weather::RainKind::Steady)
+        duration = newMode == 0 ? weather::RainFall(kind) : weather::RainRise(kind);
     fadeDuration = duration;
     fadeStart = static_cast<float>(world->tick);
 }

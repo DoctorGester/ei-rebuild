@@ -367,6 +367,7 @@ int GameFlow::SaveGame(const std::string& slot) {
     file.Close();
     ClientVisuals kept = ClientVisuals::Take(g_clientWorld);
     kept.weatherDelay = g_serverWorld.weatherDelay;
+    if (g_serverWorld.weather == 1) kept.rainKind = g_serverWorld.rainKind;
     kept.Write(slotFolder + kVisualsFile);
 
     // mission.sav: the world, except in zones without one (kind 1: cutscenes).
@@ -1152,7 +1153,9 @@ int GameFlow::LoadGame(const std::string& slot) {
     // The zone: kinds 0 and 2 come back from mission.sav, the others start afresh; the client's picture comes back
     // from visuals.sav, put in the zone's side file's place, when the zone's landscape is loaded. The weather's delay
     // comes back first (0 without one), before the load's own weather checks (LoadSave's SetTime).
-    g_serverWorld.weatherDelay = ClientVisuals::Read(slotFolder + kVisualsFile).weatherDelay.value_or(0);
+    const ClientVisuals kept = ClientVisuals::Read(slotFolder + kVisualsFile);
+    g_serverWorld.weatherDelay = kept.weatherDelay.value_or(0);
+    g_serverWorld.rainKind = kept.rainKind.value_or(weather::RainKind::Normal);
     const std::string zoneVisuals = ZoneVisualsPath(records.zone);
     if (!platform::CopyFileOver(slotFolder + kVisualsFile, zoneVisuals)) platform::RemoveFile(zoneVisuals);
     MapRecord* zoneRecord = g_mapDatabase.FindMap(records.zone);

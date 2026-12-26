@@ -16,6 +16,7 @@ int RunPlatformTextChecks();   // platform_text.cpp: Cyrillic names through the 
 int RunModHashChecks();        // mod_hash.cpp: a mod's content hash, a folder's and its zip's
 int RunPathLayersChecks();     // path_layers.cpp: the mod's path map (sets the program's mod: last)
 int RunWeatherFieldChecks();   // weather_field.cpp: the rain's and the snow's particles move smoothly
+int RunRainSpellChecks();      // rain_spell.cpp: the kinds of rain
 int RunTomlChecks();           // toml.cpp: lib/toml.h's writer read back through tomlc17
 int RunTexturePngChecks();     // texture_png.cpp: textures as PNG and back
 int RunMapFolderChecks();      // map_folder.cpp: maps as folders and back, the PNG writer
@@ -30,7 +31,7 @@ int main() {
     const int failures = RunSettingsFileChecks() + RunHashMapChecks() + RunIniFileChecks() + RunIpv4Checks() +
                          RunMathsChecks() + RunSavePictureChecks() + RunAudioMixChecks() + RunDisplaySizesChecks() +
                          RunBoundedTextChecks() + RunTaggedStreamChecks() + RunGameBufferChecks() +
-                         RunPlatformTextChecks() + RunModHashChecks() + RunPathLayersChecks() + RunWeatherFieldChecks() + RunTomlChecks() +
+                         RunPlatformTextChecks() + RunModHashChecks() + RunPathLayersChecks() + RunWeatherFieldChecks() + RunRainSpellChecks() + RunTomlChecks() +
                          RunTexturePngChecks() + RunMapFolderChecks() +
                          RunFigureGltfChecks() + RunLuaNumberChecks() + RunSpellBehaviourChecks() +
                          RunParticleRecordChecks() + RunEffectInputsChecks();

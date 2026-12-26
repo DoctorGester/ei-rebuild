@@ -1,0 +1,82 @@
+# The kinds of rain (docs/notes/world.md, "The rains"; src/game/effects/rain_spell.h) in zone1 by day, started and
+# stopped as the server's rolls do it (`rain`): a light rain builds up over ten seconds and stays thin, a normal one is
+# thicker, a downpour takes 40 seconds to be whole; each fades out by itself, and a saved downpour comes back at once.
+# `weatherstate` reads the layer's density. A script's rain is whole in a second, as in the original (render_weather).
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+render checkall
+resolution 1920x1080
+reject Script error
+timeout 120
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitfor 15 IsUnitBlocked(GetLeader())
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+console @FixWorldTime(12)
+console @SetWeather("clear")
+waitpresent 10
+move 400 20
+frames 5
+freeze
+capture dry
+unfreeze
+
+rain light
+wait 1500
+frames 2
+weatherstate 1 0
+freeze
+capture light_start
+unfreeze
+wait 10000
+frames 2
+weatherstate 1 5
+freeze
+capture light
+unfreeze
+rain stop
+wait 5000
+weatherstate 0 1
+wait 6000
+frames 2
+freeze
+capture light_gone
+unfreeze
+
+rain normal
+wait 17000
+frames 2
+weatherstate 1 18
+freeze
+capture normal
+unfreeze
+rain stop
+wait 17000
+
+rain downpour
+wait 15000
+frames 2
+weatherstate 1 10
+freeze
+capture downpour_start
+unfreeze
+wait 27000
+frames 2
+weatherstate 1 53
+freeze
+capture downpour
+unfreeze
+key f5
+waitline 15 Saved saveq
+console @SetWeather("clear")
+wait 3000
+key f8
+waitline 30 Loaded saveq
+waitfor 15 IsGreater(HP(GetLeader()),0)
+frames 2
+weatherstate 1 53
+report
+quit

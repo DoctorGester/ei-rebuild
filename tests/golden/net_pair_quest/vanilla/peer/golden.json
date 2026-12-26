@@ -1,13 +1,13 @@
 {
   "scenario": "net_pair_quest",
   "install": "vanilla",
-  "recorded": "2026-12-24",
-  "commit": "6e407e0ef",
+  "recorded": "2026-12-26",
+  "commit": "4b65297f8",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
+  "reason": "GH35: a rolled rain has a kind: it builds up over its own time, wets the ground less when light or normal, and a save keeps the kind",
   "side": "peer",
   "source": "image"
 }

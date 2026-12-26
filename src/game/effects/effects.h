@@ -12,6 +12,7 @@
 
 #include "lib/containers.h"
 #include "lib/vecmath.h"
+#include "game/effects/rain_spell.h"
 
 #include <cstdint>
 #include <limits>
@@ -37,8 +38,8 @@ public:
     void Clear();
     // A running loop stopped unless `newMode` is 0; rain starts the looping "nature\rain\circle.wav"; the fade
     // towards `newMode` starts now (the world's tick) over `duration` (0: at the next step). Called by the weather
-    // messages.
-    void Start(int newMode, float duration);
+    // messages. A rain of a kind other than steady builds up and fades out in its own time instead (not for 0).
+    void Start(int newMode, float duration, weather::RainKind newKind);
     // The rain's or the snow's particles drawn (weather_particles.cpp): the field of weather_field.h around the view,
     // `density` of 64 of them shown, each built on the screen (a raindrop a streak along its motion on the white
     // texture, a snowflake a square of one of `texture`'s flake pictures) and drawn as pre-transformed triangles with
@@ -73,7 +74,10 @@ public:
     Vector3 wind;
     int mode = 0;                   // 0 off, 1 rain, 2 snow
     int targetMode = 0;
-    int density = 0;                // 0..64
+    float density = 0.0f;           // 0..64
+    weather::RainKind kind = weather::RainKind::Steady;   // the rain's (rain_spell.h)
+    int volume = 0;                 // the rain loop's, as last set
+    float fadeFrom = 1.0f;          // the level a fade to clear starts from
     float fadeStart = 0.0f;         // world time
     float fadeDuration = 0.0f;      // 0: no fade running
 };
