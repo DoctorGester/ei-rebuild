@@ -8,6 +8,7 @@
 #include "platform/platform.h"
 #include "system/harness_system.h"
 
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -32,7 +33,11 @@ struct LanguageLine {
     std::string folder;
     char path[sys::kMaxPath] = {};
 };
-LanguageLine g_languages[] = {{"language", "Language", {}}, {"voices", "Voices", {}}};
+// Made on first use: the harness's static constructor reads the scenario before this file's globals are initialised.
+std::array<LanguageLine, 2>& Languages() {
+    static std::array<LanguageLine, 2> lines = {{{"language", "Language", {}}, {"voices", "Voices", {}}}};
+    return lines;
+}
 std::string g_savesDir;     // the run's harness_saves (Install)
 
 // Rebirth's starter switch CtfMon (Settings\CtfMon, read by addon.dll) is always off in a harness run (S3e).
@@ -104,7 +109,7 @@ bool Answer(const char* name, unsigned long* type, const unsigned char** data, u
         *size = static_cast<unsigned long>(std::strlen(g_modPath) + 1);
         return true;
     }
-    for (const LanguageLine& line : g_languages) {
+    for (const LanguageLine& line : Languages()) {
         if (!line.path[0] || text::CompareIgnoringCase(name, line.setting) != 0) continue;
         *type = kString;
         *data = reinterpret_cast<const unsigned char*>(line.path);
@@ -143,7 +148,7 @@ bool ParseStep(const std::string& verb, const std::string& argument) {
         g_modFolder = argument;
         return true;
     }
-    for (LanguageLine& line : g_languages) {
+    for (LanguageLine& line : Languages()) {
         if (verb != line.verb) continue;
         line.folder = argument;
         return true;
@@ -166,7 +171,7 @@ void Install(const char* savesDir) {
         sys::CopyText(g_modPath, ModStepPath(g_modFolder).c_str());
         Log("harness: the settings' Mod: %s", g_modPath);
     }
-    for (LanguageLine& line : g_languages) {
+    for (LanguageLine& line : Languages()) {
         if (line.folder.empty()) continue;
         sys::CopyText(line.path, ModStepPath(line.folder).c_str());
         Log("harness: the settings' %s: %s", line.setting, line.path);
