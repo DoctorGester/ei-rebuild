@@ -559,11 +559,12 @@ void TakeModSwitch() {
     StopGame();
     // The mod-folder layer forgets the old mod after the switch: a thread that asks it in between (the music stream)
     // reads the old mod again, which the reset then drops.
+    const Folders before = g_played;
     UseFolders(g_gameFolder, folders);
     modfolders::Reset();
-    settings::SetString(settings::kGame, "Mod", folders.mod);
-    settings::SetString(settings::kGame, "Language", folders.language);
-    settings::SetString(settings::kGame, "Voices", folders.voices);
+    if (folders.mod != before.mod) settings::SetString(settings::kGame, "Mod", folders.mod);
+    if (folders.language != before.language) settings::SetString(settings::kGame, "Language", folders.language);
+    if (folders.voices != before.voices) settings::SetString(settings::kGame, "Voices", folders.voices);
     settings::Save();
     g_clock = LoopClock{};
     StartGame({}, true);
