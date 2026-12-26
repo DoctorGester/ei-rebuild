@@ -28,6 +28,28 @@ bool SameFolder(const std::string& a, const std::string& b) {
     return !a.empty() && text::CompareIgnoringCase(WithoutSlash(a), WithoutSlash(b)) == 0;
 }
 
+// [MOD] `key` without the blanks and zero bytes around it (some mods' empty values are one zero byte).
+std::string ModText(FileRegistry& registry, const char* key) {
+    constexpr std::string_view kBlank("\0 \t\r\n", 5);
+    const std::string text = registry.GetString("MOD", key, "");
+    const std::size_t first = text.find_first_not_of(kBlank);
+    if (first == std::string::npos) return {};
+    return text.substr(first, text.find_last_not_of(kBlank) + 1 - first);
+}
+
+// Entry::details of a mod's config.reg.
+std::string DetailsOf(FileRegistry& registry) {
+    std::string version = ModText(registry, "Version");
+    if (!version.empty() && version[0] >= '0' && version[0] <= '9') version.insert(0, "v. ");
+    std::string details;
+    for (const std::string& part : {version, ModText(registry, "Author"), ModText(registry, "Date_DMY")}) {
+        if (part.empty()) continue;
+        if (!details.empty()) details += " | ";
+        details += part;
+    }
+    return details;
+}
+
 // The entry for the mod at `path` (a folder or a .zip: platform::ModRoot), titled `name` when its config.reg has no
 // title (with `texts`' kind of game after it); false when it has no config.reg.
 bool ModEntry(const std::string& path, const std::string& name, const Texts& texts, Entry* entry) {
@@ -39,6 +61,7 @@ bool ModEntry(const std::string& path, const std::string& name, const Texts& tex
     entry->title = name;
     const std::string title = registry.GetString("MOD", "Title", "");
     if (!title.empty()) entry->title = title;
+    entry->details = DetailsOf(registry);
     const int single = registry.GetInt("MOD", "Single", -1);
     const int multi = registry.GetInt("MOD", "Multi", -1);
     if (single == 1 && multi == 0) entry->title += " " + texts.singlePlayer;
@@ -50,7 +73,7 @@ bool ModEntry(const std::string& path, const std::string& name, const Texts& tex
 
 std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts) {
     std::vector<Entry> entries;
-    entries.push_back(Entry{texts.noMod, {}, {}});
+    entries.push_back(Entry{texts.noMod, {}, {}, {}});
     std::vector<platform::FolderEntry> mods;
     for (platform::FolderEntry& found : platform::FolderEntries(WithoutSlash(gameFolder) + "\\" + kModsFolder + "\\*"))
         if (found.folder ? !found.IsDots() : IsZip(found.name)) mods.push_back(std::move(found));

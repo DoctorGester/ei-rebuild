@@ -1817,12 +1817,13 @@ std::string DropListStep(const std::string& argument) {
         return "";
     }
     if (word == "expect") return list.text == rest ? "" : "droplist expect " + rest + ": the list shows '" + list.text + "'";
+    if (word == "note") return list.note == rest ? "" : "droplist note " + rest + ": the list shows '" + list.note + "'";
     if (word == "isopen") {
         const bool wanted = rest == "1";
         if (list.open == wanted) return "";
         return "droplist isopen " + rest + ": the list is " + (list.open ? "open" : "closed");
     }
-    return "droplist needs open, pick <n>, expect <text> or isopen <0|1>: " + argument;
+    return "droplist needs open, pick <n>, expect <text>, note <text> or isopen <0|1>: " + argument;
 }
 
 // --- clickunit <name> [l|r|move] [mods] (ticket I8; the modifiers are HeldModifiers') -------------------------------------------

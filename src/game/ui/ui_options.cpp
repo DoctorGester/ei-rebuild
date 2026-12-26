@@ -12,6 +12,7 @@
 #include "game/app/settings.h"
 #include "engine/data/text_manager.h"
 #include "game/ui/ui.h"
+#include "game/ui/ui_cursor.h"
 #include "game/sound/sound.h"
 #include "game/ui/ui_drop_list.h"
 #include "game/ui/ui_menu_pieces.h"
@@ -66,6 +67,10 @@ constexpr float kToStep = 0.02f;     // setting = value * 0.02
 constexpr float kScrollFrom = 4.0f; // setting 15's value
 constexpr float kScrollTo = 0.25f;   // setting 15 from it
 
+// The size settings' sliders (the cursor's and the damage numbers'): a step is 5 percent, from the smallest size up.
+constexpr int kSizeStep = 5;
+constexpr int kSizeSteps = (options::kLargestSize - options::kSmallestSize) / kSizeStep;
+
 // By OptionId. OptionId::ShowTutorial: help windows (Rebirth's ForceShowTutorial patches its store).
 constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"volume_sfx", 0, 100, 1, 0},
@@ -95,8 +100,8 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"msaa", 3, 0, 0, 11},
     {"anisotropy", 3, 0, 0, 12},
     {"perf_overlay", 1, 2, 0, 13},
-    {"cursor_scale", 3, 0, 0, 1},
-    {"flying_hp_scale", 3, 0, 0, 5},
+    {"cursor_scale", 0, kSizeSteps, 0, 1},
+    {"flying_hp_scale", 0, kSizeSteps, 0, 5},
 };
 
 // A choice row's steps (kind 3): each one's text key (else the text itself) and the value it stands for, ascending.
@@ -109,15 +114,11 @@ constexpr Choice kDisplayModes[] = {{"option_window", 0}, {"option_full_screen",
 constexpr Choice kShadowChoices[] = {{kTextOptionOff, 0}, {kTextOptionOn, 1}, {"option_with_clouds", 2}};
 constexpr Choice kMsaaLevels[] = {{kTextOptionOff, 1}, {"2x", 2}, {"4x", 4}, {"8x", 8}};
 constexpr Choice kAnisotropyLevels[] = {{kTextOptionOff, 1}, {"2x", 2}, {"4x", 4}, {"8x", 8}, {"16x", 16}};
-// The cursor's and the damage numbers' sizes (options::GameOptions' cursorScale, flyingHpScale), percent.
-constexpr Choice kScalePercents[] = {{"50%", 50},   {"75%", 75},   {"100%", 100}, {"125%", 125}, {"150%", 150},
-                                     {"200%", 200}, {"250%", 250}, {"300%", 300}, {"400%", 400}};
 
 std::span<const Choice> ChoicesOf(OptionId setting) {
     if (setting == OptionId::Shadows) return kShadowChoices;
     if (setting == OptionId::Msaa) return kMsaaLevels;
     if (setting == OptionId::Anisotropy) return kAnisotropyLevels;
-    if (setting == OptionId::CursorScale || setting == OptionId::FlyingHpScale) return kScalePercents;
     return kDisplayModes;
 }
 
@@ -127,6 +128,18 @@ int ChoiceIndex(std::span<const Choice> choices, int value) {
     for (int i = 0; i < static_cast<int>(choices.size()); ++i)
         if (choices[i].value <= value) index = i;
     return index;
+}
+
+// The slider position nearest to a size.
+int SizePosition(int percent) {
+    return (options::SizeInRange(percent) - options::kSmallestSize + kSizeStep / 2) / kSizeStep;
+}
+
+// The size of a slider at `position`: `stored`, the setting's own, where the slider stands for it (the settings file
+// takes sizes between the steps).
+int SizeAt(int position, int stored) {
+    if (position == SizePosition(stored)) return options::SizeInRange(stored);
+    return options::kSmallestSize + position * kSizeStep;
 }
 
 // The texts of what the rebuild adds to the options, which the game's texts lack: in Russian where the game's are
@@ -321,6 +334,7 @@ void OptionsWindow::PaintRows(UiSurface& surface) const {
 
     Rect name = {160, 60, 420, 80};
     Rect keys = {430, 60, 590, 80};
+    Rect value = {360, 60, 422, 80};
     for (int row = 0, y = 168; y < 504; ++row, y += 24) {
         if (const OptionBinding* binding = rows[row].binding) {
             std::uint32_t colour = row == selectedRow && waitingForKey ? kColourWaiting : kUiTextColour;
@@ -328,9 +342,11 @@ void OptionsWindow::PaintRows(UiSurface& surface) const {
             surface.DrawTextIn(binding->keysText, keys, TextStyle{1, colour});
         } else if (const OptionSetting* setting = rows[row].setting) {
             surface.DrawTextIn(setting->text, name, TextStyle{1, kUiTextColour});
+            surface.DrawTextIn(setting->valueText, value, TextStyle{1, kUiTextColour, render::text::Format::Right});
         }
         name.Offset(0, 24);
         keys.Offset(0, 24);
+        value.Offset(0, 24);
     }
 }
 
@@ -491,8 +507,8 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::Msaa].value = ChoiceIndex(kMsaaLevels, render::Msaa());
     s[OptionId::Anisotropy].value = ChoiceIndex(kAnisotropyLevels, render::Anisotropy());
     s[OptionId::PerfOverlay].value = render::PerfOverlay() ? 1 : 0;
-    s[OptionId::CursorScale].value = ChoiceIndex(kScalePercents, o.cursorScale);
-    s[OptionId::FlyingHpScale].value = ChoiceIndex(kScalePercents, o.flyingHpScale);
+    s[OptionId::CursorScale].value = SizePosition(o.cursorScale);
+    s[OptionId::FlyingHpScale].value = SizePosition(o.flyingHpScale);
 
     for (OptionSetting& setting : settings) {
         if (setting.bar)
@@ -502,6 +518,17 @@ void OptionsWindow::LoadSettings() {
         else if (setting.list)
             setting.list->SetValue(setting.value);
     }
+    ShowSizes();
+}
+
+OptionsWindow::~OptionsWindow() { g_cursor.previewSize = 0; }
+
+void OptionsWindow::ShowSizes() {
+    const int cursor = SizeAt(settings[OptionId::CursorScale].value, options::g_options.cursorScale);
+    const int numbers = SizeAt(settings[OptionId::FlyingHpScale].value, options::g_options.flyingHpScale);
+    settings[OptionId::CursorScale].valueText = std::format("{}%", cursor);
+    settings[OptionId::FlyingHpScale].valueText = std::format("{}%", numbers);
+    g_cursor.previewSize = cursor;
 }
 
 void OptionsWindow::Apply() {
@@ -531,8 +558,8 @@ void OptionsWindow::Apply() {
     options::g_options.selectionType = s[OptionId::SelectType].value;
     options::g_options.drawPath = s[OptionId::ShowPath].value;
     options::g_options.drawFlyingHp = s[OptionId::ShowFlyingHp].value;
-    options::g_options.flyingHpScale = kScalePercents[s[OptionId::FlyingHpScale].value].value;
-    options::g_options.cursorScale = kScalePercents[s[OptionId::CursorScale].value].value;
+    options::g_options.flyingHpScale = SizeAt(s[OptionId::FlyingHpScale].value, options::g_options.flyingHpScale);
+    options::g_options.cursorScale = SizeAt(s[OptionId::CursorScale].value, options::g_options.cursorScale);
     options::g_options.showTutorial = s[OptionId::ShowTutorial].value;
     options::g_options.autosave = s[OptionId::Autosave].value;
     options::g_options.switchFilters = s[OptionId::SwitchFilters].value;
@@ -734,7 +761,7 @@ const char* OptionsWindow::HelpTopic() {
     return waitingForKey ? nullptr : "options";
 }
 
-// The volumes, the display's brightness and gamma, the shadows and the stereo switch are applied while the window is open.
+// The volumes, the display's brightness and gamma, the cursor's size, the shadows and the stereo switch are applied while the window is open.
 
 void OptionsWindow::Update() {
     UiContainer::Update();
@@ -762,6 +789,8 @@ void OptionsWindow::Update() {
                 float brightness = settings[OptionId::Brightness].value * kGammaScale - 1.0f;
                 float gamma = settings[OptionId::Gamma].value * kGammaScale - 1.0f;
                 g_sceneRenderer.SetGamma(brightness, gamma);
+            } else if (optionId == OptionId::CursorScale || optionId == OptionId::FlyingHpScale) {
+                ShowSizes();
             }
         }
         if (setting.list && setting.list->TakeChanged()) setting.value = setting.list->value;

@@ -121,6 +121,7 @@ public:
     bool enabled = false;            // the cursor exists (created)
     std::uint32_t frameTime = 0;             // when the image's frame last stepped
     std::uint32_t pollTime = 0;              // when UpdatePosition last polled the mouse
+    int previewSize = 0;                     // the size the open options window shows it at, percent; 0: the options'
 
     // The frame (ms) TakeDrag gives the motion for: the usual 60 Hz of the screens the turn was tuned on.
     static constexpr float kDragFrame = 1000.0f / 60.0f;
@@ -146,7 +147,7 @@ private:
 // The frame's cursor handed to the renderer before the present, which shows it as the system's.
 void CursorDrawFrame(Cursor* self);
 // The cursor's size, of its 32-pixel picture in the window's pixels: 1 up to 1024x768, from there with the 4:3 part's
-// height (2.8 at 3840x2160), times the options' CursorScale.
+// height (2.8 at 3840x2160), times the options' CursorScale (or Cursor::previewSize).
 float CursorScale();
 
 extern Cursor g_cursor;

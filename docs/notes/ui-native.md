@@ -214,7 +214,9 @@ back by the turned middle.
   scaled the point twice, so its arrows took clicks only at 800x600).
 - **Choosing** sets the value and its changed flag, as the spin did: the options' Update copies it into the setting and
   OK's Apply asks `app::ChooseResolution` (renderer.md, "Resolution changes").
-- **Checks.** Scenario `ui_options_droplist` (harness steps `droplist open | pick <n> | expect <text> | isopen <0|1>`):
+- **Notes.** `AddText`'s second text is shown small (font 0) above the row while its entry is the chosen one and the
+  open list does not lie over it; it may run past the row's width (the mods' version, author and date).
+- **Checks.** Scenario `ui_options_droplist` (harness steps `droplist open | pick <n> | expect <text> | note <text> | isopen <0|1>`):
   the keys, the hover, the wheel, a click outside, picks by index and OK at 800x600, then the list at 1280x720; frames
   droplist_open (4:3) and droplist_wide (widescreen), on both installs.
 

@@ -718,10 +718,15 @@ with it: on a 3840x2160 monitor 640x480 shows a 144-pixel cursor and 36x54 digit
 1920x1080 and the monitor's own size the same as 1024x768. Both keep 1024x768's share of the height above it
 (`screen_layout::PixelScale`; GitHub issues 19 and 27: the cursor stayed 32 pixels, the digits grew only above 1200
 lines). The options'
-display group sets both on top (`OptionId::CursorScale`, row 1, and `FlyingHpScale`, row 5: 50, 75, 100, 125, 150,
-200, 250, 300 or 400%; [game] CursorScale and FlyingHPScale, 100 by default, `options::SizeFactor` clamps them). The cursor's shape is at most 256 pixels a side
+display group sets both on top (`OptionId::CursorScale`, row 1, and `FlyingHpScale`, row 5; [game] CursorScale and
+FlyingHPScale, 100 by default, `options::SizeFactor` clamps them to 50 .. 400): sliders of 5% steps with the percent
+shown before them (`OptionSetting::valueText`; the track has 98 layout units for the 70 steps, so the mouse reaches
+each one). A stored size between two steps is shown and kept as it is until its slider moves. While the window is open
+the cursor has the size its slider stands at (`Cursor::previewSize`, set by `OptionsWindow::ShowSizes`, ended by the
+window's destructor), so it grows under the hand; cancel leaves the stored size (GitHub issue 37). The cursor's shape is at most 256 pixels a side
 (render_cursor.cpp). Scenarios `ui_cursor_hp_scale` (the four windows at the defaults) and
-`ui_cursor_hp_scale_options` (both set to 200% through the window, saved, checked at 1920x1080 and 3840x2160).
+`ui_cursor_hp_scale_options` (the cursor's thumb dragged to 300%, checked while held, cancelled; then both set to 200%, saved, checked at
+1920x1080 and 3840x2160).
 
 ## Camera mouse turn
 

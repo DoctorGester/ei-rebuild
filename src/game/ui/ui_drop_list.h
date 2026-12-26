@@ -20,7 +20,8 @@ public:
 
     // `row` in layout coordinates; `label` stands before the chosen text in the row.
     UiDropList(UiContainer* owner, Rect row, Arrow arrow, std::string_view label = {});
-    void AddText(std::string_view text);
+    // `note` is shown small above the row while the entry is the chosen one.
+    void AddText(std::string_view text, std::string_view note = {});
     // Whether it changed since the last call (the flag cleared).
     bool TakeChanged();
     // 0 when not below the text count.
@@ -50,6 +51,7 @@ public:
 
     std::string label;
     std::vector<std::string> texts;
+    std::vector<std::string> notes;  // by entry
     int value = 0;                   // the chosen entry
     bool changed = false;
     int active = 0;                  // the highlighted entry while open

@@ -453,6 +453,7 @@ bool DropList(void* window, DropListInfo* info) {
     info->shown = list->shown;
     info->active = list->active;
     info->text = info->count != 0 ? list->texts[list->value] : std::string();
+    info->note = info->count != 0 ? list->notes[list->value] : std::string();
     info->row = list->row;
     return true;
 }

@@ -120,7 +120,11 @@ public:
 // The game's options (app/options.cpp).
 extern GameOptions g_options;
 
-// A size setting (GameOptions' cursorScale, flyingHpScale) as a factor: its percent within 50 .. 400.
-inline float SizeFactor(int percent) { return static_cast<float>(std::clamp(percent, 50, 400)) * 0.01f; }
+// The size settings' (GameOptions' cursorScale, flyingHpScale) range, percent.
+constexpr int kSmallestSize = 50;
+constexpr int kLargestSize = 400;
+inline int SizeInRange(int percent) { return std::clamp(percent, kSmallestSize, kLargestSize); }
+// A size setting as a factor.
+inline float SizeFactor(int percent) { return static_cast<float>(SizeInRange(percent)) * 0.01f; }
 
 } // namespace options

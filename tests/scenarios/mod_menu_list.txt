@@ -2,7 +2,7 @@
 # of the entries "No mod" and every folder of starter\Mods with a config.reg (Rebirth's install: AllHeroes, IronMod, Lost
 # in Astral, Standard), shown only when there is a mod to choose. Picked through the UI path (the harness's droplist
 # steps click the row and the entry): the switch of mods (MOD3a) runs, the main menu is made again with the list showing
-# the mod played, and [game] Mod is written to the settings file (a "settingsfile writable" run: the file after the
+# the mod played, its version, author and date above it (droplist note), and [game] Mod is written to the settings file (a "settingsfile writable" run: the file after the
 # exit is compared with settings/mod_menu_list.rebirth.ini, which has the mod's folder in full). Lost in Astral and then
 # the game's own files and then Lost in Astral again, so the last pick is the one the file keeps. The vanilla data has
 # no starter\Mods: the menu has no list, the run only reaches the menu.
@@ -16,6 +16,7 @@ fullscreen 0
 reject Script error
 waitmenu
 rebirth droplist expect Нет мода
+rebirth droplist note
 rebirth droplist open
 rebirth frames 3
 rebirth droplist isopen 1
@@ -30,7 +31,11 @@ rebirth expectlog mod: loading screen step 0 drawn
 rebirth expectlog mod: loading screen step 5 drawn
 waitmenu
 rebirth droplist expect Lost in Astral (одиночная игра)
+rebirth droplist note v. 1.0.2 | Matilda | 27.01.2006
 rebirth droplist isopen 0
+rebirth freeze
+rebirth capture mod_details
+rebirth unfreeze
 rebirth droplist open
 rebirth frames 3
 rebirth freeze
@@ -40,11 +45,13 @@ rebirth droplist pick 0
 rebirth frames 20
 waitmenu
 rebirth droplist expect Нет мода
+rebirth droplist note
 rebirth droplist open
 rebirth frames 3
 rebirth droplist pick 3
 rebirth frames 20
 waitmenu
 rebirth droplist expect Lost in Astral (одиночная игра)
+rebirth droplist note v. 1.0.2 | Matilda | 27.01.2006
 report
 quit

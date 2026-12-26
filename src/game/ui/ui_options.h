@@ -75,6 +75,7 @@ struct OptionSetting {
     UiSpin* spin = nullptr;         // or null
     UiDropList* list = nullptr;     // the resolutions' drop-down list, or null
     std::string text;               // the shown name
+    std::string valueText;          // shown before the slider (the sizes' percent), or empty
 };
 
 // A key binding row of the options window.
@@ -99,6 +100,7 @@ public:
     static constexpr int kRows = 14;
 
     OptionsWindow(bool newSliding) : sliding(newSliding) {}
+    ~OptionsWindow() override;                               // ends the cursor's preview
     void DrawSprites(SceneRenderer* pass) override;                      // slides in
     void DrawSurfaces() override;                            // not while sliding
     void CloseScreen() override {}
@@ -125,6 +127,8 @@ public:
     // control (kind 3) per setting.
     void BuildSettings();
     void LoadSettings();
+    // The sizes' percents beside their sliders, and the cursor shown at the size chosen (Cursor::previewSize).
+    void ShowSizes();
     // The keys' text is the first key name of a scan code bound to the action.
     void BuildBindings();
 

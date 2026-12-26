@@ -65,8 +65,9 @@ The config, as TOML:
 ```toml
 [MOD]
 Title = "Example mod"          # the menu's list shows it (else the folder's name)
-Author = "Your name"
-Version = "1.0"
+Author = "Your name"           # the menu shows the author, version and date above the title,
+Version = "1.0"                # those that are given; all three are texts, in quotes
+Date_DMY = "26.12.2026"
 Single = true                  # Single true and Multi false: "(single player)" after the title;
 Multi = false                  # Single false and Multi true: "(multiplayer)". A label only.
 

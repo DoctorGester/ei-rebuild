@@ -1210,6 +1210,9 @@ Russian where `GameTextsInRussian`, else English; GitHub issue 5):
   Astral and the other Rebirth mods are single player; the shipped "Standard" is Nival's title "Без модов", a mod
   folder of its own with its own saves, not the same as "No mod"). The mod played now that is not in `starter\Mods` is
   added, titled by its folder.
+- above the row, small, the chosen mod's `[MOD]` Version, Author and Date_DMY ("v. 1.0.2 | Matilda | 27.01.2006";
+  `Entry::details`, `UiDropList`'s note): the ones it has, a zero byte counting as empty (the Legends mod's Version),
+  "v. " only before a version that starts with a digit (GitHub issue 38). Nothing for "No mod".
 - no list (and nothing drawn) when no mod is found and none is played: the vanilla look is unchanged.
 - the entry of the mod played is the chosen one. A pick (`UiDropList::TakeChanged` in `MainMenu::Update`) calls
   `app::RequestModSwitch(entry.setting)`; the switch writes `[game] Mod` to the settings and `settings::Save` puts it in

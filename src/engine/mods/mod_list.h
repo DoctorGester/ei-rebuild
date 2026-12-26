@@ -11,6 +11,7 @@ namespace modlist {
 
 struct Entry {
     std::string title;     // the shown text (UTF-8)
+    std::string details;   // config.reg's version, author and date ("v. 1.0.2 | Matilda | 27.01.2006"), those it has
     std::string folder;    // the mod's folder in full (platform::ModRoot: in a zip for one), empty for the game without a mod
     std::string setting;   // [game] Mod for it (as app::UseMod reads it), empty for none
 };

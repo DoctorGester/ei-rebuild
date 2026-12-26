@@ -218,7 +218,7 @@ void InterfaceSize(int* width, int* height);
 struct DropListInfo {
     bool open = false;
     int value = 0, count = 0, first = 0, shown = 0, active = 0;
-    std::string text;
+    std::string text, note;
     Rect row{};
 };
 bool DropList(void* window, DropListInfo* info);

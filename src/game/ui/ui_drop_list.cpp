@@ -30,6 +30,9 @@ constexpr int kBarWidth = 10;        // the scroll bar's strip at the entries' r
 constexpr int kArrowWidth = 10;      // the row's arrow: the scroll bar's down arrow
 constexpr int kArrowHeight = 12;
 constexpr int kTextInset = 4;
+constexpr TextStyle kNoteText{0, kUiTextColour};   // the chosen entry's note, above the row
+constexpr int kNoteHeight = 14;
+constexpr int kNoteRight = 780;      // it may be longer than the row
 
 // The gold arrow: the battle HUD's (kArrowSprite, a mesh cut along the arrow's outline: vanilla's battle00 has no
 // alpha around it) at its picture in battle00, one mesh unit spanning kGoldScale layout pixels, about 13 by 11. The
@@ -106,7 +109,10 @@ UiDropList::UiDropList(UiContainer* newOwner, Rect newRow, Arrow newArrow, std::
     scroll->SetEnabled(false);
 }
 
-void UiDropList::AddText(std::string_view text) { texts.emplace_back(text); }
+void UiDropList::AddText(std::string_view text, std::string_view note) {
+    texts.emplace_back(text);
+    notes.emplace_back(note);
+}
 
 bool UiDropList::TakeChanged() {
     if (!changed) return false;
@@ -242,6 +248,8 @@ void UiDropList::PaintRow(UiSurface& surface) const {
     const Rect area = arrow == Arrow::Gold ? row.Inset(kGoldWidth + kGoldGap, 0, 0, 0)
                                            : row.Inset(0, 0, kArrowWidth + kGap, 0);
     surface.DrawTextIn(label + texts[value], area, kEntryText);
+    const Rect note{area.left, row.top - kNoteHeight, kNoteRight, row.top};
+    if (!Covers(note)) surface.DrawTextIn(notes[value], note, kNoteText);
 }
 
 void UiDropList::PaintList(UiSurface& surface) const {

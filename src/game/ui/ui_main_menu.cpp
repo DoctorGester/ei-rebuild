@@ -111,7 +111,7 @@ void MainMenu::AddModList() {
     mods = modlist::Scan(app::GameFolder(), platform::ModFolder(), ModListTexts());
     if (mods.size() < 2) return;
     modList = AddChild(std::make_unique<UiDropList>(this, kModRow, UiDropList::Arrow::Gold));
-    for (const modlist::Entry& mod : mods) modList->AddText(mod.title);
+    for (const modlist::Entry& mod : mods) modList->AddText(mod.title, mod.details);
     modShown = modlist::IndexOf(mods, platform::ModFolder());
     modList->SetValue(modShown);
     modList->TakeChanged();
