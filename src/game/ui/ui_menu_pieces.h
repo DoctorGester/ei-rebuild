@@ -5,6 +5,9 @@
 
 #include "game/ui/ui.h"
 #include "game/ui/ui_mesh.h"
+#include "game/saves/save_picture.h"
+
+class Texture;
 
 inline UiRegion* AddRect(UiWindow* window, int left, int top, int right, int bottom) {
     UiRegion* region = window->AddRegion();
@@ -32,6 +35,11 @@ inline UiModel* AddMenuModel(UiWindow* window, float angle) {
     model->object->localRotation = turn;
     return model;
 }
+
+// A texture of `picture`'s size holding it (one reference), or null.
+Texture* PictureTexture(const save_picture::Picture& picture);
+// `sprite` showing the whole of `texture`, its texels nudged half a texel as SetRectangle's are.
+void ShowTexture(UiMesh* sprite, Texture* texture);
 
 // The windows slide in: the model's y goes from 700 to its resting place with an ease-in-out
 // curve over the slide (0..1).

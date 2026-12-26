@@ -3,7 +3,6 @@
 // RECT. The click is in ui_layouts.cpp. See docs/notes/ui.md, section 4.
 #include "game/app/app.h"
 #include "game/app/game_flow.h"
-#include "engine/mods/mod_list.h"
 #include "game/app/options.h"
 #include "game/sound/sound.h"
 #include "game/ui/ui.h"
@@ -30,6 +29,11 @@
 #include "engine/scene/scene_renderer.h"
 #include "engine/models/figure_manager.h"
 #include "render/render_text.h"
+#include "engine/models/texture.h"
+#include "game/ui/ui_menu_pieces.h"
+#include "game/ui/ui_mods.h"
+
+#include <algorithm>
 
 
 namespace {
@@ -56,9 +60,8 @@ const char* const kQuitTitle = "quit";
 const char* const kQuitText = "quit_msg";
 const char* const kVersionKey = "version_name";
 const char* const kCameraPath = "MainMenu.cam";
-constexpr Rect kModRow = {16, 566, 256, 582};           // the list of mods
-constexpr Rect kVoicesRow = {16, 530, 256, 546};        // the languages of the voices, above the mod's details
-constexpr Rect kLanguageRow = {16, 494, 256, 510};      // the languages of the texts
+constexpr int kModLineInset = 10, kLongestModLine = 260;   // the mod line's text in its plate
+constexpr std::uint32_t kModLineHovered = 0xFFFFFF;
 const char* const kExitMovie = "Movies\\Exit.bik";
 const char* const kIntroMovie = "Movies\\Intro.bik";
 
@@ -100,53 +103,20 @@ void MainMenu::AddVersionLine() {
     });
 }
 
-// --- The lists of mods and languages -------------------------------------------------------------------
+// --- The line that opens the mod window ------------------------------------------------------------------
 
-namespace {
-// The list's texts, which the game's texts lack: in Russian where the game's are (GameTextsInRussian), else in English.
-modlist::Texts ModListTexts() {
-    if (GameTextsInRussian()) return {"Нет мода", "(одиночная игра)", "(сетевая игра)"};
-    return {"No mod", "(single player)", "(multiplayer)"};
-}
-
-// A list of `entries` at `row` with entry `chosen` shown; null when there is nothing to choose.
-UiDropList* AddList(MainMenu* menu, Rect row, const std::vector<modlist::Entry>& entries, int chosen) {
-    if (entries.size() < 2) return nullptr;
-    UiDropList* list = menu->AddChild(std::make_unique<UiDropList>(menu, row, UiDropList::Arrow::Gold));
-    for (const modlist::Entry& entry : entries) list->AddText(entry.title, entry.details);
-    list->SetValue(chosen);
-    list->TakeChanged();
-    return list;
-}
-
-// The entry picked in `list` since the last call asked for with `request`; a refused one (a network session) leaves the
-// list as it was.
-void TakePick(UiDropList* list, const std::vector<modlist::Entry>& entries, int* shown, bool (*request)(const std::string&)) {
-    if (!list || !list->TakeChanged() || list->value == *shown) return;
-    if (request(entries[static_cast<std::size_t>(list->value)].setting)) *shown = list->value;
-    else list->SetValue(*shown);
-    list->TakeChanged();
-}
-} // namespace
-
-void MainMenu::AddLists() {
-    mods = modlist::Scan(app::GameFolder(), platform::ModFolder(), ModListTexts());
-    modShown = modlist::IndexOf(mods, platform::ModFolder());
-    modList = AddList(this, kModRow, mods, modShown);
-    const bool russian = GameTextsInRussian();
-    const auto scan = [&](const char* part, const std::string& current, const char* label) {
-        std::vector<modlist::Entry> found = modlist::ScanLanguages(
-            app::GameFolder(), part, current, russian ? "Как в игре" : "As installed",
-            [](std::string_view name) { return render::text::Draws("Times New Roman", text::CodePoints(name)); });
-        for (modlist::Entry& entry : found) entry.details = label;
-        return found;
-    };
-    languages = scan(platform::kLanguageText, platform::LanguageFolder(), russian ? "Язык текста" : "Text language");
-    languageShown = modlist::IndexOf(languages, platform::LanguageFolder());
-    languageList = AddList(this, kLanguageRow, languages, languageShown);
-    voices = scan(platform::kLanguageSound, platform::VoicesFolder(), russian ? "Язык озвучки" : "Voice language");
-    voicesShown = modlist::IndexOf(voices, platform::VoicesFolder());
-    voicesList = AddList(this, kVoicesRow, voices, voicesShown);
+void MainMenu::AddModLine() {
+    const std::string text = ModLineText();
+    const int width = std::min(g_interface.TextExtent(text, 1).w, kLongestModLine);
+    const Rect plate{16, 560, 16 + width + 2 * kModLineInset, 584};
+    Shade(this, 5.0f, static_cast<float>(plate.left), static_cast<float>(plate.top), static_cast<float>(plate.right), static_cast<float>(plate.bottom));
+    Frame(this, 2.0f, static_cast<float>(plate.left - 5), static_cast<float>(plate.top - 5), static_cast<float>(plate.right + 5), static_cast<float>(plate.bottom + 5));
+    modLine = AddRect(this, plate.left, plate.top, plate.right, plate.bottom);
+    AddSurface(std::make_unique<UiSurface>(plate.left, plate.top, plate.right, plate.bottom, SurfaceBlend::Keyed, true))
+        ->PaintWith([this, text, width](UiSurface& out) {
+            out.DrawTextIn(text, Rect{kModLineInset, 4, kModLineInset + width + 2, 24},
+                           TextStyle{1, modLineHovered ? kModLineHovered : kUiTextColour, render::text::Format::NoPrefix});
+        });
 }
 
 // --- Create ----------------------------------------------------------------
@@ -160,12 +130,14 @@ void MainMenu::CreateScreen() {
     if (auto* stones = g_clientWorld.objectManager->FindObjectAs<Object3D>(kStonesObject))
         PlayStoneAnimation(stones, hovered);
     rect = Rect{0, 0, 800, 600};
+    LoadTexture("saveload", TextureKind::Interface);   // the mod line's frame
     AddVersionLine();
     for (int i = 0; i < kButtons; ++i) {
         buttons[i] = AddRegion();
         buttons[i]->SetRect(g_menuRects[i]);
     }
-    AddLists();
+    AddModLine();
+    modLineHovered = false;
     g_clientWorld.sounds->RequestStream(options::kDefaultStreamingSound, StreamSwitch::Now);
     savedEdgeFade = options::g_options.borderFogDistance;
     options::g_options.borderFogDistance = kMenuEdgeFade;
@@ -184,9 +156,6 @@ void MainMenu::CreateScreen() {
 
 void MainMenu::Update() {
     UiContainer::Update();
-    TakePick(modList, mods, &modShown, app::RequestModSwitch);
-    TakePick(languageList, languages, &languageShown, app::RequestLanguageSwitch);
-    TakePick(voicesList, voices, &voicesShown, app::RequestVoicesSwitch);
     int serverHour = static_cast<int>(g_serverWorld.TimeOfDay());
     if (serverHour != static_cast<int>(hour) && rain) {
         if (serverHour == kRainStartHour) g_serverWorld.SetWeather(kWeatherRain, kWeatherStrength);
@@ -247,6 +216,7 @@ void MainMenu::MouseMove(UiEvent& event) {
         }
         hovered = button;
     }
+    modLineHovered = RegionUnder(event.at) == modLine;
     UiContainer::OnEvent(event);
 }
 

@@ -6,6 +6,7 @@
 #include "game/ui/ui_drop_list.h"
 #include "game/ui/ui_scrollbar.h"
 #include "game/ui/ui_spin.h"
+#include "engine/mods/mod_list.h"
 #include "game/app/key_bindings.h"
 
 #include "lib/enum_array.h"
@@ -41,13 +42,15 @@ enum class OptionId : int {
     PerfOverlay,
     CursorScale,
     FlyingHpScale,
+    TextLanguage,
+    VoiceLanguage,
     Count,
 };
 
 struct OptionDefinition {
     const char* name = nullptr;      // "option_" + name is its text key (else the name is shown)
     int kind = 0;                    // 0 a slider, 1 an on / off spin control, 2 the resolutions' drop-down list, 3 a
-                                     // spin control over a choice list (ui_options.cpp's)
+                                     // spin control over a choice list (ui_options.cpp's), 4 the languages' list
     int maximum = 0;                 // the slider's range
     int group = 0;                   // the option group (0-10) it is shown in
     int row = 0;                     // its row there
@@ -73,9 +76,11 @@ struct OptionSetting {
     int value = 0;
     UiScrollbar* bar = nullptr;     // a UiSlider, or null
     UiSpin* spin = nullptr;         // or null
-    UiDropList* list = nullptr;     // the resolutions' drop-down list, or null
+    UiDropList* list = nullptr;     // the resolutions' or languages' drop-down list, or null
     std::string text;               // the shown name
     std::string valueText;          // shown before the slider (the sizes' percent), or empty
+    std::string fixedText;          // shown dim in the control's place: a language that cannot be changed now
+    std::string tip;                // the row's tooltip in place of its text's, or empty
 };
 
 // A key binding row of the options window.
@@ -116,6 +121,8 @@ public:
     // titles and the shown group's rows (a binding waiting for its key in red).
     void RefreshRows();
     void PaintRows(UiSurface& surface) const;
+    // Whether an open list lies over `area` (the rows' surface's).
+    bool ListCovers(Rect area) const;
     // Clamped to 0-10; the first filled row selected (or row 0), the key wait cleared.
     void ShowGroup(int group);
     // OK: the key table and every setting into the game's option globals (the difficulty only outside a
@@ -129,6 +136,12 @@ public:
     void LoadSettings();
     // The sizes' percents beside their sliders, and the cursor shown at the size chosen (Cursor::previewSize).
     void ShowSizes();
+    // The language rows: a list of the languages installed, or the one played as fixed text during a game and with none
+    // to choose.
+    void BuildLanguage(OptionId option, int top);
+    // A text language picked: its own voices with it (the game's when it has none), unless the voices were picked in
+    // this window or are another language's already.
+    void FollowTextLanguage(int before);
     // The keys' text is the first key name of a scan code bound to the action.
     void BuildBindings();
 
@@ -156,6 +169,9 @@ public:
     std::vector<std::string> groupNames;    // the option groups' titles
     bool shadowsChanged = false;     // the shadows switch (setting 7) changed
     const UiKeyName* pressedKey = nullptr;  // the key pressed for a binding row
+    std::vector<modlist::Entry> textLanguages, voiceLanguages;   // the lists' entries, the game's own first
+    int languageShown[2] = {};       // the entries played: the texts', the voices'
+    bool voicesPicked = false;       // the voices' list was used
     std::vector<Size> resolutions;   // the resolution setting's sizes, the screen's among them
 
     // The regions, in their creation order.

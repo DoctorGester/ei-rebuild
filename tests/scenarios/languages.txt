@@ -1,8 +1,8 @@
 # Languages (docs/notes/mods.md, "Languages"): small ones of our own (tools/make_languages.py) in the run's overlay of the
-# game folder's Languages\, the texts' and the voices' chosen apart in the main menu's lists (the only ones: no
-# starter\Mods here) and by the "language" and "voices" steps.
+# game folder's Languages\, the texts' and the voices' chosen in the options' game group (the second and third
+# drop-down lists; OK switches both at once) and by the "language" and "voices" steps.
 # - POL, code page 1250 by its name: its Text\Res\texts.res in place of the game's, its outro.res too (its 13 bytes, and
-#   no credits.scr: the game's archive is not asked). It has no Sound, so the voices' list lacks it.
+#   no credits.scr: the game's archive is not asked). It has no Sound, so the voices' list lacks it and the voices stay the game's.
 # - RUS, voices alone: its Sound\Res\sfx.res of one file, the texts still POL's.
 # - K.zip, code page 949 by its language.toml: loose files over the game's texts, in two-byte text and in a texts.toml's
 #   UTF-8.
@@ -17,31 +17,58 @@ resolution 1280x720
 fullscreen 0
 reject Script error
 waitmenu
-droplist expect Как в игре
 modtext quit Прервать игру
-droplist open
+# Cancel changes nothing.
+clickregion 3
+waitwindow 10 options
+clickregion 5
 frames 3
-droplist isopen 1
-droplist pick 2
+droplist second expect Как в игре
+droplist third expect Как в игре
+droplist second open
+frames 3
+droplist second isopen 1
+droplist second pick 2
+frames 5
+droplist second expect Polski
+droplist third expect Как в игре
+clickregion 1
+frames 5
+waitwindow 10 menu
+modtext quit Прервать игру
+# The texts and the voices, one switch.
+clickregion 3
+waitwindow 10 options
+clickregion 5
+frames 3
+droplist second open
+frames 3
+droplist second pick 2
+frames 5
+droplist third open
+frames 3
+droplist third pick 1
+frames 5
+droplist third expect Русский
+clickregion 0
 frames 20
+expectlog mod: switching to ""
 waitmenu
-droplist expect Polski
-droplist note Text language
 modtext quit Wyjdź z gry, żółwiu
 modfile outro.res outro.rtf 13
 modfile outro.res credits.scr -
-expectlog texts: code page 1251 of the game folder's, 1251 of the mod's, 1250 of the language's
-droplist second expect As installed
-droplist second open
-frames 3
-droplist second pick 1
-frames 20
-waitmenu
-droplist second expect Русский
-droplist expect Polski
-modtext quit Wyjdź z gry, żółwiu
 modfile sfx.res own.wav 7
 modlist sfx.res * 1
+expectlog texts: code page 1251 of the game folder's, 1251 of the mod's, 1250 of the language's
+clickregion 3
+waitwindow 10 options
+clickregion 5
+frames 3
+droplist second expect Polski
+droplist third expect Русский
+clickregion 1
+frames 5
+waitwindow 10 menu
 mod harness_saves\s19d_mod
 waitmenu
 modtext quit MF3 mod text
@@ -71,13 +98,25 @@ waitline 15 Saved save1
 waitwindow 10 battle
 key esc
 waitwindow 10 escmenu
+# During a game the language rows are fixed text (the capture).
+clickregion 4
+waitwindow 10 options
+clickregion 5
+move 400 170
+wait 1500
+freeze
+capture options_in_game
+unfreeze
+clickregion 1
+waitwindow 10 battle
+key esc
+waitwindow 10 escmenu
 clickregion 3
 waitwindow 10 msgbox
 clickregion 0
 waitmenu
 language none
 waitmenu
-droplist expect Как в игре
 modtext quit Прервать игру
 clickregion 1
 waitwindow 10 saveload

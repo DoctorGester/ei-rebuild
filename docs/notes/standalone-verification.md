@@ -113,7 +113,7 @@ run_all's summary counts them as "without a golden":
 - **Not recorded yet** (their own steps check them): `effect_looks`, `figure_alone`, `mod_effect`, `mod_effect_lua`.
 
 A Rebirth golden is made where Rebirth's data decides what a scenario checks (config/rebirth_scenarios.csv's marks,
-Rebirth's steps, Lost in Astral, Rebirth's mods in the menu's list); every Rebirth golden puts its scenario into the
+Rebirth's steps, Lost in Astral, Rebirth's mods in the mod window); every Rebirth golden puts its scenario into the
 Rebirth set. A scenario that gets a golden later is named on `record`'s command line.
 
 ### WideScreen references

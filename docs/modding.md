@@ -58,23 +58,26 @@ example_mod\
 - An archive (`.res`) in the mod does not replace the game's archive of that name. A mod that ships archives names them
   in its config's `[RES]` section, and they are combined with the game's (below). A mod made of loose files needs no
   `[RES]`.
-- `config.reg` or `config.reg.toml` must be there: the menu's list shows only folders that have one.
+- `config.reg` or `config.reg.toml` must be there: the game's mod window lists a folder without one, but cannot play it.
 
 The config, as TOML:
 
 ```toml
 [MOD]
-Title = "Example mod"          # the menu's list shows it (else the folder's name)
-Author = "Your name"           # the menu shows the author, version and date above the title,
-Version = "1.0"                # those that are given; all three are texts, in quotes
+Title = "Example mod"          # the mod window shows it (else the folder's name)
+Author = "Your name"           # the author, version and date are shown below the title, those that are
+Version = "1.0"                # given; all three are texts, in quotes
 Date_DMY = "26.12.2026"
-Single = true                  # Single true and Multi false: "(single player)" after the title;
-Multi = false                  # Single false and Multi true: "(multiplayer)". A label only.
+Single = true                  # Single true and Multi false: "For single player games" is shown;
+Multi = false                  # Single false and Multi true: "For multiplayer games". A label only.
+Description = "What it is."    # shown beside the list; \n starts a new line. Without it the folder's readme.txt is.
 
 [RES]                          # only for a mod that ships archives:
 "textures.res" = ["Res\\mytextures.res"]   # read before the game's textures.res
 "outro.res" = ["Res\\myoutro.res", "-"]    # "-": the game's archive is not read at all
 ```
+
+A picture for the mod window: `mod.png` in the mod's folder, any size (about 4:3 fills its place).
 
 A key with a dot in it is quoted in TOML (`"textures.res"`); a value can be one string or a list.
 
@@ -89,9 +92,10 @@ a binary `config.reg` there; a mod with only `config.reg.toml` keeps its files a
 
 - Put the mod's folder or .zip in `<game folder>\starter\Mods\` (Rebirth's installs have that folder; on a GOG install
   make it).
-- The main menu shows a list at its bottom left when there is at least one mod: "No mod", then every mod by its title.
-  A pick switches the game to that mod at once (no restart; the main menu only, not during a network game) and stores
-  the choice.
+- "Mods" at the main menu's bottom left opens the mod window: the game without a mod, then every mod by its title, with
+  the selected one's picture and description. The check mark switches the game to it at once (no restart; the main menu
+  only, not during a network game) and stores the choice. A folder or .zip that is no mod is dim, and the window says
+  what is wrong with it.
 - Or set it in `ei_settings.ini` beside the exe:
   ```ini
   [game]
@@ -252,7 +256,8 @@ The example mod's axe: lighter than a stone axe, and it hits harder.\r
 ## Languages
 
 The languages of the game are folders (or .zip files) in `Languages` in the game folder, not mods: the player chooses the
-language of the texts and that of the voices apart in the main menu, and can play any mod with them.
+language of the texts and that of the voices apart in the options (their Game page, from the main menu), and can play any
+mod with them.
 
 ```
 Languages\
@@ -2051,7 +2056,7 @@ to zone 1's objects and script; `ei-convert --example-mod` copies the first and 
 
 | File | What it shows |
 |---|---|
-| `config.reg.toml` | the title and the single-player label in the menu's list |
+| `config.reg.toml` | the title and the single-player label in the mod window |
 | `Res\texts\texts.toml` | an interface string changed ("string quit"); a new item's name and description |
 | `Res\database\items.idb.toml` | one field of the game's stone axe changed; a new weapon "example axe" |
 | `Res\textures\Zone1000.png` .. `Zone1007.png` (made) | zone 1's ground pages as ei-convert writes them, recoloured (green becomes red); the PNGs keep their settings chunk |
@@ -2065,7 +2070,7 @@ ei-convert --example-mod <game folder> [<mods folder>]
 writes `<mods folder>\example_mod`, by default `<game folder>\starter\Mods\example_mod`. It reads the install only
 (a converted copy's own PNGs, `zone1.mob.toml` and `zone1.lua` are taken as they are) and the mod's own files from the
 `examples` folder beside the exe, so keep the package's folder together; files already in `example_mod` are written
-over. Then pick "Example mod" in the main menu's list ([Installing and choosing a mod](#installing-and-choosing-a-mod)).
+over. Then play "Example mod" from the main menu's "Mods" ([Installing and choosing a mod](#installing-and-choosing-a-mod)).
 
 ## The showcase mod
 

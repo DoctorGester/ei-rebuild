@@ -6,7 +6,7 @@ usage: python tools/make_mod_s19d.py <saves dir> stream|maps|loose|toml|database
                 the harness step "mod harness_saves\\s19d_mod" (the settings' Mod)
   --zip <name>  the mod as one zip instead (docs/notes/mods.md, "Zip mods"), <saves dir>\\<name>: "s19d_mod.zip" for the
                 step "mod harness_saves\\s19d_mod.zip"; "starter\\Mods\\<name>.zip" puts it in the run's overlay of the
-                game folder's starter\\Mods, where the main menu's list finds it
+                game folder's starter\\Mods, where the mod window finds it
   --top         the zip's files below one folder s19d_mod\\ (as a zip of the mod's folder), not at its root
 
 Every file is a copy or a repack of the vanilla install's own data (EI_GAME_VANILLA; read only) or a few made-up bytes;

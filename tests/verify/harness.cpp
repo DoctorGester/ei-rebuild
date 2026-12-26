@@ -1826,13 +1826,31 @@ std::string DropListStep(std::string argument) {
         return "";
     }
     if (word == "expect") return list.text == rest ? "" : "droplist expect " + rest + ": the list shows '" + list.text + "'";
-    if (word == "note") return list.note == rest ? "" : "droplist note " + rest + ": the list shows '" + list.note + "'";
     if (word == "isopen") {
         const bool wanted = rest == "1";
         if (list.open == wanted) return "";
         return "droplist isopen " + rest + ": the list is " + (list.open ? "open" : "closed");
     }
-    return "droplist needs open, pick <n>, expect <text>, note <text> or isopen <0|1>: " + argument;
+    return "droplist needs open, pick <n>, expect <text> or isopen <0|1>: " + argument;
+}
+
+// "modwindow title <text> | details <text> | text <part> | playable <0|1>": what the mod window on top shows of the mod
+// selected (its rows are clickregion's, from region 2); "modwindow line <text>": the main menu's line. "" or the failure.
+std::string ModWindowStep(const std::string& argument) {
+    const std::size_t space = argument.find(' ');
+    const std::string word = argument.substr(0, space);
+    const std::string rest = space == std::string::npos ? std::string() : argument.substr(space + 1);
+    if (word == "line") return image::ModLine() == rest ? "" : "modwindow line " + rest + ": it is '" + image::ModLine() + "'";
+    image::ModWindowInfo info;
+    void* window = TopWindow();
+    if (!window || !image::ModWindowState(window, &info)) return "modwindow " + argument + ": the mod window is not on top";
+    Log("harness: modwindow: '%s', '%s', %s: %s", info.title.c_str(), info.details.c_str(),
+        info.playable ? "playable" : "not playable", info.text.c_str());
+    if (word == "title") return info.title == rest ? "" : "modwindow title " + rest + ": it is '" + info.title + "'";
+    if (word == "details") return info.details == rest ? "" : "modwindow details " + rest + ": they are '" + info.details + "'";
+    if (word == "text") return info.text.find(rest) != std::string::npos ? "" : "modwindow text " + rest + ": it is '" + info.text + "'";
+    if (word == "playable") return info.playable == (rest == "1") ? "" : "modwindow playable " + rest + ": it is not so";
+    return "modwindow needs title, details, text, playable or line: " + argument;
 }
 
 // --- clickunit <name> [l|r|move] [mods] (ticket I8; the modifiers are HeldModifiers') -------------------------------------------
@@ -2446,7 +2464,7 @@ bool IsInputStep(const std::string& verb) {
     return verb == "key" || verb == "keydown" || verb == "keyup" || verb == "click" || verb == "rclick" || verb == "move" || verb == "wheel" ||
            verb == "dblclick" || verb == "rdblclick" || verb == "ldown" || verb == "lup" || verb == "rdown" || verb == "rup" ||
            verb == "clickregion" || verb == "rclickregion" || verb == "dblclickregion" || verb == "moveregion" ||
-           verb == "clickunit" || verb == "droplist" ||
+           verb == "clickunit" || verb == "droplist" || verb == "modwindow" ||
            verb == "clickground" || verb == "lookat" || verb == "hold" || verb == "release" || verb == "focus" || verb == "windowsize" ||
            verb == "typeunicode" || verb == "boxselect";
 }
@@ -3154,6 +3172,12 @@ void RunSteps() {
             PostRegionMouse(s.verb, std::atoi(s.argument.c_str()));
         } else if (s.verb == "droplist") {
             const std::string error = DropListStep(s.argument);
+            if (!error.empty()) {
+                Log("harness: %s", error.c_str());
+                g_failures.push_back(error);
+            }
+        } else if (s.verb == "modwindow") {
+            const std::string error = ModWindowStep(s.argument);
             if (!error.empty()) {
                 Log("harness: %s", error.c_str());
                 g_failures.push_back(error);

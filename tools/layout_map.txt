@@ -77,7 +77,7 @@ database_globals.cpp        data/database_file.h        split # each database's 
 text_manager.h              data/text_manager.h
 text_manager.cpp            data/text_manager.cpp
 
-# ---- mods: Rebirth's mod layer (the mod folders, the menu's list, the mods' plugins) ------------------------------
+# ---- mods: Rebirth's mod layer (the mod folders, the menus' lists, the mods' plugins) ------------------------------
 mod_folders.h               mods/mod_folders.h
 mod_folders.cpp             mods/mod_folders.cpp
 mod_list.h                  mods/mod_list.h

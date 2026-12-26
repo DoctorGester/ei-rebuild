@@ -84,27 +84,6 @@ std::vector<std::uint8_t> ShotOf(const UiSurface& surface) {
     return save_picture::ShotFile(screen, save_picture::Shrink(screen, size.w, size.h));
 }
 
-// A texture of `picture`'s size holding it (one reference), or null.
-Texture* PictureTexture(const save_picture::Picture& picture) {
-    if (picture.Empty()) return nullptr;
-    Texture* texture = g_clientWorld.textureManager->NewTexture(picture.width, picture.height, TextureKind::Blank565);
-    if (!texture) return nullptr;
-    texture->AddRef();
-    const render::TextureImage image{picture.rgba.data(), static_cast<std::uint32_t>(picture.rgba.size()), picture.width,
-                                     picture.height, render::ImageLayout::Rgba};
-    render::DrawIntoTexture(texture->surface, &image, 0, 0, picture.width, picture.height);
-    return texture;
-}
-
-// The picture sprite showing the whole of `texture`, its texels nudged half a texel as SetRectangle's are.
-void ShowTexture(UiMesh* sprite, Texture* texture) {
-    const float du = 0.5f / static_cast<float>(texture->width), dv = 0.5f / static_cast<float>(texture->height);
-    sprite->texCoords = {{du, -dv}, {du, 1.0f - dv}, {1.0f + du, -dv}, {1.0f + du, 1.0f - dv}};
-    sprite->RefreshBuffers();
-    sprite->texture = texture;
-    sprite->visible = true;
-}
-
 constexpr const char* kQuickFolder = "saveq";
 constexpr const char* kAutoFolderA = "savea";
 constexpr const char* kAutoFolderB = "saveb";

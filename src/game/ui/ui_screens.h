@@ -7,7 +7,6 @@
 #include "game/ui/ui_item_info.h"
 #include "game/ui/ui_message_box.h"
 #include "game/ui/ui_drop_list.h"
-#include "engine/mods/mod_list.h"
 #include "game/net/net_session.h"
 #include "game/spells/spell_db.h"
 
@@ -548,10 +547,8 @@ public:
     // changing); at night before 6 with rain and an option bit, every 100 ms a 1 in 41 chance of a lightning
     // bolt at random; the hour kept.
     void Update() override;
-    // The lists of mods, of the texts' languages and of the voices' (drop-down lists at the bottom left, each only when
-    // starter\Mods or Languages holds one): `mods`, `languages` and `voices` are their entries, the one played shown. A
-    // pick asks for a switch (app::RequestModSwitch, RequestLanguageSwitch, RequestVoicesSwitch).
-    void AddLists();
+    // The line at the bottom left with the mod played, a button that opens the mod window (ModWindow).
+    void AddModLine();
     // A message box's answer (the flow's party step 0 and the server flag cleared first): 0x10001 (the quit
     // box's yes) the exit movie and quit, 0x20001 the intro movie and the flow's state 3, 0xCCCCCCCC (the
     // titles closed) the version line again.
@@ -570,13 +567,8 @@ public:
     bool daylight = false;                   // the hour was between 7 and 21 when the menu opened
     float hour = 0.0f;                      // the time of day at the last update
     float savedEdgeFade = 0.0f;             // the map edge fade before the menu
-    std::vector<modlist::Entry> mods;       // the list's entries
-    UiDropList* modList = nullptr;          // null without a mod to choose
-    int modShown = 0;                       // the entry the list showed when it was made, or last asked for
-    std::vector<modlist::Entry> languages, voices;   // the same for the languages of the texts and of the voices
-    UiDropList* languageList = nullptr;
-    UiDropList* voicesList = nullptr;
-    int languageShown = 0, voicesShown = 0;
+    UiRegion* modLine = nullptr;            // after the buttons in the regions
+    bool modLineHovered = false;
 };
 
 // Trading between two players (screen 9, Xch_* texts). Multiplayer only.

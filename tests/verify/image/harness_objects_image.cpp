@@ -43,6 +43,7 @@
 #include "game/ui/ui_battle.h"
 #include "game/ui/ui_drop_list.h"
 #include "game/ui/ui_saveload.h"
+#include "game/ui/ui_mods.h"
 #include "game/ui/ui_options.h"
 #include "game/terrain/ground_print.h"
 #include "game/objects/map_object_manager.h"
@@ -454,7 +455,6 @@ bool DropList(void* window, int index, DropListInfo* info) {
     info->shown = list->shown;
     info->active = list->active;
     info->text = info->count != 0 ? list->texts[list->value] : std::string();
-    info->note = info->count != 0 ? list->notes[list->value] : std::string();
     info->row = list->row;
     return true;
 }
@@ -466,6 +466,21 @@ bool DropListEntry(void* window, int listIndex, int index, Point* centre) {
     *centre = Point{(entry.left + entry.right) / 2, (entry.top + entry.bottom) / 2};
     return !entry.IsEmpty();
 }
+bool ModWindowState(void* window, ModWindowInfo* info) {
+    const auto* mods = dynamic_cast<const ModWindow*>(static_cast<UiWindow*>(window));
+    if (!mods) return false;
+    const modlist::Entry& mod = mods->mods[mods->selected];
+    info->title = mod.title;
+    info->details = mod.details;
+    info->playable = mod.problem == modlist::Problem::None;
+    for (const TextToken& token : mods->description->tokens) {
+        if (token.kind != TokenKind::Word) continue;
+        if (!info->text.empty() && !token.joined) info->text += ' ';
+        info->text += token.text;
+    }
+    return true;
+}
+std::string ModLine() { return ModLineText(); }
 bool SaveLoadSliding(void* window) { return static_cast<SaveLoadWindow*>(window)->sliding; }
 bool OptionsSliding(void* window) { return static_cast<OptionsWindow*>(window)->sliding; }
 bool HasChatOverlay() { return g_interface.root != nullptr; }

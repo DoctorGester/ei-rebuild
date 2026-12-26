@@ -1,24 +1,43 @@
-# The main menu's list finds a zip mod (docs/notes/mods.md, "Zip mods" and "The menu's list"): mod_loose_files' mod
+# The mod window finds a zip mod (docs/notes/mods.md, "Zip mods" and "The mod window"): mod_loose_files' mod
 # (tools/make_mod_s19d.py loose) packed below one folder s19d_mod\ into the run's overlay of the game folder's
-# starter\Mods as 0_s19d.zip (the name sorts it first, before Rebirth's mods), which the list shows by its config.reg's
-# title on either install (the vanilla data has no starter\Mods of its own: the overlay's is the list's one mod). Picked
-# through the UI: the switch plays the zip's s19d_mod\ with its saves in saves\s19d_mod (the folder's name), the menu
-# made again shows it chosen, and a loose file of the zip is read in place of the archive's entry.
+# starter\Mods as 0_s19d.zip (the name sorts it first, before Rebirth's mods), titled by its config.reg on either install.
+# Played from the window: the switch plays the zip's s19d_mod\ with its saves in saves\s19d_mod (the folder's name), the
+# menu made again has its title, and a loose file of the zip is read in place of the archive's entry. A zip that does not
+# open and a folder without a config.reg (make_broken_mods.py) are listed with their reasons and do not play.
 # prepare: make_mod_s19d.py loose --zip starter\Mods\0_s19d.zip --top
+# prepare: make_broken_mods.py
 timeout 60
 resolution 1280x720
 fullscreen 0
 reject Script error
 waitmenu
-droplist expect Нет мода
-droplist open
+modwindow line Моды
+clickregion 6
+waitwindow 10 mods
+clickregion 3
 frames 3
-droplist pick 1
+modwindow title 00_broken
+modwindow playable 0
+modwindow text .zip не открывается
+clickregion 0
+key enter
+frames 5
+waitwindow 10 mods
+clickregion 4
+frames 3
+modwindow title 00_folder
+modwindow playable 0
+modwindow text нет файла config.reg
+clickregion 5
+frames 3
+modwindow title S19d test mod
+modwindow playable 1
+clickregion 0
 frames 20
 expectlog 0_s19d.zip\s19d_mod (its saves in saves\s19d_mod)
 expectlog mod: loading screen step 5 drawn
 waitmenu
-droplist expect S19d test mod
+modwindow line Мод: S19d test mod
 modfile texts.res s19d.txt 16
 modfile texts.res s19d_c.txt 21
 report

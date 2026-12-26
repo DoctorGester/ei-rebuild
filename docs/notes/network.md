@@ -173,7 +173,7 @@ hash (`modidentity::Identity`, src/game/net/mod_identity.h; the hash: mods.md, "
   `modidentity::Listed`: `lmp_mod_listed`, `lmp_mod_cannot_join`, `lmp_mod_cannot_join_version`; ui.md, "MpConnectScreen::DrawListVanilla").
   Entries without an answer read (the master's list, the address book's saved replies) show no mod and count as
   joinable. Joining such a host is still tried and
-  refused as above: the list only shows it. A switch to the host's mod from the list (when it is in the menu's list) is
+  refused as above: the list only shows it. A switch to the host's mod from the list (when it is in the mod window's) is
   not offered: mods switch only in the main menu (`app::RequestModSwitch`).
 - **The texts** are the game's when its texts have the key (a texts.toml of a mod or a converted install can carry
   `string lmp_mod_mismatch` and the others), else ours in Russian where the game's texts are, otherwise English.

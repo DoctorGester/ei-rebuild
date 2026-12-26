@@ -12,6 +12,7 @@
 #include "game/ui/ui_battle.h"
 #include "game/ui/ui_saveload.h"
 #include "game/ui/ui_options.h"
+#include "game/ui/ui_mods.h"
 #include "game/ui/ui_objectives.h"
 #include "game/ui/ui_message_box.h"
 #include "game/ui/ui_help_window.h"
@@ -43,6 +44,7 @@ const std::vector<Named>& NamedWindows() {
         {"escmenu", &typeid(EscMenu)},
         {"saveload", &typeid(SaveLoadWindow)},
         {"options", &typeid(OptionsWindow)},
+        {"mods", &typeid(ModWindow)},               // the main menu's region 6
         {"objectives", &typeid(ObjectivesWindow)},
         {"help", &typeid(HelpWindow)},              // the help / message window
         {"msgbox", &typeid(MessageWindow)},

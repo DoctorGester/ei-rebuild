@@ -218,11 +218,18 @@ void InterfaceSize(int* width, int* height);
 struct DropListInfo {
     bool open = false;
     int value = 0, count = 0, first = 0, shown = 0, active = 0;
-    std::string text, note;
+    std::string text;
     Rect row{};
 };
 bool DropList(void* window, int index, DropListInfo* info);
 bool DropListEntry(void* window, int listIndex, int index, Point* centre);
+// The mod window (ModWindow) and the main menu's line that opens it.
+struct ModWindowInfo {
+    std::string title, details, text;   // the selected mod's; the text its description shows, words apart by a blank
+    bool playable = false;
+};
+bool ModWindowState(void* window, ModWindowInfo* info);
+std::string ModLine();
 bool SaveLoadSliding(void* window);
 bool OptionsSliding(void* window);
 int DialogueState(void* window);                // the base screen's dialogue state (BriefingScreen::state), else -1

@@ -1,9 +1,12 @@
-// The main menu's lists of mods and languages (mod_list.h).
+// The menus' lists of mods and languages (mod_list.h).
 #include "engine/mods/mod_list.h"
+
+#include "engine/core/asset_text.h"
 
 #include "engine/data/registry.h"
 #include "engine/data/language.h"
 
+#include "lib/code_pages.h"
 #include "lib/text_case.h"
 #include "platform/path_layers.h"
 #include "platform/platform.h"
@@ -53,22 +56,41 @@ std::string DetailsOf(FileRegistry& registry) {
 }
 
 // The entry for the mod at `path` (a folder or a .zip: platform::ModRoot), titled `name` when its config.reg has no
-// title (with `texts`' kind of game after it); false when it has no config.reg.
-bool ModEntry(const std::string& path, const std::string& name, const Texts& texts, Entry* entry) {
+// title or it cannot be played.
+Entry ModEntry(const std::string& path, const std::string& name) {
+    Entry entry;
+    entry.title = name;
     const std::string root = platform::ModRoot(path);
+    if (root.empty()) {
+        entry.problem = IsZip(path) ? Problem::BadZip : Problem::NoConfig;
+        return entry;
+    }
+    if (!platform::PathExists(root + "\\config.reg") && !platform::PathExists(root + "\\config.reg.toml")) {
+        entry.problem = Problem::NoConfig;
+        return entry;
+    }
     FileRegistry registry;
-    if (root.empty() || !registry.Open(root + "\\config.reg", language::InfoOf(root).codePage)) return false;
-    entry->folder = root;
-    entry->setting = SettingOf(platform::FullGamePath(path));
-    entry->title = name;
+    if (!registry.Open(root + "\\config.reg", language::InfoOf(root).codePage)) {
+        entry.problem = Problem::BadConfig;
+        return entry;
+    }
+    entry.folder = root;
+    entry.setting = SettingOf(platform::FullGamePath(path));
     const std::string title = registry.GetString("MOD", "Title", "");
-    if (!title.empty()) entry->title = title;
-    entry->details = DetailsOf(registry);
+    if (!title.empty()) entry.title = title;
+    entry.details = DetailsOf(registry);
     const int single = registry.GetInt("MOD", "Single", -1);
     const int multi = registry.GetInt("MOD", "Multi", -1);
-    if (single == 1 && multi == 0) entry->title += " " + texts.singlePlayer;
-    else if (single == 0 && multi == 1) entry->title += " " + texts.multiplayer;
-    return true;
+    if (single == 1 && multi == 0) entry.kind = Entry::Kind::SinglePlayer;
+    else if (single == 0 && multi == 1) entry.kind = Entry::Kind::Multiplayer;
+    return entry;
+}
+
+// A folder's or a zip's name without the path and the ".zip".
+std::string NameOf(const std::string& path) {
+    std::string name = path.substr(path.find_last_of('\\') + 1);
+    if (IsZip(name)) name.resize(name.size() - 4);
+    return name;
 }
 
 // The entry for the language at `path` (a folder or a .zip: platform::LanguageRoot); false when it lacks `part`.
@@ -114,14 +136,40 @@ std::vector<Entry> ScanFolder(const std::string& folder, const std::string& curr
 
 } // namespace
 
-std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts) {
-    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kModsFolder, current, Entry{texts.noMod, {}, {}, {}},
-                      [&](const std::string& path, const std::string& name, Entry* entry) { return ModEntry(path, name, texts, entry); });
+std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const std::string& noMod) {
+    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kModsFolder, current, Entry{.title = noMod},
+                      [&](const std::string& path, const std::string& name, Entry* entry) {
+                          *entry = ModEntry(path, name);
+                          return true;
+                      });
+}
+
+std::string TitleOf(const std::string& folder) { return ModEntry(folder, NameOf(WithoutSlash(folder))).title; }
+
+std::string DescriptionOf(const std::string& folder) {
+    if (folder.empty()) return {};
+    const unsigned page = language::InfoOf(folder).codePage;
+    FileRegistry registry;
+    if (!registry.Open(folder + "\\config.reg", page)) return {};
+    std::string description = ModText(registry, "Description");
+    if (std::string bytes; description.empty() && platform::ReadLayerFile(folder + "\\readme.txt", &bytes)) {
+        if (bytes.starts_with("\xEF\xBB\xBF")) description = bytes.substr(3);
+        else description = text::IsUtf8(bytes) ? bytes : text::FromCodePage(bytes, page);
+    }
+    // Line ends and tabs only: the scrolling text takes other control characters for its formats.
+    std::erase_if(description, [](char c) { return static_cast<unsigned char>(c) < ' ' && c != '\n' && c != '\t'; });
+    return description;
+}
+
+std::string PictureOf(const std::string& folder) {
+    std::string bytes;
+    if (!folder.empty()) platform::ReadLayerFile(folder + "\\mod.png", &bytes);
+    return bytes;
 }
 
 std::vector<Entry> ScanLanguages(const std::string& gameFolder, const char* part, const std::string& current,
                                  const std::string& own, const std::function<bool(std::string_view)>& drawable) {
-    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kLanguagesFolder, current, Entry{own, {}, {}, {}},
+    return ScanFolder(WithoutSlash(gameFolder) + "\\" + kLanguagesFolder, current, Entry{.title = own},
                       [&](const std::string& path, const std::string& name, Entry* entry) {
                           return LanguageEntry(path, name, part, drawable, entry);
                       });

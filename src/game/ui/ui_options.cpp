@@ -2,6 +2,7 @@
 // layout, mouse and key handlers, drawing and the slide-in. The key handler passes the key to the container first, marks
 // the event used for the keys it uses and ignores keys while the window slides in. See docs/notes/ui.md, section 8.
 #include "game/ui/ui_options.h"
+#include "engine/core/asset_text.h"
 #include "game/app/app.h"
 #include "engine/scene/device.h"
 #include "game/app/singletons.h"
@@ -28,6 +29,7 @@
 #include "platform/display_sizes.h"
 #include "platform/platform.h"
 #include "render/render.h"
+#include "render/render_text.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -40,6 +42,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -58,6 +61,9 @@ constexpr int kSliderKind = 0;
 constexpr int kSpinKind = 1;
 constexpr int kResolutionKind = 2;
 constexpr int kChoiceKind = 3;
+constexpr int kLanguageKind = 4;
+
+constexpr int kTextLeft = 100, kTextTop = 100;   // the rows' surface (layout)
 
 constexpr std::uint32_t kColourDim = 0xA0A0A0;
 constexpr std::uint32_t kColourWaiting = 0x0000FF;   // a binding waiting for its key (red)
@@ -87,13 +93,13 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"gamma", 0, 100, 0, 7},
     {"show_flying_hp", 1, 2, 0, 4},
     {"show_tutorial", 1, 2, 10, 11},
-    {"autosave", 1, 2, 3, 11},
+    {"autosave", 1, 2, 3, 12},
     {"tooltip_time", 0, 20, 2, 4},
-    {"switch_filters", 1, 2, 3, 12},
+    {"switch_filters", 1, 2, 3, 13},
     {"camera_reverse_x", 1, 2, 2, 6},
     {"camera_reverse_y", 1, 2, 2, 7},
     {"reverse_stereo", 1, 2, 1, 4},
-    {"difficulty", 1, 2, 3, 0},   // its spin control says hard / easy
+    {"difficulty", 1, 2, 3, 2},   // its spin control says hard / easy
     {"resolution", 2, 0, 0, 9},   // ours from here: the rendering resolution (app::ChooseResolution)
     {"display_mode", 3, 0, 0, 8},
     {"vsync", 1, 2, 0, 10},
@@ -102,6 +108,8 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"perf_overlay", 1, 2, 0, 13},
     {"cursor_scale", 0, kSizeSteps, 0, 1},
     {"flying_hp_scale", 0, kSizeSteps, 0, 5},
+    {"text_language", 4, 0, 3, 0},   // the game group's first rows
+    {"voice_language", 4, 0, 3, 1},
 };
 
 // A choice row's steps (kind 3): each one's text key (else the text itself) and the value it stands for, ascending.
@@ -180,6 +188,19 @@ constexpr AddedText kAddedTexts[] = {
     {"tip option_flying_hp_scale", "Размер чисел урона над бойцами: 100% - как в оригинале (больше на очень высоких "
      "разрешениях)",
      "The size of the damage numbers over units: 100% is the original's (larger at very high resolutions)"},
+    {"option_text_language", "Язык текста", "Text language"},
+    {"tip option_text_language", "Язык текстов игры. Озвучка этого языка, если она есть, выбирается вместе с ним",
+     "The language of the game's texts. Its voices, when installed, are chosen with it"},
+    {"option_voice_language", "Язык озвучки", "Voice language"},
+    {"tip option_voice_language", "Язык голосов, можно выбрать отдельно от текста",
+     "The language of the voices, which need not be the texts'"},
+    {"option_own_language", "Как в игре", "As installed"},
+    {"tip option_language_menu", "Язык меняется только из главного меню",
+     "The language can be changed from the main menu only"},
+    {"tip option_language_none", "Других языков не установлено. Их место - папка Languages в папке игры, "
+     "например Languages\\ENG с папками Text и Sound",
+     "No other language is installed. They go in the Languages folder of the game's folder, "
+     "such as Languages\\DEU with the folders Text and Sound"},
 };
 
 std::optional<std::string> FindAddedText(std::string_view key) {
@@ -246,10 +267,10 @@ bool GameTextsInRussian() {
 
 const ActionDefinition kActionDefinitions[60] = /*00787070*/ {
     {0, "", 0, 0},
-    {1, "pause", 3, 4},
-    {2, "decel", 3, 3},
-    {3, "accel", 3, 2},
-    {4, "obj", 3, 6},
+    {1, "pause", 3, 6},
+    {2, "decel", 3, 5},
+    {3, "accel", 3, 4},
+    {4, "obj", 3, 8},
     {5, "camera_up", 6, 1},
     {6, "camera_down", 6, 2},
     {7, "camera_left", 6, 3},
@@ -298,8 +319,8 @@ const ActionDefinition kActionDefinitions[60] = /*00787070*/ {
     {50, "w_text1", 10, 0},
     {51, "w_text2", 10, 1},
     {52, "w_minimap", 10, 8},
-    {53, "quicksave", 3, 8},
-    {54, "quickload", 3, 9},
+    {53, "quicksave", 3, 10},
+    {54, "quickload", 3, 11},
     {55, "select1", 4, 0},
     {56, "select2", 4, 1},
     {57, "select3", 4, 2},
@@ -324,6 +345,12 @@ void OptionsWindow::RefreshRows() {
     }
 }
 
+bool OptionsWindow::ListCovers(Rect area) const {
+    area.Offset(kTextLeft, kTextTop);
+    return std::any_of(settings.begin(), settings.end(),
+                       [&](const OptionSetting& setting) { return setting.list && setting.list->Covers(area); });
+}
+
 void OptionsWindow::PaintRows(UiSurface& surface) const {
     Rect title = {10, 60, 140, 80};
     for (int groupIndex = 0; groupIndex < kGroups; ++groupIndex) {
@@ -340,10 +367,11 @@ void OptionsWindow::PaintRows(UiSurface& surface) const {
         if (const OptionBinding* binding = rows[row].binding) {
             std::uint32_t colour = row == selectedRow && waitingForKey ? kColourWaiting : kUiTextColour;
             surface.DrawTextIn(binding->name, name, TextStyle{1, colour});
-            surface.DrawTextIn(binding->keysText, keys, TextStyle{1, colour});
+            if (!ListCovers(keys)) surface.DrawTextIn(binding->keysText, keys, TextStyle{1, colour});
         } else if (const OptionSetting* setting = rows[row].setting) {
             surface.DrawTextIn(setting->text, name, TextStyle{1, kUiTextColour});
             surface.DrawTextIn(setting->valueText, value, TextStyle{1, kUiTextColour, render::text::Format::Right});
+            if (!setting->fixedText.empty() && !ListCovers(keys)) surface.DrawTextIn(setting->fixedText, keys, TextStyle{1, kColourDim});
         }
         name.Offset(0, 24);
         keys.Offset(0, 24);
@@ -368,7 +396,7 @@ void OptionsWindow::ShowGroup(int groupIndex) {
         if (definition.group != groupIndex) continue;
         rows[definition.row].setting = &settings[i];
         rowAreas[definition.row]->SetTipString(
-            TipText(str::Format(kTextTipOption, definition.name)));
+            settings[i].tip.empty() ? TipText(str::Format(kTextTipOption, definition.name)) : settings[i].tip);
     }
     for (int i = 0; i < kActionDefinitionCount; ++i) {
         const ActionDefinition& action = kActionDefinitions[i + 1];
@@ -427,8 +455,39 @@ void OptionsWindow::BuildSettings() {
             const std::span<const Choice> choices = ChoicesOf(optionId);
             setting.spin = AddChild(std::make_unique<UiSpin>(Rect{530, top + 160, 690, top + 176}, ShownName("", choices[0].text)));
             for (const Choice& choice : choices.subspan(1)) setting.spin->AddText(ShownName("", choice.text));
+        } else if (definition->kind == kLanguageKind) {
+            BuildLanguage(optionId, top);
         }
     }
+}
+
+void OptionsWindow::BuildLanguage(OptionId option, int top) {
+    const bool voices = option == OptionId::VoiceLanguage;
+    const std::string current = voices ? platform::VoicesFolder() : platform::LanguageFolder();
+    std::vector<modlist::Entry>& entries = voices ? voiceLanguages : textLanguages;
+    entries = modlist::ScanLanguages(app::GameFolder(), voices ? platform::kLanguageSound : platform::kLanguageText, current,
+                                     ShownName("", "option_own_language"), [](std::string_view name) {
+                                         return render::text::Draws("Times New Roman", text::CodePoints(name));
+                                     });
+    OptionSetting& setting = settings[option];
+    setting.value = modlist::IndexOf(entries, current);
+    languageShown[voices ? 1 : 0] = setting.value;
+    if (const bool none = entries.size() < 2; none || app::FolderSwitchObstacle()) {
+        setting.fixedText = entries[static_cast<std::size_t>(setting.value)].title;
+        setting.tip = TipText(none ? "tip option_language_none" : "tip option_language_menu");
+        return;
+    }
+    setting.list = AddChild(std::make_unique<UiDropList>(this, Rect{530, top + 160, 690, top + 176}, UiDropList::Arrow::Button));
+    for (const modlist::Entry& entry : entries) setting.list->AddText(entry.title);
+}
+
+void OptionsWindow::FollowTextLanguage(int before) {
+    OptionSetting& voices = settings[OptionId::VoiceLanguage];
+    if (!voices.list || voicesPicked) return;
+    if (voices.value != 0 && voiceLanguages[voices.value].folder != textLanguages[before].folder) return;
+    voices.value = modlist::IndexOf(voiceLanguages, textLanguages[settings[OptionId::TextLanguage].value].folder);
+    voices.list->SetValue(voices.value);
+    voices.list->TakeChanged();
 }
 
 void OptionsWindow::BuildBindings() {
@@ -516,8 +575,10 @@ void OptionsWindow::LoadSettings() {
             setting.bar->SetPosition(setting.value);
         else if (setting.spin)
             setting.spin->SetValue(setting.value);
-        else if (setting.list)
+        else if (setting.list) {
             setting.list->SetValue(setting.value);
+            setting.list->TakeChanged();   // no pick of the player's
+        }
     }
     ShowSizes();
 }
@@ -595,6 +656,11 @@ void OptionsWindow::Apply() {
         render::SetPerfOverlay(overlay);
         settings::SetBool(settings::kRenderer, "PerfOverlay", overlay);
     }
+    // The languages: one switch for both, once this window has closed.
+    if (const OptionSetting& texts = s[OptionId::TextLanguage]; texts.list && texts.value != languageShown[0])
+        app::RequestLanguageSwitch(textLanguages[texts.value].setting);
+    if (const OptionSetting& voices = s[OptionId::VoiceLanguage]; voices.list && voices.value != languageShown[1])
+        app::RequestVoicesSwitch(voiceLanguages[voices.value].setting);
     options::g_options.Save();
 }
 
@@ -638,7 +704,7 @@ void OptionsWindow::CreateScreen() {
     Frame(this, 2.0f, 95.0f, 95.0f, 705.0f, 505.0f);
     Shade(this, 5.0f, 100.0f, 100.0f, 700.0f, 500.0f);
     for (int row = 0, top = 156; row < kRows; ++row, top += 24) rowAreas[row] = AddRect(this, 250, top, 520, top + 24);
-    UiSurface* surface = AddSurface(NewSurface(Rect{100, 100, 700, 500}));
+    UiSurface* surface = AddSurface(NewSurface(Rect{kTextLeft, kTextTop, 700, 500}));
     surface->PaintWith([this](UiSurface& out) { PaintRows(out); });
 
     UiModel* model = AddMenuModel(this, kOptionsTilt);
@@ -794,7 +860,11 @@ void OptionsWindow::Update() {
                 ShowSizes();
             }
         }
-        if (setting.list && setting.list->TakeChanged()) setting.value = setting.list->value;
+        if (setting.list && setting.list->TakeChanged()) {
+            const int before = std::exchange(setting.value, setting.list->value);
+            if (optionId == OptionId::TextLanguage) FollowTextLanguage(before);
+            else if (optionId == OptionId::VoiceLanguage) voicesPicked = true;
+        }
         if (setting.spin && setting.spin->TakeChanged()) {
             const int value = setting.spin->Value();
             setting.value = value;

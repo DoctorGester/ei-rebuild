@@ -99,13 +99,15 @@ struct Folders {
 void UseFolders(const std::string& gameFolder, const Folders& folders);
 // A switch of mods (docs/notes/mods.md, "Switching mods"), `setting` as UseFolders': at the main loop's next pass the game
 // stops (StopGame), the mod changes, the settings' Mod takes `setting` and the game starts again (StartGame) in its
-// main menu; the renderer, the window and the audio device stay. Only in the main menu (its window on top) with no
-// network session: false and nothing asked otherwise.
+// main menu; the renderer, the window and the audio device stay. A window over the menu closes first. Only in the main
+// menu's world with no network session (FolderSwitchObstacle): false and nothing asked otherwise.
 bool RequestModSwitch(const std::string& setting);
+// What stands in the way of a switch now, for the log; null for nothing.
+const char* FolderSwitchObstacle();
 // The same for the languages (the settings' Language and Voices).
 bool RequestLanguageSwitch(const std::string& setting);
 bool RequestVoicesSwitch(const std::string& setting);
-// The game folder UseFolders was given (the main menu's lists scan its starter\Mods and Languages).
+// The game folder UseFolders was given (the menus' lists scan its starter\Mods and Languages).
 const std::string& GameFolder();
 // Whether a switch asked for is still to be made.
 bool ModSwitchPending();

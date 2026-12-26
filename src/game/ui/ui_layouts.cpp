@@ -25,6 +25,7 @@
 #include "game/ui/ui_cursor.h"
 #include "game/ui/ui_credits.h"
 #include "game/ui/ui_screens.h"
+#include "game/ui/ui_mods.h"
 #include "game/world/world.h"
 
 #include "lib/containers.h"
@@ -114,11 +115,6 @@ void EscMenu::LeftDown(UiEvent& event) {
 // --- Main menu clicks ------------------------------------------------------------
 
 void MainMenu::OnEvent(UiEvent& event) {
-    // An open list of mods takes every event.
-    if (popup) {
-        UiContainer::OnEvent(event);
-        return;
-    }
     switch (event.kind) {
     case UiEventKind::LeftDown: LeftDown(event); break;
     case UiEventKind::MouseMove: MouseMove(event); break;
@@ -129,6 +125,10 @@ void MainMenu::OnEvent(UiEvent& event) {
 
 void MainMenu::LeftDown(UiEvent& event) {
     const char* okSound = "buttons\\menu\\ok.wav";
+    if (const UiRegion* region = RegionUnder(event.at); region && region == modLine) {
+        g_interface.PlayInterfaceSound(okSound);
+        g_interface.PushWindow(std::make_unique<ModWindow>(), WindowBackdrop::FirstWindow);
+    }
     switch (RegionIndex(buttons, RegionUnder(event.at))) {
     case kNewGame: {
         // A new game: the difficulty question (a message box with its own vtables).

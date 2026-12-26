@@ -1,5 +1,5 @@
 # D7: README screenshots of the main menu: at night in the rain (docs/screenshots/main_menu_rain.png, the GOG data)
-# and with its list of mods open (mod_list.png, Rebirth's data, which has starter\Mods).
+# and the mod window (mod_list.png, Rebirth's data, which has starter\Mods).
 # Not in the suites (run_all leaves screenshots_* out): run it by name, one game per work.py call (docs/notes/harness.md,
 # "Screenshots"), and look at the frame before it replaces the PNG. Frames only, no golden.
 resolution 3840x2160
@@ -17,7 +17,9 @@ frames 5
 freeze
 capture menu_rain
 unfreeze
-rebirth droplist open
+rebirth clickregion 6
+rebirth waitwindow 10 mods
+rebirth clickregion 5
 rebirth frames 3
 rebirth freeze
 rebirth capture menu_mods

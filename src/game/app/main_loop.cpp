@@ -537,20 +537,16 @@ std::string g_gameFolder;                  // the game folder (UseFolders at the
 Folders g_played;                          // the settings' folders as UseFolders was given them
 std::optional<Folders> g_foldersRequest;   // those a switch asked for, taken at the loop's next pass
 
-// In the main menu (its window on top, no request pending) with no network session.
-bool ModSwitchAllowed() {
-    return g_serverWorld.zoneMode == ZoneMode::MainMenu && g_gameFlow.state == 0 &&
-           dynamic_cast<MainMenu*>(g_interface.GetActiveWindow()) != nullptr && !IsLive(net::g_gameClient) &&
-           !IsLive(net::g_gameServer);
-}
-
 void TakeModSwitch() {
     if (!ModSwitchPending()) return;
-    const Folders folders = *std::exchange(g_foldersRequest, std::nullopt);
-    if (!ModSwitchAllowed()) {
-        ei::Log("mod: the switch to \"%s\" refused: not in the main menu, or a network session", folders.mod);
+    if (const char* obstacle = FolderSwitchObstacle()) {
+        ei::Log("mod: the switch to \"%s\" refused: %s", g_foldersRequest->mod, obstacle);
+        g_foldersRequest.reset();
         return;
     }
+    // The window that asked (the mods', the options) is still closing.
+    if (!dynamic_cast<MainMenu*>(g_interface.GetActiveWindow())) return;
+    const Folders folders = *std::exchange(g_foldersRequest, std::nullopt);
     ei::Log("mod: switching to \"%s\", language \"%s\", voices \"%s\"", folders.mod, folders.language, folders.voices);
     const auto began = std::chrono::steady_clock::now();
     // The game's loading picture (the one a level's load draws) goes up before the stop (nothing can be drawn while
@@ -574,7 +570,7 @@ void TakeModSwitch() {
 
 // `setting` for the folder `which` at the next pass, the others as they are played (or asked for already).
 bool RequestSwitch(std::string Folders::*which, const std::string& setting) {
-    if (!ModSwitchAllowed()) {
+    if (FolderSwitchObstacle()) {
         ei::Log("mod: a switch to \"%s\" asked for outside the main menu, or in a network session: refused", setting);
         return false;
     }
@@ -612,6 +608,12 @@ void UseFolders(const std::string& gameFolder, const Folders& folders) {
     language::Refresh(gameFolder);
     language::Font font = language::SecondFont();
     if (!render::text::SetSecondFont(std::move(font.bytes), font.index)) ei::Log("language: its font does not read");
+}
+
+const char* FolderSwitchObstacle() {
+    if (g_serverWorld.zoneMode != ZoneMode::MainMenu || g_gameFlow.state != 0) return "not in the main menu";
+    if (IsLive(net::g_gameClient) || IsLive(net::g_gameServer)) return "a network session";
+    return nullptr;
 }
 
 bool RequestModSwitch(const std::string& setting) { return RequestSwitch(&Folders::mod, setting); }

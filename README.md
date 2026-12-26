@@ -27,8 +27,8 @@ Taken at 3840x2160 with 8x MSAA and 16x anisotropic filtering by the harness's `
 | Rebirth data: snowfall, with the trees' shadows on the snow | GOG data: the town at night with torch light |
 | ![The sea at sunset](docs/screenshots/water_sunset.png) | ![A fight with spells](docs/screenshots/battle_spells.png) |
 | GOG data: the sea at sunset, the sky and the low sun reflected in the waves | Rebirth data: a fight with a fire wall, fireballs and lightning |
-| ![Lost in Astral](docs/screenshots/lost_in_astral.png) | ![The main menu's list of mods](docs/screenshots/mod_list.png) |
-| Rebirth data: the Lost in Astral mod at sunset | Rebirth data: the main menu's list of mods |
+| ![Lost in Astral](docs/screenshots/lost_in_astral.png) | ![The mod window](docs/screenshots/mod_list.png) |
+| Rebirth data: the Lost in Astral mod at sunset | Rebirth data: the mod window |
 
 ![The main menu at night in the rain](docs/screenshots/main_menu_rain.png)
 
@@ -55,8 +55,10 @@ The main menu at night in the rain (GOG data).
   `ei_settings.ini`.
 - **The cursor stays inside the window** while the camera pans at the window's edges (battle, village and briefing
   screens), and is free in the menus.
-- **Mods:** Rebirth's mods in `starter\Mods`, Lost in Astral among them, play from our exe. Pick one from the main
-  menu's list and the game switches to it in place, with no restart; each mod keeps its own saves.
+- **Mods:** Rebirth's mods in `starter\Mods`, Lost in Astral among them, play from our exe. "Mods" in the main
+  menu shows them with their descriptions, and the game switches to one in place, with no restart; each mod keeps its own saves.
+- **Languages:** folders in `Languages` in the game folder (`Languages\DEU` with `Text` and `Sound`) can be chosen in the
+  options, the texts' and the voices' apart; Korean and Chinese too, whatever Windows' own language is.
 - **The Rebirth edition's fixes built in**, including its bug fixes and options, on both the GOG and Rebirth data.
 - **New sound and video code:** sound plays through SDL3 with our own mixer, caves get their reverb back, and the
   game's Bink movies play through our own decoder.

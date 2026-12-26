@@ -1,8 +1,7 @@
 #pragma once
 
-// The main menu's list of mods (docs/notes/mods.md, "The menu's list"): the folders and .zip files of the game folder's
-// starter\Mods that hold a config.reg (platform::ModRoot), by their [MOD] Title, and the entry for the game without a
-// mod.
+// The mods and the languages the menus list (docs/notes/mods.md, "The mod window", "Languages"): the folders and .zip
+// files of the game folder's starter\Mods, by their config.reg's [MOD] Title, and of its Languages\.
 
 #include <functional>
 #include <string>
@@ -11,25 +10,35 @@
 
 namespace modlist {
 
+// Why a folder or .zip of starter\Mods cannot be played.
+enum class Problem {
+    None,
+    NoConfig,       // no config.reg in it or in its one folder (platform::ModRoot)
+    BadConfig,      // a config.reg with errors
+    BadZip,         // a .zip that does not open
+};
+
 struct Entry {
     std::string title;     // the shown text (UTF-8)
     std::string details;   // config.reg's version, author and date ("v. 1.0.2 | Matilda | 27.01.2006"), those it has
     std::string folder;    // the mod's folder in full (platform::ModRoot: in a zip for one), empty for the game without a mod
     std::string setting;   // [game] Mod (or Language, Voices) for it (as app::UseFolders reads it), empty for none
+    Problem problem = Problem::None;
+    // The games a mod says it is for (its config.reg's Single and Multi: 1 for the one and 0 for the other).
+    enum class Kind { Any, SinglePlayer, Multiplayer } kind = Kind::Any;
 };
 
-// The list's own texts (UTF-8), in the game's language (the menu picks them: GameTextsInRussian).
-struct Texts {
-    std::string noMod;          // the entry for the game without a mod
-    std::string singlePlayer;   // after the title of a mod for single player games only, with a space before it
-    std::string multiplayer;    // after the title of a mod for multiplayer games only
-};
-
-// The entries, `texts.noMod` first, then every mod by its folder's or zip's name. A mod whose config.reg says it is for
-// one kind of game only (Single or Multi present and 0 for the other) has `texts.singlePlayer` or `texts.multiplayer`
-// after its title. The mod being played (`current`: platform::ModFolder, empty for none) is among them, as a folder
-// outside starter\Mods too: its title is the folder's name then.
-std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const Texts& texts);
+// The mods, `noMod` (the game without one) first, then by their folder's or zip's name; one that cannot be played with
+// its problem, titled by that name. The mod being played (`current`: platform::ModFolder, empty for none) is among them,
+// as a folder outside starter\Mods too.
+std::vector<Entry> Scan(const std::string& gameFolder, const std::string& current, const std::string& noMod);
+// The title of the mod in `folder` (platform::ModFolder).
+std::string TitleOf(const std::string& folder);
+// What the mod in `folder` says of itself, in UTF-8: its config.reg's [MOD] Description, else its readme.txt (in the
+// mod's code page, or UTF-8); empty for nothing.
+std::string DescriptionOf(const std::string& folder);
+// The bytes of the mod's picture, mod.png in `folder`; empty for none.
+std::string PictureOf(const std::string& folder);
 
 // The languages with a folder `part` (platform::kLanguageText or kLanguageSound), the folders and .zip files of the game
 // folder's Languages\, by their folder's or zip's name after the entry `own` for the game's own; the one played

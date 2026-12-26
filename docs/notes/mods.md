@@ -15,8 +15,9 @@ side.
 | `src/platform/files.cpp` | `FolderEntries`: each layer's search (the backends' `SearchFolder`) merged |
 | `src/main.cpp` | reads `[game] Mod`, `Language` and `Voices` after EI_Plugin's values, calls `app::UseFolders` (app/main_loop.cpp: the folders in full, `platform::SwitchMod`, `SwitchLanguage` and `SwitchVoices`, the second font, the log) |
 | `src/game/app/main_loop.cpp` | `StartGame` / `StopGame` (the game's half of the start and the stop), `app::RequestModSwitch`, `RequestLanguageSwitch`, `RequestVoicesSwitch` and the switch (`TakeModSwitch`) |
-| `src/engine/mods/mod_list.h`, `.cpp` | the main menu's lists: `Scan` (starter\Mods\*\config.reg), `ScanLanguages` (Languages\*\Text or Sound), `IndexOf`, `SettingOf` |
-| `src/game/ui/ui_main_menu.cpp` | `MainMenu::AddLists` (the two drop-down controls) and a pick's switch (in `Update`) |
+| `src/engine/mods/mod_list.h`, `.cpp` | the menus' lists: `Scan` (starter\Mods), `DescriptionOf`, `PictureOf`, `ScanLanguages` (Languages\*\Text or Sound), `IndexOf`, `SettingOf` |
+| `src/game/ui/ui_mods.h`, `.cpp` | `ModWindow` ("The mod window"), opened by the main menu's line (`MainMenu::AddModLine`) |
+| `src/game/ui/ui_options.cpp` | the options' language rows (`BuildLanguage`; "Languages") |
 | `src/engine/mods/mod_folders.cpp` | Rebirth's mod-folder patches (rebirth.md, "Resources and paths"), whenever a mod is played: `ModPath()` is the Mod folder, `Active()` whether there is one; `Reset` at a switch |
 | `src/engine/mods/mod_hash.h`, `.cpp`, `mod_identity.h`, `.cpp` | the mod's content hash and the mod a game plays as our peers tell it at login, the refusal texts ("Mods in multiplayer"; network.md, "Mods") |
 | `src/engine/particles/particle_data.h`, `.cpp`, `particle_record.*`, `particle_expr.*` | the data effects, `Res\effects\<name>.effect.toml` merged through the layers (effects.md, "Data effects") |
@@ -27,12 +28,12 @@ side.
 | `tests/unit/path_layers.cpp` | the unit check (ei_unit_check, the POSIX port check) |
 | `tests/scenarios/mod_lost_in_astral.txt` | a new game in Lost in Astral (Rebirth's data) |
 | `tests/scenarios/mod_switch.txt`, `mod_switch_plain.txt` | a switch to Lost in Astral and back, then a new game; the same new game from the start |
-| `tests/scenarios/mod_menu_list.txt` | the menu's list picked through the UI, and the settings file written |
+| `tests/scenarios/mod_menu_list.txt` | mods played from the mod window, and the settings file written |
 | `src/engine/data/resource.h`, `.cpp` | the archives and the loose files over them ("Loose files"): `MappedResource::Sources`, `LooseFolderOf`, `ResourceExists` |
 | `tools/unpack_install.py` | an install's archives unpacked into their folders; run_all.py `--unpacked` |
 | `tests/scenarios/mod_loose_files.txt` | loose files of a mod over its archives and the game's |
 | `src/platform/zip_folders.h`, `.cpp` | a .zip read as a folder ("Zip mods"): `InZip`, `ZipFile`, `SearchZip`, on miniz (third_party/miniz) |
-| `tests/scenarios/mod_zip_loose_files.txt`, `mod_zip_menu.txt` | zip mods: mod_loose_files' mod zipped, the menu's list finding one |
+| `tests/scenarios/mod_zip_loose_files.txt`, `mod_zip_menu.txt` | zip mods: mod_loose_files' mod zipped, the mod window finding one |
 | `src/lib/toml.h`, `.cpp`; `third_party/tomlc17/` | TOML read (tomlc17) and written ("Records as TOML") |
 | `src/engine/data/resource.h`, `.cpp` | `RecordFile`, `FindRecordFile`, `MappedResource::FindRecord` / `FindText`, `MergeTomls` |
 | `tools/convert/convert.cpp` | ei-convert: an install's records as TOML, each round trip checked |
@@ -91,8 +92,8 @@ written on Windows loads on Linux and the other way round; a full path names a p
 
 ## Languages
 
-`[game] Language = Languages\POL` (the texts) and `Voices = Languages\RUS` (the voices), or the main menu's two lists: each
-a folder or a .zip (its files at its root or below one folder, as a zip mod's) with a `Text\`, a `Sound\` or both, whose
+`[game] Language = Languages\POL` (the texts) and `Voices = Languages\RUS` (the voices), or the first two rows of the
+options' game group: each a folder or a .zip (its files at its root or below one folder, as a zip mod's) with a `Text\`, a `Sound\` or both, whose
 files take the place of the game's. The settings' rules are Mod's ("Choosing a mod"); a pick is a switch as a mod's
 ("Switching mods"), and none of the three changes the others.
 
@@ -112,8 +113,12 @@ files take the place of the game's. The settings' rules are Mod's ("Choosing a m
   code page, and for translated files copied over the game's.
 - **Reading it:** `language::Refresh` at each `UseFolders`; a file that does not read, or an encoding we do not know, is
   logged. The log's "texts: code page" line names the three pages in use.
-- **The lists** start with "As installed" and show only when there is one to choose; each has only the languages with that
-  part. A name the fonts in use cannot draw (한국어 in a Russian game) shows as the plain one, else the folder's.
+- **The options' rows** (`OptionsWindow::BuildLanguage`, `modlist::ScanLanguages`) are drop-down lists that start with "As
+  installed"; each has only the languages with that part. A name the fonts in use cannot draw (한국어 in a Russian game)
+  shows as the plain one, else the folder's. A text language picked takes its own voices with it, or the game's when it has
+  none, unless the voices were picked in this window or are another language's (`FollowTextLanguage`). OK asks for one
+  switch for both. During a game, in a network session and with no language installed the rows are dim text, their
+  tooltips saying why.
 - **The second font** (`language::SecondFont`): the `font` of the language, the mod or the game folder; for a two-byte code
   page without one, the system's (`platform::SystemFonts`, tried in order; the log names it).
 - **Fonts** are parsed by stb_truetype, which its author does not call safe against a hostile file; a language is as
@@ -247,7 +252,7 @@ game writes, follows the run's install folder).
 ## Zip mods
 
 A mod can be one .zip, read in place as if it were its folder: `[game] Mod = starter\Mods\LostInAstral.zip`, or
-picked from the menu's list, which lists each `starter\Mods\*.zip` with a config.reg at its root or in its one top
+played from the mod window, which lists each `starter\Mods\*.zip` with a config.reg at its root or in its one top
 folder. Rebirth's install has such a zip beside the folder (LostInAstral.zip, the mod's folder below one top folder).
 
 - One path for every system file call (src/platform/zip_folders.h): a path through a .zip file
@@ -277,7 +282,7 @@ folder. Rebirth's install has such a zip beside the folder (LostInAstral.zip, th
   (encrypted, an unknown method), reads as missing.
 - Only the path's first part ending in ".zip" that is a file opens a zip, and only a path with such a part is looked
   at (no system call for the others). A zip inside a zip is a file of the outer one, not a folder.
-- The menu's list (mod_list.cpp): the entries' folders are `ModRoot`s (in a zip for one), compared with
+- The mod window's list (mod_list.cpp): the entries' folders are `ModRoot`s (in a zip for one), compared with
   `ModFolder()`; a zip's setting is the zip's path (relative to the exe's folder when below it). Its title is
   `[MOD] Title` as for a folder (else the zip's name without ".zip"). With Rebirth's install the list has 6 entries
   (LostInAstral and LostInAstral.zip both "Lost in Astral (single player)", the folder first by name).
@@ -1137,7 +1142,7 @@ the game the hero's files are made from its .glb (179 animations) in about 66 ms
 The game's registry format (src/engine/data/registry.h), or `config.reg.toml` ("Records as TOML"). Sections in Rebirth's
 mods:
 - `[MOD]`: Title, Author, Version, Date_DMY, URL, AuthorEmail, GameSaves, Single, Multi, ForceShowTutorial: the
-  starter's list (the menu's list). The four switches are `true` / `false` in config.reg.toml ("Readable
+  starter's list (the mod window's). The four switches are `true` / `false` in config.reg.toml ("Readable
   values").
 - `[RES]`: archive name = the mod's archive(s) (string or array), `-` to drop the game's; read by ResOverride
   (mod_folders.cpp) from `ModPath()`, which is the Mod folder. Rebirth's starter's own `AddonPath` (its registry) is not
@@ -1225,41 +1230,34 @@ data but none of these four changes. The reading above is for when the mod matte
 The main menu changes the mod without a restart (a switch in the process, the user's choice).
 `app::RequestModSwitch(setting)` (the setting as `[game] Mod`'s, empty for none) is taken only in the main menu (its
 window on top, no flow request pending) with no network session; at the main loop's next pass (`TakeModSwitch`, before
-anything else of the pass) the game stops and starts again with the new mod. The menu's list of mods is below.
+anything else of the pass) the game stops and starts again with the new mod. The mod window is below.
 
-### The menu's list
+### The mod window
 
-The main menu has a drop-down list (`UiDropList`, ui-native.md "The drop-down list") at its bottom left, layout (16,
-566)-(256, 582), with the gold arrow before the text, the native interface's own control, no GDI. It is in the main menu rather than the options window
-because the options window is on top of the menu when it is open and a switch is taken only with the menu's window
-on top (`ModSwitchAllowed`), and because the mod decides the menu's own zone and music, so the choice belongs where
-the change shows. `MainMenu::AddLists` makes it at every `CreateScreen` (a switch makes the menu again) from
-`modlist::Scan(app::GameFolder(), platform::ModFolder(), texts)`, its texts in the game's language (`ModListTexts`:
-Russian where `GameTextsInRussian`, else English; GitHub issue 5):
-- the entries: "No mod" ("Нет мода"; the game's own files), then each folder or .zip of the game folder's
-  `starter\Mods` with a `config.reg` (`platform::ModRoot`: at its root or in its one top folder; "Zip mods"), by name,
-  titled by `[MOD] Title` (the folder's name when it has none; a mod for one kind of game, `Single` 1 and `Multi` 0 or
-  the reverse, has " (single player)" or " (multiplayer)" after it ("(одиночная игра)", "(сетевая игра)"): Lost in
-  Astral and the other Rebirth mods are single player; the shipped "Standard" is Nival's title "Без модов", a mod
-  folder of its own with its own saves, not the same as "No mod"). The mod played now that is not in `starter\Mods` is
-  added, titled by its folder.
-- above the row, small, the chosen mod's `[MOD]` Version, Author and Date_DMY ("v. 1.0.2 | Matilda | 27.01.2006";
-  `Entry::details`, `UiDropList`'s note): the ones it has, a zero byte counting as empty (the Legends mod's Version),
-  "v. " only before a version that starts with a digit (GitHub issue 38). Nothing for "No mod".
-- no list (and nothing drawn) when no mod is found and none is played: the vanilla look is unchanged.
-- the entry of the mod played is the chosen one. A pick (`UiDropList::TakeChanged` in `MainMenu::Update`) calls
-  `app::RequestModSwitch(entry.setting)`; the switch writes `[game] Mod` to the settings and `settings::Save` puts it in
+`ModWindow` (`ui_mods.h`, `ui_mods.cpp`), in the look of the save / load window, opened by the main menu's line at the bottom
+left (`MainMenu::AddModLine`, its region 6): "Mods", or "Mod: <title>" while one is played (`ModLineText`). It is over the
+main menu because the mod decides the menu's own zone and music. Its texts are in the game's language (`Texts()`: Russian
+where `GameTextsInRussian`, else English).
+- **The list:** "No mod" (the game's own files; its description says where mods go), then each folder or .zip of the game
+  folder's `starter\Mods` (`modlist::Scan`), by name, titled by `[MOD] Title` (the folder's name when it has none). The
+  mod played now that is not in `starter\Mods` is added. The shipped "Standard" is Nival's title "Без модов", a mod folder
+  of its own with its own saves, not the same as "No mod".
+- **One that cannot be played** is dim, and its description says why (`modlist::Problem`: no config.reg in it or its one
+  folder, a config.reg with errors, a .zip that does not open). OK is dim and does nothing.
+- **The right side:** the picture (`mod.png` in the mod's folder, any size, its shape kept; without one the texts take the
+  whole side), the title, `[MOD]` Version, Author and Date_DMY ("v. 1.0.2 | Matilda | 27.01.2006"; a zero byte counts as
+  empty, "v. " only before a version that starts with a digit), single player or multiplayer only (`Single` 1 and `Multi` 0
+  or the reverse; the mod is not kept from the other), "Played now", and the description: `[MOD] Description`, else the
+  folder's `readme.txt` (UTF-8, or the mod's code page), in a `UiScrollText`.
+- **Playing one:** OK, Enter or a double click calls `app::RequestModSwitch(entry.setting)` and closes the window. The
+  switch waits until the main menu is on top again (`TakeModSwitch`), writes `[game] Mod` and `settings::Save` puts it in
   `ei_settings.ini` at once. The setting is the folder relative to the exe's folder when it is below it
   (`starter\Mods\LostInAstral` for an exe dropped into the game folder), else in full (the harness's runs: the exe is in
-  the build folder); "No mod" writes an empty `Mod`. A refused request (a network session) puts the list back.
-- the languages' lists (`modlist::ScanLanguages`; "Languages" above) are the same control above it, the texts' at
-  (16, 494)-(256, 510) and the voices' at (16, 530)-(256, 546), each with what it chooses as its note; a pick calls
-  `app::RequestLanguageSwitch` or `RequestVoicesSwitch`. The harness's `droplist second` and `third` steps name the lists
-  there are in the order mods, texts, voices.
-- while a list is open `MainMenu::OnEvent` sends every event to it (the stones under it and Esc do nothing).
-
-Single / Multi only label the entries: a mod is not kept from a multiplayer game by them (the switch itself is offline
-only).
+  the build folder); "No mod" writes an empty `Mod`.
+- **The title** is on a plate of ours, not on the menu's stone: Lost in Astral's stones have their words in the model's own
+  texture.
+- **Harness:** `waitwindow <s> mods`, rows from region 2, `modwindow title | details | text | playable | line`.
+  Scenarios mod_menu_list, mod_zip_menu (with tools/make_broken_mods.py).
 
 ### Start and stop
 
@@ -1487,7 +1485,7 @@ server that plays a mod).
   the game's `config\` unless the mod ships the file (a zip mod's go to `saves\<mod>\files\`), and `textures\` (the
   user's loose .bmp textures over the archived ones: meant for every mod). Say so if a mod should have its own.
 
-- `[MOD] Single` / `Multi`: the menu's list shows them as a label only; whether Rebirth's starter hides or refuses a
+- `[MOD] Single` / `Multi`: the mod window shows them as a label only; whether Rebirth's starter hides or refuses a
   mod in the other kind of game is not known.
 
 ## Lost in Astral played (MOD2)

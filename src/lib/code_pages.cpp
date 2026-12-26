@@ -43,4 +43,16 @@ std::u32string TwoByteCharacters(std::string_view bytes, unsigned page) {
     return characters;
 }
 
+bool IsUtf8(std::string_view bytes) {
+    for (std::size_t i = 0; i < bytes.size();) {
+        const auto lead = static_cast<unsigned char>(bytes[i++]);
+        if (lead < 0x80) continue;
+        const int more = lead >= 0xC2 && lead < 0xE0 ? 1 : lead >= 0xE0 && lead < 0xF0 ? 2 : lead >= 0xF0 && lead < 0xF5 ? 3 : 0;
+        if (more == 0) return false;
+        for (int k = 0; k < more; ++k)
+            if (i >= bytes.size() || (static_cast<unsigned char>(bytes[i++]) & 0xC0) != 0x80) return false;
+    }
+    return true;
+}
+
 } // namespace text

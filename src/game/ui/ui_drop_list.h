@@ -1,6 +1,6 @@
 #pragma once
 
-// The drop-down list (the options' resolution row, the main menu's list of mods).
+// The drop-down list (the options' resolution and language rows, the connect screen's master servers).
 
 #include "game/ui/ui.h"
 #include "game/ui/ui_scrollbar.h"
@@ -20,8 +20,7 @@ public:
 
     // `row` in layout coordinates; `label` stands before the chosen text in the row.
     UiDropList(UiContainer* owner, Rect row, Arrow arrow, std::string_view label = {});
-    // `note` is shown small above the row while the entry is the chosen one.
-    void AddText(std::string_view text, std::string_view note = {});
+    void AddText(std::string_view text);
     // Whether it changed since the last call (the flag cleared).
     bool TakeChanged();
     // 0 when not below the text count.
@@ -51,7 +50,6 @@ public:
 
     std::string label;
     std::vector<std::string> texts;
-    std::vector<std::string> notes;  // by entry
     int value = 0;                   // the chosen entry
     bool changed = false;
     int active = 0;                  // the highlighted entry while open

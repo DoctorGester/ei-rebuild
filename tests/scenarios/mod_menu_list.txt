@@ -1,13 +1,11 @@
-# The main menu's list of mods (MOD3b; docs/notes/mods.md, "The menu's list"): a drop-down list at the menu's bottom left
-# of the entries "No mod" and every folder of starter\Mods with a config.reg (Rebirth's install: AllHeroes, IronMod, Lost
-# in Astral, Standard), shown only when there is a mod to choose. Picked through the UI path (the harness's droplist
-# steps click the row and the entry): the switch of mods (MOD3a) runs, the main menu is made again with the list showing
-# the mod played, its version, author and date above it (droplist note), and [game] Mod is written to the settings file (a "settingsfile writable" run: the file after the
-# exit is compared with settings/mod_menu_list.rebirth.ini, which has the mod's folder in full). Lost in Astral and then
-# the game's own files and then Lost in Astral again, so the last pick is the one the file keeps. The vanilla data has
-# no starter\Mods: the menu has no list, the run only reaches the menu.
+# The mod window (docs/notes/mods.md, "The mod window"), opened from the main menu's line (region 6): the game without a
+# mod and every folder of starter\Mods (Rebirth's install: AllHeroes, IronMod, Lost in Astral, the showcase mod,
+# Standard), the selected one's title, version, author and date and its readme. OK plays it: the window closes, the switch
+# of mods runs, the main menu is made again with the mod's title in its line, and [game] Mod is written to the settings
+# file (a "settingsfile writable" run: the file after the exit is compared with settings/mod_menu_list.rebirth.ini, which
+# has the mod's folder in full). Cancel changes nothing. Lost in Astral, then the game's own files (by a double click),
+# then Lost in Astral again by the keys, so the last pick is the one the file keeps. The vanilla run checks nothing more.
 # settings-file: settings/mod_menu_list.ini
-# Only on Rebirth's data: the vanilla run checks nothing another scenario does not.
 # installs: rebirth
 timeout 60
 settingsfile writable
@@ -15,43 +13,56 @@ resolution 1280x720
 fullscreen 0
 reject Script error
 waitmenu
-rebirth droplist expect Нет мода
-rebirth droplist note
-rebirth droplist open
-rebirth frames 3
-rebirth droplist isopen 1
-rebirth freeze
-rebirth capture list_open
-rebirth unfreeze
-rebirth droplist pick 3
-rebirth frames 20
-rebirth expectlog starter\Mods\LostInAstral"
-rebirth expectlog (its saves in saves\LostInAstral)
-rebirth expectlog mod: loading screen step 0 drawn
-rebirth expectlog mod: loading screen step 5 drawn
+modwindow line Моды
+clickregion 6
+waitwindow 10 mods
+modwindow title Без мода
+modwindow text starter\Mods
+# Rows are regions 2 on: Lost in Astral is the fourth.
+clickregion 5
+frames 3
+modwindow title Lost in Astral
+modwindow details v. 1.0.2 | Matilda | 27.01.2006
+modwindow text Системные требования
+freeze
+capture mod_window
+unfreeze
+clickregion 1
+frames 5
+waitwindow 10 menu
+modwindow line Моды
+clickregion 6
+waitwindow 10 mods
+clickregion 5
+frames 3
+clickregion 0
+frames 20
+expectlog starter\Mods\LostInAstral"
+expectlog (its saves in saves\LostInAstral)
+expectlog mod: loading screen step 0 drawn
+expectlog mod: loading screen step 5 drawn
 waitmenu
-rebirth droplist expect Lost in Astral (одиночная игра)
-rebirth droplist note v. 1.0.2 | Matilda | 27.01.2006
-rebirth droplist isopen 0
-rebirth freeze
-rebirth capture mod_details
-rebirth unfreeze
-rebirth droplist open
-rebirth frames 3
-rebirth freeze
-rebirth capture list_astral
-rebirth unfreeze
-rebirth droplist pick 0
-rebirth frames 20
+modwindow line Мод: Lost in Astral
+freeze
+capture menu_astral
+unfreeze
+clickregion 6
+waitwindow 10 mods
+modwindow title Lost in Astral
+dblclickregion 2
+frames 20
 waitmenu
-rebirth droplist expect Нет мода
-rebirth droplist note
-rebirth droplist open
-rebirth frames 3
-rebirth droplist pick 3
-rebirth frames 20
+modwindow line Моды
+clickregion 6
+waitwindow 10 mods
+key down
+key down
+key down
+frames 3
+modwindow title Lost in Astral
+key enter
+frames 20
 waitmenu
-rebirth droplist expect Lost in Astral (одиночная игра)
-rebirth droplist note v. 1.0.2 | Matilda | 27.01.2006
+modwindow line Мод: Lost in Astral
 report
 quit

@@ -178,7 +178,7 @@ second player; `net_pair_companion` reaches it). Rebirth's layout is covered by 
 
 ### The drop-down list
 
-`UiDropList` (ui_drop_list.cpp; ours) picks one of many texts: the options' resolution row (`platform::DisplaySizes`) and the main menu's list of mods (mods.md, "The menu's list") use it, the other rows keep the original's spin and slider. It is drawn in the game's list look,
+`UiDropList` (ui_drop_list.cpp; ours) picks one of many texts: the options' resolution row (`platform::DisplaySizes`) and language rows (mods.md, "Languages") and the connect screen's master servers use it, the other rows keep the original's spin and slider. It is drawn in the game's list look,
 nothing new: the save list's frame art (`saveload` texels 2, 0xFE - 0xB4, 0xF9, 5 wide) and shade (flat black, denser:
 0xE0000000 where the save list's is 0xA0, so what the list covers hardly shows), the
 rows' highlight (flat 0xC8A06800) on the active entry and a darker one (0xC8503400: a window's
@@ -214,9 +214,7 @@ back by the turned middle.
   scaled the point twice, so its arrows took clicks only at 800x600).
 - **Choosing** sets the value and its changed flag, as the spin did: the options' Update copies it into the setting and
   OK's Apply asks `app::ChooseResolution` (renderer.md, "Resolution changes").
-- **Notes.** `AddText`'s second text is shown small (font 0) above the row while its entry is the chosen one and the
-  open list does not lie over it; it may run past the row's width (the mods' version, author and date).
-- **Checks.** Scenario `ui_options_droplist` (harness steps `droplist open | pick <n> | expect <text> | note <text> | isopen <0|1>`):
+- **Checks.** Scenario `ui_options_droplist` (harness steps `droplist open | pick <n> | expect <text> | isopen <0|1>`):
   the keys, the hover, the wheel, a click outside, picks by index and OK at 800x600, then the list at 1280x720; frames
   droplist_open (4:3) and droplist_wide (widescreen), on both installs.
 

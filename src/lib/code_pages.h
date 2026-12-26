@@ -52,6 +52,8 @@ constexpr char32_t CharacterOf(unsigned char byte, unsigned page) { return byte 
 
 // Whether the characters of code page `page` past ASCII are two bytes.
 constexpr bool IsTwoBytePage(unsigned page) { return page == 936 || page == 949 || page == 950; }
+// Whether `bytes` are UTF-8 throughout.
+bool IsUtf8(std::string_view bytes);
 // Whether text in `page` can be read (text::FromCodePage).
 constexpr bool IsKnownPage(unsigned page) {
     return IsTwoBytePage(page) || page == 1250 || page == 1251 || page == 1252 || page == 65001;
