@@ -445,6 +445,70 @@ void CheckBindings() {
     g::Release(target);
 }
 
+// More draws in one submission than a descriptor heap has room for (SDL's D3D12 driver: 2048 samplers): two textures
+// bound anew for each after a single one, so a heap's end falls inside a draw's own two. Each draws one texel.
+void CheckManyBindings() {
+    const int w = 64, h = 48;
+    const std::uint8_t values[2] = {40, 200}, middle = 128;
+    g::Texture sources[2], one = g::MakeTexture({1, 1, 1, 1, g::Format::Rgba8, g::TextureUse::Sampled, "one texel"});
+    g::Texture depth = g::MakeTexture({w, h, 1, 1, g::Format::R8, g::TextureUse::Sampled, "many depth"});
+    g::Texture target = g::MakeTexture({w, h, 1, 1, g::Format::Rgba8, g::TextureUse::ColourTarget, "many target"});
+    std::vector<std::uint8_t> flat(static_cast<std::size_t>(w) * h);
+    for (int i = 0; i < 2; ++i) {
+        sources[i] = g::MakeTexture({w, h, 1, 1, g::Format::R8, g::TextureUse::Sampled, "many source"});
+        std::fill(flat.begin(), flat.end(), values[i]);
+        g::Write(sources[i], 0, {0, 0, w, h}, flat.data(), static_cast<std::size_t>(w));
+    }
+    std::fill(flat.begin(), flat.end(), middle);
+    g::Write(depth, 0, {0, 0, w, h}, flat.data(), static_cast<std::size_t>(w));
+    const std::uint8_t texel[4] = {255, 255, 255, 255};
+    g::Write(one, 0, {0, 0, 1, 1}, texel, 4);
+    g::PipelineDesc desc;
+    desc.program = gpu_shaders::blit::kIndex;
+    const g::Pipeline blitPipeline = g::MakePipeline(desc, "many blit");
+    desc.program = gpu_shaders::occlusion_blur::kIndex;
+    const g::Pipeline blur = g::MakePipeline(desc, "many blur");
+    Check(blitPipeline && blur, "the many draws' pipelines made");
+    const g::Sampler nearest = g::MakeSampler({g::Filter::Nearest, g::Filter::Nearest});
+    g::PassDesc pass;
+    pass.colour.texture = target;
+    pass.colour.load = g::Load::Clear;
+    g::BeginPass(pass);
+    g::ApplyPipeline(blitPipeline);
+    const g::TextureBinding single[1] = {{one, nearest}};
+    g::BindTextures(g::Stage::Fragment, gpu_shaders::blit::kSamplerTex, single);
+    g::PushUniforms(g::Stage::Vertex, gpu_shaders::blit::kBlockRectParams,
+                    gpu_shaders::RectParams{{0, 0, 1, 1}, {static_cast<float>(w), static_cast<float>(h)}});
+    g::PushUniforms(g::Stage::Fragment, gpu_shaders::blit::kBlockBlitParams,
+                    gpu_shaders::BlitParams{{0, 0}, {1, 1}, {0, 0}, {1, 1}});
+    g::Draw(0, 6);
+    g::ApplyPipeline(blur);
+    g::PushUniforms(g::Stage::Fragment, gpu_shaders::occlusion_blur::kBlockOcclusionBlurParams,
+                    gpu_shaders::OcclusionBlurParams{{1, 0}, {w - 1, h - 1}, 0.0f, 1.0f, 1.0f});
+    std::vector<std::uint8_t> expected(static_cast<std::size_t>(w) * h * 4);
+    for (int i = 0; i < w * h; ++i) {
+        const int source = i * 7 % 5 % 2;
+        const g::TextureBinding both[2] = {{sources[source], nearest}, {depth, nearest}};
+        g::BindTextures(g::Stage::Fragment, gpu_shaders::occlusion_blur::kSamplerOcclusion, both);
+        g::SetScissor({i % w, i / w, i % w + 1, i / w + 1});
+        g::Draw(0, 3);
+        expected[static_cast<std::size_t>(i)] = values[source];
+    }
+    g::EndPass();
+    g::Ticket ticket = g::Download(target, 0, {0, 0, w, h});
+    g::Submit();
+    g::Texels t;
+    bool same = g::Wait(ticket) && g::Read(ticket, &t);
+    for (int i = 0; same && i < w * h; ++i)
+        same = std::abs(TexelAt(t, i % w, i / w).r - expected[static_cast<std::size_t>(i)]) <= 1;
+    Check(same, "more draws in a submission than a descriptor heap holds, each with its own texture");
+    g::Release(ticket);
+    for (g::Texture& source : sources) g::Release(source);
+    g::Release(one);
+    g::Release(depth);
+    g::Release(target);
+}
+
 // A mip level and a resolved multisampled target as targets; a texture copy.
 void CheckTargets() {
     const int w = 32, h = 32;
@@ -789,6 +853,7 @@ bool CheckDriver(const char* driver) {
     CheckAsyncDownload();
     CheckDrawsAndOrder();
     CheckBindings();
+    CheckManyBindings();
     CheckTargets();
     CheckUploadRing();
     CheckCaches();

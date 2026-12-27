@@ -25,3 +25,10 @@ Local changes from that release:
   (docs/notes/renderer.md, "No device-loss recovery"; scenarios render_device_lost_*). Upstream dereferenced it: a read
   of address 8 after D7's GPU hang, and in D3D12_PushVertexUniformData after WARP removed its device on the Windows CI
   runner (H62f). The renderer reads the property (render::gpu::DeviceLost) for the fatal message's reason.
+- src/gpu/d3d12/SDL_gpu_d3d12.c: a draw whose pipeline's descriptors do not all fit into what is left of the command
+  buffer's GPU heaps (2048 samplers, 65536 views) gets new heaps first, with every table bound again
+  (D3D12_INTERNAL_BindGraphicsResources, D3D12_INTERNAL_GPUDescriptorsFit). Upstream (main as of 2026-12-27 too) took
+  new ones only once the heap was exactly full: a draw's samplers were written past its end, a crash in the driver
+  where nothing followed (mod_lost_in_astral_cz_ingos), and the tables bound from the old heaps stayed bound. gpu_check's
+  "more draws in a submission than a descriptor heap holds" crosses a heap's end; compute, which we do not use, only
+  got the count's check.

@@ -5065,6 +5065,16 @@ static void D3D12_INTERNAL_SetGPUDescriptorHeaps(D3D12CommandBuffer *commandBuff
         heaps);
 }
 
+/* EI: whether `count` more descriptors fit into the command buffer's GPU heap of the type. */
+static bool D3D12_INTERNAL_GPUDescriptorsFit(
+    D3D12CommandBuffer *commandBuffer,
+    D3D12_DESCRIPTOR_HEAP_TYPE heapType,
+    Uint32 count)
+{
+    D3D12DescriptorHeap *heap = commandBuffer->gpuDescriptorHeaps[heapType];
+    return heap->currentDescriptorIndex + count <= heap->maxDescriptors;
+}
+
 static void D3D12_INTERNAL_WriteGPUDescriptors(
     D3D12CommandBuffer *commandBuffer,
     D3D12_DESCRIPTOR_HEAP_TYPE heapType,
@@ -5076,7 +5086,7 @@ static void D3D12_INTERNAL_WriteGPUDescriptors(
     D3D12_CPU_DESCRIPTOR_HANDLE gpuHeapCpuHandle;
 
     /* Descriptor overflow, acquire new heaps */
-    if (commandBuffer->gpuDescriptorHeaps[heapType]->currentDescriptorIndex >= commandBuffer->gpuDescriptorHeaps[heapType]->maxDescriptors) {
+    if (!D3D12_INTERNAL_GPUDescriptorsFit(commandBuffer, heapType, resourceHandleCount)) {
         D3D12_INTERNAL_SetGPUDescriptorHeaps(commandBuffer);
     }
 
@@ -5108,9 +5118,22 @@ static void D3D12_INTERNAL_BindGraphicsResources(
 {
     D3D12GraphicsPipeline *graphicsPipeline = commandBuffer->currentGraphicsPipeline;
 
-    /* Acquire GPU descriptor heaps if we haven't yet */
-    if (commandBuffer->gpuDescriptorHeaps[0] == NULL) {
+    /* Acquire GPU descriptor heaps if we haven't yet. EI: and before the draw when its pipeline's whole set might not
+     * fit: the tables bound from the old heaps are not valid with the new ones, so every table is written again. */
+    const Uint32 samplerCount = graphicsPipeline->header.num_vertex_samplers + graphicsPipeline->header.num_fragment_samplers;
+    const Uint32 viewCount = samplerCount +
+                             graphicsPipeline->header.num_vertex_storage_textures + graphicsPipeline->header.num_vertex_storage_buffers +
+                             graphicsPipeline->header.num_fragment_storage_textures + graphicsPipeline->header.num_fragment_storage_buffers;
+    if (commandBuffer->gpuDescriptorHeaps[0] == NULL ||
+        !D3D12_INTERNAL_GPUDescriptorsFit(commandBuffer, D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, samplerCount) ||
+        !D3D12_INTERNAL_GPUDescriptorsFit(commandBuffer, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, viewCount)) {
         D3D12_INTERNAL_SetGPUDescriptorHeaps(commandBuffer);
+        commandBuffer->needVertexSamplerBind = true;
+        commandBuffer->needVertexStorageTextureBind = true;
+        commandBuffer->needVertexStorageBufferBind = true;
+        commandBuffer->needFragmentSamplerBind = true;
+        commandBuffer->needFragmentStorageTextureBind = true;
+        commandBuffer->needFragmentStorageBufferBind = true;
     }
 
     D3D12_CPU_DESCRIPTOR_HANDLE cpuHandles[MAX_TEXTURE_SAMPLERS_PER_STAGE];
