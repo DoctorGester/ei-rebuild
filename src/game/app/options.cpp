@@ -48,6 +48,7 @@ constexpr Value kValues[] = {
     {kShadows, "Shadows", &GameOptions::shadows, kFlag},
     {kShadows, "CloudShadows", &GameOptions::cloudShadows, kFlag},
     {kTerrain, "BorderFogDistance", &GameOptions::borderFogDistance},
+    {kTerrain, "WeatherOnGround", &GameOptions::weatherOnGround, kFlag},
 };
 constexpr Value kCameraValues[] = {
     {kCamera, "CameraMinHeight", &GameOptions::cameraMinHeight},
@@ -101,6 +102,7 @@ constexpr Value kGameValues[] = {
     {kGame, "ToolTip Time", &GameOptions::toolTipTime},
     {kGame, "SwitchFilters", &GameOptions::switchFilters, kFlag},
     {kGame, "CursorScale", &GameOptions::cursorScale},
+    {kGame, "SoftwareCursor", &GameOptions::softwareCursor, kFlag},
     {kGame, "FlyingHPScale", &GameOptions::flyingHpScale},
 };
 

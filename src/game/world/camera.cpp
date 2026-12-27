@@ -18,6 +18,8 @@
 #include "lib/maths.h"
 #include "lib/vecmath.h"
 
+#include <algorithm>
+
 namespace {
 
 constexpr float kTrackGain = 0.2f;
@@ -206,11 +208,14 @@ void camera::TakeFrameView(const Camera* camera) {
 
 const camera::ViewPose& camera::FrameView() { return g_frameView; }
 
-// The calm surface at (x, y), past the map's edge the height at the edge: the terrain gives 0 where a point has no whole
-// cell, and the camera fell to it and rose again as it crossed the edge.
+// The calm surface at (x, y), near the map's edge or past it the height kEdgeCells inside. Every map's ground stands on a
+// skirt: its outermost two rows of vertices are at 0 on all four sides, the next one at the ground's height, each moved
+// sideways by up to half a cell. The camera's height fell down that skirt at the edge and rose again on the way back.
 static float HeightOnMap(float x, float y) {
+    constexpr float kEdgeCells = 3.0f;
     const terrain::Terrain& t = *g_clientWorld.terrain;
-    return g_clientWorld.terrain->CalmSurfaceHeight(ClampToMap(x, t.width - 1.0f), ClampToMap(y, t.height - 1.0f));
+    return g_clientWorld.terrain->CalmSurfaceHeight(std::clamp(x, kEdgeCells, t.width - kEdgeCells),
+                                                    std::clamp(y, kEdgeCells, t.height - kEdgeCells));
 }
 
 TerrainSample SampleTerrain(const Vector3& p, float step, float halfX, float halfY) {

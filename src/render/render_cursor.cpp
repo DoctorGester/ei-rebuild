@@ -1,6 +1,8 @@
 // The game's cursor as the system's (render::Cursor, docs/notes/renderer.md section 9): at each present the frame's
 // cursor picture is shown as a platform cursor shape, made from the picture's frame at the window's scale and through
 // the gamma ramp, one shape per picture frame kept until the scale or the ramp changes; a frame without one hides it.
+// A frame whose cursor is `drawn` ([game] SoftwareCursor) has the same picture drawn over the present at the pointer's
+// place instead, the system's hidden; the system's shape is still made, for when the game stops presenting.
 #include "engine/scene/surface.h"
 #include "../platform/log.h"
 #include "../platform/platform.h"
@@ -25,6 +27,8 @@ struct Made {
     std::uint32_t ramp = 0;
     int width = 0, height = 0, hotX = 0, hotY = 0;
     platform::CursorShape shape = nullptr;
+    gpu::Texture texture;   // the same pixels, made at the first present it is drawn into
+    std::vector<std::uint8_t> rgba;
 };
 static std::vector<Made> g_made;
 static Made g_shown{};                              // the shape shown (one of g_made's); none: hidden
@@ -33,6 +37,8 @@ constexpr int kMostPixels = 256;                    // a shape's largest side (t
 static FrameCursor g_frameCursor{};
 static bool g_wanted = false;   // the frame being built called Cursor
 static CursorInfo g_info;
+static Made g_drawn{};       // the picture drawn into this frame's present, then the last one's; none: the system's is used
+static Point g_drawnAt;      // its left, top in the window
 
 // Floor division by a positive `d`.
 static int FloorDiv(long long n, long long d) { return static_cast<int>(n >= 0 ? n / d : -((-n + d - 1) / d)); }
@@ -112,6 +118,7 @@ static const Made* ShapeFor(const FrameCursor& cursor) {
     m.hotY = std::clamp((cursor.hot.y * m.height + sh / 2) / sh, 0, m.height - 1);
     const std::vector<std::uint8_t> rgba = Pixels(*picture, static_cast<const std::uint8_t*>(cursor.mask), maskBytes,
                                                   from, m.width, m.height, GammaRampTable());
+    m.rgba = rgba;
     m.shape = platform::MakeCursor(rgba.data(), m.width, m.height, m.hotX, m.hotY);
     if (!m.shape) {
         LogFirst(g_info.failures, 3, "render: the system cannot make a %dx%d cursor", m.width, m.height);
@@ -125,13 +132,18 @@ static const Made* ShapeFor(const FrameCursor& cursor) {
     return &g_made.back();
 }
 
+static void LetGo(const Made& m) {
+    platform::FreeCursor(m.shape);
+    if (m.texture) ReleaseAfterPresent(m.texture);
+}
+
 // The shapes made for another scale or ramp let go, unless shown.
 static void DropStale() {
     const std::uint32_t ramp = GammaRampChanges();
     std::erase_if(g_made, [&](const Made& m) {
-        if (m.shape == g_shown.shape || (m.placedWidth == g_placedWidth && m.placedHeight == g_placedHeight && m.ramp == ramp))
+        if (m.shape == g_shown.shape || m.shape == g_drawn.shape || (m.placedWidth == g_placedWidth && m.placedHeight == g_placedHeight && m.ramp == ramp))
             return false;
-        platform::FreeCursor(m.shape);
+        LetGo(m);
         return true;
     });
 }
@@ -152,7 +164,63 @@ void Cursor(const FrameCursor& cursor) {
     g_wanted = true;
 }
 
+void PrepareDrawnCursor() {
+    g_drawn = Made{};
+    if (!g_wanted || !g_frameCursor.drawn) return;
+    const Made* made = ShapeFor(g_frameCursor);
+    if (!made) return;
+    Made& m = g_made[static_cast<std::size_t>(made - g_made.data())];
+    if (!m.texture) {
+        m.texture = gpu::MakeTexture({m.width, m.height, 1, 1, gpu::Format::Rgba8, gpu::TextureUse::Sampled, "ei-cursor"});
+        if (!m.texture) return;
+        gpu::Write(m.texture, 0, {0, 0, m.width, m.height}, m.rgba.data(), static_cast<std::size_t>(m.width) * 4);
+    }
+    // The pointer's place now, not at the frame's start: the picture follows the hand as closely as it can.
+    const Point at = FrameToWindow(g_frameCursor.held ? g_frameCursor.heldAt
+                                                      : platform::CursorPosition().value_or(g_frameCursor.heldAt));
+    g_drawn = m;
+    g_drawnAt = {at.x - m.hotX, at.y - m.hotY};
+}
+
+gpu::PipelineDesc DrawnCursorDesc(gpu::Format format) {
+    gpu::PipelineDesc p;
+    p.program = gpu_shaders::cursor::kIndex;
+    p.colour = format;
+    p.blend = {true, gpu::BlendFactor::SourceAlpha, gpu::BlendFactor::OneMinusSourceAlpha, gpu::BlendFactor::One,
+               gpu::BlendFactor::OneMinusSourceAlpha};
+    return p;
+}
+
+void DrawDrawnCursor(gpu::Format format, int width, int height) {
+    namespace program = gpu_shaders::cursor;
+    if (!g_drawn.texture) return;
+    const gpu::Pipeline pipeline = gpu::MakePipeline(DrawnCursorDesc(format), "ei-cursor");
+    if (!pipeline) return;
+    gpu::SetViewport({0, 0, width, height});
+    gpu::ApplyPipeline(pipeline);
+    const gpu::TextureBinding picture{g_drawn.texture, gpu::NearestClampSampler()};
+    gpu::BindTextures(gpu::Stage::Fragment, program::kSamplerTex0, {&picture, 1});
+    ApplyRect(Rect{g_drawnAt.x, g_drawnAt.y, g_drawnAt.x + g_drawn.width, g_drawnAt.y + g_drawn.height}, width, height);
+    const CursorParams fs{{static_cast<float>(g_drawnAt.x), static_cast<float>(g_drawnAt.y)}};
+    gpu::PushUniforms(gpu::Stage::Fragment, program::kBlockCursorParams, fs);
+    gpu::Draw(0, 6);
+}
+
+void CursorToSystem() {
+    if (g_drawn.shape) Show(&g_drawn);
+}
+
 void ShowFrameCursor() {
+    if (g_wanted && g_drawn.texture) {
+        Show(nullptr);
+        DropStale();
+        if (g_frameCursor.held) platform::HoldCursor(g_frameCursor.heldAt);
+        else platform::ReleaseCursor();
+        ++g_info.presentsDrawn;
+        g_info.drawnAt = {g_drawnAt.x, g_drawnAt.y, g_drawnAt.x + g_drawn.width, g_drawnAt.y + g_drawn.height};
+        g_wanted = false;
+        return;
+    }
     const Made* made = g_wanted ? ShapeFor(g_frameCursor) : nullptr;
     Show(made);
     DropStale();
@@ -167,9 +235,10 @@ void ShowFrameCursor() {
 
 void ForgetCursor(const Surface* holder) {
     if (g_shown.shape && g_shown.holder == holder) Show(nullptr);
+    if (g_drawn.holder == holder) g_drawn = Made{};
     std::erase_if(g_made, [&](const Made& m) {
         if (m.holder != holder) return false;
-        platform::FreeCursor(m.shape);
+        LetGo(m);
         return true;
     });
 }
@@ -177,10 +246,11 @@ void ForgetCursor(const Surface* holder) {
 CursorInfo CursorState() {
     CursorInfo info = g_info;
     info.shown = g_shown.shape != nullptr;
-    info.width = g_shown.width;
-    info.height = g_shown.height;
-    info.hotX = g_shown.hotX;
-    info.hotY = g_shown.hotY;
+    const Made& last = info.shown ? g_shown : g_drawn;
+    info.width = last.width;
+    info.height = last.height;
+    info.hotX = last.hotX;
+    info.hotY = last.hotY;
     return info;
 }
 

@@ -55,6 +55,8 @@ struct ShadowParams {
     float farSearchRadius;
     float farBias;
     float wideMargin;
+    // The map's clip origin in the map's world units: with it a pixel's place in the landscape (landscape_at).
+    float3 origin;
 };
 ConstantBuffer<ShadowParams> shadow : FS_BLOCK(SHADOW_BLOCK_SLOT);
 Texture2D<float> shadow_map : FS_TEXTURE(SHADOW_MAP_SLOT);
@@ -143,6 +145,8 @@ float3 map_to_landscape(float3 m) {
     float along = m.z - d.x * m.x - d.y * m.y;
     return float3(m.x + d.x * along, m.y + d.y * along, d.z * along);
 }
+// The place in the landscape of the pixel at `s` (the map's clip space): the same while the map moves with the view.
+float3 landscape_at(float3 s) { return map_to_landscape(s * shadow.scale + shadow.origin); }
 // How much of the sun's shadow a mesh's face takes whose cosine to the map's sun is `c`: none turned away, all from
 // kSunTurnFull. The sun grazing a face gives it little light, and what is cast on it is drawn out by 1 / c, into spikes
 // and acne.

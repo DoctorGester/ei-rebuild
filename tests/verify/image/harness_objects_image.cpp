@@ -165,6 +165,8 @@ void SetShadows(int level) {
     options::g_options.cloudShadows = level == 2;
 }
 
+void SetWeatherOnGround(bool on) { options::g_options.weatherOnGround = on; }
+
 CursorState Cursor() {
     const ::Cursor* cursor = &g_cursor;
     CursorState state;

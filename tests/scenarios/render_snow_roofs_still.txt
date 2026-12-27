@@ -1,0 +1,45 @@
+# GH42: the snow on the roofs lies still. Its patches were placed from the shadow map's corner, which moves with the
+# camera, the sun and what casts the nearest shadow, so they slid over the roofs as the view moved. The town bz1g under
+# whole snow: the sun a little further on moves that corner, and the frame stays as it was but for the shadows' own
+# little step.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+render checkall
+resolution 1440x1080
+reject Script error
+timeout 60
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @GodMode(0,1)
+waitwindow 15 battle
+zone bz1g 0
+waitzone 20 bz1g
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+console @FixWorldTime(12)
+climate 2
+console @SetWeather("snow")
+move 400 20
+wheel 400 300 -600
+frames 10
+wait 4000
+groundweather 0
+frames 3
+groundweather 1
+frames 5
+weatherparticles off
+frames 3
+freeze
+capture snow_noon
+unfreeze
+console @FixWorldTime(12.03)
+frames 10
+freeze
+capture snow_later
+# A hut's roof.
+diffcapture snow_noon snow_later 0 0.01 4 200 700 480 920
+unfreeze
+report
+quit

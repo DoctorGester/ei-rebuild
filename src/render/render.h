@@ -75,6 +75,7 @@ void ShadowSun(const Vector3& direction);
 // a frame has no cloud shadows and its surfaces are dry.
 struct CloudWeather {
     bool shown = false;   // the clouds cast shadows; the weather is handed over either way
+    bool surfaces = true;   // rain wets the ground and what stands on it and leaves puddles, snow settles
     float day = 0.0f, rain = 0.0f;
     bool snow = false;
     int settled = 0;
@@ -349,8 +350,12 @@ struct FrameCursor {
     float scale = 1.0f;                  // the size shown over the picture's at the window's scale (CursorScale)
     bool held = false;                   // the game keeps its cursor at `heldAt`, a game point, while the mouse
     Point heldAt;                        // turns the camera
+    bool drawn = false;                  // drawn into the present ([game] SoftwareCursor), the system's hidden
 };
 void Cursor(const FrameCursor& cursor);
+// The game stops drawing frames (it lost the focus): the system's cursor shows over the window again until the next
+// present, where the frames drew their own.
+void CursorToSystem();
 
 // The game clears the depth buffer mid-frame (before the interface's panels and 3D previews); `rects`
 // null: all of it.

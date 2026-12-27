@@ -114,6 +114,7 @@ void CameraInput::RightDown(UiEvent& event) {
     pressScreen = event.at;
     pressLayout = screen_layout::FromScreen(event.at);
     turning = true;
+    panning = ModifierHeld();
     g_cursor.SetHeld(1);
     event.handled = true;
 }
@@ -147,7 +148,7 @@ void CameraInput::MouseMove(UiEvent& event) {
         const float dragY = static_cast<float>(taken.y) * screen_layout::kLayoutPerCount;
         float across = dragX * kPerWidth;
         float along = dragY * kPerHeight;
-        if (!ModifierHeld()) {
+        if (!panning) {
             // The turn and tilt speeds times the mouse direction factors.
             const float turnSpeed = MouseSpeed(options::g_options.cameraRotate) * options::g_options.cameraFlipX;
             camera->SetTurnRate(turnSpeed * across * 10.0f);

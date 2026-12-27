@@ -1,28 +1,17 @@
 {
   "scenario": "mod_lost_in_astral_ingos",
   "install": "rebirth",
-  "recorded": "2026-12-24",
-  "commit": "6e407e0ef",
+  "recorded": "2026-12-27",
+  "commit": "e07819be1",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "every map object of the zone that is not a unit is sent wherever the camera is (GH32): a player knows more objects from the start",
+  "reason": "the camera keeps its height at the map's edges (GH42)",
   "source": "image",
   "saves": "38 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "digest: 12 of 19 records differ, first at record 4 (world update 100, tick 100, frame 19, zone gz21k); outcomes CHANGED: party and items; no unit position differs",
-    "  first difference at record 4 (world update 100, tick 100, frame 19, zone gz21k): 3 fields",
-    "    player0 (player) objects: 22 in the old golden, 47 in the new run (d 25)",
-    "    client (client) objects: 2247 in the old golden, 2272 in the new run (d 25)",
-    "    client (client) synchronised: 7 in the old golden, 12 in the new run (d 5)",
-    "  outcomes: CHANGED party and items; same: zone, deaths, spawns, money, quest variables, game result, script",
-    "    party and items: player0 objects: 22 in the old golden, 47 in the new run, from record 4 (+9 more)",
-    "  players: 1 of 1 differ",
-    "    objects: 1 player, 10 records, from 4; max |d| 30 at player0 objects, record 6: 29 -> 59",
-    "  client: 1 of 1 differ",
-    "    objects: 1 client, 12 records, from 4; max |d| 30 at client objects, record 6: 1799 -> 1829",
-    "    synchronised: 1 client, 12 records, from 4; max |d| 17 at client synchronised, record 6: 17 -> 34",
-    "... 10 more lines"
+    "save LostInAstral/savea/scenario.sav: 1 fields in 1 records differ: camera 1",
+    "  camera: 1 fields in 1 records; first camera focus.z: 9.05712032 in the old golden, 9.17313194 in the new run (d 0.116)"
   ]
 }

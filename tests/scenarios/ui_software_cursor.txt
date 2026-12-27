@@ -1,0 +1,72 @@
+# [game] SoftwareCursor (GitHub issue 30; docs/notes/ui.md, "Cursor in the frame"): switched on in the options (the
+# mouse group's row 10, region 23), the cursor is drawn into the present at the pointer and the system's is hidden: in
+# the menu, in a game, held while the right button turns the camera, at a window larger than the frame, and in a
+# corner. The focus lost, the system's shows again; the focus back, the drawn one. Switched off, the system's.
+timeout 60
+settingsfile writable
+resolution 1280x720
+fullscreen 0
+reject Script error
+waitmenu
+clickregion 3
+waitwindow 10 options
+frames 5
+clickregion 4
+frames 3
+clickregion 23
+key enter
+frames 5
+move 400 20
+frames 5
+freeze
+capture options_mouse
+unfreeze
+clickregion 0
+frames 5
+waitmenu
+move 300 300
+frames 10
+cursormark
+frames 5
+cursorcheck menu_drawn drawn 3
+
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+climate 0
+move 420 280
+frames 10
+cursormark
+frames 5
+cursorcheck game_drawn drawn 3
+rdown 420 280
+mousedrag 10 0
+frames 5
+cursormark
+frames 5
+cursorcheck turning_drawn drawn 3
+mousedrag 0 0
+rup 420 280
+frames 5
+windowsize 1920 1080
+waitpresent 10
+frames 5
+cursormark
+frames 5
+cursorcheck large_drawn drawn 3
+
+# The system's while the game is not the one played.
+focus off
+wait 300
+cursormark
+cursorcheck - system
+focus on
+waitpresent 10
+frames 5
+cursormark
+frames 5
+cursorcheck - drawn 3
+report
+quit

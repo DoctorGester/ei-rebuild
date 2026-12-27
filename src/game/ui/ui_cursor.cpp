@@ -145,6 +145,7 @@ void CursorDrawFrame(Cursor* self) {
     frame.scale = CursorScale();
     frame.held = self->held;
     frame.heldAt = self->position;
+    frame.drawn = options::g_options.softwareCursor != 0;
     render::Cursor(frame);
     self->drawn = self->rect;
 }

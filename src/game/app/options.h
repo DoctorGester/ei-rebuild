@@ -74,6 +74,8 @@ public:
     int shadows = 0;                 // Shadows: every shadow on or off
     int cloudShadows = 0;            // CloudShadows: drifting clouds shade the ground, with the shadows on
     float borderFogDistance = 0.0f;
+    int weatherOnGround = 0;         // WeatherOnGround: rain wets the ground and leaves puddles, snow settles
+    int softwareCursor = 0;          // SoftwareCursor: the cursor drawn into the frame instead of shown by the system
     float cameraFlipX = 0.0f;        // CameraFlipXAxis: -1 or 1
     float cameraFlipY = 0.0f;
     float cameraMinHeight = 0.0f;

@@ -567,6 +567,12 @@ The cursor is the system's with the game's pictures (render_cursor.cpp):
   blended them), then through the gamma ramp, made with `platform::MakeCursor` at its first show and kept: one per
   picture frame, so an animated cursor is a set of cached shapes. Shapes of another window scale or ramp are let go once
   another is shown, those of a picture when its holder goes (`ForgetCursor`).
+- **Drawn into the present** (`FrameCursor::drawn`, [game] SoftwareCursor): the same pixels as a texture, drawn over the
+  frame, its bars and the performance overlay in the present's own pass (`PrepareDrawnCursor`, `DrawDrawnCursor`,
+  shaders/cursor.hlsl), a texel a window pixel; the pixels are already through the gamma ramp, so the ramp's pass comes
+  before. Its place is the pointer's read as the present is built, not the frame step's, so it lags the hand by the
+  present alone; past the window's edge it is cut off. The system's cursor is hidden while it is drawn. The shape is made
+  all the same: when the game stops presenting (the focus lost, `CursorToSystem`) the system shows it over the window.
 - The hold (the camera turned with the right button; the global map's drag): `platform::HoldCursor` at the game's
   position (platform.md, "The cursor": relative mode with a one-pixel mouse rectangle), so the cursor stands still while
   the motion reaches the game. On macOS SDL's relative mode freezes the pointer itself
@@ -997,7 +1003,8 @@ reads, then the plane), with the phase and time of the last RunTick. Client side
 (Terrain::SurfaceHeight) is read by the flyers' shown height (UnitParams::movementKind 2: Banshee, Bat, Beholder,
 Dragon, Succub, Willowisp, Ancient Curse, Shadow; `kFlies`), particles, rain splashes, spell blasts and strikes, insect
 swarms and footprints, and SurfaceClass by the shallow water's footstep sounds and prints; the ambience's water vote
-reads HeightAt. The camera's terrain sample (SampleTerrain) and the sound listener's height read the water at rest
+reads HeightAt. The camera's terrain sample (SampleTerrain; at most
+3 cells from the map's edge, whose outermost two rows of vertices stand at 0 on every map: GitHub issues 33 and 42) and the sound listener's height read the water at rest
 (Terrain::CalmSurfaceHeight; the user: the camera's bobbing was not intended). The server's height (the AI map's
 TopHeightAt) has no waves, so the AI, the server's unit placement and combat never read them.
 Against the game's per-vertex pass the closed form is bit-identical on 99.92% of the vertices (the rest a sine table
@@ -1392,8 +1399,10 @@ colour, the meshes the game lights, the water, the interface's previews) is touc
 - GPU cost: the depth, search and blur passes about 0.3-0.45 ms a frame at 4K (item 2a), the models' depth alone 0.04,
   the ground grid's reads about 0.07, the receivers' lookups little; the ground's own occlusion costs only when a sector is first held.
 
-**11b. Weather on the surfaces** (`render_weather.cpp`, `shaders/terrain_ground.hlsl`, `shaders/mesh.hlsl`; always on, no
-option). Client side only: driven by the weather the world's light hands over (`render::CloudWeather`, item 11, with
+**11b. Weather on the surfaces** (`render_weather.cpp`, `shaders/terrain_ground.hlsl`, `shaders/mesh.hlsl`; [terrain]
+WeatherOnGround, on by default, in the options' display group: off (`CloudWeather::surfaces`), nothing is wet or snowy and
+no puddles form while the rain and the snow fall on as before; on again, the settled weather's state is there at once;
+scenario `render_weather_option`; the original has none of it). Client side only: driven by the weather the world's light hands over (`render::CloudWeather`, item 11, with
 `snow` when the rain / snow layer's mode is snow), nothing the game simulates reads it, and the goldens hold no frames.
 - **State** (PrepareSurfaces, from PrepareShadows once a frame): the wetness and the puddles follow the settled rain,
   the snow cover the settled snow (`CloudWeather::settled`, the layer's `targetMode`: the last weather message's, not
@@ -1455,7 +1464,9 @@ option). Client side only: driven by the weather the world's light hands over (`
   `MeshFsParams::weather` (wetness, snow) and the sun; from the face normal (the map's clip space's derivatives taken to
   the landscape's space, turned to the camera): snow on faces turned up (n.z from 1.1 .. 1.3 down to 0.6 .. 0.85 with the
   cover; at most 0.8 of the face, full cover from a third of it; (0.88, 0.90, 0.95)), a dusting in thicker and thinner
-  patches (0.3 to 0.95 of that by a noise fixed to the landscape and the texture's light) so planks and tiles show
+  patches (0.3 to 0.95 of that by a noise fixed to the landscape (`landscape_at`: the map's clip space with its origin,
+  which moves with the view, the sun and the nearest caster; without it the patches slid over the roofs, GitHub issue
+  42, scenario `render_snow_roofs_still`) and the texture's light) so planks and tiles show
   through (an even sheet hid the roofs, issue 28), wet faces
   darker (`wet_darkened`: a black texel down to 0.65, a white one to 0.85, as water in a porous surface darkens a dark
   one more; units from 0.6: the signpost's pale letters on dark wood read only dry) with a sheen of the sun by the
@@ -2069,7 +2080,8 @@ The game's cursor as the system's (section 9, "The cursor"): render::Cursor keep
 mask, hot spot and hold), and at the frame's present ShowFrameCursor shows the matching shape through
 `platform::SetCursor`, made at its first show (`platform::MakeCursor`) from the picture's frame scaled to the window and
 through the gamma ramp; shapes of another scale or ramp are let go once not shown, those of a picture with its holder
-(ForgetCursor). A present without a cursor hides it; a held one is kept still (`platform::HoldCursor`).
+(ForgetCursor). A cursor to be drawn is a texture in the present's pass instead (PrepareDrawnCursor, DrawDrawnCursor). A
+present without a cursor hides it; a held one is kept still (`platform::HoldCursor`).
 
 ### render_mesh.cpp: meshes
 

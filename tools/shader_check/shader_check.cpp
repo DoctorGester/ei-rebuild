@@ -81,6 +81,7 @@ const Draw kDraws[] = {
     // The window's back buffer.
     {"present", kBgra8, false, 1},
     {"perf_overlay", kBgra8, false, 1},
+    {"cursor", kBgra8, false, 1},
     // Composed textures and the global map's clouds (render_compose.cpp).
     {"texture_compose", kRgba8, false, 1},
     {"texture_mip", kRgba8, false, 1},

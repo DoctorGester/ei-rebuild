@@ -1,0 +1,46 @@
+# GH12: Alt and a spell's number (cast on the caster) while the right button turns the camera leaves the camera locked on
+# the hero: the drag turned into a pan as Alt went down, which unlocked it. Alt held before the button still pans.
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+climate 0
+move 400 300
+frametime 16
+key home
+frames 40
+camrange x 53.99 54.01
+camrange y 137.99 138.01
+rdown 400 300
+mousedrag 40 0
+frames 10
+hold alt
+key 1
+frames 20
+camrange x 53.99 54.01
+camrange y 137.99 138.01
+release alt
+frames 10
+mousedrag 0 0
+rup 400 300
+frames 10
+camrange x 53.99 54.01
+camrange y 137.99 138.01
+
+# Held before: a pan.
+hold alt
+rdown 400 300
+mousedrag 40 0
+frames 20
+mousedrag 0 0
+rup 400 300
+release alt
+frames 10
+camrange x 50 53.95
+camrange y 138.05 142
+report
+quit

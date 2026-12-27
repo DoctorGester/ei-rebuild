@@ -64,6 +64,7 @@ struct Surfaces {
     float rain = 0.0f;              // the rain falling this frame (0 .. 1)
     float settledRain = 0.0f;       // the settled weather: a rain's wetness, else 0
     float settledSnow = 0.0f;       // 1 snow, else 0
+    bool off = false;               // CloudWeather::surfaces false: all of it dry and bare
 } g_surfaces;
 
 // A unit's own weather, kept by its object while it is drawn (and up to kUnitForgetTicks ticks after).
@@ -276,6 +277,16 @@ void PrepareSurfaces(const ShadowFrame& shadow) {
     const float rain = weather.settled == 1 ? weather.wetness : 0.0f, snow = weather.settled == 2 ? 1.0f : 0.0f;
     surfaces.settledRain = rain;
     surfaces.settledSnow = snow;
+    if (!weather.surfaces) {
+        surfaces.off = true;
+        surfaces.wet = surfaces.puddles = surfaces.snow = 0.0f;
+        return;
+    }
+    if (surfaces.off) {
+        // Switched on: the settled weather is there at once, as in a zone just entered.
+        surfaces.off = false;
+        LandscapeLoaded();
+    }
     if (!surfaces.started) {
         surfaces.started = true;
         surfaces.time = surfaces.loaded = weather.time;
@@ -299,6 +310,12 @@ void PrepareSurfaces(const ShadowFrame& shadow) {
 void PrepareUnitWeather(Frame& f) {
     Timer timer(FrameStats::Time::ShadowMs);
     const Surfaces& surfaces = g_surfaces;
+    if (surfaces.off) {
+        g_units.clear();
+        for (MeshBatch& batch : f.meshBatches)
+            if (batch.figure || batch.interfaceUnit) batch.weather[0] = batch.weather[1] = 0.0f;
+        return;
+    }
     CollectUnitsAndRoofs(f);
     // Each unit's wetness and snow follow the settled weather on it (none under a roof), on the ground's time, which
     // only goes forward; a unit first met, not met for longer than kUnitForgetTicks or while the ground settles after a
@@ -483,9 +500,10 @@ void LandscapeLoaded() {
 
 KeptWeather WeatherToKeep() {
     KeptWeather kept;
-    kept.wet = g_surfaces.wet;
-    kept.puddles = g_surfaces.puddles;
-    kept.snow = g_surfaces.snow;
+    // (Switched off, what the settled weather would have made: the save may be played with it on.)
+    kept.wet = g_surfaces.off ? g_surfaces.settledRain : g_surfaces.wet;
+    kept.puddles = g_surfaces.off ? g_surfaces.settledRain : g_surfaces.puddles;
+    kept.snow = g_surfaces.off ? g_surfaces.settledSnow : g_surfaces.snow;
     CloudsToKeep(&kept);
     return kept;
 }

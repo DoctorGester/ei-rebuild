@@ -300,7 +300,7 @@ float3 weathered_mesh(float3 rgb, float3 light, float3 s, float3 dsx, float3 dsy
     if (snow > 0.0) {
         // A dusting: thicker and thinner patches fixed to the landscape, thicker on the texture's lighter parts, so the
         // planks and tiles show through.
-        float3 at = s * shadow.scale;
+        float3 at = landscape_at(s);
         float grain = 0.6 * value_noise(at * 0.35) + 0.25 * value_noise(at * 1.3) + 0.15 * value_noise(at * 6.0);
         float tone = saturate(dot(rgb, 1.0 / 3.0) / max(dot(light, 1.0 / 3.0), 0.05));
         snow *= lerp(0.3, 0.95, smoothstep(0.25, 0.8, grain + (tone - 0.3) * 1.1)) * open;

@@ -38,6 +38,7 @@ using gpu_shaders::MeshRecord;
 using gpu_shaders::PartLight;
 using gpu_shaders::OcclusionBlurParams;
 using gpu_shaders::OcclusionParams;
+using gpu_shaders::CursorParams;
 using gpu_shaders::PerfOverlayParams;
 using gpu_shaders::PointLight;
 using gpu_shaders::PointLightParams;
@@ -1171,6 +1172,11 @@ void DrawClearDepth(const ClearBatch& clear, int width, int height);
 void DrawFill(const FillBatch& fill, int width, int height);
 // At the frame's present: the frame's cursor (render::Cursor) shown, or none (render_cursor.cpp).
 void ShowFrameCursor();
+// A frame's cursor that is drawn into the present (FrameCursor::drawn): its picture and place found before the present's
+// pass, then drawn in it (a target of width x height).
+void PrepareDrawnCursor();
+void DrawDrawnCursor(gpu::Format format, int width, int height);
+gpu::PipelineDesc DrawnCursorDesc(gpu::Format format);
 // The holder is gone: the cursor shapes made from its picture let go.
 void ForgetCursor(const Surface* holder);
 

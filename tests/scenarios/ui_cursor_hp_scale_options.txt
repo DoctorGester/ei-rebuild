@@ -1,6 +1,6 @@
 # GH7: the options' cursor size and damage numbers size (CursorScale, FlyingHPScale; docs/notes/ui.md, "Flying hit
-# points"). In the main menu at 1920x1080, the options window's display group: row 1 the cursor size and row 5 the
-# damage numbers size, sliders of 50 to 400% in steps of 5. The cursor's thumb is dragged from 100% to 300%, the cursor
+# points"). In the main menu at 1920x1080, the options window: row 9 of the mouse's group the cursor size, row 5 of the
+# display group the damage numbers size, sliders of 50 to 400% in steps of 5. The cursor's thumb is dragged from 100% to 300%, the cursor
 # taking the size while it is held, then to 200%; the numbers' row (region 18) is set by the keys, 20 steps right to
 # 200%. The first visit cancels: the cursor is back at 100%. OK applies and saves them (the file after the run compared
 # with settings/ui_cursor_hp_scale_options.ini). The menu's cursor is checked at twice the
@@ -17,16 +17,18 @@ waitmenu
 clickregion 3
 waitwindow 10 options
 frames 5
-move 528 192
-ldown 528 192
+clickregion 4
 frames 3
-move 570 192
+move 528 384
+ldown 528 384
+frames 3
+move 570 384
 frames 5
 cursormark
 frames 5
 cursorcheck held_300 shown 1
 expectlog 135x135 on the window
-lup 570 192
+lup 570 384
 frames 3
 clickregion 1
 frames 5
@@ -37,14 +39,18 @@ cursorcheck cancelled_100 shown 1
 clickregion 3
 waitwindow 10 options
 frames 5
-move 528 192
-ldown 528 192
+clickregion 4
 frames 3
-move 570 192
+move 528 384
+ldown 528 384
 frames 3
-move 549 192
+move 570 384
 frames 3
-lup 549 192
+move 549 384
+frames 3
+lup 549 384
+frames 3
+clickregion 2
 frames 3
 clickregion 18
 key right

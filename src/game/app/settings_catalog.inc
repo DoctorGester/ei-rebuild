@@ -59,6 +59,9 @@ EI_SETTING(kShadows, "CloudShadows", Bool(false), kLeftOut, "true / false",
 EI_SETTING(kTerrain, "BorderFogDistance", Float(16), kLeftOut, "map units",
            "How wide the band along the map's edges is where land and objects fade into the fog. The menu and "
            "briefing maps use their own.")
+EI_SETTING(kTerrain, "WeatherOnGround", Bool(true), kLeftOut, "true / false",
+           "Rain wets the ground, buildings and units and leaves puddles, and snow settles on them. The options "
+           "screen's weather on the ground row sets it.")
 
 // [camera]
 EI_SETTING(kCamera, "CameraFlipXAxis", Bool(false), kWritten, "true / false",
@@ -206,6 +209,10 @@ EI_SETTING(kGame, "SwitchFilters", Bool(true), kLeftOut, "true / false",
 EI_SETTING(kGame, "CursorScale", Int(100), kLeftOut, "50 .. 400 (percent)",
            "The mouse cursor's size: percent of its size at the screen's height, which is 32 pixels up to 1024x768 and "
            "grows with the height above it (90 at 3840x2160). The options screen's cursor size slider sets it in steps of 5.")
+EI_SETTING(kGame, "SoftwareCursor", Bool(false), kLeftOut, "true / false",
+           "The game draws the mouse cursor into its picture instead of the system showing it: for screens where the "
+           "system's cursor flickers, stutters or is not recorded. It then moves only as often as the picture does. The "
+           "options screen's cursor in the picture row sets it.")
 EI_SETTING(kGame, "FlyingHPScale", Int(100), kLeftOut, "50 .. 400 (percent)",
            "The damage numbers' size: percent of their size at the screen's height (the original's 8 x 12 pixel "
            "digits up to 1024x768, growing with the height above it). The options screen's damage numbers size "

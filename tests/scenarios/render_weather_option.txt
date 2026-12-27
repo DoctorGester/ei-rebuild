@@ -1,0 +1,53 @@
+# [terrain] WeatherOnGround (GitHub issue 35; docs/notes/renderer.md section 13, item 11b): off, a minute of rain
+# leaves the ground and the units dry and without puddles while the rain falls on, and snow does not settle; switched
+# on, the wetness and the snow of the settled weather are there at once.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+render checkall
+resolution 1440x1080
+reject Script error
+timeout 60
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitfor 15 IsUnitBlocked(GetLeader())
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+console @FixWorldTime(12)
+groundweather 0
+rain normal
+move 400 20
+wait 40000
+frames 2
+weatherstate 1 18
+weathercheck 0 0 0 0
+freeze
+capture rain_off
+unfreeze
+groundweather 1
+frames 5
+weathercheck 0.8 1 0 0
+freeze
+capture rain_on
+unfreeze
+groundweather 0
+frames 5
+weathercheck 0 0 0 0
+climate 2
+console @SetWeather("snow")
+wait 10000
+frames 2
+weatherstate 2 30
+weathercheck 0 0 0 0
+freeze
+capture snow_off
+unfreeze
+groundweather 1
+frames 5
+weathercheck 0 0 0.9 1
+freeze
+capture snow_on
+unfreeze
+report
+quit

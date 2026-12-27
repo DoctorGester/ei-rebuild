@@ -31,6 +31,8 @@ CursorPresents CursorPresentCounts() {
     counts.presentsShown = info.presentsShown;
     counts.presentsHeld = info.presentsHeld;
     counts.presentsHidden = info.presentsHidden;
+    counts.presentsDrawn = info.presentsDrawn;
+    counts.drawnAt = info.drawnAt;
     counts.made = info.made;
     counts.failures = info.failures;
     counts.shapeChanges = info.shapeChanges;
@@ -72,6 +74,14 @@ Point WindowToFrame(Point p) { return render::WindowToFrame(p); }
 void ConfigureRenderer(const char* spec) { render::Configure(spec ? spec : ""); }
 void SetWaitForVsync(bool on) { render::SetWaitForVsync(on); }
 void EndFrame() { render::EndFrame(); }
+void KeepNextPresent() { render::KeepNextPresent(); }
+std::optional<KeptPictures> KeptPresent() {
+    std::optional<render::KeptPictures> kept = render::KeptPresent();
+    if (!kept) return std::nullopt;
+    return KeptPictures{{kept->with.width, kept->with.height, std::move(kept->with.bgr)},
+                        {kept->without.width, kept->without.height, std::move(kept->without.bgr)}};
+}
+
 std::optional<FrameImage> ReadFrame() {
     std::optional<render::FrameImage> frame = render::ReadFrame();
     if (!frame) return std::nullopt;

@@ -177,10 +177,69 @@ static void CheckRamp() {
     else ei::Log("render: gamma ramp check: %d points of the presented frame match the ramp", points);
 }
 
+// KeepNextPresent: the present without the drawn cursor and with it, each into a texture of the drawable's size and format.
+static bool g_keepPresent = false;
+static gpu::Texture g_keptTextures[2];
+static gpu::Ticket g_keptCopies[2];
+static std::optional<KeptPictures> g_keptPresent;
+
+static void DrawKeptPresent(gpu::Format format, int width, int height, const Rect& placed) {
+    if (!g_keepPresent || (format != gpu::Format::Bgra8 && format != gpu::Format::Rgba8)) return;
+    g_keepPresent = false;
+    for (int k = 0; k < 2; ++k) {
+        gpu::Texture& kept = g_keptTextures[k];
+        if (kept.width != width || kept.height != height || kept.format != format) {
+            gpu::Release(kept);
+            kept = gpu::MakeTexture({width, height, 1, 1, format, gpu::TextureUse::ColourTarget, "ei-kept-present"});
+            if (!kept) return;
+        }
+        gpu::PassDesc pass;
+        pass.colour.texture = kept;
+        pass.colour.load = gpu::Load::Clear;
+        pass.label = "ei-kept-present";
+        if (!gpu::BeginPass(pass)) return;
+        DrawFrame(format, placed);
+        if (k == 1) DrawDrawnCursor(format, width, height);
+        gpu::EndPass();
+        g_keptCopies[k] = gpu::Download(kept, 0, Rect{0, 0, width, height});
+    }
+}
+
+static bool ReadKept(int k, FrameImage* image) {
+    gpu::Texels texels;
+    const gpu::Texture& kept = g_keptTextures[k];
+    if (!gpu::Wait(g_keptCopies[k]) || !gpu::Read(g_keptCopies[k], &texels)) return false;
+    *image = FrameImage{kept.width, kept.height, {}};
+    const bool bgra = kept.format == gpu::Format::Bgra8;
+    image->bgr.reserve(static_cast<std::size_t>(kept.width) * kept.height * 3);
+    for (int y = 0; y < kept.height; ++y) {
+        const std::uint8_t* row = texels.Row(y);
+        for (int x = 0; x < kept.width; ++x, row += 4) {
+            image->bgr.push_back(row[bgra ? 0 : 2]);
+            image->bgr.push_back(row[1]);
+            image->bgr.push_back(row[bgra ? 2 : 0]);
+        }
+    }
+    return true;
+}
+
+static void ReadKeptPresent() {
+    KeptPictures kept;
+    if (ReadKept(0, &kept.without) && ReadKept(1, &kept.with)) g_keptPresent = std::move(kept);
+    for (gpu::Ticket& copy : g_keptCopies) gpu::Release(copy);
+}
+
+void KeepNextPresent() {
+    g_keepPresent = true;
+    g_keptPresent.reset();
+}
+std::optional<KeptPictures> KeptPresent() { return g_keptPresent; }
+
 #endif
 
 void ListPresentPipelines(std::vector<gpu::PipelineDesc>& out) {
     out.push_back(PresentDesc(gpu::Format::Bgra8));   // the swap chain's format on Direct3D 12 and Vulkan
+    out.push_back(DrawnCursorDesc(gpu::Format::Bgra8));
 }
 
 bool DrawToWindow() {
@@ -202,8 +261,10 @@ bool DrawToWindow() {
     // The frame's place in the swap chain's texture (the window's pixel size this frame).
     const Rect placed = Placed(Size{target.width, target.height}, *frame);
     perf::Prepare(placed.Height());
+    PrepareDrawnCursor();
 #if defined(EI_RENDER_VALIDATION)
     DrawRampCheck(target.format, target.width, target.height, placed);
+    DrawKeptPresent(target.format, target.width, target.height, placed);
 #endif
     gpu::PassDesc pass;
     pass.colour.texture = target;
@@ -212,6 +273,7 @@ bool DrawToWindow() {
     if (!gpu::BeginPass(pass)) Fatal("The renderer cannot present on the game window.");
     DrawFrame(target.format, placed);
     perf::Draw(target.format, target.width, target.height, placed);   // over the frame, off unless switched on
+    DrawDrawnCursor(target.format, target.width, target.height);
     gpu::EndPass();
     return true;
 }
@@ -219,6 +281,7 @@ bool DrawToWindow() {
 void PresentWindow() {
 #if defined(EI_RENDER_VALIDATION)
     if (g_checkRamp) CheckRamp();
+    if (g_keptCopies[1]) ReadKeptPresent();
 #endif
     ++g_info.presents;
 }

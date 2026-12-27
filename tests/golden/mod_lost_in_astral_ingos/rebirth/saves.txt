@@ -34,5 +34,5 @@ LostInAstral/savea/gz26k.sav 72c212c4fdd40467
 LostInAstral/savea/gz26k.visuals.sav b323aca63d0d541c
 LostInAstral/savea/info.sav 85fd8d64a3ceab47
 LostInAstral/savea/mission.sav 214ea05184c8639d
-LostInAstral/savea/scenario.sav 0ba54c39eb6be519
+LostInAstral/savea/scenario.sav 6a1914c93cefcfc7
 LostInAstral/savea/visuals.sav 45045338a665618f

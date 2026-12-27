@@ -104,6 +104,12 @@ at the exit (scenario `rebirth_fixes_world`).
   - **How it looks** (client only, `RainSnow`): it builds up over 10, 15 or 40 seconds and fades out over 10, 15 or 25,
     and swells and slackens while it is up; the rain's sound, the rings and the cloud cover follow. A light rain makes
     the ground half as wet and fills half the puddles, a normal one 0.85.
+  - **No darkening:** a downpour takes none of the light (the original's rain changes none; the user's decision). The cloud
+    shadows used to darken it and are off by default since GH28; the reporter is asked on GH35 whether to have some back.
+  - **Against the original's rain** (game.exe, 1024x768, the same view): its drops are streaks one pixel wide, as long
+    as ours at the same distance and fainter; nothing gets wet and the light stays as it was; and a bolt or a thunder
+    comes with every weather check of any rain (each 64 ticks, 3.6 s) somewhere on the map's 508 x 508 units, as ours
+    (ShowRainBolt), so most are far from the view.
   - **Steady:** a script's SetWeather, the main menu's rain and snow are as they were, whole within the fade they give.
   - **The message** (0x70) carries the kind in its fade: 21, 22, 23 ticks (or 1, 2, 3 for a weather that is there at
     once) where the original sends 20 (0): its players see the original's rain, and an original host's rain is steady.

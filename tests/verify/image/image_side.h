@@ -119,6 +119,7 @@ struct CursorState {
     int x = 0, y = 0;
 };
 CursorState Cursor();
+void SetWeatherOnGround(bool on);   // [terrain] WeatherOnGround for this run
 
 bool CloseAllPending();
 bool ScreenFade(bool* running, float* alpha);   // false without one
@@ -259,7 +260,8 @@ void FrameStep(bool draw);        // app::FrameStep
 
 // render::CursorInfo and render::WindowPresentInfo.
 struct CursorPresents {
-    std::uint32_t presentsShown = 0, presentsHeld = 0, presentsHidden = 0;
+    std::uint32_t presentsShown = 0, presentsHeld = 0, presentsHidden = 0, presentsDrawn = 0;
+    Rect drawnAt;   // the cursor drawn into the last present that has one (window pixels)
     std::uint32_t made = 0, failures = 0, shapeChanges = 0, frameChanges = 0;
     bool shown = false;
     int width = 0, height = 0, hotX = 0, hotY = 0;
@@ -291,6 +293,12 @@ struct FrameImage {
     std::vector<std::uint8_t> bgr;
 };
 std::optional<FrameImage> ReadFrame();
+// The next present kept with the cursor drawn into it and without, once presented (render::KeepNextPresent).
+struct KeptPictures {
+    FrameImage with, without;
+};
+void KeepNextPresent();
+std::optional<KeptPictures> KeptPresent();
 // The renderer's steps (terrainlevels .. renderstats; harness.cpp, IsRenderStep): false for another verb.
 bool RenderStep(const std::string& verb, const std::string& argument, std::vector<std::string>* failures,
                 std::vector<std::string>* frames);

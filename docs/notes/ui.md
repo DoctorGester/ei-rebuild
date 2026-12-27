@@ -459,8 +459,9 @@ the digest), the graphics rows ui_options_graphics; objectives ui_hud's TAB (Reb
   (its position the pixels scrolled; the window passes it its input and update and draws its sprites); it tokenises
   every text added into `TextToken` values: format tokens (runs of "\n", BEL 'C' r g b, BEL 'F' digit) and word
   tokens (a string and its width).
-- **Options data**: rows are {OptionBinding*, OptionSetting*}; 27 option definitions (id, name, kind, maximum, group,
-  row; 0-20 the original's, 21 our resolution row, a drop-down list: renderer.md, "Resolution changes"; 22-26 our
+- **Options data**: rows are {OptionBinding*, OptionSetting*}; 33 option definitions (id, name, kind, maximum, group,
+  row; the display group is full, the cursor's size and SoftwareCursor's switch are rows 9 and 10 of the mouse's group
+  and WeatherOnGround is the display group's row 1; 0-20 the original's, 21 our resolution row, a drop-down list: renderer.md, "Resolution changes"; 22-26 our
   graphics rows in the display group's free rows 8 and 10-13, kind 3 a spin control over a list of choices: renderer.md,
   "The graphics rows"; the shadows row 0 is kind 3 too: off, on, on with clouds; their labels and tips are added texts, Russian where the game's are), 59 key actions; 14 rows, 11
   groups. The slider (`UiSlider : UiScrollbar`): `upButton` (left, bottom - 10, left + 12, bottom), `downButton` (right
@@ -717,8 +718,8 @@ Full screen at a resolution below the monitor's the frame is scaled up (renderer
 with it: on a 3840x2160 monitor 640x480 shows a 144-pixel cursor and 36x54 digits, 1024x768 90 and 22.5x33.75,
 1920x1080 and the monitor's own size the same as 1024x768. Both keep 1024x768's share of the height above it
 (`screen_layout::PixelScale`; GitHub issues 19 and 27: the cursor stayed 32 pixels, the digits grew only above 1200
-lines). The options'
-display group sets both on top (`OptionId::CursorScale`, row 1, and `FlyingHpScale`, row 5; [game] CursorScale and
+lines). The options
+set both on top (`OptionId::CursorScale`, row 9 of the mouse's group, and `FlyingHpScale`, row 5 of the display group; [game] CursorScale and
 FlyingHPScale, 100 by default, `options::SizeFactor` clamps them to 50 .. 400): sliders of 5% steps with the percent
 shown before them (`OptionSetting::valueText`; the track has 98 layout units for the 70 steps, so the mouse reaches
 each one). A stored size between two steps is shown and kept as it is until its slider moves. While the window is open
@@ -727,6 +728,10 @@ window's destructor), so it grows under the hand; cancel leaves the stored size 
 (render_cursor.cpp). Scenarios `ui_cursor_hp_scale` (the four windows at the defaults) and
 `ui_cursor_hp_scale_options` (the cursor's thumb dragged to 300%, checked while held, cancelled; then both set to 200%, saved, checked at
 1920x1080 and 3840x2160).
+
+**Drawn by the game** ([game] SoftwareCursor, GitHub issue 30; off by default, `OptionId::SoftwareCursor`): the renderer
+draws the cursor over the present and hides the system's (renderer.md section 9, "The cursor"), for screens where the
+system's flickers or is missing from recordings. Scenario `ui_software_cursor`.
 
 ## Camera mouse turn
 
@@ -755,7 +760,8 @@ order, kept.
   (screen_layout::kLayoutPerCount, kept as a fraction, not truncated), then the same rates. 2880 is the 4:3 part's width
   of a 3840x2160 screen (2160 * 4 / 3): the user's 4K monitor at 200% Windows scaling, whose borderless full screen the
   game sees in physical pixels (SDL's coordinates are pixels on Windows, PixelsPerPoint 1). The pan with the modifier
-  held and the global map's drag (GlobalMap::MouseMove: the angle turns `counts * kLayoutPerCount / 300`) share the
+  held (Ctrl or Alt as the button goes down: `CameraInput::panning`; one pressed during a turn is a spell's, and turned the
+  drag into a pan that let the followed unit go, GitHub issue 12, scenario `camera_turn_alt`) and the global map's drag (GlobalMap::MouseMove: the angle turns `counts * kLayoutPerCount / 300`) share the
   scaling. Positions (pointing, clicking, hit tests, a scroll bar's thumb following the cursor) still scale to the
   window; every response per count or wheel step is the same at any size. Already size independent: the camera's wheel
   zoom, the scroll bars' and minimap's wheel steps and the item strip's (wheel delta only), the edge pan (a fixed speed

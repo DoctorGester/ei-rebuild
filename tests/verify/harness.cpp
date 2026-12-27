@@ -142,6 +142,7 @@
 //   rain light|normal|downpour|stop
 //                             a rain of that kind starts, or the rain stops, as the server's rolls do it; no roll
 //                             changes it for four minutes
+//   groundweather 0|1         the options' puddles and settled snow ([terrain] WeatherOnGround) off or on
 //   weatherstate <weather> [<least density>]
 //                             require the server world's weather (0 clear, 1 rain, 2 snow) and the client's
 //                             rain / snow layer heading for it with at least <least density> (0..64); logs
@@ -349,13 +350,16 @@
 //                             <seconds> or when the swap chain failed
 //   cursormark                remember the presents' cursor counts (render::CursorState) and start keeping
 //                             the shapes shown while the gamma ramp is the identity ("cursorcheck gamma")
-//   cursorcheck <name>|- shown|hidden|held|animated|gamma [min]
+//   cursorcheck <name>|- shown|hidden|drawn|system|held|animated|gamma [min]
 //                             the system's cursor (renderer.md section 9) since "cursormark": "shown", at least
 //                             <min> (default 1) presents showed it and it is shown now, not held: the game's image's
 //                             frame at the window's scale (size and hot spot), with opaque and transparent pixels;
 //                             with a name, the last frame with the cursor drawn in at the game's position goes to
 //                             frames\<name>.bmp. "hidden": at least <min> presents hid it (a movie, a loading
-//                             screen). "held": presents held it, and it is held now at the game's position.
+//                             screen). "drawn": at least <min> presents had it drawn in ([game] SoftwareCursor), the
+//                             system's hidden; the first present since "cursormark" differs from the same without it
+//                             only where the cursor is, at the game's position; with a name it goes to frames\<name>.bmp.
+//                             "system": the system shows its cursor now, presents or not. "held": presents held it, and it is held now at the game's position.
 //                             "animated": the shape stepped to another frame of the same picture <min> times.
 //                             "gamma": the shape shown now is one of those kept since "cursormark" through the
 //                             present's gamma ramp (same size, hot spot and alpha; each colour the ramp's entry for
@@ -1610,11 +1614,46 @@ std::string WriteCursorFrame(const char* name, const image::CursorState& game) {
     return {};
 }
 
+// "cursorcheck drawn": the present kept since "cursormark" differs from the same one without the cursor only inside the
+// cursor's place, in a tenth of it or more, and that place is the pointer's (in the window).
+std::string DrawnCursorCheck(const char* name, const image::CursorPresents& now, const image::CursorState& game) {
+    const std::optional<image::KeptPictures> kept = image::KeptPresent();
+    if (!kept) return "cursorcheck drawn: no present kept since cursormark";
+    const image::FrameImage &with = kept->with, &without = kept->without;
+    if (std::strcmp(name, "-") != 0) {
+        std::string path;
+        if (!capture::WriteFrame(name, with.width, with.height, with.bgr, &path))
+            return std::string("cursorcheck: cannot write ") + name;
+        g_capturedFrames.push_back(path + " (the present with the cursor drawn into it)");
+    }
+    const Size frame = image::FrameInWindow().value_or(Size{}), placed = image::FramePlaced().value_or(Size{});
+    if (frame.w <= 0 || frame.h <= 0) return "cursorcheck drawn: no frame";
+    const Rect& at = now.drawnAt;
+    const int x = (with.width - placed.w) / 2 + game.x * placed.w / frame.w;
+    const int y = (with.height - placed.h) / 2 + game.y * placed.h / frame.h;
+    const int scale = placed.w / frame.w + 1;
+    int inside = 0, outside = 0;
+    for (int row = 0; row < with.height; ++row)
+        for (int column = 0; column < with.width; ++column) {
+            const std::size_t i = (static_cast<std::size_t>(row) * with.width + column) * 3;
+            if (std::memcmp(&with.bgr[i], &without.bgr[i], 3) == 0) continue;
+            const bool in = column >= at.left && column < at.right && row >= at.top && row < at.bottom;
+            ++(in ? inside : outside);
+        }
+    Log("harness: cursorcheck drawn: at %d,%d-%d,%d, its hot spot %d, %d, the pointer %d, %d; %d pixels changed there, %d "
+        "elsewhere", at.left, at.top, at.right, at.bottom, now.hotX, now.hotY, x, y, inside, outside);
+    if (std::abs(at.left + now.hotX - x) > scale || std::abs(at.top + now.hotY - y) > scale)
+        return "cursorcheck drawn: the cursor is not at the pointer";
+    if (outside || inside * 10 < at.Width() * at.Height())
+        return "cursorcheck drawn: the present changed outside the cursor's place, or too little inside it";
+    return {};
+}
+
 std::string CursorCheck(const std::string& argument) {
     char name[64] = "", what[16] = "";
     unsigned least = 1;
     if (std::sscanf(argument.c_str(), "%63s %15s %u", name, what, &least) < 2)
-        return "cursorcheck needs <name>|- shown|hidden|held|animated|gamma [min]";
+        return "cursorcheck needs <name>|- shown|hidden|drawn|system|held|animated|gamma [min]";
     const image::CursorPresents now = image::CursorPresentCounts();
     const image::CursorPresents& mark = g_cursorMark;
     const image::CursorState game = HarnessCursor();
@@ -1661,6 +1700,13 @@ std::string CursorCheck(const std::string& argument) {
             std::snprintf(failure, sizeof(failure), "cursorcheck shown: %d opaque and %d transparent pixels", opaque, clear);
         else if (std::strcmp(name, "-") != 0)
             return WriteCursorFrame(name, game);
+    } else if (kind == "drawn") {
+        if (now.presentsDrawn - mark.presentsDrawn < least || isShown)
+            std::snprintf(failure, sizeof(failure), "cursorcheck drawn: drawn into %u presents, expected %u or more, the system's %s",
+                          now.presentsDrawn - mark.presentsDrawn, least, isShown ? "shown" : "hidden");
+        else return DrawnCursorCheck(name, now, game);
+    } else if (kind == "system") {
+        if (!isShown) std::snprintf(failure, sizeof(failure), "cursorcheck system: the system's cursor is hidden");
     } else if (kind == "hidden") {
         if (now.presentsHidden - mark.presentsHidden < least)
             std::snprintf(failure, sizeof(failure), "cursorcheck hidden: %u presents hid the cursor, expected %u or more",
@@ -1677,7 +1723,7 @@ std::string CursorCheck(const std::string& argument) {
     } else if (kind == "gamma") {
         return GammaShapeCheck(shown);
     } else {
-        return "cursorcheck needs <name>|- shown|hidden|held|animated|gamma [min]";
+        return "cursorcheck needs <name>|- shown|hidden|drawn|system|held|animated|gamma [min]";
     }
     return failure;
 }
@@ -3390,6 +3436,9 @@ void RunSteps() {
         } else if (s.verb == "shadows") {
             if (s.argument == "0" || s.argument == "1" || s.argument == "2") HarnessSetShadows(s.argument[0] - '0');
             else g_failures.push_back("shadows needs 0, 1 or 2");
+        } else if (s.verb == "groundweather") {
+            if (s.argument == "0" || s.argument == "1") image::SetWeatherOnGround(s.argument == "1");
+            else g_failures.push_back("groundweather needs 0 or 1");
         } else if (s.verb == "fakemaster") {
             int port = 0;
             char reply[16] = "list";
@@ -3857,6 +3906,7 @@ void RunSteps() {
             g_cursorMark = image::CursorPresentCounts();
             g_cursorCollecting = true;
             harnessplatform::ForgetSeenCursors();
+            image::KeepNextPresent();
             Log("harness: cursormark");
         } else if (s.verb == "cursorcheck") {
             std::string error = CursorCheck(s.argument);

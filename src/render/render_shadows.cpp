@@ -372,6 +372,7 @@ struct Fit {
     Box ground;                                  // the visible ground's box in the landscape's space
     // PrepareShadows: the map's depth range (from the nearest caster) and landscape space to its clip space.
     float depth = 0.0f;
+    float nearZ = 0.0f;   // where the range begins, along d
     Matrix4 light{};
 };
 static Fit g_fit;
@@ -635,7 +636,8 @@ static const Fit& FitMap(Frame& f) {
     FitFar(g_fit, seen.all, ox, oy);
     g_fit.groundNear = seen.all.low.z;
     g_fit.groundFar = seen.all.high.z;
-    g_fit.light = LightMatrix(g_fit, {x0, y0, extent}, g_fit.groundNear - kDepthMargin, &g_fit.depth);
+    g_fit.nearZ = g_fit.groundNear - kDepthMargin;
+    g_fit.light = LightMatrix(g_fit, {x0, y0, extent}, g_fit.nearZ, &g_fit.depth);
     g_fit.ground = seen.all.box;
     return g_fit;
 }
@@ -1158,6 +1160,9 @@ static void MapUniforms(const Fit& fit, ShadowFrame& shadow) {
     params.scale[0] = extent * 0.5f;
     params.scale[1] = extent * 0.5f;
     params.scale[2] = depth;
+    params.origin[0] = fit.x0 + extent * 0.5f;
+    params.origin[1] = fit.y0 + extent * 0.5f;
+    params.origin[2] = fit.nearZ;
     // The largest depth change per uv unit: kLargestSlope world units of depth per unit across.
     params.largestSlope = kLargestSlope * extent / depth;
     // 1.5 of the map's texels in world units.
@@ -1237,7 +1242,8 @@ void PrepareShadows(Frame& f) {
     if (!FitMap(f).ok) return;
     // Along the light from the nearest caster that reaches the map (the ground's near side without one).
     Fit& fit = g_fit;
-    fit.light = LightMatrix(fit, {fit.x0, fit.y0, fit.extent}, std::min(fit.groundNear, g_nearestCaster) - kDepthMargin, &fit.depth);
+    fit.nearZ = std::min(fit.groundNear, g_nearestCaster) - kDepthMargin;
+    fit.light = LightMatrix(fit, {fit.x0, fit.y0, fit.extent}, fit.nearZ, &fit.depth);
     sh.lights.push_back(fit.light);
     ReceiverMatrices(f, fit);
     MapUniforms(fit, sh);

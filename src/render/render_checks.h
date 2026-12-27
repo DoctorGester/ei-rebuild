@@ -4,6 +4,7 @@
 // state its checks read back and the counts and times of the frames (renderstats). The same API in every build; the
 // product never calls the switches, and its FrameStats has no times. See docs/notes/renderer.md.
 
+#include "render.h"
 #include "lib/enum_array.h"
 #include "lib/vecmath.h"
 
@@ -216,6 +217,8 @@ MmpLevelCheck CheckMmpLevels();
 // The presents by what they did with the cursor, and the shape shown (its size and hot spot in window pixels).
 struct CursorInfo {
     std::uint32_t presentsShown = 0, presentsHeld = 0, presentsHidden = 0;
+    std::uint32_t presentsDrawn = 0;        // the cursor drawn into the present, the system's hidden
+    Rect drawnAt;                           // where the last one was (window pixels)
     std::uint32_t made = 0, failures = 0;   // shapes made, shapes the system could not make
     std::uint32_t shapeChanges = 0;         // another shape (or none) shown ...
     std::uint32_t frameChanges = 0;         // ... of them, another frame of the same picture
@@ -223,6 +226,13 @@ struct CursorInfo {
     int width = 0, height = 0, hotX = 0, hotY = 0;
 };
 CursorInfo CursorState();
+// The verify build's: the next present kept as the window shows it, with the cursor drawn into it and without, and read
+// back once it was presented.
+struct KeptPictures {
+    FrameImage with, without;
+};
+void KeepNextPresent();
+std::optional<KeptPictures> KeptPresent();
 // Frames presented on the game window; the verify build's checks of the presented frame against the gamma ramp (after
 // each SetGammaRamp, at a grid of points, when the frame shows one to one).
 struct WindowPresentInfo {

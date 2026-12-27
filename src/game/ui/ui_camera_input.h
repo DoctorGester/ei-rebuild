@@ -31,7 +31,7 @@ public:
     // Rebirth-patched (WideScreen: the drag scaled without the margin). While turning: the cursor's drag (its
     // speed as a 60 Hz frame's motion, Cursor::TakeDrag; in layout units) turns the camera at the turn speed *
     // (dx / 400) * 10 and tilts it at the tilt speed * (dy / 300) * 500 (not tilting when it is at rest and
-    // |dy| <= |dx|), or with Ctrl / Alt pans it along (dx / 400, dy / 300) at the pan speed. The cursor takes
+    // |dy| <= |dx|), or when panning pans it along (dx / 400, dy / 300) at the pan speed. The cursor takes
     // shape 0x16, the event is used and the layout point kept. Otherwise, when the edge margin is positive: the
     // cursor within the margin of an edge of the picture (Interface3D::PictureRect) pans that way (with the keys'
     // pan added unless Ctrl / Alt is held) under the edge's arrow cursor, the event used when at an edge; the
@@ -47,6 +47,9 @@ public:
     Point pressScreen;               // where the right button went down (screen)
     Point pressLayout;               // the same in layout coordinates
     bool turning = false;            // the right button is held
+    // Ctrl or Alt was held as the right button went down: its drag pans until it is let go. One pressed during a turn
+    // is a spell's (Alt and its number cast it on the caster): it panned, which unlocked the camera (GitHub issue 12).
+    bool panning = false;
     // Let go after a turn, the pointer is put back where the turn started (RightUp). Until a move arrives there
     // (or kReleaseSettleMs pass), a move is one the system queued before the pointer got back, at the place the
     // turn's motion took the pointer, often a screen edge: it does not pan (it unlocked the camera, GitHub issue 12).

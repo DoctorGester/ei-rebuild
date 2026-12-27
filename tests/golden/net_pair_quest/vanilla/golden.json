@@ -1,17 +1,28 @@
 {
   "scenario": "net_pair_quest",
   "install": "vanilla",
-  "recorded": "2026-12-26",
-  "commit": "4b65297f8",
+  "recorded": "2026-12-27",
+  "commit": "e07819be1",
   "digest_period": 20,
   "left_out": null,
   "clear": "(?:^obj\\d+ (?:pos\\.[xyz]|hp|mana|dead)$)",
   "repeated_in": 2,
-  "reason": "GH35: a rolled rain has a kind: it builds up over its own time, wets the ground less when light or normal, and a save keeps the kind",
+  "reason": "the camera keeps its height at the map's edges (GH42): a point on the ground near the edge comes from another place under the cursor; the quest is done as before",
   "source": "image",
   "saves": "2 decoded saves (tools/savefile.py), the same in 2 runs",
   "change": [
-    "save current/z9q2.visuals.sav: 2 fields in 1 records differ: visuals 2",
-    "  visuals: 2 fields in 1 records; first visuals.weather wet: 0.105624117 in the old golden, 0.0897806138 in the new run; largest numeric d 0.0261 at visuals.weather puddles: 0.17432861 -> 0.148179293"
+    "digest: 267 of 545 records differ, first at record 278 (world update 5580, tick 5332, frame 1115, zone z9q2); outcomes CHANGED: zone, deaths, spawns, quest variables, party and items, game result, script; max unit move 77 (obj2253, record 509); the digests have different numbers of records",
+    "  digest: the new run has more records; the other ends before its record 545 (world update 10920, frame 2183, tick 10672, zone bz1mpg)",
+    "  first difference at record 278 (world update 5580, tick 5332, frame 1115, zone z9q2): 12 fields",
+    "    obj576876 (80 unanwiti \"\") #unit: 4A832AD3 in the old golden, AD3B07D4 in the new run",
+    "    obj576889 (80 unanwibo \"\") #unit: 719BE690 in the old golden, 9F9587BC in the new run",
+    "    obj576904 (80 unmowi \"\") #unit: 63C7BEC6 in the old golden, 8AA41BF3 in the new run",
+    "    ... 9 more",
+    "  outcomes: CHANGED zone, deaths, spawns, quest variables, party and items, game result, script; same: money",
+    "    zone: record 510: bz1mpg in the old golden, z9q2 in the new run (+3 more)",
+    "    deaths: obj1000197 dead: 1 in the old golden, 0 in the new run, from record 323 (+17 more)",
+    "    spawns: obj29 (82 nafltr59) only in the new run, from record 510 (+6550 more)",
+    "    quest variables: 9 variables differ (b.Nsheriff.intro_1q, b.Nsheriff.z9q2_3, b.Smith.intro_1k, b.smith.constr_1, gtime, q.z9q2.z9q2, ...); first from record 510: player0 gtime: 10.9811029 in the old golden, 10.9477692 in the new run",
+    "... 40 more lines"
   ]
 }

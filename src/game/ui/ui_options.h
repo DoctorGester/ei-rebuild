@@ -44,6 +44,8 @@ enum class OptionId : int {
     FlyingHpScale,
     TextLanguage,
     VoiceLanguage,
+    WeatherOnGround,
+    SoftwareCursor,
     Count,
 };
 

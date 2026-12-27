@@ -106,10 +106,12 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"msaa", 3, 0, 0, 11},
     {"anisotropy", 3, 0, 0, 12},
     {"perf_overlay", 1, 2, 0, 13},
-    {"cursor_scale", 0, kSizeSteps, 0, 1},
+    {"cursor_scale", 0, kSizeSteps, 2, 9},   // the cursor's two, under the mouse's
     {"flying_hp_scale", 0, kSizeSteps, 0, 5},
     {"text_language", 4, 0, 3, 0},   // the game group's first rows
     {"voice_language", 4, 0, 3, 1},
+    {"weather_on_ground", 1, 2, 0, 1},
+    {"software_cursor", 1, 2, 2, 10},
 };
 
 // A choice row's steps (kind 3): each one's text key (else the text itself) and the value it stands for, ascending.
@@ -184,6 +186,14 @@ constexpr AddedText kAddedTexts[] = {
     {"tip option_cursor_scale", "Размер указателя мыши: 100% - его картинка как есть (больше, когда изображение "
      "растянуто на экран)",
      "The mouse cursor's size: 100% is its picture as it is (larger when the picture is stretched to the screen)"},
+    {"option_software_cursor", "Курсор в кадре игры", "Cursor in the picture"},
+    {"tip option_software_cursor", "Игра сама рисует указатель в своём изображении: если системный указатель мерцает, "
+     "дёргается или не попадает на запись. Он движется с частотой кадров игры",
+     "The game draws the pointer into its own picture: if the system's pointer flickers, stutters or is missing from "
+     "recordings. It moves at the game's frame rate"},
+    {"option_weather_on_ground", "Лужи и снег на земле", "Puddles and settled snow"},
+    {"tip option_weather_on_ground", "Дождь мочит землю, здания и бойцов и оставляет лужи, снег ложится на них",
+     "Rain wets the ground, buildings and units and leaves puddles, and snow settles on them"},
     {"option_flying_hp_scale", "Размер чисел урона", "Damage numbers size"},
     {"tip option_flying_hp_scale", "Размер чисел урона над бойцами: 100% - как в оригинале (больше на очень высоких "
      "разрешениях)",
@@ -569,6 +579,8 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::PerfOverlay].value = render::PerfOverlay() ? 1 : 0;
     s[OptionId::CursorScale].value = SizePosition(o.cursorScale);
     s[OptionId::FlyingHpScale].value = SizePosition(o.flyingHpScale);
+    s[OptionId::WeatherOnGround].value = o.weatherOnGround;
+    s[OptionId::SoftwareCursor].value = o.softwareCursor;
 
     for (OptionSetting& setting : settings) {
         if (setting.bar)
@@ -622,6 +634,8 @@ void OptionsWindow::Apply() {
     options::g_options.drawFlyingHp = s[OptionId::ShowFlyingHp].value;
     options::g_options.flyingHpScale = SizeAt(s[OptionId::FlyingHpScale].value, options::g_options.flyingHpScale);
     options::g_options.cursorScale = SizeAt(s[OptionId::CursorScale].value, options::g_options.cursorScale);
+    options::g_options.weatherOnGround = s[OptionId::WeatherOnGround].value;
+    options::g_options.softwareCursor = s[OptionId::SoftwareCursor].value;
     options::g_options.showTutorial = s[OptionId::ShowTutorial].value;
     options::g_options.autosave = s[OptionId::Autosave].value;
     options::g_options.switchFilters = s[OptionId::SwitchFilters].value;

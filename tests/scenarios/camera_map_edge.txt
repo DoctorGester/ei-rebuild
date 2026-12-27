@@ -1,6 +1,6 @@
-# GH33: the camera at the map's edge (gz11k): panned to the edge the focus keeps the ground's height there (it fell to 0
-# past the last whole cell, 9 units in four frames, and rose again on the way back), and the camera's eye passes the edge
-# without a jump.
+# GH33, GH42: the camera at each of the map's edges (gz11k): panned to an edge the focus keeps the ground's height there
+# (the ground's outermost two rows of vertices stand at 0 on every side: the focus fell towards it, 9 units in four frames, and
+# rose again on the way back), and the camera's eye passes the edge without a jump.
 timeout 60
 reject Script error
 waitmenu
@@ -13,12 +13,117 @@ waitzone 20 gz11k
 waitfor 15 IsGreater(HP(GetLeader()),0)
 climate 0
 move 400 300
-camera 8 370 90 14 30
+
+# top
+camera 200 370 0 14 30
+frames 2
+camrange z 25.5 29.5
+keydown up
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+frames 4
+camrange z 25.5 29.5
+keyup up
+frames 20
+camrange y 382.9 383.1
+camrange z 25.5 29.5
+
+# right
+camera 498 200 0 14 30
+frames 2
+camrange z 11 12.5
 keydown right
-frames 40
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
+frames 4
+camrange z 11 12.5
 keyup right
 frames 20
-camrange y 382 384
-camrange z 29 33
+camrange x 510.9 511.1
+camrange z 11 12.5
+
+# left
+camera 12 200 0 14 30
+frames 2
+camrange z 20.5 22.5
+keydown left
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+frames 4
+camrange z 20.5 22.5
+keyup left
+frames 20
+camrange x -0.1 0.1
+camrange z 20.5 22.5
+
+# bottom
+camera 200 12 0 14 30
+frames 2
+camrange z 10.5 11.3
+keydown down
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+frames 4
+camrange z 10.5 11.3
+keyup down
+frames 20
+camrange y -0.1 0.1
+camrange z 10.5 11.3
 report
 quit
