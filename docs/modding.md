@@ -75,6 +75,10 @@ Description = "What it is."    # shown beside the list; \n starts a new line. Wi
 [RES]                          # only for a mod that ships archives:
 "textures.res" = ["Res\\mytextures.res"]   # read before the game's textures.res
 "outro.res" = ["Res\\myoutro.res", "-"]    # "-": the game's archive is not read at all
+
+[MPZone]                       # only for a mod with multiplayer maps of its own: the maps whose quests each base offers,
+Gipath = ["zone7", "myzone"]   # in place of the game's list (also Ingos, Suslanger; without a line the game's stays).
+                               # The quests on any other map are offered at the fourth base.
 ```
 
 A picture for the mod window: `mod.png` in the mod's folder, any size (about 4:3 fills its place).

@@ -20,6 +20,7 @@
 #include <string>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <map>
 #include <mutex>
@@ -63,12 +64,13 @@ std::string Lower(std::string text) {
 
 
 // The mod's [Res] lists (addon's 100090B7, read when addon loads): keys are the lower-case paths
-// the game opens its archives by, values the mod's archives as full paths.
-struct ResConfig {
+// the game opens its archives by, values the mod's archives as full paths. And its [MPZone] lists.
+struct ModConfig {
     std::map<std::string, std::vector<std::string>> overrides;   // 100BD27C
     std::set<std::string> ignored;                               // 100BD2AC ('-' entries)
     std::vector<std::string> figures;                            // 100BD28C
     std::vector<std::string> textures;                           // 100BD29C
+    std::array<std::vector<std::string>, kNamedAllods> allodMaps;
 };
 
 // The strings of a [Res] value (a string or an array of them).
@@ -78,8 +80,8 @@ std::vector<std::string> ResValues(FileRegistry& registry, const char* key) {
     return values;
 }
 
-ResConfig ReadResConfig() {
-    ResConfig config;
+ModConfig ReadModConfig() {
+    ModConfig config;
     const std::string& mod = ModPath();
     if (mod.empty()) return config;
     // The game's paths (addon reads them from the starter's tree of the registry).
@@ -122,6 +124,9 @@ ResConfig ReadResConfig() {
     };
     extra({"figures.res", "menus.res"}, config.figures);
     extra({"textures.res", "redress.res", "menus.res"}, config.textures);
+    static const char* const kAllods[kNamedAllods] = {"Gipath", "Ingos", "Suslanger"};
+    for (int allod = 0; allod < kNamedAllods; ++allod)
+        registry.GetStringArray("MPZone", kAllods[allod], &config.allodMaps[allod]);
     return config;
 }
 
@@ -135,12 +140,12 @@ struct MapsListing {
 };
 
 // What the layer reads of the mod at its first use, kept until the mod changes (Reset): the folder (ModPath), its
-// Stream\ (StreamFolder), its [Res] lists (Config) and its Maps\ listing (Maps). Reset leaves the old one alive: a
+// Stream\ (StreamFolder), its config.reg's lists (Config) and its Maps\ listing (Maps). Reset leaves the old one alive: a
 // caller may hold a reference into it.
 struct ModState {
     std::string path;
     std::string streamFolder;
-    std::optional<ResConfig> config;
+    std::optional<ModConfig> config;
     std::optional<MapsListing> maps;
 };
 std::atomic<ModState*> g_state = nullptr;
@@ -156,10 +161,10 @@ ModState& State() {
     return *state;
 }
 
-const ResConfig& Config() {
+const ModConfig& Config() {
     Lock lock;
     ModState& state = State();
-    if (!state.config) state.config = ReadResConfig();
+    if (!state.config) state.config = ReadModConfig();
     return *state.config;
 }
 
@@ -269,7 +274,7 @@ void OnOpenResource(MappedResource* res, const std::string& path) {
     // (kPathBytes - 1 characters at most, up to a zero byte.)
     std::string lower(path.substr(0, std::min(path.find('\0'), std::size_t{kPathBytes - 1})));
     str::MakeLower(lower);
-    const ResConfig& config = Config();
+    const ModConfig& config = Config();
     ResTables& tables = Tables();
     if (config.ignored.count(lower) != 0) tables.ignored.insert(res);
     if (config.overrides.count(lower) != 0) tables.overridden[res] = lower;
@@ -313,6 +318,8 @@ std::vector<std::string> FigureArchivePaths(const std::string& folder) {
     return paths;
 }
 const std::vector<std::string>& TextureArchives() { return Config().textures; }
+
+const std::vector<std::string>& AllodMaps(int allod) { return Config().allodMaps[allod]; }
 
 
 void SelectMaps(std::string_view name, MapsSite site) {
