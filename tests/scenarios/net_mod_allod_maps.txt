@@ -1,0 +1,61 @@
+# A mod's own list of an allod's maps in multiplayer (config.reg's [MPZone]; docs/notes/mods.md, "A mod's config.reg").
+# The mod (tools/make_allod_maps_mod.py) gives Gipath only zone9, in place of the game's list. A game hosted alone on
+# the first base: between his talk and his goodbye the sheriff has one quest, on zone9 (z9q2 by this run's draws; the
+# game's own list gives him four, the first of them on zone3Obr), and its zone is entered through the gate.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_allod_maps_mod.py
+timeout 60
+mod harness_saves\allod_maps_mod
+reject Script error
+waitmenu
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+
+clickregion 14
+frames 5
+clickregion 0
+waitwindow 25 briefing
+frames 20
+
+# Three topics, the fourth row is empty. The second is the quest.
+clickground 63 64 dblclick
+frames 60
+waitunit 10 Nsheriff
+clickunit Nsheriff
+waitdialogue 10 1
+moveregion 3
+frames 3
+topichover -1
+moveregion 1
+frames 3
+topichover 1
+clickregion 1
+talk 30
+
+# Out through the gate into exit 1 (remove rectangle 56 39 62.5 45).
+clickground 61 50 dblclick
+frames 60
+clickground 59 43 dblclick
+waitzone 40 z9q2
+report
+quit

@@ -307,17 +307,22 @@ std::uint32_t ValueBits(const net::VariableMessage* record) {
 
 constexpr const char* kQuestFilePattern = "*.mq";
 // The map names of the allods (Gipat, Ingos, Suslanger), each list ended by an empty name.
-constexpr const char* kAllodMaps[3][10] = /*00790270*/ {
+constexpr const char* kAllodMaps[modfolders::kNamedAllods][10] = /*00790270*/ {
     {"zone2", "zone3", "zone3obr", "zone4", "zone5", "zone6", "zone7", "zone8", "zone9", ""},
     {"zone12", "zone13", "", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr},
     {"zone17", "zone18", "", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr}
 };
-constexpr int kGipat = 0, kIngos = 1, kSuslanger = 2;
 
+// The multiplayer base that offers the quests on `map`: the allod whose list has it, the fourth base for any other.
 int AllodOfMap(std::string_view map) {
-    if (NameInList(kAllodMaps[kGipat], map)) return kGipat;
-    if (NameInList(kAllodMaps[kIngos], map)) return kIngos;
-    return NameInList(kAllodMaps[kSuslanger], map) ? kSuslanger : 3;
+    for (int allod = 0; allod < modfolders::kNamedAllods; ++allod) {
+        const std::vector<std::string>& modMaps = modfolders::AllodMaps(allod);
+        const bool listed = modMaps.empty()
+            ? NameInList(kAllodMaps[allod], map)
+            : std::ranges::any_of(modMaps, [map](const std::string& name) { return text::CompareIgnoringCase(name, map) == 0; });
+        if (listed) return allod;
+    }
+    return modfolders::kNamedAllods;
 }
 
 } // namespace

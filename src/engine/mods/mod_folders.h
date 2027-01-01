@@ -23,7 +23,7 @@ const std::string& ModPath();
 // Whether a mod is played (ModPath is not empty): the resource sites go through the layer only then.
 bool Active();
 // The mod changes (a switch of mods, after the game's stop): the mod's archives closed, and what the layer read of the
-// mod (its folder, [Res] lists, Maps\ listing, the maps folder chosen) read again at the next use.
+// mod (its folder, config.reg's lists, Maps\ listing, the maps folder chosen) read again at the next use.
 void Reset();
 
 // OpenResource's entry (+8), before the archive opens: the first call loads the mod's
@@ -48,6 +48,11 @@ const std::vector<std::string>& FigureArchives();
 // (Rebirth's ResOverride), then "figures.res" and "menus.res" of `folder`.
 std::vector<std::string> FigureArchivePaths(const std::string& folder);
 const std::vector<std::string>& TextureArchives();
+
+// The mod's maps of an allod (0 Gipat, 1 Ingos, 2 Suslanger) for multiplayer: its config.reg's [MPZone] list (Rebirth's
+// MpZone), which stands for the game's own. Empty without a mod or the list.
+constexpr int kNamedAllods = 3;
+const std::vector<std::string>& AllodMaps(int allod);
 
 // The site kinds addon passes (1-8; its 9, WriteMapFile, went with the client's writing of shared files): NewZone's
 // map and mob, MapPath, the client's LoadZone, the zone table's "*.mq" list, LoadZoneQuests (twice), MapFileExists.

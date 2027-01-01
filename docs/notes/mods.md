@@ -1151,6 +1151,10 @@ mods:
   `music.reg = res\music.reg`, the lights `.ini` files, keyboard.ini, addrbook.ini, tutorial.ini; IronMod:
   `ai.reg`). In every shipped mod each value is where the game folder has the file of that name (`config\`, the
   resources' `res\`), so the mod's layer gives the mod's file; the section itself is not read.
+- `[MPZone]`: `Gipath`, `Ingos` and `Suslanger` each list the maps (map.txt's `#res` name) whose quest zones that
+  allod's multiplayer base offers (Universal Mod). A list stands for the game's whole one (`kAllodMaps`,
+  game_flow.cpp); an allod without one keeps the game's. A map in no list goes to the fourth base, so a mod with new
+  maps needs the section. Scenario `net_mod_allod_maps`.
 - `[DEV] Plugin`: a DLL that patches game.exe (Lost in Astral's fixshops.plg, IronMod's fixfslpatei.plg), which the
   starter loads; neither loaded nor read by our exe ("The mods' plugins").
 
