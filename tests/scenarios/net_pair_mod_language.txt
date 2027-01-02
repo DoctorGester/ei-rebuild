@@ -1,0 +1,54 @@
+# A pair of games playing the same mod in two languages (docs/notes/mods.md, "Languages"): this game hosts in Polish and
+# has the mod's texts from its own pack for it (lang-packs\pol; tools/make_languages.py), the peer
+# (peer/net_pair_mod_language.txt) plays the mod as it is. A pack is no part of the mod's content hash, so the peer is
+# admitted.
+# prepare: make_languages.py pair
+timeout 180
+peer net_pair_mod_language
+language harness_saves\Languages\POL
+mod harness_saves\packed_mod
+reject Script error
+waitmenu
+modtext quit Porzuć moda, żółwiu
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+
+# Row 0 (the new game), host.
+clickregion 14
+frames 5
+clickregion 0
+waitwindow 25 briefing
+netmod
+expect this game plays "Packed mod"
+peersignal hosted
+
+peerwait 120 joined
+frames 60
+netstate
+expect the server has 2 connections
+netmod
+expect the server refused 0 joins for their mod
+peersignal seen
+peerwait 60 leaving
+frames 60
+report
+quit

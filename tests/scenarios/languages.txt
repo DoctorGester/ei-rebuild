@@ -7,6 +7,8 @@
 # - K.zip, code page 949 by its language.toml: loose files over the game's texts, in two-byte text and in a texts.toml's
 #   UTF-8.
 # - A mod over POL (make_mod_s19d.py toml): its text stands over the language's, the rest is the language's.
+# - A mod with its own pack for Polish (packed_mod): the pack's text under POL, in its own code page, and the mod's in the
+#   game's language.
 # - A save named in Korean under K.zip loads in the game's own language, its name whole.
 # prepare: make_languages.py
 # prepare: make_mod_s19d.py toml
@@ -73,6 +75,16 @@ mod harness_saves\s19d_mod
 waitmenu
 modtext quit MF3 mod text
 modtext version_name Wersja próbna
+mod harness_saves\packed_mod
+waitmenu
+modtext quit Porzuć moda, żółwiu
+modtext version_name Wersja próbna
+language none
+waitmenu
+modtext quit Бросить мод
+language harness_saves\Languages\POL
+waitmenu
+modtext quit Porzuć moda, żółwiu
 mod none
 waitmenu
 voices none

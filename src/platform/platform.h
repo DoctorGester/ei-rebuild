@@ -135,14 +135,17 @@ bool SwitchVoices(std::string_view gameFolder, std::string_view folder);
 // The two folders in full (LanguageRoot's), empty for the game's own.
 std::string LanguageFolder();
 std::string VoicesFolder();
+// The folder in full of the mod's own pack for the language of the texts (<mod>\lang-packs\POL for Languages\POL),
+// whose text archives and quest files are read in place of the mod's; empty when the mod has none.
+std::string ModLanguageFolder();
 // What a language's folder holds: its texts' files, its voices' and the file that names it, the code page of its texts
 // and its font (engine/data/language.h).
 inline constexpr const char* kLanguageText = "Text";
 inline constexpr const char* kLanguageSound = "Sound";
 inline constexpr const char* kLanguageFile = "language.toml";
-// Whose file a read of `path` finds: the game folder's (the voices' too, which hold no texts), the mod's or the
-// language's.
-enum class FileOrigin { Game, Mod, Language };
+// Whose file a read of `path` finds: the game folder's (the voices' too, which hold no texts), the mod's, its pack's
+// for the language (ModLanguageFolder) or the language's.
+enum class FileOrigin { Game, Mod, Language, ModLanguage };
 FileOrigin OriginOf(std::string_view path);
 // Whose `place` is, a file or folder of a layer in full (LayerFile, FolderLayer), not mapped again.
 FileOrigin OriginOfPlace(std::string_view place);

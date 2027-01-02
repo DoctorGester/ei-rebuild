@@ -2,6 +2,7 @@
 // in the temporary folder: full paths, the mod's files read and written in place of the game's (not its root's files
 // or archives), its saves apart, a folder search merged; the same for a mod shipped as a zip (zip_folders.h), read
 // in place. ei_unit_check (unit_check.cpp) and the POSIX port check run it; it sets the program's mod, so it runs last.
+#include "../../src/engine/mods/mod_hash.h"
 #include "../../src/platform/path_layers.h"
 #include "../../src/platform/platform.h"
 #include "miniz/miniz.h"
@@ -150,6 +151,7 @@ std::string OriginName(std::string_view path) {
     switch (platform::OriginOf(path)) {
     case platform::FileOrigin::Mod: return "mod";
     case platform::FileOrigin::Language: return "language";
+    case platform::FileOrigin::ModLanguage: return "pack";
     default: return "game";
     }
 }
@@ -192,6 +194,37 @@ void LanguageChecks(const fs::path& game, const std::string& g, const std::strin
     Expect("the mod file's origin", OriginName(".\\config\\ai.reg"), "mod");
     Expect("the language's file under a mod", Read(".\\maps\\zone1.mob"), "POL");
     Expect("the language's archive under a mod", Read(".\\res\\texts.res"), "POL");
+    Expect("no pack in the mod", platform::ModLanguageFolder(), "");
+    // The mod's own pack for the language, named as its folder in any case: read in place of the mod's files of the same
+    // path, by the game's names and by the mod's.
+    const fs::path pack = game / "starter" / "Mods" / "Astral" / "lang-packs" / "pol";
+    const std::uint64_t hash = modhash::ContentHash(mod);
+    Write(pack / "readme.txt", "pack");
+    Write(pack / "res" / "texts.res", "pack");
+    Write(pack / "maps" / "zone2.mob", "pack");
+    Write(pack / "maps" / "z9.mq", "pack");
+    Expect("the mod's hash with a pack", modhash::ContentHash(mod) == hash ? "same" : "another", "same");
+    platform::SwitchLanguage(g, p);
+    Expect("the pack's folder", platform::ModLanguageFolder(), mod + "\\lang-packs\\POL");
+    Expect("the pack's archive", Read((mod + "\\Res\\texts.res").c_str()), "pack");
+    Write(pack / "res" / "database.res", "pack");
+    Write(pack / "maps" / "z1.mq", "pack");
+    Write(game / "starter" / "Mods" / "Astral" / "Res" / "database.res", "mod");
+    Write(game / "starter" / "Mods" / "Astral" / "Maps" / "z1.mq", "mod");
+    platform::SwitchLanguage(g, p);
+    Expect("a pack's database", Read((mod + "\\Res\\database.res").c_str()), "mod");
+    Expect("the pack's quest", Read(".\\maps\\z1.mq"), "pack");
+    Expect("its origin", OriginName(mod + "\\Res\\texts.res"), "pack");
+    Expect("a pack's map", Read(".\\maps\\zone2.mob"), "mod");
+    Expect("the mod's own beside it", Read((mod + "\\Maps\\bz1h.mob").c_str()), "mod");
+    Expect("a file the mod lacks", Read(".\\maps\\z9.mq"), "(failed)");
+    Expect("the mod's root file", Read((mod + "\\readme.txt").c_str()), "mod");
+    platform::SwitchMod(g, "");
+    Expect("no pack without the mod", platform::ModLanguageFolder() + Read(".\\maps\\z1.mq"), "(failed)");
+    platform::SwitchMod(g, mod);
+    platform::SwitchLanguage(g, "");
+    Expect("the mod's archive in the game's language", Read((mod + "\\Res\\texts.res").c_str()), "mod");
+    platform::SwitchLanguage(g, p);
     Expect("a missing language", platform::SwitchLanguage(g, g + "\\Languages\\None") ? "yes" : "no", "no");
     Expect("the mod kept", platform::ModFolder(), mod);
     WriteZip(game / "Languages" / "KOR.zip", {{"KOR/Text/Config/ai.reg", "zip"}, {"KOR/Text/Res/texts.res", "zip"}});
@@ -199,6 +232,11 @@ void LanguageChecks(const fs::path& game, const std::string& g, const std::strin
     Expect("a zipped language", platform::SwitchLanguage(g, g + "\\Languages\\KOR.zip") ? "yes" : "no", "yes");
     Expect("its folder in the zip", platform::LanguageFolder(), g + "\\Languages\\KOR.zip\\KOR");
     Expect("the zip's archive", Read(".\\res\\texts.res"), "zip");
+    WriteZip(game / "starter" / "Mods" / "Packed.zip", {{"config.reg", "mod"}, {"Maps/z1.mq", "mod"},
+                                                        {"lang-packs/kor/maps/z1.mq", "pack"}});
+    platform::SwitchMod(g, g + "\\starter\\Mods\\Packed.zip");
+    Expect("a zipped mod's pack", Read(".\\maps\\z1.mq"), "pack");
+    platform::SwitchMod(g, "");
     platform::SwitchLanguage(g, "");
     platform::SwitchVoices(g, "");
     Expect("the game's own again", Read(".\\res\\texts.res") + Read(".\\res\\speech.res"), "gamegame");

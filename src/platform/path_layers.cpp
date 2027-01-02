@@ -118,6 +118,15 @@ bool PathBelow(std::string_view full, std::string_view folder, std::string_view*
 
 std::string PathLayer::Place(std::string_view relative) const { return place ? place(relative) : Joined(folder, relative); }
 
+std::string Replacement::Of(std::string path) const {
+    std::string_view rest;
+    const std::string full = FullGamePath(path);
+    if (!PathBelow(full, folder, &rest)) return path;
+    std::string name(rest);
+    text::LowerInPlace(name.data(), name.size());
+    return files.contains(name) ? Joined(with, rest) : path;
+}
+
 bool PathLayers::Relative(const std::string& full, std::string* relative) const {
     std::string_view rest;
     if (!saves.empty() && PathBelow(full, saves, &rest)) return false;
@@ -146,6 +155,12 @@ std::string PathLayers::Find(std::string_view relative, std::size_t from, std::s
 }
 
 std::string PathLayers::Map(std::string_view path, PathUse use, Placed* placed) const {
+    std::string place = Place(path, use, placed);
+    if (use != PathUse::Read || replacement.files.empty()) return place;
+    return replacement.Of(std::move(place));
+}
+
+std::string PathLayers::Place(std::string_view path, PathUse use, Placed* placed) const {
     if (placed) *placed = Placed::Kept;
     const std::string full = FullGamePath(path);
     std::string relative;
@@ -264,6 +279,36 @@ PathLayer LanguageLayer(const std::string& folder) {
     return layer;
 }
 
+// The mod's folder of language packs, each named as the language's folder is (pol, kor ...).
+constexpr std::string_view kModLanguages = "lang-packs";
+
+// The pack of `mod` for the language in `language`; empty for none.
+std::string ModLanguage(const std::string& mod, const std::string& language) {
+    if (mod.empty() || language.empty()) return {};
+    std::string name = language.substr(language.find_last_of('\\') + 1);
+    if (HasExtension(name, ".zip")) name.resize(name.size() - 4);
+    std::string folder = Joined(Joined(mod, kModLanguages), name);
+    return IsFolderPath(folder) ? folder : std::string();
+}
+
+// What a pack may have another of, each by its lower-case path below the pack: the texts and the quests. Not the
+// databases, the maps and the settings: the games of a session must have the same, and a pack is no part of the mod's
+// content hash (engine/mods/mod_hash.h).
+std::set<std::string> TranslatedFiles(const std::string& pack) {
+    std::set<std::string> files;
+    for (const std::string_view mask : {"res\\texts*.res", "maps\\*.mq"}) {
+        const std::string pattern = Joined(pack, mask);
+        for (const FolderEntry& entry : SearchFolder(pattern, pattern)) {
+            if (entry.folder) continue;
+            std::string name(mask.substr(0, mask.find('\\') + 1));
+            name += entry.name;
+            text::LowerInPlace(name.data(), name.size());
+            files.insert(std::move(name));
+        }
+    }
+    return files;
+}
+
 // What stands over the game folder, each folder in full or empty.
 struct Chosen {
     std::string mod, language, voices;
@@ -296,6 +341,9 @@ void Overlay(const std::string& game, const Chosen& chosen) {
             written.folder = Joined(made->map.saves, "files");
             made->map.layers.push_back(written);
         }
+        made->modLanguage = ModLanguage(mod, chosen.language);
+        if (!made->modLanguage.empty())
+            made->map.replacement = {mod, made->modLanguage, TranslatedFiles(made->modLanguage)};
     }
     if (!chosen.voices.empty()) made->layers.push_back(LanguageLayer(Joined(chosen.voices, kLanguageSound)));
     if (!chosen.language.empty()) made->layers.push_back(LanguageLayer(Joined(chosen.language, kLanguageText)));
@@ -372,6 +420,11 @@ std::string LanguageFolder() {
     return overlays ? overlays->language : std::string();
 }
 
+std::string ModLanguageFolder() {
+    const Overlays* overlays = CurrentOverlays();
+    return overlays ? overlays->modLanguage : std::string();
+}
+
 std::string VoicesFolder() {
     const Overlays* overlays = CurrentOverlays();
     return overlays ? overlays->voices : std::string();
@@ -380,6 +433,7 @@ std::string VoicesFolder() {
 FileOrigin OriginOfPlace(std::string_view place) {
     const Overlays* overlays = CurrentOverlays();
     std::string_view rest;
+    if (overlays && PathBelow(place, overlays->modLanguage, &rest)) return FileOrigin::ModLanguage;
     if (overlays && PathBelow(place, overlays->mod, &rest)) return FileOrigin::Mod;
     if (overlays && PathBelow(place, overlays->language, &rest)) return FileOrigin::Language;
     return FileOrigin::Game;

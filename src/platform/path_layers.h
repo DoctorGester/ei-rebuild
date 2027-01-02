@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -41,6 +42,15 @@ struct PathLayer {
     std::string Place(std::string_view relative) const;
 };
 
+// The files of `folder` that others stand for: the mod's, in the language pack it brings (Overlays::modLanguage).
+struct Replacement {
+    std::string folder, with;      // in full
+    std::set<std::string> files;   // below `with`, lower case
+
+    // `path`, or the file that stands for it.
+    std::string Of(std::string path) const;
+};
+
 class PathLayers {
 public:
     // The game folders the layers stand over, in full (the harness's settings folder may be a second).
@@ -54,6 +64,10 @@ public:
     // Where the game folder's saves\ is (empty: in the game folder); its mp\ (the multiplayer heroes) is saves\mp\.
     std::string saves;
 
+    // Files read in place of a layer's, whichever way the game names them (not by a folder search or in a layer's own
+    // reads, PathUse::Layer: those see the layer as it is).
+    Replacement replacement;
+
     // What Map did with a path.
     enum class Placed : std::uint8_t { Kept, Saves, Layer };
 
@@ -65,6 +79,8 @@ public:
     std::vector<FolderSearch> Searches(std::string_view pattern) const;
 
 private:
+    // Map without the replacement.
+    std::string Place(std::string_view path, PathUse use, Placed* placed) const;
     // The game folder's `relative` path of `full`; false when the path is not below a base or is already in place
     // (the saves' folder, the written layer).
     bool Relative(const std::string& full, std::string* relative) const;
@@ -83,6 +99,9 @@ struct Overlays {
     std::string mod;           // its folder, empty for none
     std::string modName;
     std::string language, voices;   // the languages' folders, empty for the game's own
+    // The mod's own pack for that language, <mod>\lang-packs\<the language's folder's name>, whose text archives and
+    // quest files are read in place of the mod's of the same path; empty for none.
+    std::string modLanguage;
     std::vector<PathLayer> layers;   // the mod's, the voices' and the texts', those there are
     PathLayers map;            // the game's map with them (above a zip mod the files the game writes for it, saves\<name>\files\)
 };

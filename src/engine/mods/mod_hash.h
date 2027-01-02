@@ -16,8 +16,8 @@ namespace modhash {
 // .ini files, which the game writes or which only light a zone); below Res\ the database and texts archives and their
 // folders of loose files (database.res, databaselmp.res, texts.res, textslmp.res, database\, ...), the data effects
 // (effects\) and the spell scripts (spells\). Not counted: the
-// looks and sounds (textures, figures, redress, menus, sounds, speech, music, movies, camera paths, streams) and the
-// mod's notes (readme.txt).
+// looks and sounds (textures, figures, redress, menus, sounds, speech, music, movies, camera paths, streams), the mod's
+// language packs (lang-packs\) and its notes (readme.txt).
 bool Counted(std::string_view relative);
 
 struct Count {
