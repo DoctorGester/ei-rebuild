@@ -306,9 +306,6 @@ void Interface3D::SaveState(ByteStream* stream) {
 
 namespace {
 
-// The key bindings' action of a scan code (g_keyActions), as a byte.
-std::uint8_t KeyCharacter(int scan) { return static_cast<std::uint8_t>(g_keyActions[scan]); }
-
 std::uint32_t g_shotCounter = /*007C7E24*/ {};
 
 } // namespace
@@ -353,14 +350,15 @@ void Interface3D::OnKeyDown(platform::Key key, int scan, bool repeat) {
         consoleWindow->OnKeyDown(key, scan, repeat);
         return;
     }
-    UiEvent event{.kind = UiEventKind::KeyDown, .key = key, .scan = scan, .repeat = repeat};
+    UiEvent event{.kind = UiEventKind::KeyDown, .key = key, .scan = scan, .action = g_keyActions[scan],
+                  .repeat = repeat};
     ChatOverlay* chat = root;
     if (IsMultiplayerClient() && chat->chatOpen) {
         chat->OnEvent(event);
         return;
     }
     if (!stack.empty()) stack.back()->OnEvent(event);
-    if (!stack.empty() && !event.handled && KeyCharacter(scan) == ';') OpenHelp(true);
+    if (!stack.empty() && !event.handled && event.action == ';') OpenHelp(true);
 }
 
 // Every depth clear goes to render::ClearDepth (docs/notes/renderer.md, sections 5 and 8).

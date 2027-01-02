@@ -18,7 +18,6 @@
 #include "engine/models/texture.h"
 #include "game/net/net_session.h"
 #include "game/net/net_messages.h"
-#include "game/app/key_bindings.h"
 #include "game/app/options.h"
 #include "game/players/party.h"
 #include "game/players/player_client.h"
@@ -836,7 +835,7 @@ void BattleScreen::LeftDouble(UiEvent& event) {
 void BattleScreen::KeyUp(UiEvent& event) {
     if (portraitMode != 0) return;
     UiContainer::OnEvent(event);
-    int action = g_keyActions[event.scan] - kFirstOrderKeyAction;
+    int action = event.action - kFirstOrderKeyAction;
     if (action >= 0 && action < 6) orderKeys[kOrderKeyOfAction[action]] = 0;
 }
 
@@ -858,7 +857,7 @@ void BattleScreen::Wheel(UiEvent& event) {
 
 // The battle screen's key-down handler: the chat line's keys on a
 // network client, the panels' own keys, Esc (the pending action dropped, else the escape menu) and
-// the key actions of the key table (g_keyActions): pause and game speed, the objectives window, the
+// the key actions of the key bindings: pause and game speed, the objectives window, the
 // camera, the order keys, movement modes, the action, spell, weapon and quick item buttons, the
 // unit panel's body parts, the top panel's pages, the map's slide, quick save / load, the party
 // members and the message window. Rebirth's MPSpeedControl (the two JNEs
@@ -898,7 +897,7 @@ void BattleScreen::KeyDown(UiEvent& event) {
         return;
     }
 
-    const int action = g_keyActions[event.scan];
+    const int action = event.action;
     Camera* camera = &g_camera;
     switch (action) {
     case KeyAction::Pause: {

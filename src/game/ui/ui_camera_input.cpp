@@ -11,7 +11,6 @@
 #include "game/ui/ui.h"
 #include "game/ui/ui_cursor.h"
 #include "game/ui/screen_layout.h"
-#include "game/app/key_bindings.h"
 #include "lib/vecmath.h"
 #include "platform/platform.h"
 
@@ -72,7 +71,7 @@ void CameraInput::OnEvent(UiEvent& event) {
 }
 
 void CameraInput::KeyUp(UiEvent& event) {
-    switch (g_keyActions[event.scan]) {
+    switch (event.action) {
     case 5:
     case 6:
         x = 0.0f;
@@ -237,13 +236,12 @@ void CameraInput::Wheel(UiEvent& event) {
 // --- Ui camera keys ----------------------------------------------------------------------------------
 
 // The battle camera's key press. See docs/notes/ui.md, section 3.
-// Keys are mapped to characters through the scan-code: characters 5-10 set a
-// direction (+0x20 x, +0x24 y, +0x28 z to +-1) and 13-16 restore camera views 0-3 (saved with Ctrl
-// or Alt held: interface +0x7C / +0x7E). While a direction is held, the camera pans (or with
-// a modifier turns and tilts) at the option speeds.
+// By the key's action: 5-10 set a direction (+0x20 x, +0x24 y, +0x28 z to +-1) and 13-16 restore camera views 0-3
+// (saved with Ctrl or Alt held: interface +0x7C / +0x7E). While a direction is held, the camera pans (or with a modifier
+// turns and tilts) at the option speeds.
 
 void CameraInput::KeyDown(UiEvent& event) {
-    int character = g_keyActions[event.scan];
+    const int character = event.action;
     switch (character) {
     case 5: x = 1.0f; event.handled = true; break;
     case 6: x = -1.0f; event.handled = true; break;

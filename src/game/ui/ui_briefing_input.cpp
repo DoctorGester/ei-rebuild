@@ -23,7 +23,6 @@
 #include "platform/platform.h"
 #include "game/ui/screen_layout.h"
 #include "game/map/map_database.h"
-#include "game/app/key_bindings.h"
 
 #include <algorithm>
 #include <bit>
@@ -336,7 +335,7 @@ void BriefingScreen::KeyDown(UiEvent& event) {
         break;
     }
     if (state != 0) return;
-    switch (g_keyActions[event.scan]) {
+    switch (event.action) {
     case kActionObjectives:
         OpenObjectives();
         break;

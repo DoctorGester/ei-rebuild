@@ -38,7 +38,7 @@ constexpr const char* kLineEnds = "\r\n";          // the line end
 constexpr const char* kNextSound = "buttons\\tutorial\\next.wav";
 constexpr const char* kOkSound = "buttons\\tutorial\\ok.wav";
 
-constexpr char kHelpAction = ';';   // the help key's action (g_keyActions)
+constexpr char kHelpAction = ';';   // the help key's action
 
 // Opens text "tutor " + `key` and, when it is there, replaces `text` with it up to the next '#' (the line ends
 // trimmed).
@@ -224,7 +224,7 @@ void HelpWindow::KeyDown(UiEvent& event) {
         return;
     }
     const platform::Key key = event.key;
-    if (key != platform::Key::Return && key != platform::Key::Escape && g_keyActions[event.scan] != kHelpAction) return;
+    if (key != platform::Key::Return && key != platform::Key::Escape && event.action != kHelpAction) return;
     Finish();
     event.handled = true;
 }

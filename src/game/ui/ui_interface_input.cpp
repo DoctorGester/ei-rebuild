@@ -29,6 +29,7 @@
 #include "lib/crt.h"
 #include "lib/rect.h"
 #include "lib/str.h"
+#include "game/app/key_bindings.h"
 #include "platform/platform.h"
 #include "render/render_state.h"
 
@@ -90,7 +91,7 @@ void Interface3D::OnKeyUp(platform::Key key, int scan) {
         console->OnKeyUp(key, scan);
         return;
     }
-    UiEvent event{.kind = UiEventKind::KeyUp, .key = key, .scan = scan};
+    UiEvent event{.kind = UiEventKind::KeyUp, .key = key, .scan = scan, .action = g_keyActions[scan]};
     if (!stack.empty()) stack.back()->OnEvent(event);
 }
 
