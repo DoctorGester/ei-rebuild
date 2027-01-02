@@ -616,6 +616,7 @@ struct AIMemory {
     int noticedLevel = 0;
     int noticedDecay = 0;            // the decay: added to noticedLevel every update
     int nearbyCountdown = 0;        // updates until the nearby units are listed again
+    float trackLost = 0.0f;         // the gains of rules::LosesTrack (UnitServer::Save has it)
     HeldUnits nearby;               // the units in the sight cells around
     HeldUnits visible;              // units in sight
     HeldUnits seenCorpses;          // corpses seen

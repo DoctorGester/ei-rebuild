@@ -551,6 +551,7 @@ function Particle:kill() end
 ---@field WeaponDamage? fun(unit: ei.RulesUnit, damage: number): number # the damage rolled for the unit's blow or shot with a weapon, before the spells on it and the other's armour; asked for the units with a weapon of their own (the heroes), not for a monster's claws
 ---@field SpellPower? fun(unit: ei.RulesUnit, power: number, spell: string): number # how strong the spell that the unit has cast is, its `damage` in spells.sdb with the runes' share (`spell`: its code there); what it means is the spell's own: a harm, a healing, the strength of an effect
 ---@field LinkFlow? fun(flow: number, mana: number, maxMana: number, otherMana: number, otherMax: number, power: number): number # the stamina that goes from the caster of a link to the one he is linked to (below 0: to him), asked every 32 ticks of it, `power` being the spell's strength; no more goes than one has and the other has room for. The game's: none, its link does nothing but hold. Asked only when both can have stamina
+---@field LosesTrack? fun(gain: number, side: number, level: number, distance: number, difficulty: number): number # asked every time a unit thinks and an enemy it knows of is out of its senses, unless SeesPursuers keeps him in sight: how much nearer it is to giving him up (`side`: the unit's, 0 the heroes'; `distance`: to the enemy; `difficulty`: 0 to 2). The gains of a unit add up, for all its enemies together; once they have come to GivesUpAt, the next gain makes it give that enemy up and count from 0. 0: it goes on seeing him. Below 0: it gives him up at once. The game's: 0 for a monster, which never does, and -1 for a player's unit
 ---@field SheathesWeapon? boolean # the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare hands; the game's: false
 ---@field NameLength? number # the characters a hero of the network game may have in his name, and as many in the suffix he can be given later (1 to 200, without a fraction); above 10 they may also be wider than the field they are typed in; the game's: 10.0
 ---@field ShowsHearing? boolean # the unit panel's numbers have the unit's hearing beside its sight (labelled by texts.res's infounit_19, a mod's), and its attack and defence in one line; the game's: false
@@ -559,6 +560,10 @@ function Particle:kill() end
 ---@field CarriedPerStrength? number # the load a point of strength carries (the encumbrance perk adds its percentage); the game's: 12.0
 ---@field HitPointsPerMight? number # what the strength and the weakness spell do to his hit points: times 1 + the strength's points * this, divided by 1 + the weakness's points * this; the game's: 0.005
 ---@field DamagePerMight? number # the same for the damage he does; the game's: 0.003
+---@field SeesPursuers? boolean # a unit goes on seeing one that is after it, wherever he is; the game's: true
+---@field LooksWhereLost? boolean # a unit goes to look where it lost sight of an enemy; the game's: true
+---@field KeptSight? number # how much farther than it finds him a monster goes on seeing one it has found; the game's: 1.05
+---@field GivesUpAt? number # the gains of LosesTrack at which a unit gives an enemy up; the game's: 1.0
 
 -- The rules files' own function.
 

@@ -547,6 +547,7 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   - `WeaponDamage`: `UnitServer::BuildAttackHit`.
   - `SpellPower`: as a spell of a caster takes effect, once for each effect it makes (`SpellEffect::Start`).
   - `LinkFlow`: the link's update (spell_effect_update.cpp).
+  - `LosesTrack`: where the AI goes over what it sees (`StillSees`, unit_ai_senses.cpp).
 
 ## Verification
 

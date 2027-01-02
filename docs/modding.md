@@ -2072,6 +2072,7 @@ return rules
 | `WeaponDamage(unit, damage)` | the damage rolled for the unit's blow or shot with a weapon, before the spells on it and the other's armour; asked for the units with a weapon of their own (the heroes), not for a monster's claws |
 | `SpellPower(unit, power, spell)` | how strong the spell that the unit has cast is, its `damage` in spells.sdb with the runes' share (`spell`: its code there); what it means is the spell's own: a harm, a healing, the strength of an effect |
 | `LinkFlow(flow, mana, maxMana, otherMana, otherMax, power)` | the stamina that goes from the caster of a link to the one he is linked to (below 0: to him), asked every 32 ticks of it, `power` being the spell's strength; no more goes than one has and the other has room for. The game's: none, its link does nothing but hold. Asked only when both can have stamina |
+| `LosesTrack(gain, side, level, distance, difficulty)` | asked every time a unit thinks and an enemy it knows of is out of its senses, unless SeesPursuers keeps him in sight: how much nearer it is to giving him up (`side`: the unit's, 0 the heroes'; `distance`: to the enemy; `difficulty`: 0 to 2). The gains of a unit add up, for all its enemies together; once they have come to GivesUpAt, the next gain makes it give that enemy up and count from 0. 0: it goes on seeing him. Below 0: it gives him up at once. The game's: 0 for a monster, which never does, and -1 for a player's unit |
 
 <!-- /lua-api -->
 
@@ -2089,6 +2090,10 @@ The values:
 | `CarriedPerStrength` | `12.0` | the load a point of strength carries (the encumbrance perk adds its percentage) |
 | `HitPointsPerMight` | `0.005` | what the strength and the weakness spell do to his hit points: times 1 + the strength's points * this, divided by 1 + the weakness's points * this |
 | `DamagePerMight` | `0.003` | the same for the damage he does |
+| `SeesPursuers` | `true` | a unit goes on seeing one that is after it, wherever he is |
+| `LooksWhereLost` | `true` | a unit goes to look where it lost sight of an enemy |
+| `KeptSight` | `1.05` | how much farther than it finds him a monster goes on seeing one it has found |
+| `GivesUpAt` | `1.0` | the gains of LosesTrack at which a unit gives an enemy up |
 
 <!-- /lua-api -->
 
@@ -2120,6 +2125,8 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
 | `heroscanhideweapons` | | `SheathesWeapon` |
 | `damageboost` (1) | `str`, `dex`, `int` | `WeaponDamage`, `SpellPower` |
+| `visionfix` | | `SeesPursuers` |
+| `aggrmod` (6) | `losehardcore`, `losefactor1`, `losefactor2`, `losefactor3`, `difffactor`, `maxadd`, `follow`, `visiondependence` | `LosesTrack`, `GivesUpAt`, `SeesPursuers`, `LooksWhereLost`, `KeptSight` |
 | `linkremaster` (1) | | `LinkFlow` |
 | `strengthstats` | `strhp`, `strdmg`, `strweight` | `HitPointsPerMight`, `DamagePerMight`, `CarriedPerStrength` |
 | `longnick` | | `NameLength` |

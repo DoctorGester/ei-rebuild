@@ -65,6 +65,13 @@ EI_RULES_HOOK(LinkFlow,
               "the stamina that goes from the caster of a link to the one he is linked to (below 0: to him), asked "
               "every 32 ticks of it, `power` being the spell's strength; no more goes than one has and the other has "
               "room for. The game's: none, its link does nothing but hold. Asked only when both can have stamina")
+EI_RULES_HOOK(LosesTrack, "gain: number, side: number, level: number, distance: number, difficulty: number", "number",
+              "asked every time a unit thinks and an enemy it knows of is out of its senses, unless SeesPursuers keeps "
+              "him in sight: how much nearer it is to giving him up (`side`: the unit's, 0 the heroes'; `distance`: to "
+              "the enemy; `difficulty`: 0 to 2). The gains of a unit add up, for all its enemies together; once they "
+              "have come to GivesUpAt, the next gain makes it give that enemy up and count from 0. 0: it goes on "
+              "seeing him. Below 0: it gives him up at once. The game's: 0 for a monster, which never does, and -1 for "
+              "a player's unit")
 
 EI_RULES_VALUE(SheathesWeapon, boolean, bool, sheathesWeapon, false,
                "the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare "
@@ -88,6 +95,14 @@ EI_RULES_VALUE(HitPointsPerMight, number, float, hitPointsPerMight, 0.005f,
                "divided by 1 + the weakness's points * this")
 EI_RULES_VALUE(DamagePerMight, number, float, damagePerMight, 0.003f,
                "the same for the damage he does")
+EI_RULES_VALUE(SeesPursuers, boolean, bool, seesPursuers, true,
+               "a unit goes on seeing one that is after it, wherever he is")
+EI_RULES_VALUE(LooksWhereLost, boolean, bool, looksWhereLost, true,
+               "a unit goes to look where it lost sight of an enemy")
+EI_RULES_VALUE(KeptSight, number, float, keptSight, 1.05f,
+               "how much farther than it finds him a monster goes on seeing one it has found")
+EI_RULES_VALUE(GivesUpAt, number, float, givesUpAt, 1.0f,
+               "the gains of LosesTrack at which a unit gives an enemy up")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

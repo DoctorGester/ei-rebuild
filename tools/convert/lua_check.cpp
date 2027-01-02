@@ -1935,9 +1935,26 @@ void CheckRules() {
                rules::LinkFlow(0.0f, 20.0f, 100.0f, 10.0f, 50.0f, 6.0f) == 0.0f &&
                rules::LinkFlow(0.0f, 0.0f, 100.0f, 30.0f, 50.0f, -6.0f) == 0.0f,
            "spelladdon: linkremaster");
+    addon("[gameplay]\naggrmod=6\nlosehardcore=12000\nlosefactor1=32\nlosefactor2=12\nlosefactor3=16\ndifffactor=2\n"
+          "maxadd=2\nfollow=1\nloseallyfast=1\nvisiondependence=1.0\n");
+    const auto loses = [](int side, int level, float distance, int difficulty) {
+        return rules::LosesTrack(side == 0 ? -1.0f : 0.0f, side, level, distance, difficulty);
+    };
+    // (32 * 20 + 16) // (8 + 12) = 32 times 3; (32 + 16) // (40 + 12) = 0 times, so once.
+    Expect(loses(0, 8, 20.0f, 1) == -1.0f && loses(6, 8, 20.0f, 1) == 96.0f && loses(6, 40, 1.0f, 2) == 4.0f &&
+               rules::g_values.givesUpAt == 12000.0f && !rules::g_values.seesPursuers &&
+               !rules::g_values.looksWhereLost && rules::g_values.keptSight == 1.0f,
+           "spelladdon: aggrmod 6");
+    addon("[gameplay]\nvisionfix=1\n");
+    Expect(!rules::g_values.seesPursuers && rules::g_values.looksWhereLost && loses(6, 8, 20.0f, 1) == 0.0f,
+           "spelladdon: visionfix");
     lines.clear();
-    addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
-    Expect(told("no rule here for acidattack, allowmpspeed") == 1,
+    addon("[gameplay]\naggrmod=6\nimprove=1\n");
+    Expect(rules::g_values.givesUpAt == 34464.0f && told("no rule here for loseallyfast=0, improve") == 1,
+           "spelladdon: aggrmod 6 by itself");
+    lines.clear();
+    addon("[gameplay]\naggrmod=2\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
+    Expect(told("no rule here for aggrmod=2, acidattack, allowmpspeed") == 1,
            "spelladdon: the switches without a rule are told");
 
     rules::LoadTexts({}, "");

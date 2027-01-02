@@ -41,6 +41,17 @@ linkremaster=1
 infowindowremake=1
 showtype=1
 showmanaforeveryone=1
+visionfix=1
+aggrmod=6
+losehardcore=60000
+losefactor1=32
+losefactor2=12
+losefactor3=16
+difffactor=2
+maxadd=2
+follow=1
+loseallyfast=1
+visiondependence=1.0
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2

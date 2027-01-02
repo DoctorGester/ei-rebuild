@@ -80,5 +80,23 @@ console filter rpg on
 console @Attack(GetLeader(),GetObjectByName("Post"))
 waitfor 30 IsDead(GetObjectByName("Post"))
 expect impaling passed damage = 1
+
+# A wolf that saw him loses track of him once he is out of its senses for some time (the game's rules: never).
+console filter none
+console @FixWorldTime(0)
+console @AddUnitToServer("Hunter","WolfTutor","Hunter",GetX(GetLeader()),Add(GetY(GetLeader()),4),0)
+waitfor 10 IsAlive(GetObjectByName("Hunter"))
+console @SetPlayer(GetObjectByName("Hunter"),6)
+console @BlockUnit(GetObjectByName("Hunter"),1)
+waitfor 10 GroupHas(UnitSee(GetObjectByName("Hunter")),GetLeader())
+console @MoveToPoint(GetLeader(),65,116)
+wait 7800
+check GroupHas(UnitSee(GetObjectByName("Hunter")),GetLeader())
+# The time it has looked for him counts after a load too.
+key f5
+waitline 20 Saved saveq
+key f8
+waitline 30 Loaded saveq
+waitfor 3 IsEqual(GroupHas(UnitSee(GetObjectByName("Hunter")),GetLeader()),0)
 report
 quit

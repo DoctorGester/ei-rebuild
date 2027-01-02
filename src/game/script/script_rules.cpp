@@ -391,6 +391,11 @@ float LinkFlow(float flow, float mana, float maxMana, float otherMana, float oth
     return Ask(Hook::LinkFlow, nullptr, flow, {mana, maxMana, otherMana, otherMax, power});
 }
 
+float LosesTrack(float gain, int side, int level, float distance, int difficulty) {
+    return Ask(Hook::LosesTrack, nullptr, gain,
+               {static_cast<float>(side), static_cast<float>(level), distance, static_cast<float>(difficulty)});
+}
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);

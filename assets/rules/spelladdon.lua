@@ -9,7 +9,7 @@ if not settings then return {} end
 local rules = {}
 local gameplay, balance = settings.gameplay, settings.rebalanceengine
 -- The mod's file shares the library's tables: what the rules below call stays theirs whatever it does to them.
-local max, min, gmatch = math.max, math.min, string.gmatch
+local floor, max, min, gmatch = math.floor, math.max, math.min, string.gmatch
 
 -- SpellAddon takes a decimal comma too.
 local function number(section, key, default)
@@ -140,6 +140,28 @@ if is("linkremaster", 1) then
     end
 end
 
+-- Monsters may give up who got away. The plugin counts to losehardcore, the more at a time the farther he is, the
+-- lower the monster's level and the higher the difficulty.
+rules.SeesPursuers = gameplay.visionfix ~= 1
+if is("aggrmod", 6) then
+    local perDistance, farther = number(gameplay, "losefactor1", 15), number(gameplay, "losefactor3", 5)
+    local perLevel, harder = number(gameplay, "losefactor2", 5), number(gameplay, "difffactor", 2)
+    local least = number(gameplay, "maxadd", 2)
+    rules.SeesPursuers = false
+    rules.LooksWhereLost = number(gameplay, "follow", 0) == 0
+    rules.KeptSight = number(gameplay, "visiondependence", 1.05)
+    rules.GivesUpAt = floor(number(gameplay, "losehardcore", 100000)) % 65536
+    function rules.LosesTrack(gain, side, level, distance, difficulty)
+        if side == 0 then return -1 end
+        local times = (floor(distance + 0.5) * perDistance + farther) // max(level + perLevel, 1)
+        local added = difficulty + harder
+        return times >= least and added * times or added
+    end
+    -- Not followed: allies who count too, and the alarm that the plugin raises at the wrong unit.
+    if number(gameplay, "loseallyfast", 0) == 0 then missing[#missing + 1] = "loseallyfast=0" end
+    if number(gameplay, "improve", 0) ~= 0 then missing[#missing + 1] = "improve" end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -153,7 +175,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        visionfix aggrmod
         backstabsforall
         bigmapspatch
         avrgarmors showallquestsinmulti spellsaimod spellsarealwaysconstructable archersdefence unbreakablebodyparts
