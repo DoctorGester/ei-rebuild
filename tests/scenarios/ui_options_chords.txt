@@ -1,0 +1,152 @@
+# Keys with modifiers (key_bindings.h, a chord). A new game; in the options window group 3 (region 5) row 8 "obj"
+# (region 21) waits for a key: Ctrl alone goes on waiting, Ctrl+W is bound. In the game Ctrl+W opens the objectives; W
+# alone and TAB, the old key, do not; then TAB is bound again and the chord is free. Ctrl+TAB, which nothing has, is TAB.
+# With Ctrl held on, W closes the objectives as it opened them, pressed again or held (its repeat), as TAB does: a
+# window opened clears the modifier flags, so the press's own modifiers count.
+# Alt+H bound to "cs_head" (group 9, region 11; row 0, region 13): a click with it held attacks the unit, where an Alt
+# of its own would send the hero there.
+# Ctrl+U bound to "camera_up" (group 6, region 8; row 1, region 14): it pans, where a Ctrl of its own would tilt, and
+# the key stops the camera when it is let go after its modifier. A chord another action has asks first.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+console @GodMode(0,1)
+waitwindow 15 battle
+
+# A chord nothing has is its key alone.
+key tab ctrl
+waitwindow 10 objectives
+key esc
+waitwindow 10 battle
+
+key esc
+waitwindow 10 escmenu
+clickregion 4
+waitwindow 10 options
+clickregion 5
+frames 5
+clickregion 21
+frames 5
+key enter
+frames 5
+hold ctrl
+frames 5
+key w
+release ctrl
+frames 5
+clickregion 0
+waitwindow 10 battle
+
+key w
+frames 10
+waitwindow 2 battle
+key tab
+frames 10
+waitwindow 2 battle
+key w shift
+frames 10
+waitwindow 2 battle
+key w ctrl
+waitwindow 10 objectives
+key esc
+waitwindow 10 battle
+hold ctrl
+key w
+waitwindow 10 objectives
+key w
+waitwindow 10 battle
+keydown w
+waitwindow 10 objectives
+keydown w
+waitwindow 10 battle
+keyup w
+release ctrl
+frames 5
+waitwindow 2 battle
+
+# Back to TAB: Ctrl+W is free again.
+key esc
+waitwindow 10 escmenu
+clickregion 4
+waitwindow 10 options
+clickregion 5
+frames 5
+clickregion 21
+frames 5
+key enter
+frames 5
+key tab
+frames 5
+clickregion 8
+frames 5
+clickregion 14
+frames 5
+key enter
+frames 5
+key u ctrl
+frames 5
+# A chord taken by another action asks, as a key alone does: cancelled.
+clickregion 15
+frames 5
+key enter
+frames 5
+key u ctrl
+waitwindow 10 msgbox
+clickregion 1
+waitwindow 10 options
+clickregion 11
+frames 5
+clickregion 13
+frames 5
+key enter
+frames 5
+key h alt
+frames 5
+clickregion 0
+waitwindow 10 battle
+key w ctrl
+frames 10
+waitwindow 2 battle
+key tab
+waitwindow 10 objectives
+key esc
+waitwindow 10 battle
+
+console @AddUnitToServer("Wolf","WolfTutor","Wolf",Add(GetX(GetLeader()),3),GetY(GetLeader()),0)
+waitfor 10 IsAlive(GetObjectByName("Wolf"))
+console @BlockUnit(GetObjectByName("Wolf"),1)
+waitunit 10 Wolf
+console @GSSetVar(0,"wolf",HP(GetObjectByName("Wolf")))
+key f1
+frames 5
+hold alt
+keydown h
+frames 5
+clickunit Wolf
+frames 5
+keyup h
+release alt
+waitfor 15 IsLess(HP(GetObjectByName("Wolf")),GSGetVar(0,"wolf"))
+
+frametime 20
+camera 60 60 0 25 45
+frames 2
+hold ctrl
+keydown u
+frames 20
+camrange pitch 44.9 45.1
+camrange y 62 65
+release ctrl
+frames 2
+keyup u
+frames 100
+camrange y 62 68
+camrange pitch 44.9 45.1
+report
+quit

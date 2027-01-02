@@ -54,8 +54,6 @@ constexpr const char* kTextOptionOff = "option_off";
 constexpr const char* kTextOptionOn = "option_on";
 constexpr const char* kTextDifficultyHard = "difficulty_hard";
 constexpr const char* kTextDifficultyEasy = "difficulty_easy";
-constexpr const char* kTextKeySeparator = "  |  ";    // after each key name
-constexpr const char* kTextKeyTrim = " |";         // trimmed from the right
 
 constexpr int kSliderKind = 0;
 constexpr int kSpinKind = 1;
@@ -240,13 +238,13 @@ std::string ShownName(const char* prefix, const char* name) {
     return FindAddedText(key).value_or(name);
 }
 
-void RebuildKeysText(OptionBinding& binding) {
-    binding.keysText.clear();
-    if (binding.key) {
-        binding.keysText += binding.key->name;
-        binding.keysText += kTextKeySeparator;
-    }
-    str::TrimRight(binding.keysText, kTextKeyTrim);
+void SetChord(OptionBinding& binding, int chord) {
+    binding.chord = chord;
+    binding.keysText = keybind::ChordName(chord);
+}
+
+bool IsModifierKey(platform::Key key) {
+    return key == platform::Key::Shift || key == platform::Key::Control || key == platform::Key::Alt;
 }
 
 constexpr float kOptionsTilt = /*007C81A0*/ 1.5707964f;
@@ -265,8 +263,6 @@ constexpr float kSlideSeconds = 0.5f;
 
 constexpr int kScanEsc = 1;              // the scan code that gives up a key binding
 
-// The end of the key name table (88 entries of 0x48 bytes).
-const UiKeyName* KeyNamesEnd() { return g_keyNames + kUiKeyNameCount; }
 } // namespace
 
 bool GameTextsInRussian() {
@@ -509,22 +505,16 @@ void OptionsWindow::BuildBindings() {
         binding.action = action;
         binding.name = ShownName(kTextActionPrefix, action->name);
 
-        for (int scan = 0; scan < kScanCodeCount; ++scan) {
-            if (keyOfScan[scan] != action->id) continue;
-            for (int k = 0; k < kUiKeyNameCount; ++k) {
-                const UiKeyName* name = &g_keyNames[k];
-                if (name->scan == scan && !binding.key) binding.key = name;
-            }
-        }
-        RebuildKeysText(binding);
+        for (int chord = 0; chord < kKeyActionCount && binding.keysText.empty(); ++chord)
+            if (actionOfChord[chord] == action->id) SetChord(binding, chord);
     }
 }
 
 void OptionsWindow::CommitBinding() {
-    if (!pressedKey) return;
+    if (pressedChord == 0) return;
     OptionBinding* binding = rows[selectedRow].binding;
     if (!binding) return;
-    const int boundAction = keyOfScan[pressedKey->scan];
+    const int boundAction = actionOfChord[pressedChord];
     OptionBinding* other = nullptr;
     for (OptionBinding& b : bindings) {
         if (b.action->id == boundAction) {
@@ -533,19 +523,15 @@ void OptionsWindow::CommitBinding() {
         }
     }
     if (binding != other) {
-        if (binding->key) keyOfScan[binding->key->scan] = 0;
-        binding->key = pressedKey;
-        RebuildKeysText(*binding);
-        if (other && other->key == pressedKey) {
-            other->key = nullptr;
-            RebuildKeysText(*other);
-        }
+        actionOfChord[binding->chord] = 0;
+        SetChord(*binding, pressedChord);
+        if (other && other->chord == pressedChord) SetChord(*other, 0);
     }
-    keyOfScan[pressedKey->scan] = static_cast<signed char>(binding->action->id);
+    actionOfChord[pressedChord] = static_cast<signed char>(binding->action->id);
 }
 
 void OptionsWindow::LoadSettings() {
-    std::memcpy(keyOfScan, g_keyActions, sizeof(keyOfScan));
+    std::memcpy(actionOfChord, g_keyActions, sizeof(actionOfChord));
     auto& s = settings;
     const options::GameOptions& o = options::g_options;
     s[OptionId::SfxVolume].value = o.audioSfx;
@@ -606,7 +592,7 @@ void OptionsWindow::ShowSizes() {
 }
 
 void OptionsWindow::Apply() {
-    std::memcpy(g_keyActions, keyOfScan, sizeof(keyOfScan));
+    std::memcpy(g_keyActions, actionOfChord, sizeof(actionOfChord));
     const auto& s = settings;
     options::g_options.audioSfx = s[OptionId::SfxVolume].value;
     options::g_options.audioStreaming = s[OptionId::StreamVolume].value;
@@ -729,7 +715,7 @@ void OptionsWindow::CreateScreen() {
 
     if (sliding) slide = 0.0f;
     waitingForKey = false;
-    pressedKey = nullptr;
+    pressedChord = 0;
     BuildSettings();
     LoadSettings();
     BuildBindings();
@@ -905,23 +891,18 @@ void OptionsWindow::KeyDown(UiEvent& event) {
     UiContainer::OnEvent(event);
     if (listOpen) return;   // the open list took the key (Enter or Escape may have closed it)
     if (waitingForKey) {
-        // The key for the selected binding row, by scan code.
+        // The key for the selected binding row, by scan code. A modifier alone waits for its key.
         event.handled = true;
+        if (IsModifierKey(event.key)) return;
         if (event.scan == kScanEsc) {
             waitingForKey = false;
             RefreshRows();
             return;
         }
-        const UiKeyName* pressed = nullptr;
-        pressedKey = nullptr;
-        for (const UiKeyName* k = g_keyNames; k < KeyNamesEnd(); ++k) {
-            if (k->scan == event.scan) {
-                pressed = k;
-                pressedKey = k;
-                break;
-            }
-        }
-        if (!pressed) {
+        pressedChord = keybind::Chord(event.scan, event.modifiers);
+        const std::string pressedName = keybind::ChordName(pressedChord);
+        if (pressedName.empty()) {
+            pressedChord = 0;
             g_interface.PlayInterfaceSound(kMessageBoxCancelSound);
             return;
         }
@@ -932,7 +913,7 @@ void OptionsWindow::KeyDown(UiEvent& event) {
             return;
         }
         g_interface.PlayInterfaceSound(kMessageBoxOkSound);
-        int code = keyOfScan[pressed->scan];
+        int code = actionOfChord[pressedChord];
         OptionBinding* other = nullptr;
         for (OptionBinding& b : bindings) {
             if (b.action->id == code) {
@@ -946,7 +927,7 @@ void OptionsWindow::KeyDown(UiEvent& event) {
             std::string format;
             std::string message;
             format = g_clientWorld.texts->GetString("key_already_mapped_msg");
-            message = str::Format(format, pressed->name, other->name);
+            message = str::Format(format, pressedName, other->name);
             box->text = std::move(message);
             g_interface.PushWindow(std::move(box), WindowBackdrop::FirstWindow);
             return;

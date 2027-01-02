@@ -374,7 +374,7 @@ void Interface3D::OnKeyDown(platform::Key key, int scan, bool repeat, std::uint8
     if (held == heldChords.end()) heldChords.push_back(keybind::PressedChord(scan, modifiers));
     else if (!repeat) *held = keybind::PressedChord(scan, modifiers);
     UiEvent event{.kind = UiEventKind::KeyDown, .key = key, .scan = scan, .action = ActionOfKey(scan),
-                  .repeat = repeat};
+                  .modifiers = modifiers, .repeat = repeat};
     ChatOverlay* chat = root;
     if (IsMultiplayerClient() && chat->chatOpen) {
         chat->OnEvent(event);

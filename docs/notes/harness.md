@@ -133,7 +133,7 @@ A scenario line `# prepare: <tool> [args]` runs `python tools\<tool> <harness_sa
   - `hold <mods>` / `release <mods>` press and release Ctrl / Shift / Alt (`ctrl shift alt`), and the same words after
     a key or mouse step's arguments (`click 400 560 shift`, `key 1 ctrl`) hold them around that step
     (`camera_limits.txt`). A key's event carries the modifiers held; `keydown <key>` of a key already down is the
-    keyboard's repeat.
+    keyboard's repeat (`ui_options_chords.txt`).
   - `clickunit <name> [l|r|move|dbl] [mods]` clicks the unit with that script name where the game's own picking finds
     it this frame (`dbl` sends only a double click's second half); `clickunit #<id>` picks a map object by id (a lever,
     `levers_key.txt`).

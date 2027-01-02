@@ -88,9 +88,9 @@ struct OptionSetting {
 // A key binding row of the options window.
 struct OptionBinding {
     const ActionDefinition* action = nullptr;
-    const UiKeyName* key = nullptr;     // the key bound to the action, or null
+    int chord = 0;                  // the key bound to the action with its modifiers (key_bindings.h), or 0
     std::string name;               // the action's shown name
-    std::string keysText;           // the keys' names
+    std::string keysText;           // its name
 };
 
 // A row of the options window: a key binding or a setting.
@@ -144,10 +144,10 @@ public:
     // A text language picked: its own voices with it (the game's when it has none), unless the voices were picked in
     // this window or are another language's already.
     void FollowTextLanguage(int before);
-    // The keys' text is the first key name of a scan code bound to the action.
+    // The keys' text is the name of the first chord bound to the action.
     void BuildBindings();
 
-    // Binds pressedKey to the selected row's action, taking it from the action it was bound to. Nothing
+    // Binds pressedChord to the selected row's action, taking it from the action it was bound to. Nothing
     // without a pressed key or a binding row.
     void CommitBinding();
     // Cancel: puts back the volumes and the display settings the window started with.
@@ -156,10 +156,11 @@ public:
 
     // Esc cancels, Enter starts a key binding, steps a spin row or opens a list row, Up / Down select rows, PgUp /
     // PgDn switch groups, Left / Right move a bar or step a spin or list row back or on. While a binding waits, the
-    // next key is bound (Esc gives up); a key bound to another action asks first. An open list takes every key.
+    // next key is bound with the Ctrl, Alt and Shift held (Esc gives up); a key bound to another action asks first. An
+    // open list takes every key.
     void KeyDown(UiEvent& event);
 
-    signed char keyOfScan[0x200] = {};  // the key code bound to each scan code
+    std::int8_t actionOfChord[kKeyActionCount] = {};  // the window's copy of g_keyActions
     int selectedRow = 0;
     int group = 0;                   // the option group shown
     std::vector<OptionBinding> bindings;
@@ -170,7 +171,7 @@ public:
     float slide = 0.0f;
     std::vector<std::string> groupNames;    // the option groups' titles
     bool shadowsChanged = false;     // the shadows switch (setting 7) changed
-    const UiKeyName* pressedKey = nullptr;  // the key pressed for a binding row
+    int pressedChord = 0;            // the key pressed for a binding row with its modifiers, or 0
     std::vector<modlist::Entry> textLanguages, voiceLanguages;   // the lists' entries, the game's own first
     int languageShown[2] = {};       // the entries played: the texts', the voices'
     bool voicesPicked = false;       // the voices' list was used

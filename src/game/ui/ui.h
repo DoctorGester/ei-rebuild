@@ -78,6 +78,7 @@ struct UiEvent {
     platform::Key key = platform::Key::None;    // KeyDown, KeyUp
     int scan = 0;                               // KeyDown, KeyUp, Char: the key's scan code (0x100 extended)
     int action = 0;                             // KeyDown, KeyUp: the key bindings' action of the press, 0 none
+    std::uint8_t modifiers = 0;                 // KeyDown: platform::kModifier... held
     int character = 0;                          // Char: the code point typed
     float delta = 0.0f;                         // Wheel: the turn in notches (fractions from a smooth wheel),
                                                 // positive away from the player
