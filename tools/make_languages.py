@@ -1,6 +1,6 @@
 """Writes small languages of our own for the scenario languages.txt (docs/notes/mods.md, "Languages").
 
-usage: python tools/make_languages.py <saves dir>
+usage: python tools/make_languages.py <saves dir> [pair]
 
 A scenario's prepare line: <saves dir> is the run's harness_saves, an overlay of the game folder, so the main menu's
 lists find them. The texts are the install's own (EI_GAME_VANILLA; read only) with a few lines changed; nothing of it
@@ -11,6 +11,9 @@ is committed.
   Languages\\K.zip      Korean told by its language.toml (949), as a zip with its files below one folder: loose files over
                        the game's archive, "string quit" in two-byte text and a texts.toml (always UTF-8)
   Languages\\RUS        voices only: Sound\\Res\\sfx.res of one file, which takes the place of the game's
+  packed_mod           a mod with a texts.res in Russian (1251) and its own pack for Polish, lang-packs\\pol (1250); with
+                       "pair" the peer's harness_saves get the mod without the pack (net_pair_mod_language.txt), and no
+                       language
 """
 import os, sys, tomllib, zipfile
 
@@ -22,6 +25,8 @@ import unpack_install
 POLISH_QUIT = 'Wyjdź z gry, żółwiu'
 KOREAN_QUIT = '게임 끝내기'
 KOREAN_NAME = '한국어'
+MOD_QUIT = 'Бросить мод'
+PACK_QUIT = 'Porzuć moda, żółwiu'
 
 
 def install_texts():
@@ -61,13 +66,26 @@ def voices(root):
     s19d.write(os.path.join(root, 'Sound', 'Res', 'sfx.res'), mod.archive({'own.wav': b'no wave'}))
 
 
+def packed_mod(root, pack=True):
+    s19d.write(os.path.join(root, 'config.reg'),
+               mod.registry({'MOD': {'Title': 'Packed mod'}, 'RES': {'texts.res': 'Res\\texts.res'}}))
+    s19d.write(os.path.join(root, 'Res', 'texts.res'), mod.archive({'string quit': MOD_QUIT.encode('cp1251')}))
+    if pack:
+        s19d.write(os.path.join(root, 'lang-packs', 'pol', 'res', 'texts.res'),
+                   mod.archive({'string quit': PACK_QUIT.encode('cp1250')}))
+
+
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ['pair']):
         sys.exit(__doc__)
     folder = os.path.join(sys.argv[1], 'Languages')
     polish(os.path.join(folder, 'POL'))
     korean(os.path.join(folder, 'K.zip'))
     voices(os.path.join(folder, 'RUS'))
+    packed_mod(os.path.join(sys.argv[1], 'packed_mod'))
+    if sys.argv[2:]:
+        peer = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'peer', 'harness_saves')
+        packed_mod(os.path.join(peer, 'packed_mod'), pack=False)
 
 
 if __name__ == '__main__':

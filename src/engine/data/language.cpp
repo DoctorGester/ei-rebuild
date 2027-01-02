@@ -14,7 +14,7 @@ namespace language {
 namespace {
 
 // By platform::FileOrigin. Replaced whole, never deleted: another thread may be reading a file's text.
-using Infos = std::array<Info, 3>;
+using Infos = std::array<Info, 4>;
 const Infos kUnread;
 std::atomic<const Infos*> g_infos{&kUnread};
 
@@ -84,7 +84,9 @@ Info LanguageInfoOf(const std::string& folder) {
 }
 
 void Refresh(const std::string& gameFolder) {
-    auto* infos = new Infos{InfoOf(gameFolder), InfoOf(platform::ModFolder()), LanguageInfoOf(platform::LanguageFolder())};
+    auto* infos = new Infos{InfoOf(gameFolder), InfoOf(platform::ModFolder()),
+                            LanguageInfoOf(platform::LanguageFolder()),
+                            LanguageInfoOf(platform::ModLanguageFolder())};
     g_infos.store(infos, std::memory_order_release);
     ei::Log("texts: code page %u of the game folder's, %u of the mod's, %u of the language's", (*infos)[0].codePage,
             (*infos)[1].codePage, (*infos)[2].codePage);
@@ -96,13 +98,21 @@ unsigned PageOfPlace(std::string_view place) { return InfoFor(platform::OriginOf
 
 Font SecondFont() {
     Font font;
-    for (const auto origin : {platform::FileOrigin::Language, platform::FileOrigin::Mod, platform::FileOrigin::Game}) {
+    constexpr platform::FileOrigin kOrigins[] = {platform::FileOrigin::Language, platform::FileOrigin::ModLanguage,
+                                                 platform::FileOrigin::Mod, platform::FileOrigin::Game};
+    for (const auto origin : kOrigins) {
         const std::string& file = InfoFor(origin).font;
         if (file.empty()) continue;
         if (platform::ReadLayerFile(file, &font.bytes)) return font;
         ei::Log("language: no font %s", file);
     }
-    const unsigned page = InfoFor(platform::FileOrigin::Language).codePage;
+    // None given: the system's, for the first of them whose texts are in a two-byte code page (a Korean mod over a game in
+    // another language).
+    unsigned page = 0;
+    for (const auto origin : kOrigins) {
+        page = InfoFor(origin).codePage;
+        if (text::IsTwoBytePage(page)) break;
+    }
     if (!text::IsTwoBytePage(page)) return font;
     for (const platform::SystemFont& each : platform::SystemFonts(page)) {
         if (!platform::ReadLayerFile(each.path, &font.bytes)) continue;

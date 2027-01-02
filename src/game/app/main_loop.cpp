@@ -603,6 +603,8 @@ void UseFolders(const std::string& gameFolder, const Folders& folders) {
     else if (!mod.empty()) ei::Log("mod: %s (its saves in saves\\%s)", platform::ModFolder(), platform::ModName());
     if (!platform::SwitchLanguage(gameFolder, language)) ei::Log("language: no texts in %s; the game's own", language);
     else if (!language.empty()) ei::Log("language: the texts of %s", platform::LanguageFolder());
+    const std::string pack = platform::ModLanguageFolder();
+    if (!pack.empty()) ei::Log("language: the mod's texts of %s", pack);
     if (!platform::SwitchVoices(gameFolder, voices)) ei::Log("language: no sounds in %s; the game's own", voices);
     else if (!voices.empty()) ei::Log("language: the voices of %s", platform::VoicesFolder());
     language::Refresh(gameFolder);

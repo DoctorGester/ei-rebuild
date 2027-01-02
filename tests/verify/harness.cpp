@@ -1094,7 +1094,10 @@ platform::PathLayers MakeLayers(const platform::Overlays* over) {
         return settings::PinnedFile(std::string(relative).c_str(), file) ? std::string(file) : std::string();
     };
     map.layers = {overlay, pinned};
-    if (over) map.layers.insert(map.layers.end(), over->layers.begin(), over->layers.end());
+    if (over) {
+        map.layers.insert(map.layers.end(), over->layers.begin(), over->layers.end());
+        map.replacement = over->map.replacement;
+    }
     map.writesToTop = true;
     map.copiesUp = [](std::string_view relative, const std::string& from) {
         return !OverlayOnly(std::string(relative).c_str()) && CopiedForWrite(from.c_str());

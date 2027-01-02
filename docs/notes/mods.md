@@ -111,20 +111,30 @@ files take the place of the game's. The settings' rules are Mod's ("Choosing a m
 - **Saves** are the game's (or the mod's): a language has none of its own.
 - **language.toml in a mod's root or the game folder's** says the same of that folder: for a mod with texts in another
   code page, and for translated files copied over the game's.
+- **A mod's own pack** (`Overlays::modLanguage`; `platform::ModLanguageFolder`): `<mod>\lang-packs\<name>`, the name the
+  language folder's (Universal Mod's layout, whose players otherwise copy the pack over the mod). Its `res\texts*.res`
+  and `maps\*.mq` alone are read, each in place of the mod's file of the same path. It is no layer: a read that ends at
+  such a file of the mod is given the pack's (`PathLayers::replacement`, listed at the switch), so the archives of
+  config.reg's [RES] and the maps folder, which name the mod's files in full, come from it too. Folder searches, the
+  layers' own reads (`PathUse::Layer`) and the content hash see the mod as it is, and a file the mod lacks is not added.
+  Without a language chosen ("As installed") there is no pack. A pack's .mq brings its own quest.reg (rewards,
+  objectives): nothing compares it with the mod's, so one older than the mod gives the host's rewards by the old one.
 - **Reading it:** `language::Refresh` at each `UseFolders`; a file that does not read, or an encoding we do not know, is
-  logged. The log's "texts: code page" line names the three pages in use.
+  logged. The log's "texts: code page" line names the pages in use but the pack's.
 - **The options' rows** (`OptionsWindow::BuildLanguage`, `modlist::ScanLanguages`) are drop-down lists that start with "As
   installed"; each has only the languages with that part. A name the fonts in use cannot draw (한국어 in a Russian game)
   shows as the plain one, else the folder's. A text language picked takes its own voices with it, or the game's when it has
   none, unless the voices were picked in this window or are another language's (`FollowTextLanguage`). OK asks for one
   switch for both. During a game, in a network session and with no language installed the rows are dim text, their
   tooltips saying why.
-- **The second font** (`language::SecondFont`): the `font` of the language, the mod or the game folder; for a two-byte code
-  page without one, the system's (`platform::SystemFonts`, tried in order; the log names it).
+- **The second font** (`language::SecondFont`): the `font` of the language, the mod's pack for it, the mod or the game
+  folder; without one, the system's (`platform::SystemFonts`, tried in order; the log names it) for the first of them
+  with a two-byte code page, so a Korean mod is readable over a game in another language.
 - **Fonts** are parsed by stb_truetype, which its author does not call safe against a hostile file; a language is as
   trusted as a mod.
 - **Checks:** `LanguageChecks` in tests/unit/path_layers.cpp; tests/scenarios/languages.txt (small ones of our own,
-  tools/make_languages.py: the lists, the archives, two-byte texts, a mod over one, a save across languages).
+  tools/make_languages.py: the lists, the archives, two-byte texts, a mod over one and one with its own pack, a save
+  across languages); net_pair_mod_language (the host with the mod's pack, the peer without, one mod).
 
 ## The layered path map
 
@@ -1461,6 +1471,7 @@ server that plays a mod).
   (`modidentity::Prepare`), so the hero screen's time covers it; `Played` waits for it, or hashes on the spot when
   nothing began it. Lost in Astral's folder (226 files, 157.5 MB, nearly all maps): 0.41 s with the files cached, 4.3 s
   from a cold disk; the showcase mod 0.01 s.
+- The mod's language packs (`lang-packs\`, "Languages") do not count, so each player may have another.
 - Both sides compare title and hash: another version of a mod (same title, other files) is refused as another mod is,
   with its own text.
 

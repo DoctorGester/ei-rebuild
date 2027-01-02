@@ -300,6 +300,12 @@ font = "MyFont.otf"     # a .ttf, .otf or .ttc in the folder, for letters the ga
 - A few lines the game has are missing from some languages' voices; they are silent.
 - Translated files copied over the game's own work too: put `language.toml` beside the game's exe. The same file in a
   mod's folder tells the encoding of that mod's texts.
+- **A mod's own translations** go in its folder `lang-packs`, one folder for each language, named as in the table (`pol`,
+  `kor`; any case): `lang-packs\pol\res\texts.res` (and `textslmp.res`), `lang-packs\pol\maps\z1q1.mq`. When the
+  player has chosen that language (`Languages\POL`), each of these files is read whole in place of the mod's file of the
+  same path; other files of the pack are not read. The encoding is the folder name's (or its own `language.toml`'s).
+  Loose files in the mod (`Res\texts\texts.toml`) stay above both. Players of one mod in different languages can play
+  together: the packs are not compared. So a pack's `.mq` must keep the mod's `quest.reg` and change the texts alone.
 - A zip has `Text` and `Sound` at its root or in its one folder.
 - The options this version adds have Russian and English names only.
 
