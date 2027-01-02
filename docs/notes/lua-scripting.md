@@ -537,6 +537,7 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   - `ExperienceShare`: wherever an award is divided among several: world_quests.cpp (both ways), a network quest's among
     the players (`ServerSession::CompleteZone`) and the console's `give`.
   - `RunCost`: unit_motion_tick.cpp.
+  - `RegeneratesMana`: `UnitVitals::Regenerate`.
 
 ## Verification
 

@@ -361,6 +361,10 @@ float ExperienceShare(float share, float award) { return Ask(Hook::ExperienceSha
 
 float RunCost(const UnitValues& unit, float cost, float maxMana) { return Ask(Hook::RunCost, &unit, cost, {maxMana}); }
 
+bool RegeneratesMana(const UnitValues& unit, bool regenerates) {
+    return Ask(Hook::RegeneratesMana, &unit, regenerates);
+}
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);

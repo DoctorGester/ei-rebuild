@@ -177,7 +177,7 @@ bool UnitVitals::Regenerate(UnitStats* stats, Unit* unit, char inCombat) {
     if (ticks < kRegenPeriod && ticks > 0) return false;
     bool changed = false;
     regenTicks = 0;
-    if (inCombat == 0 && mana < maxMana) {
+    if (mana < maxMana && rules::RegeneratesMana(rules::ValuesOf(*stats), inCombat == 0)) {
         const float share = manaRegen + EffectTotal(unit, EffectStat::ManaRegen);
         float raised = (LevelValueOf(stats, kSkillManaRegen) * kPercent + 1.0f) * share * maxMana + mana;
         float limit = maxMana;

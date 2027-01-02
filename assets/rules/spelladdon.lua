@@ -45,6 +45,12 @@ if balance.rewriterunabilitytime == 1 or system == 1 or system == 2 then
     end
 end
 
+if number(gameplay, "nonstopmanaregen", 0) > 0 then
+    function rules.RegeneratesMana(unit, regenerates)
+        return true
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -58,7 +64,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        nonstopmanaregen
         possessioncharmlink
         splashdamageonair
         batterycharge

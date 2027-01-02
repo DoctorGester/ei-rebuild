@@ -542,6 +542,7 @@ function Particle:kill() end
 ---@field ExperienceFactor? fun(unit: ei.RulesUnit, factor: number): number # what the experience a unit gains is multiplied by; the game's: 1.04 ^ (intelligence - 25). Units placed on a map gain the experience of their record the same way
 ---@field ExperienceShare? fun(share: number, award: number): number # asked where an award is divided: the part of `award` one of them gets, before his ExperienceFactor; the game's: an equal part, or for the heroes of a network game one by their experience. A network quest's award is divided twice, among the players and then among each one's heroes
 ---@field RunCost? fun(unit: ei.RulesUnit, cost: number, maxMana: number): number # the stamina one tick of running takes from a player's unit; the game's: `maxMana` / 150
+---@field RegeneratesMana? fun(unit: ei.RulesUnit, regenerates: boolean): boolean # whether a unit below its maximum gets stamina back now (asked every 15 ticks); the game's: only while it does nothing
 
 -- The rules files' own function.
 

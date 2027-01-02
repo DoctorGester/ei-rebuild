@@ -24,14 +24,14 @@ and every scenario that starts the game.
 
 ## Statistics in play
 
-- `UnitVitals::Regenerate` (every world update): every 15th call mana (unless the unit has an order) gains `(1 + 0.01 *
-  skill 19) * (regen + the effects' ManaRegen) * maximum`, hit points heal the slots by `maximum * (1 + 0.01 * skill 18)
-  * (regen + HitPointRegen)` (times the effects' Regeneration when positive) through `HealSlots`; returning 1 triggers
-  `Recompute`: stats from bases plus skills 23-25, protection and value pairs plus the active effects' totals (their
-  kinds' OnStats: items_spells.md, "Active effects on scripts"), maxima from the experience curves `base ^
-  (ln(experience / divisor) / ln(logBase)) * stat / divisor * scale * (1 + 0.01 * skill)` (in the original's order),
-  strengthen / weaken scale (at least 1), slot maxima, capacity, load, legs / arms factors, rate. The difficulty table
-  scales hits on units without a player.
+- `UnitVitals::Regenerate` (every world update): every 15th call mana (unless the unit has an order, or as
+  `rules::RegeneratesMana` says) gains `(1 + 0.01 * skill 19) * (regen + the effects' ManaRegen) * maximum`, hit points
+  heal the slots by `maximum * (1 + 0.01 * skill 18) * (regen + HitPointRegen)` (times the effects' Regeneration when
+  positive) through `HealSlots`; returning 1 triggers `Recompute`: stats from bases plus skills 23-25, protection and
+  value pairs plus the active effects' totals (their kinds' OnStats: items_spells.md, "Active effects on scripts"),
+  maxima from the experience curves `base ^ (ln(experience / divisor) / ln(logBase)) * stat / divisor * scale * (1 +
+  0.01 * skill)` (in the original's order), strengthen / weaken scale (at least 1), slot maxima, capacity, load, legs /
+  arms factors, rate. The difficulty table scales hits on units without a player.
 - Hits: `ApplyHit` (from UnitServer::TakeHit): damage per type beyond the vitals' protection (times the difficulty
   without a player), `WearItem`, `DamageSlot` on the hit location or all six slots for 6: layers (text-key units;
   `WearArmour`), backstab multiplier, sever (-5 x maximum; ArmCrippled / LegCrippled) or disable, the log line "<type>

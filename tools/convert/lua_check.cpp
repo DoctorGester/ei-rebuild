@@ -1825,6 +1825,13 @@ void CheckRules() {
                        "local n = 0\nfor i = 1, 49400 do n = n + 1 end\nreturn n end }"}});
     for (int i = 0; i < 5; ++i) Expect(asked(1.0f) == 49400.0f, "rules: every call has the whole limit of steps");
 
+    const auto regenerates = [&unit](bool value) { return rules::RegeneratesMana(unit, value); };
+    load({{"not.lua", "return { RegeneratesMana = function(unit, regenerates) return not regenerates end }"}});
+    Expect(regenerates(false) && !regenerates(true), "rules: a hook that answers yes or no");
+    load({{"number.lua", "return { RegeneratesMana = function() return 1 end }"}});
+    Expect(!regenerates(false) && regenerates(true) && told("gives neither true nor false") == 1,
+           "rules: a number is no answer to yes or no");
+    lines.clear();
     load({{"text.lua", "return {"}, {"number.lua", "return 5"}, {"misspelt.lua", "return { ExpFactor = print, [1] = 2 }"}});
     Expect(asked(odd) == odd && told("text.lua:1:") == 1 && told("number.lua gives no table") == 1,
            "rules: a file that does not load is left out");
@@ -1866,6 +1873,8 @@ void CheckRules() {
     Expect(near(rules::RunCost(unit, 9.0f, 50.0f), 0.01f), "spelladdon: newrunsystem 1");
     addon("[rebalanceengine]\nnewrunsystem=2\nrunconstex=0.4\n");
     Expect(near(rules::RunCost(unit, 9.0f, 300.0f), 2.4f), "spelladdon: newrunsystem 2 on the game's own part");
+    addon("[gameplay]\nnonstopmanaregen=1\n");
+    Expect(rules::RegeneratesMana(unit, false) && rules::RegeneratesMana(unit, true), "spelladdon: nonstopmanaregen");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

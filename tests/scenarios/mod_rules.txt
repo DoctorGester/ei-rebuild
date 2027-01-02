@@ -4,6 +4,7 @@
 # - The hero, his intelligence raised to 85, and a second unit of his each gain the 100 of an award (the game's rules:
 #   the hero 526, the other 50 by its own intelligence).
 # - By the time his stamina is seen to fall the hero's run has taken all of it (the game's rules: a tenth).
+# - Out of breath he walks on, and some of it comes back on the way (the game's rules: only once he stands).
 # Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
 # installs: vanilla
 # prepare: make_rules_mod.py
@@ -34,5 +35,8 @@ console @Run(GetLeader())
 console @MoveToPoint(GetLeader(),Add(GetX(GetLeader()),30),GetY(GetLeader()))
 waitfor 10 IsLess(Mana(GetLeader()),GSGetVar(0,"mana"))
 check IsLess(Mana(GetLeader()),1)
+console @GSSetVar(0,"x",GetX(GetLeader()))
+waitfor 2 IsGreater(Mana(GetLeader()),1)
+waitfor 5 IsGreater(Sub(GetX(GetLeader()),GSGetVar(0,"x")),3)
 report
 quit

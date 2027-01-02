@@ -33,6 +33,9 @@ EI_RULES_HOOK(ExperienceShare, "share: number, award: number", "number",
               "award is divided twice, among the players and then among each one's heroes")
 EI_RULES_HOOK(RunCost, "unit: unit, cost: number, maxMana: number", "number",
               "the stamina one tick of running takes from a player's unit; the game's: `maxMana` / 150")
+EI_RULES_HOOK(RegeneratesMana, "unit: unit, regenerates: boolean", "boolean",
+              "whether a unit below its maximum gets stamina back now (asked every 15 ticks); the game's: only while "
+              "it does nothing")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

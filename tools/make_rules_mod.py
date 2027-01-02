@@ -15,6 +15,7 @@ FILES = {
 changeexpforint=1 ;experience without regard to intelligence
 expforint=1.0
 fullexpforall=1
+nonstopmanaregen=1
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2

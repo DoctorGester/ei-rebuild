@@ -592,8 +592,8 @@ constexpr bool NoPadding(const UnitStatPair*) { return lib::FieldsFill<&UnitStat
 
 // The hit points, mana and protection of a unit as the server keeps them (party records keep one too).
 struct UnitVitals {
-    // Every 15th call mana (unless `inCombat`) and hit points (through the slots) regenerate. Returns 1 when
-    // something may have changed.
+    // Every 15th call mana (unless `inCombat`, or as a mod's rules say) and hit points (through the slots)
+    // regenerate. Returns 1 when something may have changed.
     bool Regenerate(UnitStats* stats, Unit* unit, char inCombat);
     // Zeroes everything but the first dword.
     void Reset();
