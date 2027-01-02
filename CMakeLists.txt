@@ -216,6 +216,16 @@ add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/spell_files/builtin.h
     COMMENT "Writing assets/spells as bytes"
     VERBATIM)
 target_sources(ei_game PRIVATE ${CMAKE_BINARY_DIR}/spell_files/builtin.h)
+# The rules that follow a mod's settings (assets/rules), the same way (docs/notes/lua-scripting.md, "Rules").
+file(GLOB EI_BUILTIN_RULES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/assets/rules/*.lua)
+add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/rule_files/builtin.h
+    COMMAND ${CMAKE_COMMAND} -DFOLDER=${CMAKE_SOURCE_DIR}/assets/rules -DLABEL=assets/rules
+            -DOUT=${CMAKE_BINARY_DIR}/rule_files/builtin.h -DNAMESPACE=builtin_rules -DSUFFIX=.lua
+            -P ${CMAKE_SOURCE_DIR}/src/engine/particles/embed_effects.cmake
+    DEPENDS ${EI_BUILTIN_RULES} ${CMAKE_SOURCE_DIR}/src/engine/particles/embed_effects.cmake
+    COMMENT "Writing assets/rules as bytes"
+    VERBATIM)
+target_sources(ei_game PRIVATE ${CMAKE_BINARY_DIR}/rule_files/builtin.h)
 # The game's own units.udb fields (assets/units/units.udb.toml: the models' blood and shock looks), the same way
 # (docs/modding.md, "Databases").
 file(GLOB EI_BUILTIN_UNITS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/assets/units/*)

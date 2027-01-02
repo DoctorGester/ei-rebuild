@@ -1755,7 +1755,8 @@ void CheckEffectHooks() {
     g_logCapture = nullptr;
 }
 
-// The rules files (script_rules.h): the chain, what a hook reads and may not do (docs/notes/lua-scripting.md, "Rules").
+// The rules files (script_rules.h): the chain, what a hook reads and may not do, and the game's own file over a mod's
+// SPELLADDON.INI (docs/notes/lua-scripting.md, "Rules").
 void CheckRules() {
     std::vector<std::string> lines;
     g_logCapture = &lines;
@@ -1843,6 +1844,22 @@ void CheckRules() {
     load({{"folder.lua", "Settings('Config\\\\x.ini')"}, {"other.lua", "Settings('readme.txt')"},
           {"desktop.lua", "Settings('Desktop.ini')"}});
     Expect(told("Settings takes an .ini file") == 3, "rules: Settings keeps to the mod's .ini files");
+
+    // assets/rules/spelladdon.lua over a mod's settings.
+    const auto addon = [](std::string_view settings) {
+        rules::LoadTexts({{"spelladdon.lua", std::string(rules::BuiltinFile("spelladdon"))}}, settings);
+    };
+    const auto near = [](float a, float b) { return std::fabs(a - b) < 1e-5f; };
+    addon("[gameplay]\nchangeexpforint=0\nexpforint=1.1\n");
+    Expect(rules::ExperienceFactor(unit, odd) == odd, "spelladdon: switches that are off change nothing");
+    addon("[gameplay]\nchangeexpforint=1\nexpforint=1.1\n");
+    Expect(near(rules::ExperienceFactor(unit, 1.0f), std::pow(1.1f, 10.0f)), "spelladdon: changeexpforint");
+    addon("[gameplay]\nchangeexpforint=1\nexpforint=1.0\n");
+    Expect(rules::ExperienceFactor(unit, 7.0f) == 1.0f, "spelladdon: expforint 1 leaves intelligence out");
+    lines.clear();
+    addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
+    Expect(told("no rule here for acidattack, allowmpspeed") == 1,
+           "spelladdon: the switches without a rule are told");
 
     rules::LoadTexts({}, "");
     g_logCapture = nullptr;

@@ -1,9 +1,10 @@
 #pragma once
 
 // The rules a mod changes in Lua (docs/notes/lua-scripting.md, "Rules"): a formula of the game asks the rules files in
-// order, each given the last one's answer, the first the game's own. The file is the mod's Res\rules\rules.lua. A hook
-// works on its arguments alone: the state has no world, no random numbers and nothing a save would keep, so every
-// game that plays the mod works out the same.
+// order, each given the last one's answer, the first the game's own. The files are the game's own
+// assets/rules/spelladdon.lua, which follows a mod's SPELLADDON.INI, and the mod's Res\rules\rules.lua. A hook works on
+// its arguments alone: the state has no world, no random numbers and nothing a save would keep, so every game that
+// plays the mod works out the same.
 
 #include <string>
 #include <string_view>
@@ -37,6 +38,9 @@ void Load();
 
 // The hooks (script_rules_api.inc): the value the files make of the game's.
 float ExperienceFactor(const UnitValues& unit, float factor);
+
+// The text of a file of assets/rules ("spelladdon"); empty without one.
+std::string_view BuiltinFile(std::string_view name);
 
 // Load with the texts given (by the names their messages have) in place of the files, and `settings` as every .ini file
 // of the mod (ei-convert's checks).

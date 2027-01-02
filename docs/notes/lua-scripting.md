@@ -510,8 +510,8 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
 `script_rules.*`: formulas of the game a mod changes in Lua (docs/modding.md, "Rules", has the modder's side).
 
 - **The chain.** `rules::Load` (StartGame, so a switch of mods too) makes one Lua state, which lives until the next, and runs
-  the mod's `Res\rules\rules.lua`, from the mod's own folder alone, not the layers: the peers of a network game compare
-  the mod, not the game's folder.
+  the files in order: the built-in `assets/rules/spelladdon.lua`, then the mod's `Res\rules\rules.lua`. That one comes
+  from the mod's own folder alone, not the layers: the peers of a network game compare the mod, not the game's folder.
   A formula in C++ works out the game's value and passes it on to its function of `rules::`; each file that has the hook
   is given the last answer and returns its own. Without a file's hook the value comes back untouched, so the game
   without a mod is the same to the bit.
@@ -524,7 +524,13 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   constant). They go into `rules::g_values` as the files load, which then costs a read of a field.
 - A hook's or value's row in `script_rules_api.inc` is its name, its declaration and its text in docs/modding.md and
   ei_api.lua.
-- Checks: `--lua-check`'s `CheckRules`.
+- **SpellAddon** is a plugin of the original game with its settings in the mod's SPELLADDON.INI. `spelladdon.lua` reads
+  them through `Settings` and sets the hook or the value of each switch that is on; the others that are on go to the log
+  in one line.
+  A new switch: its hook there, its name off the `switches` list, a case in `CheckRules`. What the switches do is
+  taken from their description (BGforge's eix, docs/spelladdon.md) and, where that leaves a formula open, from what the
+  plugin writes into the original program, not from anyone's source.
+- Checks: `--lua-check`'s `CheckRules`, the scenario `mod_rules` (tools/make_rules_mod.py).
 - Where each is asked:
   - `ExperienceFactor`: unit_vitals.cpp, for the experience gained, the number shown over the hero
     (`PlayerClient::OnExperience`, by the packed statistics) and the intelligence tooltip.

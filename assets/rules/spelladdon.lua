@@ -1,0 +1,105 @@
+-- The rules SpellAddon's settings change: a mod that has a SPELLADDON.INI plays by it as it is. SpellAddon is a plugin
+-- of the original game; only what its settings are called and what they do is followed here (docs/modding.md, "Rules").
+-- A mod's own Res\rules\rules.lua is asked after this file.
+
+local settings = Settings("SPELLADDON.INI")
+if not settings then return {} end
+
+---@type ei.Rules
+local rules = {}
+local gameplay = settings.gameplay
+
+-- SpellAddon takes a decimal comma too.
+local function number(section, key, default)
+    local value = section[key]
+    if type(value) == "string" then value = tonumber((value:gsub(",", "."))) end
+    return value or default
+end
+
+-- What the log names: a switch that is on and has no rule here.
+local missing = {}
+
+if gameplay.changeexpforint == 1 then
+    local perPoint = number(gameplay, "expforint", 1.0245)
+    function rules.ExperienceFactor(unit, factor)
+        return perPoint ^ (unit.intelligence - 25)
+    end
+end
+
+-- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
+-- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
+-- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
+local switches = {
+    aicastertable = [[
+        rebuildedaicastertable]],
+    aioffendtable = [[
+        rebuildedaioffendtable]],
+    animationsspeed = [[
+        rewriteactionsspeed]],
+    fonts = [[
+        changefont]],
+    gameplay = [[
+        fullexpforall
+        nonstopmanaregen
+        possessioncharmlink
+        splashdamageonair
+        batterycharge
+        nightpowervisionpatch
+        visioninweather
+        heroscanhideweapons
+        longnick
+        infowindowremake showtype showmanaforeveryone
+        strengthstats
+        damageboost
+        linkremaster
+        visionfix aggrmod
+        backstabsforall
+        bigmapspatch
+        avrgarmors showallquestsinmulti spellsaimod spellsarealwaysconstructable archersdefence unbreakablebodyparts
+        enablekillsinmulti rangedweaponbackstabs newattackdefence changeweightrangebonuses allowheroesarmors
+        newrangedweapontypes randomlessaimedhits increasinghitchance runawaydistcontrol nightpower duels acidattack
+        armorspell heroalwayscanrun speedboost actionspatch actionsdexteritymovespeed cleveranimationsspeedup nhits
+        diffchange newdifficultylevels saveall extendedmerc shopschanges shopsnewnormalchanges copystatscut
+        liftchanges liftdebuffs encumbrancemovespeed encumbranceattackspeed improvedstealing dmgtypes avgarmors
+        itemslightchanges camp newoptions newperks possessionpatch npcsmana newspells lastspellsdamagetype
+        offensivespells inspirationintelligence teleportboost shrinkenlargerebalance hidefireworks wallsfrequency
+        wallspercentage controlmagic effectredraws stenchremaster regenerationremaster speedslowremaster
+        strengthweakrebalance allowcastsonbriefings fakesrcrune filtersarealwaysusing tornadochanges changesounds
+        vampirism maxmanatrans fhrunetrans rewritenpcvisionarc spellsprioritys otherspellcastingai
+        npcsspellcastingtactics removenpcsblock everyoneishero allysseeseachothers newplayersafetyconditions
+        fearpatch stupidenemies hyperreactions hearingreactionspatch nightvisionincaves newbigtables allvisible
+        sizerebalance unitsrunfromdangers enablecheatsinmulti extendedparams disableexppenalty rewriteperssize
+        infowindowschanges meterscale allodsinfo exploredcolors lightsboost mainmenuweather drawvisiblepatch
+        playingnewloadingscreens musictimings newzonescpecificmusic disabledragon noruinszoneanimation
+        dontmergegipathzones newallodsacks newcounters nogameoveronleadersdeath hiddenzonesexits segmentsonexitenter
+        autorunmobfile infiniteaddmobspawn standtrans waslootedtrans castscripttrans castspellunittrans
+        castspellpointtrans giveunitspelltrans hptrans mptrans legendaryspellsystem getplayertrans setplayertrans
+        groupseetrans unitseetrans getaiclasstrans runtrans crawltrans killunittrans fixworldtimetrans
+        movetoobjecttrans playmusictrans notifydeaths notifylootings genocideincvars genocidedipvars removefrozenvar
+        freemultiplayervars setspellaggressiontrans]],
+    rebalanceengine = [[
+        rewriterunabilitytime newrunsystem
+        rewriteskillscounting rewriteherolevelcounting useonlymindamage backstabvisualbase difficultyreset
+        meleesum_low meleesum_1 meleesum_2]],
+    saves = [[
+        savecontrol]],
+    skills = [[
+        extendedskills]],
+    speed = [[
+        spellsaimod spellsarealwaysconstructable allowmpspeed rewritespeed rewritespeedkey rewriteotherspeed
+        disablepause disablepausekey showallquestsinmulti gsgetvar gssetvar]],
+    speedrun = [[
+        timervars]],
+    stealing = [[
+        extendedstealing]],
+    tech = [[
+        scriptchecking drawunitsids]],
+}
+for section, names in pairs(switches) do
+    for name in names:gmatch("%S+") do
+        if number(settings[section], name, 0) ~= 0 then missing[#missing + 1] = name end
+    end
+end
+if #missing > 0 then print("SPELLADDON.INI: no rule here for " .. table.concat(missing, ", ")) end
+
+return rules

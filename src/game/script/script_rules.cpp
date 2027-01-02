@@ -11,12 +11,15 @@
 #include "platform/log.h"
 #include "platform/platform.h"
 
+#include "rule_files/builtin.h"
+
 #include "eris/lua.h"
 #include "eris/lauxlib.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <format>
 #include <initializer_list>
 #include <iterator>
 #include <memory>
@@ -333,11 +336,17 @@ T Ask(Hook hook, const UnitValues* unit, T value, std::initializer_list<Value> m
     return g_runtime ? std::get<T>(g_runtime->Ask(hook, unit, value, more)) : value;
 }
 
+std::string_view TextOf(const builtin_rules::File& file) {
+    return {reinterpret_cast<const char*>(file.bytes), file.size};
+}
+
 } // namespace
 
 void Load() {
     g_values = {};
     g_runtime = std::make_unique<Runtime>();
+    for (const builtin_rules::File& file : builtin_rules::kFiles)
+        g_runtime->Add(std::format("assets\\rules\\{}.lua", file.name), TextOf(file));
     // The mod's own file alone: a game without a mod keeps its rules, and the peers of a network game compare the mod.
     const std::string path = modfolders::ModPath() + kFile;
     if (!modfolders::Active() || !platform::IsFile(path)) return;
@@ -347,6 +356,12 @@ void Load() {
 }
 
 float ExperienceFactor(const UnitValues& unit, float factor) { return Ask(Hook::ExperienceFactor, &unit, factor); }
+
+std::string_view BuiltinFile(std::string_view name) {
+    for (const builtin_rules::File& file : builtin_rules::kFiles)
+        if (file.name == name) return TextOf(file);
+    return {};
+}
 
 void LoadTexts(const std::vector<std::pair<std::string, std::string>>& texts, std::string_view settings) {
     g_values = {};

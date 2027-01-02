@@ -2037,6 +2037,9 @@ end
 return rules
 ```
 
+- **SpellAddon's settings**: a mod that has a `SPELLADDON.INI` in its folder (Universal Mod and others) needs no rules
+  file for the switches in the table below. The log names those that are on and have no rule here yet
+  (`rules: lua: SPELLADDON.INI: no rule here for ...`). The mod's rules.lua is asked after them, so it has the last word.
 - **Values**: beside the hooks the table may hold plain values, below. They are read once, as the files load.
 - **Only its arguments**: a hook works on its arguments alone. The world, the scripts' functions and random numbers are
   not there, and the same arguments must give the same answer: nothing of the rules is saved, and in a network game each
@@ -2044,7 +2047,8 @@ return rules
 - **Problems**: a file that does not load, a hook that fails, runs too long (100,000 Lua steps) or gives something else
   than it should is a `warning: rules:` line, once; the value then stays what it was before the hook. `print` writes to
   the log.
-- Everyone in a network game must play the same rules: the file is part of what the games compare when a player joins.
+- Everyone in a network game must play the same rules: both files are part of what the games compare when a player
+  joins.
 
 <!-- lua-api: rules-hooks -->
 
@@ -2075,6 +2079,12 @@ What `unit` has:
 | `unit.experience` | all the experience it has gained, the spent part too; where a player's own game shows a number (the experience over a hero) the four are rounded and may be a tick old |
 
 <!-- /lua-api -->
+
+The switches of `SPELLADDON.INI` the game follows, with their parameters:
+
+| Switch | Parameters | Hook or value |
+|---|---|---|
+| `changeexpforint` | `expforint` | `ExperienceFactor` |
 
 And at the top of the file:
 

@@ -1,0 +1,36 @@
+r"""A mod with rules of its own (tests/scenarios/mod_rules.txt; docs/notes/lua-scripting.md, "Rules").
+
+usage: python tools/make_rules_mod.py <saves dir>
+
+Writes <saves dir>\rules_mod (the scenario's `mod harness_saves\rules_mod`): a SPELLADDON.INI with SpellAddon's
+settings.
+"""
+import os, sys
+
+import make_test_mod as mod
+
+MOD = 'rules_mod'
+FILES = {
+    'SPELLADDON.INI': '''[gameplay]
+changeexpforint=1 ;experience without regard to intelligence
+expforint=1.0
+''',
+}
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    root = os.path.join(sys.argv[1], MOD)
+    for name, text in FILES.items():
+        path = os.path.join(root, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(text)
+    with open(os.path.join(root, 'config.reg'), 'wb') as f:
+        f.write(mod.registry({'MOD': {'Title': 'Rules'}}))
+    print(f'{root}: written')
+
+
+if __name__ == '__main__':
+    main()
