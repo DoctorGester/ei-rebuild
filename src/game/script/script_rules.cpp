@@ -377,6 +377,10 @@ bool WandAccepts(bool accepts, std::string_view spell, std::string_view runes) {
 
 float NightLevel(float level, float hours) { return Ask(Hook::NightLevel, nullptr, level, {hours}); }
 
+float WeatherSight(float factor, int weather) {
+    return Ask(Hook::WeatherSight, nullptr, factor, {static_cast<float>(weather)});
+}
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);

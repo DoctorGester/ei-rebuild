@@ -91,6 +91,13 @@ if gameplay.nightpowervisionpatch == 1 then
     end
 end
 
+if gameplay.visioninweather == 1 then
+    local bad = number(gameplay, "visionweathermul", 0.9)
+    function rules.WeatherSight(factor, weather)
+        return weather ~= 0 and bad or factor
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -104,7 +111,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        visioninweather
         heroscanhideweapons
         longnick
         infowindowremake showtype showmanaforeveryone

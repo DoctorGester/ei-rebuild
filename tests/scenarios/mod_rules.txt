@@ -46,5 +46,15 @@ console @FixWorldTime(6)
 check IsLess(Abs(Sub(IsNight(),0.5)),0.001)
 console @FixWorldTime(21)
 check IsLess(Abs(Sub(IsNight(),0.75)),0.001)
+
+# The rain of the mod leaves the hero a tenth of his sight (the game's 0.9): he loses the bandit 9 units away.
+console @FixWorldTime(12)
+console @SetWeather("clear")
+console @AddUnitToServer("Seen","Human Gipath Brigand A1","Seen",Add(GetX(GetLeader()),9),GetY(GetLeader()),0)
+waitfor 5 IsAlive(GetObjectByName("Seen"))
+console @BlockUnit(GetObjectByName("Seen"),1)
+waitfor 5 IsUnitVisible(GetObjectByName("Seen"))
+console @SetWeather("rain")
+waitfor 10 IsEqual(IsUnitVisible(GetObjectByName("Seen")),0)
 report
 quit

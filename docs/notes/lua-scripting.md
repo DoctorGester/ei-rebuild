@@ -543,6 +543,7 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   - `AreaSpellHits`: the scripted spells' FindUnits and the AI's choice of a spell.
   - `WandAccepts`: the camp (`CampPages::CanEquip`).
   - `NightLevel`: `World::NightLevel`.
+  - `WeatherSight`: `WorldServer::UpdateWeather`.
 
 ## Verification
 

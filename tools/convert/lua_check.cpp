@@ -1894,6 +1894,9 @@ void CheckRules() {
     Expect(night(0.0f) == 1.0f && night(4.0f) == 1.0f && night(5.0f) == 0.75f && night(8.0f) == 0.0f &&
                night(18.0f) == 0.0f && night(21.0f) == 0.75f && night(22.0f) == 1.0f && night(23.5f) == 1.0f,
            "spelladdon: nightpowervisionpatch");
+    addon("[gameplay]\nvisioninweather=1\nvisionweathermul=0.5\n");
+    Expect(rules::WeatherSight(1.0f, 0) == 1.0f && rules::WeatherSight(0.9f, 1) == 0.5f && rules::WeatherSight(0.9f, 2) == 0.5f,
+           "spelladdon: visioninweather");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

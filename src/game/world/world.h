@@ -550,7 +550,7 @@ public:
 
     // WorldDayTime's value: the script's IsNight reads it, the units' movement factors scale by it.
     float nightLevel = 0.0f;
-    float weatherFactor = 1.0f;           // 1 dry, 0.9 in rain or snow (the units' fourth movement factor)
+    float weatherFactor = 1.0f;           // 1 dry, 0.9 in rain or snow, or a mod's (the units' fourth movement factor)
     WorldAlarm alarms[5] = {};
     // The zone's weather kind (its record's climate): 3 storms with lightning strikes, 1 light rain,
     // other non-zero values heavier weather; 0 none. Single-player only.

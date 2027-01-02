@@ -2067,6 +2067,7 @@ return rules
 | `AreaSpellHits(unit, hits, spell)` | whether a spell that hits an area (`spell`: its code in spells.sdb) hits the unit; the game's: all but those that fly and are 0.5 high or more in their figure's record. Asked for each unit in the area, for the target a unit would aim it at, and without a code by one that stands in a lasting spell |
 | `WandAccepts(accepts, spell, runes)` | whether the camp's constructor may put the spell into a wand, one the wand's charge and level allow (`spell`, and `runes`, those in it with a space between: their codes in spells.sdb); the game's: always |
 | `NightLevel(level, hours)` | how much of the night there is at `hours` (0 to 24), 1 all of it: by it a unit sees its night's share of its range. The game's: 0 from 8 to 20, then up to 1 at 24, and 1 until 8 |
+| `WeatherSight(factor, weather)` | what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when it is dry, else 0.9 |
 
 <!-- /lua-api -->
 
@@ -2104,6 +2105,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `splashdamageonair` | | `AreaSpellHits` |
 | `batterycharge` | | `WandAccepts` |
 | `nightpowervisionpatch` | `visionevening`, `visionnight`, `visionmorning`, `visionday`, `visionmulpowbetween` | `NightLevel` |
+| `visioninweather` | `visionweathermul` | `WeatherSight` |
 
 And at the top of the file:
 

@@ -49,6 +49,9 @@ EI_RULES_HOOK(WandAccepts, "accepts: boolean, spell: string, runes: string", "bo
 EI_RULES_HOOK(NightLevel, "level: number, hours: number", "number",
               "how much of the night there is at `hours` (0 to 24), 1 all of it: by it a unit sees its night's share "
               "of its range. The game's: 0 from 8 to 20, then up to 1 at 24, and 1 until 8")
+EI_RULES_HOOK(WeatherSight, "factor: number, weather: number", "number",
+              "what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when "
+              "it is dry, else 0.9")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")
