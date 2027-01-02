@@ -526,7 +526,7 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   ei_api.lua.
 - **SpellAddon** is a plugin of the original game with its settings in the mod's SPELLADDON.INI. `spelladdon.lua` reads
   them through `Settings` and sets the hook or the value of each switch that is on; the others that are on go to the log
-  in one line.
+  in one line. The list of them: spelladdon.md.
   A new switch: its hook there, its name off the `switches` list, a case in `CheckRules`. What the switches do is
   taken from their description (BGforge's eix, docs/spelladdon.md) and, where that leaves a formula open, from what the
   plugin writes into the original program, not from anyone's source.

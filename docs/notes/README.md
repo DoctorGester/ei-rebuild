@@ -20,6 +20,8 @@ Engine and game:
 - `items_spells.md`: items, spells, texts, textures, registry files, trader stock, the party.
 - `script.md`: the mission script engine and the text reader.
 - `lua-scripting.md`: mission scripts on Lua: the generated Lua, the scheduler, saves (Eris).
+- `spelladdon.md`: the switches of the SpellAddon plugin and of Rebirth's addon that are ported, and where all of them
+  are described.
 - `models.md`: models, resources, the draw layer, terrain and ground prints.
 - `sound.md`: sound, music and movies (src/audio, src/video).
 - `rebirth.md`: what the Rebirth edition patches, and the patch flags.
