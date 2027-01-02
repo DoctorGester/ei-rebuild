@@ -22,6 +22,7 @@
 #include "game/script/script_lua_scheduler.h"
 #include "game/script/script_lua_number.h"
 #include "game/script/script_lua_writer.h"
+#include "game/script/script_rules.h"
 #include "game/world/world.h"
 #include "engine/models/texture.h"
 #include "engine/particles/particle_data.h"
@@ -191,7 +192,8 @@ void CheckDeclarations(ScriptLua& lua) {
                             row.kind == luaapi::Kind::Helper;
         if (global && !names.insert(row.name).second)
             Expect(false, std::format("{}: declared twice", row.name).c_str());
-        if (row.kind != luaapi::Kind::Field)
+        if (row.kind != luaapi::Kind::Field && row.kind != luaapi::Kind::RulesUnitField &&
+            row.kind != luaapi::Kind::RulesValue)
             for (const std::vector<lua_api::Param>& form : lua_api::Forms(row.params))
                 for (const lua_api::Param& param : form)
                     if (param.name.empty() || param.type.empty())
@@ -1752,6 +1754,39 @@ void CheckEffectHooks() {
     g_logCapture = nullptr;
 }
 
+// The rules files (script_rules.h): what loads and what does not (docs/notes/lua-scripting.md, "Rules").
+void CheckRules() {
+    std::vector<std::string> lines;
+    g_logCapture = &lines;
+    const auto told = [&lines](std::string_view text) {
+        return std::ranges::count_if(lines, [text](const std::string& line) { return line.find(text) != std::string::npos; });
+    };
+    const auto load = [](std::vector<std::pair<std::string, std::string>> texts, std::string_view settings = "") {
+        rules::LoadTexts(texts, settings);
+    };
+
+    load({{"text.lua", "return {"}, {"number.lua", "return 5"}, {"misspelt.lua", "return { ExpFactor = print, [1] = 2 }"}});
+    Expect(told("text.lua:1:") == 1 && told("number.lua gives no table") == 1, "rules: a file that does not load is left out");
+    Expect(told("no hook ExpFactor") == 1 && told("no hook (") == 1, "rules: a name that is no hook is told");
+    load({{"endless.lua", "while true do end"}});
+    Expect(told("endless.lua:1: ran over 100000 instructions") == 1, "rules: a file that never ends is left out");
+
+    lines.clear();
+    load({{"settings.lua",
+           "local s = Settings('any.ini')\n"
+           "assert(s.one.count == 2 and s.one.part == 0.25 and s.one.text == 'a b' and s.none.x == nil)\n"
+           "return {}"}},
+         "[One]\nCount = 2 ; the first\ncount=3\npart=0.25;x\n[two]\n[ ONE ]\nText= a b ;c\n");
+    Expect(told("left out") == 0 && told("[one] count is there twice") == 1,
+           "rules: Settings reads the sections, the first of a repeated key");
+    load({{"folder.lua", "Settings('Config\\\\x.ini')"}, {"other.lua", "Settings('readme.txt')"},
+          {"desktop.lua", "Settings('Desktop.ini')"}});
+    Expect(told("Settings takes an .ini file") == 3, "rules: Settings keeps to the mod's .ini files");
+
+    rules::LoadTexts({}, "");
+    g_logCapture = nullptr;
+}
+
 } // namespace
 
 int Main() {
@@ -1779,6 +1814,7 @@ int Main() {
     CheckEffectStats();
     CheckUnknownParticleType();
     CheckEffectHooks();
+    CheckRules();
     Expect(world.OnlyWorldReferences(), "every reference released at the end");
     std::printf("lua_check: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures ? 1 : 0;

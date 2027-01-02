@@ -1,0 +1,42 @@
+#pragma once
+
+// The rules a mod changes in Lua (docs/notes/lua-scripting.md, "Rules"): a formula of the game asks the rules files in
+// order, each given the last one's answer, the first the game's own. The file is the mod's Res\rules\rules.lua. A hook
+// works on its arguments alone: the state has no world, no random numbers and nothing a save would keep, so every
+// game that plays the mod works out the same.
+
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace rules {
+
+// What a hook reads of a unit (script_rules_api.inc), from a UnitStats or the packed UnitParams a client has.
+struct UnitValues {
+    float strength = 0.0f;
+    float dexterity = 0.0f;
+    float intelligence = 0.0f;
+    float experience = 0.0f;
+};
+template <class Stats>
+UnitValues ValuesOf(const Stats& stats) {
+    return {static_cast<float>(stats.strength), static_cast<float>(stats.dexterity),
+            static_cast<float>(stats.intelligence), static_cast<float>(stats.experience)};
+}
+
+// The values of the files' tables (script_rules_api.inc), read once as they load; the last file's count.
+struct Values {
+#define EI_RULES_VALUE(name, kind, type, field, initial, text) type field = initial;
+#include "game/script/script_rules_api.inc"
+};
+inline constinit Values g_values{};
+
+// Reads the files again (a start, a switch of mods).
+void Load();
+
+// Load with the texts given (by the names their messages have) in place of the files, and `settings` as every .ini file
+// of the mod (ei-convert's checks).
+void LoadTexts(const std::vector<std::pair<std::string, std::string>>& texts, std::string_view settings);
+
+} // namespace rules

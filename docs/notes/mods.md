@@ -1458,7 +1458,8 @@ server that plays a mod).
   world is the server's, so a peer's own copy of these changes what it shows, not the game), the per-user `.ini`
   files the game writes into `Config\` (tutorial.ini, addrbook.ini) and the notes. The data effects (`Res\effects\`,
   effects.md "Data effects") count: their `[server]` block decides when the world's effect objects end. So do the
-  spell scripts (`Res\spells\`, items_spells.md "Scripted spells"), which the server runs.
+  spell scripts (`Res\spells\`, items_spells.md "Scripted spells"), which the server runs, and the rules
+  (`Res\rules\`, and for their settings the `.ini` files of the mod's folder itself; lua-scripting.md "Rules").
 - **Cheap**: a zip mod's files are not unpacked, their CRC-32 is the zip's own (`platform::LayerFileCrc32`, the zip's
   list of files), so a mod hashes the same as a folder or as its zip, and Rebirth's LostInAstral.zip costs only its
   list. A folder's counted files are read once, on a thread of its own begun by the main menu's Multiplayer button

@@ -1,0 +1,42 @@
+// The rules' Lua API (docs/notes/lua-scripting.md, "Rules"): the hooks and values a rules file may hold, the fields of
+// the unit the hooks get and the function its top level has, once. script_rules.cpp takes its hooks, values and fields
+// from these rows; script_lua_api.h has them among the game's rows, so ei-convert --lua-api writes them into the LuaLS
+// definition file and docs/modding.md's tables (tools/convert/lua_api.cpp).
+//
+// EI_RULES_HOOK(name, params, returns, text)    a function the table may hold; it returns the value's new one
+// EI_RULES_VALUE(name, kind, type, field, initial, text)
+//                                               a value the table may hold, of the Lua type `kind`: Values::field
+// EI_RULES_UNIT(name, text)                     unit.name, the number rules::UnitValues::name
+// EI_RULES_GLOBAL(name, params, returns, text)  a global of the rules' state alone
+//
+// params and returns as in script_lua_api.inc; the type `unit` (ei.RulesUnit).
+
+#ifndef EI_RULES_HOOK
+#define EI_RULES_HOOK(name, params, returns, text)
+#endif
+#ifndef EI_RULES_VALUE
+#define EI_RULES_VALUE(name, kind, type, field, initial, text)
+#endif
+#ifndef EI_RULES_UNIT
+#define EI_RULES_UNIT(name, text)
+#endif
+#ifndef EI_RULES_GLOBAL
+#define EI_RULES_GLOBAL(name, params, returns, text)
+#endif
+
+EI_RULES_UNIT(strength, "its strength at the moment")
+EI_RULES_UNIT(dexterity, "its dexterity at the moment")
+EI_RULES_UNIT(intelligence, "its intelligence at the moment")
+EI_RULES_UNIT(experience,
+              "all the experience it has gained, the spent part too; where a player's own game shows a number (the "
+              "experience over a hero) the four are rounded and may be a tick old")
+
+EI_RULES_GLOBAL(Settings, "file: string", "table?",
+                "the .ini file `file` of the mod's own folder as `settings[section][key]`, the names in lower case: a "
+                "number where the text is one, else the text, without the comment after a `;`. A section it lacks is "
+                "empty; nil without the file. Not for desktop.ini. Only while the rules file loads")
+
+#undef EI_RULES_HOOK
+#undef EI_RULES_VALUE
+#undef EI_RULES_UNIT
+#undef EI_RULES_GLOBAL

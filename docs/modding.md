@@ -2020,6 +2020,59 @@ return spell
 
 <!-- /lua-api -->
 
+## Rules
+
+Some of the game's formulas can be a mod's own: `Res\rules\rules.lua` returns a table of hooks, each given the value the
+game came to and returning the one to use.
+
+- **Values**: beside the hooks the table may hold plain values, below. They are read once, as the files load.
+- **Only its arguments**: a hook works on its arguments alone. The world, the scripts' functions and random numbers are
+  not there, and the same arguments must give the same answer: nothing of the rules is saved, and in a network game each
+  player's own game works some of it out. Work out at the top of the file what does not change.
+- **Problems**: a file that does not load, a hook that fails, runs too long (100,000 Lua steps) or gives something else
+  than it should is a `warning: rules:` line, once; the value then stays what it was before the hook. `print` writes to
+  the log.
+- Everyone in a network game must play the same rules: the file is part of what the games compare when a player joins.
+
+<!-- lua-api: rules-hooks -->
+
+| Hook | What it gives |
+|---|---|
+
+<!-- /lua-api -->
+
+The values:
+
+<!-- lua-api: rules-values -->
+
+| Value | The game's | What it holds |
+|---|---|---|
+
+<!-- /lua-api -->
+
+What `unit` has:
+
+<!-- lua-api: rules-unit -->
+
+| Field | What it holds |
+|---|---|
+| `unit.strength` | its strength at the moment |
+| `unit.dexterity` | its dexterity at the moment |
+| `unit.intelligence` | its intelligence at the moment |
+| `unit.experience` | all the experience it has gained, the spent part too; where a player's own game shows a number (the experience over a hero) the four are rounded and may be a tick old |
+
+<!-- /lua-api -->
+
+And at the top of the file:
+
+<!-- lua-api: rules-functions -->
+
+| Method | Gives | What it does |
+|---|---|---|
+| `Settings(file: string)` | `table?` | the .ini file `file` of the mod's own folder as `settings[section][key]`, the names in lower case: a number where the text is one, else the text, without the comment after a `;`. A section it lacks is empty; nil without the file. Not for desktop.ini. Only while the rules file loads |
+
+<!-- /lua-api -->
+
 ## What stays in the original formats
 
 ei-convert converts every record, text, texture, model, animation, map and map object of the game. What stays as it

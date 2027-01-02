@@ -64,6 +64,9 @@ int RunIniFileChecks() {
     CHECK(ini.GetInt("Game", "absent", -1) == -1);
     CHECK(ini.GetKeyNames("Game") == (std::vector<std::string>{"Count", "Name", "Single", "count", "Bad"}));
     CHECK(ini.GetKeyNames("sunlight") == (std::vector<std::string>{"time00", "time06", "Text"}));
+    const std::vector<IniFile::Entry> all = ini.AllEntries();
+    CHECK(all.size() == 9 && all[0].section == "Game" && all[0].key == "Count" && all[0].value == "42");
+    CHECK(all[1].value == "quoted value" && all.back().section == "Last" && all.back().key == "End");
     CHECK(ini.GetIntArray("sunlight", "time00") == (std::vector<std::uint32_t>{63, 93, 157}));
     CHECK(ini.GetList("sunlight", "time06", ',') == (std::vector<std::string>{"255", "248", "207"}));
     CHECK(ini.GetString("sunlight", "Text", "") == "\xD0\x90\xD0\xB1");   // 1251's bytes as UTF-8

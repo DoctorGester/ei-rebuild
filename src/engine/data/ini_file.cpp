@@ -7,6 +7,7 @@
 #include "lib/text_case.h"
 #include "platform/platform.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -22,12 +23,38 @@ std::string_view Trim(std::string_view text) {
     return text;
 }
 
+// `value` freed of one pair of matching quotes.
+std::string_view Unquoted(std::string_view value) {
+    if (value.size() >= 2 && (value.front() == '"' || value.front() == '\'') && value.front() == value.back())
+        value = value.substr(1, value.size() - 2);
+    return value;
+}
+
 } // namespace
 
 void IniFile::Load(std::string_view path) {
     std::string bytes;
     platform::ReadWholeFile(std::string(path), &bytes);   // a missing file leaves it empty
     text = text::FromCodePage(bytes, language::PageOf(path));
+}
+
+std::vector<IniFile::Entry> IniFile::AllEntries() const {
+    std::vector<Entry> entries;
+    std::string_view section;
+    for (std::string_view rest = text; !rest.empty();) {
+        const std::size_t end = std::min(rest.find('\n'), rest.size());
+        const std::string_view line = Trim(rest.substr(0, end));
+        rest.remove_prefix(std::min(end + 1, rest.size()));
+        if (line.empty() || line.front() == ';') continue;
+        const std::size_t equals = line.find('=');
+        if (line.front() == '[') {
+            section = Trim(line.substr(1, std::min(line.find(']'), line.size()) - 1));
+        } else if (equals != std::string_view::npos) {
+            const std::string_view value = Unquoted(Trim(line.substr(equals + 1)));
+            entries.push_back({section, Trim(line.substr(0, equals)), std::string(value)});
+        }
+    }
+    return entries;
 }
 
 std::vector<std::string_view> IniFile::Entries(std::string_view section) const {
@@ -60,10 +87,7 @@ std::string IniFile::GetString(std::string_view section, std::string_view key, s
     for (std::string_view entry : Entries(section)) {
         const std::size_t equals = entry.find('=');
         if (text::CompareIgnoringCase(Trim(entry.substr(0, equals)), key) != 0) continue;
-        std::string_view value = Trim(entry.substr(equals + 1));
-        if (value.size() >= 2 && (value.front() == '"' || value.front() == '\'') && value.front() == value.back())
-            value = value.substr(1, value.size() - 2);
-        return std::string(value);
+        return std::string(Unquoted(Trim(entry.substr(equals + 1))));
     }
     return std::string(defaultValue);
 }
