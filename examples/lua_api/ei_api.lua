@@ -543,6 +543,7 @@ function Particle:kill() end
 ---@field ExperienceShare? fun(share: number, award: number): number # asked where an award is divided: the part of `award` one of them gets, before his ExperienceFactor; the game's: an equal part, or for the heroes of a network game one by their experience. A network quest's award is divided twice, among the players and then among each one's heroes
 ---@field RunCost? fun(unit: ei.RulesUnit, cost: number, maxMana: number): number # the stamina one tick of running takes from a player's unit; the game's: `maxMana` / 150
 ---@field RegeneratesMana? fun(unit: ei.RulesUnit, regenerates: boolean): boolean # whether a unit below its maximum gets stamina back now (asked every 15 ticks); the game's: only while it does nothing
+---@field AllowsSpell? fun(allowed: boolean, spell: string): boolean # whether a cast that has come to its end does anything (`spell`: the spell's code in spells.sdb); the game's: all but `"possession"`, `"charm"` and `"link"`, which it was shipped without
 
 -- The rules files' own function.
 

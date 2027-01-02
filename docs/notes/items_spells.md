@@ -195,8 +195,7 @@ lightning arc and curse magic (assets/spells/Lightning.lua), the missiles: fire 
 (Missile.lua), the fireball (Fireball.lua), the area strikes: light strike and acid column (Strike.lua), the lasting
 areas: fire wall, light wall and poison cloud (LastingArea.lua), the 20 buffs (Buff.lua), healing (Healing.lua),
 teleport (Teleport.lua), clairvoyance (Clairvoyance.lua), fireworks (Fireworks.lua), vision fog (VisionFog.lua) and the
-campfire (Campfire.lua). Still in code: possession, link and charm (cut from the game, unreached: only a save's cast of
-one starts them; "Unreached in the shipped game").
+campfire (Campfire.lua). Still in code: possession, link and charm (cut from the game: "Cut spells" below).
 
 - **Built in.** `assets/spells/` holds the scripts (CamelCase, by the spell they run) and `spells.sdb.toml`, the
   fields the game's records get: `script`, the use fields (`ai`, `damage_type`, `offensive`, `turns_victim`,
@@ -581,23 +580,23 @@ Hits: HitUnit skips units the spell may not affect (only checked with a caster) 
 FindUnits `area` keeps the units that area spells hit (size class set, or the prototype's height below 0.5); the walls'
 FindUnits `along` only those within 0.5 of the vertical plane along their direction.
 
-Kept: healing and charm read the target's class without a null check; charm with a target or caster that is not a unit
-returns without changing state, so it restarts every tick; the light strike uses -7 as bolt width factor (Strike.lua);
+Kept: healing reads the target's class without a null check; the light strike uses -7 as bolt width factor (Strike.lua);
 the light wall's footprint is half its bolt's `b - a` with the ends' heights in it (its reach grows with their
 difference), the fire wall's the span.
 
-Cut spells: WorldServer::CastSpell returns for possession, link and charm, so StartPossession, StartLink, StartCharm and
-their updates (Possession, Link) run for no cast; `spells_more` casts charm and link from the hero and checks that the
-wolf stays an enemy (the cast spends mana). Fireworks (a script cast) and teleport (the hero, then a ground click) run
-in `spells_more`; the teleport moves the hero when the effect's timer comes down to the duration.
+Cut spells: WorldServer::CastSpell returns for possession, link and charm unless a mod's rules allow them
+(`rules::AllowsSpell`, lua-scripting.md "Rules"; scenario `mod_rules_spells`), so StartPossession, StartLink, StartCharm
+and their updates (Possession, Link) run for no cast of the game's own, only for a save's; `spells_more` casts charm and
+link from the hero and checks that the wolf stays an enemy (the cast spends mana). Fireworks (a script cast) and
+teleport (the hero, then a ground click) run in `spells_more`; the teleport moves the hero when the effect's timer comes
+down to the duration.
 
 ## Unreached in the shipped game
 
 `StartCharm`, `StartLink`, `StartPossession` (spell_effect.cpp) and the Link and Possession updates
-(spell_effect_update.cpp) stay with a one-line comment: `WorldServer::CastSpell` returns for those three types, so only
-a saved projectile of one would start them. `GiveBriefingRewards` (world_quests.cpp, creating items with
-`CreateItemNamed`) stays too: `CompleteBriefing` returns before them in any network game (the host is a client too) and
-a single-player game never holds a briefing record.
+(spell_effect_update.cpp) run only with a mod's rules, or for a save's cast ("Cut spells" above).
+`GiveBriefingRewards` (world_quests.cpp, creating items with `CreateItemNamed`) stays too: `CompleteBriefing` returns
+before them in any network game (the host is a client too) and a single-player game never holds a briefing record.
 
 ## Quest database
 

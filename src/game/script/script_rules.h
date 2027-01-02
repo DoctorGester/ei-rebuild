@@ -41,6 +41,7 @@ float ExperienceFactor(const UnitValues& unit, float factor);
 float ExperienceShare(float share, float award);
 float RunCost(const UnitValues& unit, float cost, float maxMana);
 bool RegeneratesMana(const UnitValues& unit, bool regenerates);
+bool AllowsSpell(bool allowed, std::string_view spell);
 
 // The text of a file of assets/rules ("spelladdon"); empty without one.
 std::string_view BuiltinFile(std::string_view name);

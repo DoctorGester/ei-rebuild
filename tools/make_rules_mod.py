@@ -1,8 +1,8 @@
-r"""A mod with rules of its own (tests/scenarios/mod_rules.txt; docs/notes/lua-scripting.md, "Rules").
+r"""A mod with rules of its own (tests/scenarios/mod_rules*.txt; docs/notes/lua-scripting.md, "Rules").
 
 usage: python tools/make_rules_mod.py <saves dir>
 
-Writes <saves dir>\rules_mod (the scenario's `mod harness_saves\rules_mod`): a SPELLADDON.INI with SpellAddon's
+Writes <saves dir>\rules_mod (the scenarios' `mod harness_saves\rules_mod`): a SPELLADDON.INI with SpellAddon's
 settings, and a Res\rules\rules.lua that is asked after them.
 """
 import os, sys
@@ -16,6 +16,7 @@ changeexpforint=1 ;experience without regard to intelligence
 expforint=1.0
 fullexpforall=1
 nonstopmanaregen=1
+possessioncharmlink=1
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2

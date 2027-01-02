@@ -1875,6 +1875,9 @@ void CheckRules() {
     Expect(near(rules::RunCost(unit, 9.0f, 300.0f), 2.4f), "spelladdon: newrunsystem 2 on the game's own part");
     addon("[gameplay]\nnonstopmanaregen=1\n");
     Expect(rules::RegeneratesMana(unit, false) && rules::RegeneratesMana(unit, true), "spelladdon: nonstopmanaregen");
+    addon("[gameplay]\npossessioncharmlink=1\n");
+    Expect(rules::AllowsSpell(false, "charm") && rules::AllowsSpell(true, "fireball") && !rules::AllowsSpell(false, "fireball"),
+           "spelladdon: possessioncharmlink");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

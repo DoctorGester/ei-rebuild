@@ -530,7 +530,8 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   A new switch: its hook there, its name off the `switches` list, a case in `CheckRules`. What the switches do is
   taken from their description (BGforge's eix, docs/spelladdon.md) and, where that leaves a formula open, from what the
   plugin writes into the original program, not from anyone's source.
-- Checks: `--lua-check`'s `CheckRules`, the scenario `mod_rules` (tools/make_rules_mod.py).
+- Checks: `--lua-check`'s `CheckRules`; the scenarios `mod_rules` and `mod_rules_*`, whose mod has the switches on
+  (tools/make_rules_mod.py).
 - Where each is asked:
   - `ExperienceFactor`: unit_vitals.cpp, for the experience gained, the number shown over the hero
     (`PlayerClient::OnExperience`, by the packed statistics) and the intelligence tooltip.
@@ -538,6 +539,7 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
     the players (`ServerSession::CompleteZone`) and the console's `give`.
   - `RunCost`: unit_motion_tick.cpp.
   - `RegeneratesMana`: `UnitVitals::Regenerate`.
+  - `AllowsSpell`: `WorldServer::CastSpell`.
 
 ## Verification
 

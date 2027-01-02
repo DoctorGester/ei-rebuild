@@ -131,9 +131,9 @@ when 0 < v or NaN (also the melee reach floor in ActionDistance); a test that sk
 
 Kept because they could be re-enabled, each with a one-line comment: taming (`TryTame`, `UndoTaming`, `UndoIfTamedBy`
 in combat_taming.cpp, `OrderTame`: the taming skill returns before its use case, `WorldServer::CastSpell` refuses
-charm and the interface sends only the use and steal kinds) and the use-item order (`OrderPlan::TakeSteps` and the
-UseItem cases of `FinishAction` and the tick: nothing sets that order). `TooHighToReach` and the two
-`TellParty(OutOfReach)` calls are live code that needs a target too high to reach, which no scenario has.
+charm without a mod's rules and the interface sends only the use and steal kinds) and the use-item order
+(`OrderPlan::TakeSteps` and the UseItem cases of `FinishAction` and the tick: nothing sets that order). `TooHighToReach`
+and the two `TellParty(OutOfReach)` calls are live code that needs a target too high to reach, which no scenario has.
 `combat_skills` reaches the rest of the order code: a wand on a unit (SpellCarrier, UseItemCharge), the science button
 on a unit outside the party (the steal order: OrderSteal, UseSkill, "Item has been stolen from"; the hero needs more
 science than the wolf's 77) and move orders given while the game is paused (Space: OrderMove plans at once, PlanMove;
@@ -160,7 +160,7 @@ is due by a hash of the tick and the unit's id (1 in 1001): a voice only, so no 
 which would make the saved boredTicks follow the frames.
 
 By design (the user's decision): UseSkill returns for skill 2 (tame) before its switch, so the tame order does nothing
-(taming was cut from the original; TryTame is reached nowhere else; "Unreached in the shipped game" above) and
+(taming was cut from the original; only the charm spell reaches TryTame, when a mod's rules allow it) and
 OrderTame compares the target's prototype field (not type) with 0x32.
 
 ## Risks

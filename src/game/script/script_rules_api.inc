@@ -36,6 +36,9 @@ EI_RULES_HOOK(RunCost, "unit: unit, cost: number, maxMana: number", "number",
 EI_RULES_HOOK(RegeneratesMana, "unit: unit, regenerates: boolean", "boolean",
               "whether a unit below its maximum gets stamina back now (asked every 15 ticks); the game's: only while "
               "it does nothing")
+EI_RULES_HOOK(AllowsSpell, "allowed: boolean, spell: string", "boolean",
+              "whether a cast that has come to its end does anything (`spell`: the spell's code in spells.sdb); the "
+              "game's: all but `\"possession\"`, `\"charm\"` and `\"link\"`, which it was shipped without")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

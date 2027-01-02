@@ -2063,6 +2063,7 @@ return rules
 | `ExperienceShare(share, award)` | asked where an award is divided: the part of `award` one of them gets, before his ExperienceFactor; the game's: an equal part, or for the heroes of a network game one by their experience. A network quest's award is divided twice, among the players and then among each one's heroes |
 | `RunCost(unit, cost, maxMana)` | the stamina one tick of running takes from a player's unit; the game's: `maxMana` / 150 |
 | `RegeneratesMana(unit, regenerates)` | whether a unit below its maximum gets stamina back now (asked every 15 ticks); the game's: only while it does nothing |
+| `AllowsSpell(allowed, spell)` | whether a cast that has come to its end does anything (`spell`: the spell's code in spells.sdb); the game's: all but `"possession"`, `"charm"` and `"link"`, which it was shipped without |
 
 <!-- /lua-api -->
 
@@ -2096,6 +2097,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `fullexpforall` | | `ExperienceShare` |
 | `rewriterunabilitytime`, `newrunsystem` | `runconst`, `runconstex` | `RunCost` |
 | `nonstopmanaregen` | | `RegeneratesMana` |
+| `possessioncharmlink` | | `AllowsSpell` |
 
 And at the top of the file:
 

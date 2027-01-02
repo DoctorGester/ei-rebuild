@@ -1,0 +1,122 @@
+# The spells a mod's rules let be cast (docs/notes/lua-scripting.md, "Rules"): the mod (tools/make_rules_mod.py) has
+# possessioncharmlink in its SPELLADDON.INI. The hero casts the three the game was shipped without (spells_more: there
+# they do nothing).
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_rules_mod.py
+timeout 90
+mod harness_saves\rules_mod
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitfor 40 IsUnitBlocked(GetLeader())
+console @BlockUnit(GetLeader(),0)
+console @GodMode(0,1)
+
+# The hero's spells: charm, link and possession (the camp's magic page, as spells_hero.txt).
+console @GiveSkill(GetLeader(),"elemental",10)
+console @GiveSkill(GetLeader(),"sense",10)
+console @GiveSkill(GetLeader(),"astral",10)
+console @GiveIntelligence(GetLeader(),200)
+console @GiveItem(0,"spell container[charm]")
+frames 5
+console @GiveItem(0,"spell container[link]")
+frames 5
+console @GiveItem(0,"spell container[possession]")
+frames 5
+screen 5
+waitwindow 15 camp
+clickregion 5
+wait 500
+campputon 3008 3
+frames 3
+key esc
+waitwindow 15 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+console @GSSetVar(0,"hx",GetX(GetLeader()))
+console @GSSetVar(0,"hy",GetY(GetLeader()))
+click 400 560
+frames 3
+hudstate
+
+# Two wolves, enemies of the hero, standing blocked next to it.
+console @AddUnitToServer("MagicWolf0","WolfTutor","MagicWolf0",Add(GSGetVar(0,"hx"),3),GSGetVar(0,"hy"),0)
+console @AddUnitToServer("MagicWolf1","WolfTutor","MagicWolf1",GSGetVar(0,"hx"),Add(GSGetVar(0,"hy"),3),0)
+waitfor 10 IsAlive(GetObjectByName("MagicWolf0"))
+waitfor 10 IsAlive(GetObjectByName("MagicWolf1"))
+console @SetPlayer(GetObjectByName("MagicWolf0"),6)
+console @SetPlayer(GetObjectByName("MagicWolf1"),6)
+console @BlockUnit(GetObjectByName("MagicWolf0"),1)
+console @BlockUnit(GetObjectByName("MagicWolf1"),1)
+waitunit 10 MagicWolf0
+waitunit 10 MagicWolf1
+check IsEnemy(GetObjectByName("MagicWolf0"),0)
+check IsEnemy(GetObjectByName("MagicWolf1"),0)
+
+# Charm (the third button from the bottom) takes the first wolf into the hero's party.
+click 780 410
+wait 200
+clickunit MagicWolf0
+waitfor 25 IsEqual(IsEnemy(GetObjectByName("MagicWolf0"),0),0)
+check IsEqual(GetPlayer(GetObjectByName("MagicWolf0")),0)
+
+# One charmed wolf at a time: the second frees the first, and that one can be charmed again.
+waitfor 20 IsEqual(Mana(GetLeader()),MaxMana(GetLeader()))
+click 780 410
+wait 200
+clickunit MagicWolf1
+waitfor 25 IsLess(Mana(GetLeader()),MaxMana(GetLeader()))
+wait 500
+hudstate party MagicWolf1
+hudstate party !MagicWolf0
+waitfor 20 IsEqual(Mana(GetLeader()),MaxMana(GetLeader()))
+click 780 410
+wait 200
+clickunit MagicWolf0
+waitfor 25 IsLess(Mana(GetLeader()),MaxMana(GetLeader()))
+wait 500
+hudstate party MagicWolf0
+hudstate party !MagicWolf1
+waitfor 20 IsEqual(Mana(GetLeader()),MaxMana(GetLeader()))
+
+# Link (the second) at the other wolf: its ribbon lasts some seconds.
+console @GSSetVar(0,"m0",Mana(GetLeader()))
+click 780 450
+wait 200
+clickunit MagicWolf1
+waitfor 25 IsLess(Mana(GetLeader()),GSGetVar(0,"m0"))
+frames 20
+hudstate spell link
+expectlog effects: Link (
+
+# Possession (the last): the hero sees what the wolf sees, here one more unit far from both, also after a save and its
+# load, until the spell ends. The first wolf is the hero's still.
+console @SetWeather("clear")
+console @FixWorldTime(12)
+console @AddUnitToServer("Scout","WolfTutor","Scout",65,112,0)
+waitfor 10 IsAlive(GetObjectByName("Scout"))
+console @BlockUnit(GetObjectByName("Scout"),1)
+console @SetPlayer(GetObjectByName("Scout"),6)
+waitfor 30 IsEqual(Mana(GetLeader()),MaxMana(GetLeader()))
+click 780 490
+wait 200
+clickunit MagicWolf1
+# The cast takes three seconds.
+wait 4000
+console @SetCP(GetObjectByName("MagicWolf1"),65,116,0)
+waitfor 3 GroupHas(PlayerSee(0),GetObjectByName("Scout"))
+check Not(GroupHas(UnitSee(GetLeader()),GetObjectByName("Scout")))
+key f5
+waitline 20 Saved saveq
+key f8
+waitline 30 Loaded saveq
+waitfor 15 IsGreater(HP(GetLeader()),0)
+hudstate spell possession
+waitfor 3 GroupHas(PlayerSee(0),GetObjectByName("Scout"))
+check IsEqual(GetPlayer(GetObjectByName("MagicWolf0")),0)
+waitfor 15 Not(GroupHas(PlayerSee(0),GetObjectByName("Scout")))
+report
+quit

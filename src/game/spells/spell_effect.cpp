@@ -162,7 +162,7 @@ namespace {
 // --- The spell types ----------------------------------------------------------------------------
 
 // Possession (only the sound here).
-// Unreached in the shipped game: CastSpell refuses possession, only a saved projectile of that type gets here.
+// CastSpell refuses possession without a mod's rules (rules::AllowsSpell); a save's cast goes on.
 void StartPossession(SpellEffect* e) {
     if (!e->target) {
         e->state = kStateEnded;
@@ -173,7 +173,7 @@ void StartPossession(SpellEffect* e) {
 }
 
 // Link between two different units that are both free; otherwise the caster complains (LinkImpossible).
-// Unreached in the shipped game: CastSpell refuses the link, only a saved projectile of that type gets here.
+// CastSpell refuses the link without a mod's rules (rules::AllowsSpell); a save's cast goes on.
 void StartLink(SpellEffect* e) {
     if (!IsUnit(e->target) || !IsUnit(e->caster)) {
         e->state = kStateEnded;
@@ -189,7 +189,8 @@ void StartLink(SpellEffect* e) {
     Vector3 from = e->caster->EyePoint();
     e->position = from;
     e->CreateParticle(1, ParticleType::Link, from, 1.0f, 1.0f, kZeroVector, nullptr);
-    if (e->visual) {
+    // A mod's Link.effect.toml may make it no wall.
+    if (e->visual && WallEffect(static_cast<int>(ParticleType::Link))) {
         Vector3 to = e->target->EyePoint();
         Vector3 direction = to - from;
         e->Visual<EffectWall>()->SetDirection(direction);
@@ -200,9 +201,12 @@ void StartLink(SpellEffect* e) {
 
 // Charm. The target is tamed by the caster until their units' players agree; a failed attempt makes the caster
 // complain (AckKind::LinkTameFailed).
-// Unreached in the shipped game: CastSpell refuses charm, only a saved projectile of that type gets here.
+// CastSpell refuses charm without a mod's rules (rules::AllowsSpell); a save's cast goes on.
 void StartCharm(SpellEffect* e) {
-    if (!IsUnit(e->target) || !IsUnit(e->caster)) return;   // the state stays: Start runs again
+    if (!IsUnit(e->target) || !IsUnit(e->caster)) {
+        e->state = kStateEnded;
+        return;
+    }
     UnitServer* tamed = ControllerOf(UnitOrNull(e->target));
     UnitServer* tamer = ControllerOf(e->caster);
     float skill = tamer->stats.intelligence + e->HeldSpell()->damage;

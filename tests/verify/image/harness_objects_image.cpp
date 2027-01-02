@@ -94,6 +94,22 @@ int WeaponTypeOf(ItemWeapon* weapon) { return static_cast<int>(weapon->GetType()
 // (regions 0-3).
 std::string HudStateOf(void* window, const std::string& argument) {
     auto* battle = static_cast<BattleScreen*>(window);
+    // "party <name>|!<name>": whether the unit with the script name is one of the party.
+    if (argument.starts_with("party ")) {
+        const bool wanted = argument[6] != '!';
+        const std::string name = argument.substr(wanted ? 6 : 7);
+        const bool there = std::ranges::any_of(battle->party, [&name](Unit* member) {
+            const Unit* unit = member ? g_serverWorld.FindUnit(member->id) : nullptr;
+            return unit && unit->scriptName == name;
+        });
+        return there == wanted ? "" : "hudstate party: " + name + (there ? " is" : " is not") + " one of the party";
+    }
+    // "spell <code>": a cast of the spell has taken effect in the server's world and lasts.
+    if (argument.starts_with("spell ")) {
+        for (SpellEffect* each : g_serverWorld.projectiles)
+            if (each->state == 2 && argument.substr(6) == each->HeldSpell()->GetPrototype()->code) return "";
+        return "hudstate spell: no " + argument.substr(6) + " lasts";
+    }
     Log("harness: hudstate: window %p, mode %d, slot %d, item %d, %d members", window,
         static_cast<int>(battle->pendingAction), battle->pendingSlot, battle->pendingItem, static_cast<int>(std::ssize(battle->party)));
     for (int i = 0; i < std::ssize(battle->party) && i < 8; ++i) {
