@@ -2025,6 +2025,18 @@ return spell
 Some of the game's formulas can be a mod's own: `Res\rules\rules.lua` returns a table of hooks, each given the value the
 game came to and returning the one to use.
 
+```lua
+-- Res\rules\rules.lua: experience without regard to intelligence
+---@type ei.Rules
+local rules = {}
+
+function rules.ExperienceFactor(unit, factor)
+    return 1
+end
+
+return rules
+```
+
 - **Values**: beside the hooks the table may hold plain values, below. They are read once, as the files load.
 - **Only its arguments**: a hook works on its arguments alone. The world, the scripts' functions and random numbers are
   not there, and the same arguments must give the same answer: nothing of the rules is saved, and in a network game each
@@ -2038,6 +2050,7 @@ game came to and returning the one to use.
 
 | Hook | What it gives |
 |---|---|
+| `ExperienceFactor(unit, factor)` | what the experience a unit gains is multiplied by; the game's: 1.04 ^ (intelligence - 25). Units placed on a map gain the experience of their record the same way |
 
 <!-- /lua-api -->
 

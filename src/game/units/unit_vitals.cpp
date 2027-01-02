@@ -9,6 +9,7 @@
 #include "game/units/unit_db.h"
 
 #include "game/app/logic_settings.h"
+#include "game/script/script_rules.h"
 #include "lib/crt.h"
 #include "lib/maths.h"
 #include "lib/float_select.h"
@@ -52,9 +53,9 @@ float ExperienceCurve(const float* base, const float* experience, const float* d
     return lib::Pow(*base, exponent);
 }
 
-// 1.04 ^ (intelligence - 25).
-float IntelligenceFactor(const float* intelligence) {
-    return lib::Pow(1.04f, *intelligence - 25.0f);
+// 1.04 ^ (intelligence - 25), or a mod's rule.
+float FactorOf(const rules::UnitValues& unit) {
+    return rules::ExperienceFactor(unit, lib::Pow(1.04f, unit.intelligence - 25.0f));
 }
 
 // The level value of skill `skill` (0 without a level or a record).
@@ -434,14 +435,18 @@ void UnitStats::Recompute(UnitVitals* vitals, Unit* unit) {
 
 void UnitStats::AddExperience(float amount) { AddPending(this, amount); }
 
-void UnitStats::AddScaledExperience(float amount) { AddPending(this, IntelligenceFactor(&intelligence) * amount); }
+float UnitStats::ExperienceFactor() const { return FactorOf(rules::ValuesOf(*this)); }
+
+float UnitParams::ExperienceFactor() const { return FactorOf(rules::ValuesOf(*this)); }
+
+void UnitStats::AddScaledExperience(float amount) { AddPending(this, ExperienceFactor() * amount); }
 
 void UnitStats::TakePendingExperience(float amount) { pendingExperience = pendingExperience - amount; }
 
 void UnitStats::GainExperience(Unit* unit, float amount) {
     UnitVitals* vitals = ServerVitals(unit);
     if (!vitals) return;
-    AddPending(this, IntelligenceFactor(&intelligence) * amount);
+    AddPending(this, ExperienceFactor() * amount);
     RefreshMaxima(this, vitals, unit);
 }
 

@@ -39,6 +39,7 @@
 #include <algorithm>
 #include <bit>
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <format>
@@ -1754,30 +1755,90 @@ void CheckEffectHooks() {
     g_logCapture = nullptr;
 }
 
-// The rules files (script_rules.h): what loads and what does not (docs/notes/lua-scripting.md, "Rules").
+// The rules files (script_rules.h): the chain, what a hook reads and may not do (docs/notes/lua-scripting.md, "Rules").
 void CheckRules() {
     std::vector<std::string> lines;
     g_logCapture = &lines;
     const auto told = [&lines](std::string_view text) {
         return std::ranges::count_if(lines, [text](const std::string& line) { return line.find(text) != std::string::npos; });
     };
+    const rules::UnitValues unit{20.0f, 30.0f, 35.0f, 1000.0f};
+    const float odd = 0.1f + 1.0f / 3.0f;
+
+    const auto asked = [&unit](float factor) { return rules::ExperienceFactor(unit, factor); };
     const auto load = [](std::vector<std::pair<std::string, std::string>> texts, std::string_view settings = "") {
         rules::LoadTexts(texts, settings);
     };
 
+    load({});
+    Expect(asked(odd) == odd, "rules: without files the value is the game's");
+    load({{"first.lua", "return { ExperienceFactor = function(unit, factor) return factor * 2 end }"},
+          {"none.lua", "return {}"},
+          {"second.lua", "return { ExperienceFactor = function(unit, factor) return factor + unit.strength + "
+                         "unit.dexterity + unit.intelligence + unit.experience end }"}});
+    Expect(asked(1.5f) == 1088.0f, "rules: each file gets the last one's answer");
+    load({{"identity.lua", "return { ExperienceFactor = function(unit, factor) return factor end }"}});
+    Expect(asked(odd) == odd, "rules: a value through Lua keeps its bits");
+    load({{"add.lua", "return { ExperienceFactor = function(unit, factor) return factor + unit.intelligence end }"}});
+
+    // The packed statistics a client has ask the same rule as the server's.
+    UnitStats stats{};
+    stats.intelligence = 35.0f;
+    UnitParams params;
+    params.intelligence = 35;
+    const float game = std::pow(1.04f, 10.0f);
+    Expect(stats.ExperienceFactor() == params.ExperienceFactor() && std::fabs(stats.ExperienceFactor() - game - 35.0f) < 1e-3f,
+           "rules: ExperienceFactor of a unit's statistics, whole and packed");
+    load({});
+    Expect(std::fabs(stats.ExperienceFactor() - game) < 1e-5f && stats.ExperienceFactor() == params.ExperienceFactor(),
+           "rules: the game's own factor, whole and packed");
+
+    // What goes wrong: told once, the value what the file before came to.
+    const std::pair<const char*, const char*> kBroken[] = {
+        {"return unit.charm", "broken.lua:2: a unit has no value charm"},
+        {"unit.strength = 1", "broken.lua:2: a unit's values are read only"},
+        {"while true do end", "broken.lua:2: ran over 100000 instructions"},
+        {"pcall(function() while true do end end) return 42", "broken.lua:2: attempt to call a nil value (global 'pcall')"},
+        {"error(5)", "rules: 5; ExperienceFactor's value stays"},
+        {"error({})", "rules: an error that is a table; "},
+        {"setmetatable({}, {__gc = print})", "broken.lua:2: attempt to call a nil value (global 'setmetatable')"},
+        {"return nil", "gives no number"},
+        {"return 0 / 0", "gives no number"},
+        {"return 1 / 0", "gives no number"},
+        {"return 'x'", "gives no number"},
+        {"return Settings('any.ini').one.count", "broken.lua:2: Settings works only while the rules file loads"},
+    };
+    for (const auto& [body, message] : kBroken) {
+        lines.clear();
+        load({{"good.lua", "return { ExperienceFactor = function() return 3 end }"},
+              {"broken.lua", std::format("return {{ ExperienceFactor = function(unit)\n{} end }}", body)}});
+        const bool kept = asked(1.0f) == 3.0f && asked(1.0f) == 3.0f;
+        Expect(kept && told(message) == 1, std::format("rules: a hook that fails ({})", body).c_str());
+    }
+    load({{"sometimes.lua", "return { ExperienceFactor = function(unit, factor) return 1 / (factor - 1) end }"}});
+    Expect(asked(1.0f) == 1.0f && asked(3.0f) == 0.5f, "rules: a hook that failed once is asked again");
+
+    lines.clear();
+    // 98,800 steps and a few, just under the limit: the same for every call, however many came before.
+    load({{"long.lua", "return { ExperienceFactor = function()\n"
+                       "local n = 0\nfor i = 1, 49400 do n = n + 1 end\nreturn n end }"}});
+    for (int i = 0; i < 5; ++i) Expect(asked(1.0f) == 49400.0f, "rules: every call has the whole limit of steps");
+
     load({{"text.lua", "return {"}, {"number.lua", "return 5"}, {"misspelt.lua", "return { ExpFactor = print, [1] = 2 }"}});
-    Expect(told("text.lua:1:") == 1 && told("number.lua gives no table") == 1, "rules: a file that does not load is left out");
+    Expect(asked(odd) == odd && told("text.lua:1:") == 1 && told("number.lua gives no table") == 1,
+           "rules: a file that does not load is left out");
     Expect(told("no hook ExpFactor") == 1 && told("no hook (") == 1, "rules: a name that is no hook is told");
+    load({{"value.lua", "return { ExperienceFactor = 1 }"}});
+    Expect(asked(odd) == odd && told("ExperienceFactor is no function") == 1, "rules: a hook that is no function is left out");
     load({{"endless.lua", "while true do end"}});
     Expect(told("endless.lua:1: ran over 100000 instructions") == 1, "rules: a file that never ends is left out");
 
-    lines.clear();
     load({{"settings.lua",
            "local s = Settings('any.ini')\n"
            "assert(s.one.count == 2 and s.one.part == 0.25 and s.one.text == 'a b' and s.none.x == nil)\n"
-           "return {}"}},
+           "return { ExperienceFactor = function() return s.one.count end }"}},
          "[One]\nCount = 2 ; the first\ncount=3\npart=0.25;x\n[two]\n[ ONE ]\nText= a b ;c\n");
-    Expect(told("left out") == 0 && told("[one] count is there twice") == 1,
+    Expect(asked(1.0f) == 2.0f && told("[one] count is there twice") == 1,
            "rules: Settings reads the sections, the first of a repeated key");
     load({{"folder.lua", "Settings('Config\\\\x.ini')"}, {"other.lua", "Settings('readme.txt')"},
           {"desktop.lua", "Settings('Desktop.ini')"}});

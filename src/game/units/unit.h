@@ -85,6 +85,7 @@ inline constexpr std::int16_t kResetParams20 = 7;
 // The unit's parameter block: UnitStats rounded to bytes and shorts, what the client and the saved games see.
 struct UnitParams {
     float Period();
+    float ExperienceFactor() const;     // UnitStats::ExperienceFactor on the packed numbers
     // Zeroes the block; the slot types become 4 and lastHitSource 7.
     int Reset();
     // UnitStats::WeaponSkillBonus on the packed bytes (the client's party units), with the weapon's prototype
@@ -696,6 +697,8 @@ struct UnitStats {
     float RateValue();
     // Adds `amount` to the pending experience; a positive total moves into the experience.
     void AddExperience(float amount);
+    // What the experience the unit gains is multiplied by, by its intelligence.
+    float ExperienceFactor() const;
     void AddScaledExperience(float amount);
     void TakePendingExperience(float amount);
     // For a unit with a server object: AddScaledExperience, then the maxima of its vitals from the curves

@@ -31,7 +31,6 @@
 #include "game/units/unit_db.h"
 #include "game/world/world.h"
 
-#include "lib/maths.h"
 #include "lib/rounding.h"
 #include "lib/str.h"
 
@@ -75,10 +74,9 @@ void RefreshQuestLog() { g_interface.OnItemsPicked({}, 0, false); }
 // The client world shows a number over a unit (id, value, kind).
 constexpr int kNumberExperience = 8;
 
-// The experience shown for `amount`: amount times 1.04 ^ (intelligence - 25), rounded to the nearest integer.
+// The experience shown for `amount`: as much as the unit gains of it, rounded to the nearest integer.
 int ScaledExperience(const Unit* unit, float amount) {
-    const float power = lib::Pow(1.04f, static_cast<float>(unit->params.intelligence) - 25.0f);
-    return lib::RoundEven(amount * power);
+    return lib::RoundEven(amount * unit->params.ExperienceFactor());
 }
 
 bool IsQuestVariable(const std::string& name) {

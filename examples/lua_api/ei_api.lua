@@ -539,6 +539,7 @@ function Particle:kill() end
 
 ---The rules file's table (Res\rules\rules.lua returns it; annotate it `---@type ei.Rules`): the hooks, each optional. Each is given the value the game, or the rules before this file, came to and returns its own. Then the plain values, read once.
 ---@class ei.Rules
+---@field ExperienceFactor? fun(unit: ei.RulesUnit, factor: number): number # what the experience a unit gains is multiplied by; the game's: 1.04 ^ (intelligence - 25). Units placed on a map gain the experience of their record the same way
 
 -- The rules files' own function.
 

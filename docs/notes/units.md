@@ -43,7 +43,7 @@ and every scenario that starts the game.
   dexterity round the curve product to float before the skill percentage), strength widens the unit by 0.2, dexterity
   lowers y by 0.2 (at least 0), then Recompute. GiveSkill -> RaiseSkill / RaiseAttribute: the level byte grows and the
   difference of the worths `1.61 ^ (level / divisor) * scale` is booked as experience and spent experience.
-  AddScaledExperience is times 1.04 ^ (intelligence - 25).
+  AddScaledExperience is times 1.04 ^ (intelligence - 25), or as a mod's rules say (`rules::ExperienceFactor`).
 - Skills: `SkillPrice`: worth = 1.61 ^ (record value / divisor) * scale; cost = _ftol(worth - worth of the record before
   it (read unchecked)) when index % 3 > 0, else worth - worth of 0; price = base ^ (byte sum of the skill level bytes) *
   cost, kept to one significant digit (two when the first is 1-3), small prices rounded up. `CanLearn` checks the

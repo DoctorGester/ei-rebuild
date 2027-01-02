@@ -15,7 +15,6 @@
 #include "game/units/unit.h"
 #include "game/units/unit_db.h"
 
-#include "lib/maths.h"
 #include "lib/crt.h"
 #include "lib/rect.h"
 #include "platform/platform.h"
@@ -30,19 +29,14 @@
 #include "game/app/singletons.h"
 #include "game/world/world.h"
 #include "lib/str.h"
+#include "lib/rounding.h"
 #include <format>
 
 namespace {
 
 constexpr float kPercentScale = 100.0f;
 constexpr float kStatBase = 25.0f;        // an attribute's neutral value
-constexpr float kIntelligenceGrowth = 1.04f;
 
-// pow(base, exponent - subtrahend) * scale, truncated.
-int PowFtol(float base, float exponent, float subtrahend, float scale) {
-    const float power = lib::Pow(base, exponent - subtrahend);
-    return static_cast<int>(power * scale);
-}
 // b + a truncated; ScaledFtol the same of a * scale.
 int SumFtol(float a, float b) { return static_cast<int>(b + a); }
 int SumFtolScaled(float a, float b, float scale) { return static_cast<int>((b + a) * scale); }
@@ -172,8 +166,7 @@ void AttributeLines(Writer& w, UnitStats* stats, int index) {
         w.Down();
         break;
     case 2:
-        // 1.04 ^ (intelligence - 25) * 100.
-        line("%s %d%%", 4, PowFtol(kIntelligenceGrowth, stats->intelligence, kStatBase, kPercentScale));
+        line("%s %d%%", 4, lib::Truncate(stats->ExperienceFactor() * kPercentScale));
         line("%s %d%%", 24, static_cast<int>(stats->Period20() * kPercentScale));
         w.Down();
         break;

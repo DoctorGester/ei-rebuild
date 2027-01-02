@@ -525,6 +525,9 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
 - A hook's or value's row in `script_rules_api.inc` is its name, its declaration and its text in docs/modding.md and
   ei_api.lua.
 - Checks: `--lua-check`'s `CheckRules`.
+- Where each is asked:
+  - `ExperienceFactor`: unit_vitals.cpp, for the experience gained, the number shown over the hero
+    (`PlayerClient::OnExperience`, by the packed statistics) and the intelligence tooltip.
 
 ## Verification
 

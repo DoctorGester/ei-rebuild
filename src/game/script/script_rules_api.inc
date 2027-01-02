@@ -24,6 +24,10 @@
 #define EI_RULES_GLOBAL(name, params, returns, text)
 #endif
 
+EI_RULES_HOOK(ExperienceFactor, "unit: unit, factor: number", "number",
+              "what the experience a unit gains is multiplied by; the game's: 1.04 ^ (intelligence - 25). Units placed "
+              "on a map gain the experience of their record the same way")
+
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")
 EI_RULES_UNIT(intelligence, "its intelligence at the moment")

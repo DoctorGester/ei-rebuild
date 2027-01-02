@@ -35,6 +35,9 @@ inline constinit Values g_values{};
 // Reads the files again (a start, a switch of mods).
 void Load();
 
+// The hooks (script_rules_api.inc): the value the files make of the game's.
+float ExperienceFactor(const UnitValues& unit, float factor);
+
 // Load with the texts given (by the names their messages have) in place of the files, and `settings` as every .ini file
 // of the mod (ei-convert's checks).
 void LoadTexts(const std::vector<std::pair<std::string, std::string>>& texts, std::string_view settings);

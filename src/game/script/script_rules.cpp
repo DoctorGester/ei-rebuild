@@ -346,6 +346,8 @@ void Load() {
     else game::Warning("rules: %s cannot be read; the file is left out", path);
 }
 
+float ExperienceFactor(const UnitValues& unit, float factor) { return Ask(Hook::ExperienceFactor, &unit, factor); }
+
 void LoadTexts(const std::vector<std::pair<std::string, std::string>>& texts, std::string_view settings) {
     g_values = {};
     g_runtime = std::make_unique<Runtime>();
