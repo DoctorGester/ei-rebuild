@@ -2026,9 +2026,13 @@ Some of the game's formulas can be a mod's own: `Res\rules\rules.lua` returns a 
 game came to and returning the one to use.
 
 ```lua
--- Res\rules\rules.lua: experience without regard to intelligence
+-- Res\rules\rules.lua: half the stamina for running, and experience without regard to intelligence
 ---@type ei.Rules
 local rules = {}
+
+function rules.RunCost(unit, cost, maxMana)
+    return cost / 2
+end
 
 function rules.ExperienceFactor(unit, factor)
     return 1
@@ -2043,7 +2047,8 @@ return rules
 - **Values**: beside the hooks the table may hold plain values, below. They are read once, as the files load.
 - **Only its arguments**: a hook works on its arguments alone. The world, the scripts' functions and random numbers are
   not there, and the same arguments must give the same answer: nothing of the rules is saved, and in a network game each
-  player's own game works some of it out. Work out at the top of the file what does not change.
+  player's own game works some of it out. Work out at the top of the file what does not change; a hook such as `RunCost`
+  runs every tick.
 - **Problems**: a file that does not load, a hook that fails, runs too long (100,000 Lua steps) or gives something else
   than it should is a `warning: rules:` line, once; the value then stays what it was before the hook. `print` writes to
   the log.
@@ -2056,6 +2061,7 @@ return rules
 |---|---|
 | `ExperienceFactor(unit, factor)` | what the experience a unit gains is multiplied by; the game's: 1.04 ^ (intelligence - 25). Units placed on a map gain the experience of their record the same way |
 | `ExperienceShare(share, award)` | asked where an award is divided: the part of `award` one of them gets, before his ExperienceFactor; the game's: an equal part, or for the heroes of a network game one by their experience. A network quest's award is divided twice, among the players and then among each one's heroes |
+| `RunCost(unit, cost, maxMana)` | the stamina one tick of running takes from a player's unit; the game's: `maxMana` / 150 |
 
 <!-- /lua-api -->
 
@@ -2087,6 +2093,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 |---|---|---|
 | `changeexpforint` | `expforint` | `ExperienceFactor` |
 | `fullexpforall` | | `ExperienceShare` |
+| `rewriterunabilitytime`, `newrunsystem` | `runconst`, `runconstex` | `RunCost` |
 
 And at the top of the file:
 

@@ -7,7 +7,7 @@ if not settings then return {} end
 
 ---@type ei.Rules
 local rules = {}
-local gameplay = settings.gameplay
+local gameplay, balance = settings.gameplay, settings.rebalanceengine
 
 -- SpellAddon takes a decimal comma too.
 local function number(section, key, default)
@@ -30,6 +30,18 @@ end
 if gameplay.fullexpforall == 1 then
     function rules.ExperienceShare(share, award)
         return award
+    end
+end
+
+-- Running: another part of the maximum (rewriterunabilitytime), which newrunsystem takes as the amount itself (1) or
+-- with an amount added (2).
+local system = balance.newrunsystem
+if balance.rewriterunabilitytime == 1 or system == 1 or system == 2 then
+    local part = balance.rewriterunabilitytime == 1 and number(balance, "runconst", 1 / 150) or 1 / 150
+    local added = system == 2 and number(balance, "runconstex", 0.5) or 0
+    function rules.RunCost(unit, cost, maxMana)
+        if system == 1 then return part end
+        return maxMana * part + added
     end
 end
 
@@ -84,7 +96,6 @@ local switches = {
         movetoobjecttrans playmusictrans notifydeaths notifylootings genocideincvars genocidedipvars removefrozenvar
         freemultiplayervars setspellaggressiontrans]],
     rebalanceengine = [[
-        rewriterunabilitytime newrunsystem
         rewriteskillscounting rewriteherolevelcounting useonlymindamage backstabvisualbase difficultyreset
         meleesum_low meleesum_1 meleesum_2]],
     saves = [[

@@ -1,7 +1,9 @@
 # The rules a mod changes in Lua (docs/notes/lua-scripting.md, "Rules"), in the game. The mod (tools/make_rules_mod.py)
-# has a SPELLADDON.INI that makes experience the same at any intelligence and gives every hero the whole award.
+# has a SPELLADDON.INI that makes experience the same at any intelligence, gives every hero the whole award and lets
+# running cost 0.4 % of the maximum and 0.4, and a Res\rules\rules.lua that takes ten times that.
 # - The hero, his intelligence raised to 85, and a second unit of his each gain the 100 of an award (the game's rules:
 #   the hero 526, the other 50 by its own intelligence).
+# - By the time his stamina is seen to fall the hero's run has taken all of it (the game's rules: a tenth).
 # Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
 # installs: vanilla
 # prepare: make_rules_mod.py
@@ -26,5 +28,11 @@ console @GiveExp(0,100)
 frames 3
 check IsLess(Abs(Sub(Sub(GetUnitExp(GetLeader()),GSGetVar(0,"first")),100)),0.1)
 check IsLess(Abs(Sub(Sub(GetUnitExp(GetObjectByName("Second")),GSGetVar(0,"second")),100)),0.1)
+
+console @GSSetVar(0,"mana",Mana(GetLeader()))
+console @Run(GetLeader())
+console @MoveToPoint(GetLeader(),Add(GetX(GetLeader()),30),GetY(GetLeader()))
+waitfor 10 IsLess(Mana(GetLeader()),GSGetVar(0,"mana"))
+check IsLess(Mana(GetLeader()),1)
 report
 quit

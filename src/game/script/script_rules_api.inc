@@ -31,6 +31,8 @@ EI_RULES_HOOK(ExperienceShare, "share: number, award: number", "number",
               "asked where an award is divided: the part of `award` one of them gets, before his ExperienceFactor; the "
               "game's: an equal part, or for the heroes of a network game one by their experience. A network quest's "
               "award is divided twice, among the players and then among each one's heroes")
+EI_RULES_HOOK(RunCost, "unit: unit, cost: number, maxMana: number", "number",
+              "the stamina one tick of running takes from a player's unit; the game's: `maxMana` / 150")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

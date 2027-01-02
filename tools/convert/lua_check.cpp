@@ -1850,8 +1850,9 @@ void CheckRules() {
         rules::LoadTexts({{"spelladdon.lua", std::string(rules::BuiltinFile("spelladdon"))}}, settings);
     };
     const auto near = [](float a, float b) { return std::fabs(a - b) < 1e-5f; };
-    addon("[gameplay]\nchangeexpforint=0\nexpforint=1.1\nfullexpforall=0\n");
-    Expect(rules::ExperienceFactor(unit, odd) == odd && rules::ExperienceShare(odd, 1.0f) == odd,
+    addon("[gameplay]\nchangeexpforint=0\nexpforint=1.1\nfullexpforall=0\n[rebalanceengine]\nnewrunsystem=0\nrunconst=5\n");
+    Expect(rules::ExperienceFactor(unit, odd) == odd && rules::ExperienceShare(odd, 1.0f) == odd &&
+               rules::RunCost(unit, odd, 50.0f) == odd,
            "spelladdon: switches that are off change nothing");
     addon("[gameplay]\nchangeexpforint=1\nexpforint=1.1\n");
     Expect(near(rules::ExperienceFactor(unit, 1.0f), std::pow(1.1f, 10.0f)), "spelladdon: changeexpforint");
@@ -1859,6 +1860,12 @@ void CheckRules() {
     Expect(rules::ExperienceFactor(unit, 7.0f) == 1.0f, "spelladdon: expforint 1 leaves intelligence out");
     addon("[gameplay]\nfullexpforall=1 ; comment\n");
     Expect(rules::ExperienceShare(25.0f, 100.0f) == 100.0f, "spelladdon: fullexpforall");
+    addon("[rebalanceengine]\nrewriterunabilitytime=1\nrunconst=0,01\nrunconstex=0.4\n");
+    Expect(near(rules::RunCost(unit, 9.0f, 50.0f), 0.5f), "spelladdon: rewriterunabilitytime");
+    addon("[rebalanceengine]\nnewrunsystem=1\nrewriterunabilitytime=1\nrunconst=0.01\n");
+    Expect(near(rules::RunCost(unit, 9.0f, 50.0f), 0.01f), "spelladdon: newrunsystem 1");
+    addon("[rebalanceengine]\nnewrunsystem=2\nrunconstex=0.4\n");
+    Expect(near(rules::RunCost(unit, 9.0f, 300.0f), 2.4f), "spelladdon: newrunsystem 2 on the game's own part");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,
