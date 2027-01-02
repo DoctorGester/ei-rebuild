@@ -39,6 +39,7 @@
 #include "game/spells/spell.h"
 #include "game/terrain/terrain.h"
 #include "engine/data/text_manager.h"
+#include "game/ui/ui.h"
 #include "game/ui/ui_flying_hit_points.h"
 #include "game/units/unit.h"
 #include "game/units/unit_client_models.h"
@@ -319,6 +320,7 @@ void WorldClient::RemoveObject(int objectId) {
     }
     if (auto* cell = CellFor(objectGrid, object)) RemoveHeld(*cell, object);
     objects.erase(filed);
+    if (Unit* unit = UnitOrNull(object)) g_interface.OnUnitRemoved(unit);
     object->Release();
 }
 

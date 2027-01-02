@@ -129,7 +129,8 @@ void RebuildClientParty(BattleScreen* screen) {
     }
     std::sort(ids.withUnit.begin(), ids.withUnit.end());
     std::sort(ids.without.begin(), ids.without.end());
-    if (!ids.Equals(screen->clientParty)) {
+    if (screen->partyStale || !ids.Equals(screen->clientParty)) {
+        screen->partyStale = false;
         auto* party = &screen->party;
         party->clear();
         bool cameraFirst = false;
@@ -426,6 +427,16 @@ void BattleScreen::UnitLeft(Unit* unit) {
     if (member == currentParty.end()) return;
     currentParty.erase(member);
     portraits->Rebuild(false);
+    RefreshSelection();
+}
+
+void BattleScreen::UnitRemoved(Unit* unit) {
+    if (unitPanel->hoverUnit == unit) unitPanel->hoverUnit = nullptr;
+    if (!IsMultiplayerClient()) return;   // UnitLeft takes it out of the party
+    const auto member = std::find(party.begin(), party.end(), unit);
+    if (member == party.end()) return;
+    party.erase(member);
+    partyStale = true;
     RefreshSelection();
 }
 

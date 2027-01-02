@@ -210,6 +210,8 @@ public:
     void OnItemsPicked(const std::vector<Item*>& items, int money, bool crippled);
     void OnUnitJoined(Unit* unit);
     void OnUnitLeft(Unit* unit);
+    // Ours: the client world lets `unit` go: the battle screen, on top or not, forgets it.
+    void OnUnitRemoved(Unit* unit);
     void OnGameLost();
     void OnUnitSpeech(int id, AckKind kind);
     void OnPlayersChanged(int added);

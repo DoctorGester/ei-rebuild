@@ -125,6 +125,9 @@ public:
     void ItemsPicked(const std::vector<Item*>& items, int money, bool crippled);
     // A network client instead empties the top panel's page-0 text.
     void UnitLeft(Unit* unit) override;
+    // Ours: `unit` is about to go from the client world: no panel keeps it, and a network client's party is built anew
+    // at the next update. A companion comes back from the hero's death as a new unit of the same id.
+    void UnitRemoved(Unit* unit);
     // The count and ids of the selected party units, the map's zoom, the server flag (a byte), the local
     // player's first value, the top panel's page-0 text with its zero, exitPending (a byte), pendingExit.
     void SaveState() override;
@@ -183,6 +186,7 @@ public:
     int questSound = 0;              // the quest sound to play (1 quest, 2 part done, 3 done)
     bool hasHero = false;            // a hero id was added (new game)
     PartyIds clientParty;            // the client's party ids last built
+    bool partyStale = false;         // ours: a unit of the party was removed since (UnitRemoved)
     int companionPortraits = 0;      // ours: the local hero's companions, the portraits after the first
     // The key a player's item gives when it starts mode 6; SelectUnit and the hover hand it to the target's
     // AcceptsKey.
