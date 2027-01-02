@@ -24,8 +24,9 @@ Files: `net/net_session.h` (sessions, lobby, message base), `net_session*.cpp`, 
 - **The base** (bz1mpg for game type 0) runs locally in each game; the other players are faces in the briefing
   screen's chat window, not units.
 - **Maps on offer.** FlowPickZones picks one zone per map group (zone3Obr, zone6, zone7, zone9 for bz1mpg) with one
-  IsaacRandom draw each, so the offer follows the game's draws before the server starts; after LeaveZone the next
-  offer leaves out the zone just played. The server queues a Zone message "<zone>_1" for each; a client marks the
+  IsaacRandom draw each (a mod can have every zone offered: mods.md, "The addon's settings"), so the offer follows the
+  game's draws before the server starts; after LeaveZone the next offer leaves out the zone just played, when its group
+  has another. The server queues a Zone message "<zone>_1" for each; a client marks the
   briefing "b.<speaker>.<zone>_1", so the zones are the speaker's topics (Nsheriff; a client's topics sorted by
   `_stricmp`). Finishing one sends command 1 "<zone>_1"; the host's server then sets the map ("<zone>_2" queued, the
   Map message, the network zone).

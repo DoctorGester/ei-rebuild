@@ -1161,6 +1161,13 @@ mods:
 Rebirth's own Maps, CameraPatch, MoviesPatch and StreamPatch look in `ModPath()` too; with the layer they find the
 same files.
 
+### The addon's settings
+
+Rebirth's addon reads more from the ai.reg a mod ships (`LogicSettings::Load`; the game's own file has none of it, and
+the settings work without a mod too, as every key of ai.reg does):
+- `[Addon] ShowAllQuests` (MPShowAllQuests): every quest zone of a multiplayer base is offered, in place of one per map
+  (`PickZones`, game_flow.cpp). Scenario `net_mod_all_quests`.
+
 ## The mods' plugins
 
 A `.plg` is a DLL the starter loads into game.exe (1.06) when the mod's config.reg names it; it writes bytes into

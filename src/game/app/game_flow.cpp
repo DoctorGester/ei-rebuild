@@ -7,6 +7,7 @@
 #include "engine/core/core_refcount.h"
 #include "engine/core/core_streams.h"
 #include "game/app/game_flow.h"
+#include "game/app/logic_settings.h"
 #include "game/app/singletons.h"
 #include "game/items/item_db.h"
 #include "game/spells/spell_db.h"
@@ -863,11 +864,11 @@ std::vector<std::string> PickZones(int id, const char* exclude) {
         if (e.id == id) pending.push_back(&e);
     std::vector<const ZoneEntry*> group;
     while (!pending.empty()) {
-        // The group of the first pending entry's second name, in table order.
+        // The group of the first pending entry's second name, in table order; with ShowAllQuests that entry alone.
         const std::string& key = pending[0]->second;
         group.clear();
         for (auto it = pending.begin(); it != pending.end();) {
-            if (SameText((*it)->second, key)) {
+            if (group.empty() || (!g_logicSettings.showAllQuests && SameText((*it)->second, key))) {
                 group.push_back(*it);
                 it = pending.erase(it);
             } else {

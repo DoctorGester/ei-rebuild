@@ -207,6 +207,12 @@ GuardRadius = 12
 ```
 
 ```toml
+# Config\ai.reg.toml: settings the game does not have in its own file.
+[Addon]
+ShowAllQuests = 1              # every quest of a multiplayer base is on offer, not one per map
+```
+
+```toml
 # Res\database\prints.db.toml: blood on stone dries lighter; its other values stay.
 [[blood]]
 name = "stone"

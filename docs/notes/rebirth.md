@@ -84,8 +84,8 @@ Always on: ExtendedServerName (the connect list's and the host screen's wider na
 0), MQClient (`ClientSession::OnFileChunk` only collects the chunks: a client never writes a file the server sends).
 MpZone applies whenever a mod is played, as the mod-folder patches below: the mod's config.reg names the maps of an
 allod for multiplayer in the game's place (`modfolders::AllodMaps`, `AllodOfMap` in `src/game/app/game_flow.cpp`;
-mods.md, "A mod's config.reg").
-Not carried: SetDefaultRate, MPConsole, ChatLog and the mod-only table (PerkLimit, ExpCalc, the Lua* rule
+mods.md, "A mod's config.reg"). MPShowAllQuests is a setting of ai.reg (mods.md, "The addon's settings").
+Not carried: SetDefaultRate, MPConsole, ChatLog and the rest of the mod-only table (PerkLimit, ExpCalc, the Lua* rule
 replacements, ...).
 
 ### Resources and paths

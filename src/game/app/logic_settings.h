@@ -52,6 +52,8 @@ struct LogicSettings {
     float absorption[3] = {1.0f, 1.0f, 1.0f};
     float attack[3] = {1.0f, 1.0f, 1.0f};
     float defence[3] = {1.0f, 1.0f, 1.0f};
+    // [Addon], a mod's: every quest zone of a multiplayer base is offered, not one per map (PickZones).
+    bool showAllQuests = false;
 };
 
 inline constinit LogicSettings g_logicSettings{};

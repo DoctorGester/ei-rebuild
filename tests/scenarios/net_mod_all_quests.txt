@@ -1,0 +1,58 @@
+# Every quest of a multiplayer base on offer (Config\ai.reg's [Addon] ShowAllQuests; docs/notes/mods.md, "The addon's
+# settings"). The mod is tools/make_addon_mod.py's. A game hosted alone on the first base: the game offers one quest per
+# map, four with the sheriff's talk and his goodbye; with the setting he has all twelve.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_addon_mod.py
+timeout 60
+mod harness_saves\addon_mod
+reject Script error
+waitmenu
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+
+clickregion 14
+frames 5
+clickregion 0
+waitwindow 25 briefing
+frames 20
+
+clickground 63 64 dblclick
+frames 60
+waitunit 10 Nsheriff
+clickunit Nsheriff
+waitdialogue 10 1
+frames 5
+# The list's thumb drawn to its end: the last row is the goodbye, topic 13 (5 without the setting).
+ldown 589 467
+frames 3
+move 589 500
+frames 3
+move 589 556
+frames 3
+lup 589 556
+frames 5
+moveregion 4
+frames 3
+topichover 13
+report
+quit

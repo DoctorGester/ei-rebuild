@@ -66,4 +66,5 @@ void LogicSettings::Load(const std::string& path) {
     ReadDifficulties(reg, "Absorption", absorption);
     ReadDifficulties(reg, "Attack", attack);
     ReadDifficulties(reg, "Defence", defence);
+    showAllQuests = reg.GetInt("Addon", "ShowAllQuests", 0) != 0;
 }
