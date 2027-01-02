@@ -13,6 +13,11 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#if defined(__APPLE__)
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -236,7 +241,26 @@ void StartWindowSystem(const char* name) {
         ei::Log("platform: no SDL video: %s", SDL_GetError());
 }
 
-NativeWindow CreateGameWindow(const char* title, int width, int height, bool fullScreen) {
+#if defined(__APPLE__)
+namespace {
+
+// The window covers the desktop (DisplayMode::FullScreenWindow): CoverMonitor keeps it over its display.
+bool g_coversDesktop = false;
+
+// The menu bar and the Dock out of the covering window's way; macOS brings them back while another application is active.
+void HideDesktopBars(bool hide) {
+    constexpr unsigned long kHideDock = 1ul << 1, kHideMenuBar = 1ul << 3;   // NSApplicationPresentationOptions
+    const id application = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend)(
+        reinterpret_cast<id>(objc_getClass("NSApplication")), sel_registerName("sharedApplication"));
+    reinterpret_cast<void (*)(id, SEL, unsigned long)>(objc_msgSend)(
+        application, sel_registerName("setPresentationOptions:"), hide ? kHideDock | kHideMenuBar : 0);
+}
+
+} // namespace
+#endif
+
+NativeWindow CreateGameWindow(const char* title, int width, int height, DisplayMode mode) {
+    const bool fullScreen = mode != DisplayMode::Window;
 #if defined(__APPLE__)
     // The window in points, so that its drawable holds `width` x `height` pixels (on Retina half as many points).
     if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
@@ -254,7 +278,9 @@ NativeWindow CreateGameWindow(const char* title, int width, int height, bool ful
 #if defined(__APPLE__)
     // Full screen is SDL's desktop full screen below (a Space of its own): a titled window, whose title bar the
     // Space hides and which comes back when the player leaves the Space.
-    SDL_SetBooleanProperty(properties, SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN, false);
+    g_coversDesktop = mode == DisplayMode::FullScreenWindow;
+    HideDesktopBars(g_coversDesktop);
+    SDL_SetBooleanProperty(properties, SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN, g_coversDesktop);
 #else
     SDL_SetBooleanProperty(properties, SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN, fullScreen);
 #endif
@@ -268,10 +294,11 @@ NativeWindow CreateGameWindow(const char* title, int width, int height, bool ful
     SDL_DestroyProperties(properties);
     if (!g_window) return nullptr;
 #if defined(__APPLE__)
-    // A borderless window over the display's bounds stays under the menu bar and the Dock: full screen on macOS is
-    // SDL's desktop full screen, a Space of its own (as the window's green button makes), entered when the window is
-    // shown. macOS hides the menu bar and the Dock there; on a display with a notch the window is the part below it.
-    if (fullScreen && !SDL_SetWindowFullscreen(g_window, true))
+    // A borderless window over the display's bounds stays under the menu bar and the Dock unless they are hidden
+    // (DisplayMode::FullScreenWindow). Full screen on macOS is SDL's desktop full screen, a Space of its own (as the
+    // window's green button makes), entered when the window is shown. macOS hides the menu bar and the Dock there; on a
+    // display with a notch the window is the part below it.
+    if (mode == DisplayMode::FullScreen && !SDL_SetWindowFullscreen(g_window, true))
         ei::Log("platform: the window cannot go full screen: %s", SDL_GetError());
 #endif
     if (!fullScreen) PlaceInUsableBounds(g_window, SDL_GetPrimaryDisplay(), width, height);
@@ -303,9 +330,8 @@ Point ClientToScreen(NativeWindow window, Point point) {
 std::optional<MonitorCover> CoverMonitor(NativeWindow window) {
 #if defined(__APPLE__)
     // SDL's full screen covers the display (CreateGameWindow); a window the player took out of its Space stays so.
-    (void)window;
-    return std::nullopt;
-#else
+    if (!g_coversDesktop) return std::nullopt;
+#endif
     SDL_Window* w = WindowOf(window);
     if (!w || Minimized()) return std::nullopt;
     SDL_Rect bounds{};
@@ -318,17 +344,27 @@ std::optional<MonitorCover> CoverMonitor(NativeWindow window) {
     SDL_SetWindowSize(w, bounds.w, bounds.h);
     return MonitorCover{Rect{left, top, left + width, top + height},
                         Rect{bounds.x, bounds.y, bounds.x + bounds.w, bounds.y + bounds.h}};
-#endif
 }
 
-void SetFullScreen(NativeWindow window, bool fullScreen) {
+void SetDisplayMode(NativeWindow window, DisplayMode mode) {
     SDL_Window* w = WindowOf(window);
     if (!w) return;
 #if defined(__APPLE__)
-    // Full screen is SDL's desktop full screen (CreateGameWindow): a Space of its own, the display mode kept.
-    if (!SDL_SetWindowFullscreen(w, fullScreen)) ei::Log("platform: the window cannot change full screen: %s", SDL_GetError());
-    SDL_SyncWindow(w);
+    // Full screen is SDL's desktop full screen (CreateGameWindow): a Space of its own, the display mode kept. The
+    // window's style changes outside the Space.
+    const auto setSpace = [w](bool on) {
+        if (!SDL_SetWindowFullscreen(w, on))
+            ei::Log("platform: the window cannot change full screen: %s", SDL_GetError());
+        SDL_SyncWindow(w);
+    };
+    if (mode != DisplayMode::FullScreen) setSpace(false);
+    g_coversDesktop = mode == DisplayMode::FullScreenWindow;
+    HideDesktopBars(g_coversDesktop);
+    SDL_SetWindowBordered(w, !g_coversDesktop);
+    SDL_SetWindowResizable(w, !g_coversDesktop);
+    if (mode == DisplayMode::FullScreen) setSpace(true);
 #else
+    const bool fullScreen = mode != DisplayMode::Window;
     if (SDL_GetWindowFlags(w) & SDL_WINDOW_MAXIMIZED) SDL_RestoreWindow(w);
     SDL_SetWindowBordered(w, !fullScreen);
     SDL_SetWindowResizable(w, !fullScreen);

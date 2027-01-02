@@ -75,7 +75,9 @@ void RequestResolution(int width, int height);
 void ChooseResolution(int width, int height);
 // A display mode chosen in the options (their OK): full screen (a borderless window over the monitor, the frame scaled
 // into it) or a window of the resolution's size; the settings' FullScreen (written with the options) takes it.
-void ChooseFullScreen(bool fullScreen);
+void ChooseDisplayMode(platform::DisplayMode mode);
+// The display mode the settings hold.
+platform::DisplayMode ChosenDisplayMode();
 // At a main loop pass's start: the requested resolution taken.
 void TakeResolutionChange();
 // The cursor confined to the window (platform::ConfineCursor) while the game's window is the active one and the camera

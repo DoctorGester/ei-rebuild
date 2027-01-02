@@ -125,7 +125,8 @@ int main(int argc, char** argv) {
 
     platform::StartWindowSystem("ei-effects");
     render::PrepareDevice(1);
-    platform::NativeWindow window = platform::CreateGameWindow(kTitle, kStartWidth, kStartHeight, false);
+    platform::NativeWindow window =
+        platform::CreateGameWindow(kTitle, kStartWidth, kStartHeight, platform::DisplayMode::Window);
     if (!window) {
         ei::Log("ei-effects: no window");
         return 1;

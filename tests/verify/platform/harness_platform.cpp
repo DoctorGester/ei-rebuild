@@ -327,7 +327,8 @@ void StartWindowSystem(const char* name) {
 // As the game's: the client area the resolution's, centred in the primary display's usable bounds (but never made
 // smaller: PlaceClient), or a borderless window at the screen's top left; its title marked. Concealed before it is first
 // shown (sys::ConcealWindow: never activated, no taskbar button, cloaked).
-NativeWindow CreateGameWindow(const char* title, int width, int height, bool fullScreen) {
+NativeWindow CreateGameWindow(const char* title, int width, int height, DisplayMode mode) {
+    const bool fullScreen = mode != DisplayMode::Window;
     const std::string marked = std::string(title) + " (harness)";
     const SDL_PropertiesID properties = SDL_CreateProperties();
     SDL_SetStringProperty(properties, SDL_PROP_WINDOW_CREATE_TITLE_STRING, marked.c_str());
@@ -393,7 +394,8 @@ std::optional<MonitorCover> CoverMonitor(NativeWindow window) {
 }
 
 // As the game's on Windows: borderless and unsizeable, or decorated and (outside live play) resizable again.
-void SetFullScreen(NativeWindow window, bool fullScreen) {
+void SetDisplayMode(NativeWindow window, DisplayMode mode) {
+    const bool fullScreen = mode != DisplayMode::Window;
     SDL_Window* w = hp::WindowOf(window);
     if (!w) return;
     if (SDL_GetWindowFlags(w) & SDL_WINDOW_MAXIMIZED) SDL_RestoreWindow(w);

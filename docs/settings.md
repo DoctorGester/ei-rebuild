@@ -26,6 +26,7 @@ ignores them): [video] VideoZBufferDepthInBits, VideoRefreshRate, Antialiasing, 
 |---|---|---|---|
 | `VideoResolution` | `(desktop size)` *(new file)* | WxH | The size the game draws at. Full screen, the picture is scaled to the monitor keeping its shape; in a window, the window's size. |
 | `FullScreen` | `true` *(new file)* | true / false | A borderless window covering the monitor; false: a window with a title bar, the resolution's size, centred on the main monitor (it can be moved and resized). The display mode never changes. The options screen's display mode row sets it while the game runs. |
+| `FullScreenWindow` | `false` | true / false | With FullScreen on macOS: a borderless window over the desktop instead of a Space of its own, so that Cmd+Tab shows the other windows over the game at once. The other systems' full screen is such a window anyway. |
 | `Video` | `2` *(new file)* | 0, 1 or 2 | The game's movies: 0 none, 1 at their own size in the middle of the screen, 2 stretched to the screen's width. Loading screens show either way. |
 | `Brightness` | `0` | -1 .. 1 | Brightens (above 0) or darkens (below 0) the whole picture; 0 leaves it as it is. The options screen's slider sets it. |
 | `Gamma` | `0` | -1 .. 1 | Above 0 lightens the mid-tones, below 0 darkens them (black and white stay); 0 leaves the picture as it is. |

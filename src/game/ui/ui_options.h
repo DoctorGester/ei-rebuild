@@ -129,7 +129,7 @@ public:
     void ShowGroup(int group);
     // OK: the key table and every setting into the game's option globals (the difficulty only outside a
     // multiplayer client); a shadow switch (settings 7-9) turned off drops those shadows; another display mode or
-    // resolution is chosen (app::ChooseFullScreen, app::ChooseResolution), the renderer's switches set; the
+    // resolution is chosen (app::ChooseDisplayMode, app::ChooseResolution), the renderer's switches set; the
     // settings file saved.
     void Apply();
     // A slider (kind 0), an on / off spin control (kind 1), the resolutions' drop-down list (kind 2) or a choice spin

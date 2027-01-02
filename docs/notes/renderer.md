@@ -510,15 +510,15 @@ not fit, the frame then scaled into it; logged "present: the window's client are
 window's own size, so the next present asks for nothing. Full screen only the resolution changes: the frame is scaled
 over the monitor, the display mode never changes.
 
-**The graphics rows** (settings 22-26 of the display group, ours; ui.md, "Options data"): row 8 the display mode (full
-screen / window), 10 vertical sync, 11 antialiasing (off, 2x, 4x, 8x), 12 anisotropic filtering (off, 2x .. 16x), 13 the
+**The graphics rows** (settings 22-26 of the display group, ours; ui.md, "Options data"): row 8 the display mode (window,
+full screen; on macOS also full screen, windowed: platform.h, `DisplayMode`), 10 vertical sync, 11 antialiasing (off, 2x, 4x, 8x), 12 anisotropic filtering (off, 2x .. 16x), 13 the
 performance overlay. They show the running state (the device's `fullScreen`, `render::Vsync`, `Msaa`, `Anisotropy`,
 `PerfOverlay`) and OK applies every change at once, nothing needs a restart:
-- The display mode first (`app::ChooseFullScreen` -> `present_window::SetFullScreen`, logged "present: full screen
-  without a display mode change" / "present: a window"): `platform::SetFullScreen` makes the window borderless and
+- The display mode first (`app::ChooseDisplayMode` -> `present_window::SetDisplayMode`, logged "present: full screen
+  without a display mode change" / "present: a window"): `platform::SetDisplayMode` makes the window borderless and
   unsizeable (macOS: SDL's desktop full screen) and the next present covers the monitor with it, or decorated and
   resizable again with its client area the screen's size (`SizeClient`). Then the resolution, so a window takes the
-  chosen size. The settings' FullScreen follows.
+  chosen size. The settings' FullScreen and FullScreenWindow follow.
 - The renderer's switches through their setters, each from the next frame (the swap chain's present mode at the next
   present), and each changed value into `[renderer]` (VSync, Msaa, Anisotropy, PerfOverlay). The harness build's
   renderer ignores the VSync and overlay switches (sections 15, 15a): those rows are saved but not applied there.

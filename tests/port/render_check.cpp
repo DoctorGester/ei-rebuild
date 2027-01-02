@@ -199,7 +199,7 @@ int main() {
     }
     std::printf("render_check: %s, %s\n", gpu::DriverName().c_str(), gpu::DeviceName().c_str());
     platform::StartWindowSystem("ei-render-check");
-    platform::NativeWindow window = platform::CreateGameWindow("Render check", 640, 400, false);
+    platform::NativeWindow window = platform::CreateGameWindow("Render check", 640, 400, platform::DisplayMode::Window);
     const std::optional<Size> drawable = window ? platform::WindowPixelSize(window) : std::nullopt;
     const int width = drawable ? drawable->w : 0, height = drawable ? drawable->h : 0;
     Check(width == 640 && height == 400, "window drawable matches the configured pixel size");

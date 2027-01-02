@@ -37,6 +37,7 @@ struct Value {
 
 constexpr Value kValues[] = {
     {kVideo, "FullScreen", &GameOptions::fullScreen, kFlag},
+    {kVideo, "FullScreenWindow", &GameOptions::fullScreenWindow, kFlag},
     {kVideo, "Video", &GameOptions::video},
     {kSound, "Audio", &GameOptions::audio, kFlag},
     {kSound, "AudioStreaming", &GameOptions::audioStreaming},

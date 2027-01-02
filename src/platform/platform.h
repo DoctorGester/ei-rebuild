@@ -412,6 +412,17 @@ struct Event {
 
 // ---- The window --------------------------------------------------------------------------------------------------
 
+// How the game window shows: a window of its own size, or over the whole monitor. On macOS FullScreen is a Space of its
+// own; FullScreenWindow covers the desktop, where the others are. Elsewhere both are the same borderless window.
+enum class DisplayMode { Window, FullScreen, FullScreenWindow };
+
+// Whether FullScreen is a Space of its own, so that FullScreenWindow is a choice: on macOS.
+#if defined(__APPLE__)
+constexpr bool kFullScreenSpace = true;
+#else
+constexpr bool kFullScreenSpace = false;
+#endif
+
 // Starts the window system for the program `name` (on Windows the game window's class name, by which
 // BringOtherInstanceForward finds a running game).
 void StartWindowSystem(const char* name);
@@ -420,11 +431,11 @@ void StartWindowSystem(const char* name);
 bool BringOtherInstanceForward(const char* name, const char* title);
 // The game window, hidden, its client area `width` x `height` (the configured resolution, which the game keeps
 // whatever the window gets). Full screen: a borderless window at the screen's top left (CoverMonitor puts it over its
-// monitor); on macOS SDL's desktop full screen, a Space of its own (CoverMonitor does nothing). Windowed: a decorated
-// window the player can move and resize, centred in the primary monitor's work area; a client area that would not fit
-// there is made smaller, so no row is off-screen (the renderer scales the frame into it). Null when it could not be
-// made.
-NativeWindow CreateGameWindow(const char* title, int width, int height, bool fullScreen);
+// monitor); on macOS DisplayMode::FullScreen is SDL's desktop full screen (CoverMonitor does nothing). Windowed: a
+// decorated window the player can move and resize, centred in the primary monitor's work area; a client area that
+// would not fit there is made smaller, so no row is off-screen (the renderer scales the frame into it). Null when it
+// could not be made.
+NativeWindow CreateGameWindow(const char* title, int width, int height, DisplayMode mode);
 void ShowGameWindow(NativeWindow window);
 // A point of the screen as one of the window's client area, and back.
 Point ScreenToClient(NativeWindow window, Point point);
@@ -437,10 +448,10 @@ struct MonitorCover {
 // Full screen without a display mode change: the window moved over the whole monitor it is on, unless minimised or
 // there already; none when it did not move.
 std::optional<MonitorCover> CoverMonitor(NativeWindow window);
-// The window switched to full screen (borderless, unsizeable: CoverMonitor puts it over its monitor at the next present;
-// on macOS SDL's desktop full screen) or back to a decorated, resizable window (SetClientSize then places it). Never a
-// display mode change.
-void SetFullScreen(NativeWindow window, bool fullScreen);
+// The window switched to full screen (borderless, unsizeable: CoverMonitor puts it over its monitor at the next
+// present; on macOS DisplayMode::FullScreen is SDL's desktop full screen) or back to a decorated, resizable window
+// (SetClientSize then places it). Never a display mode change.
+void SetDisplayMode(NativeWindow window, DisplayMode mode);
 // The window's client area in pixels (what the renderer draws into); none when it has none (minimised).
 std::optional<Size> WindowPixelSize(NativeWindow window);
 // A window that is not full screen: its client area `width` x `height` pixels, placed as CreateGameWindow places it
