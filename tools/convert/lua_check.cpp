@@ -1948,6 +1948,8 @@ void CheckRules() {
     addon("[gameplay]\nvisionfix=1\n");
     Expect(!rules::g_values.seesPursuers && rules::g_values.looksWhereLost && loses(6, 8, 20.0f, 1) == 0.0f,
            "spelladdon: visionfix");
+    addon("[gameplay]\nbackstabsforall=1\n");
+    Expect(rules::g_values.everyoneBackstabs, "spelladdon: backstabsforall");
     lines.clear();
     addon("[gameplay]\naggrmod=6\nimprove=1\n");
     Expect(rules::g_values.givesUpAt == 34464.0f && told("no rule here for loseallyfast=0, improve") == 1,

@@ -42,6 +42,7 @@ infowindowremake=1
 showtype=1
 showmanaforeveryone=1
 visionfix=1
+backstabsforall=1
 aggrmod=6
 losehardcore=60000
 losefactor1=32

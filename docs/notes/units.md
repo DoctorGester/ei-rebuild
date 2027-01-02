@@ -36,9 +36,10 @@ and every scenario that starts the game.
   without a player), `WearItem`, `DamageSlot` on the hit location or all six slots for 6: layers (text-key units;
   `WearArmour`), backstab multiplier, sever (-5 x maximum; ArmCrippled / LegCrippled) or disable, the log line "<type>
   passed damage = <n>[ HL was crippled| HL is dead]"; then broken equipment is dropped. `IsBehind`: units with a player
-  and no bow / crossbow; behind when the dot with the target's facing is below -0.5 (or NaN). `PickLocation`: the aimed
-  slot is kept while its kind is 3; else a neighbour table (head 1, 2, 3; body 0, 2, 3, 4, 5; hand 2: 3, 1; hand 3: 2, 1;
-  leg 4: 5, 1; leg 5: 4, 1), then a random working slot, none gives 1.
+  (or all, by a mod's `EveryoneBackstabs`, and then not behind one who runs) and no bow / crossbow; behind when the dot
+  with the target's facing is below -0.5. `PickLocation`: the aimed slot is kept while its kind is 3; else a neighbour
+  table (head 1, 2, 3; body 0, 2, 3, 4, 5; hand 2: 3, 1; hand 3: 2, 1; leg 4: 5, 1; leg 5: 4, 1), then a random working
+  slot, none gives 1.
 - Raises: GiveStrength / Dexterity / Intelligence (script) -> Raise*: base + amount, maxima recomputed (strength and
   dexterity round the curve product to float before the skill percentage), strength widens the unit by 0.2, dexterity
   lowers y by 0.2 (at least 0), then Recompute. GiveSkill -> RaiseSkill / RaiseAttribute: the level byte grows and the
@@ -162,7 +163,8 @@ invisible bookkeeping are fixed, not listed.
   kind without the movement substitution.
 - The lever's ApplyKey disables the lever it has just switched.
 
-By design (the user's decision): IsBehind is never true without a player (NPCs never backstab players).
+By design (the user's decision): IsBehind is never true without a player (NPCs never backstab players); a mod's rules
+may have it so (`rules::Values::everyoneBackstabs`).
 
 RaiseStrength raises the strength in use with its base before the maxima, so the slots scale to the new maximum (a
 hero at full health stays there; a wounded one keeps the fraction).

@@ -81,6 +81,19 @@ console @Attack(GetLeader(),GetObjectByName("Post"))
 waitfor 30 IsDead(GetObjectByName("Post"))
 expect impaling passed damage = 1
 
+# A goblin stabs in the back (the game's rules: only a player's unit does).
+console filter all
+console @AddUnitToServer("Prey","DragonkinGreenF7","Prey",Add(GetX(GetLeader()),6),GetY(GetLeader()),0)
+waitfor 10 IsAlive(GetObjectByName("Prey"))
+console @BlockUnit(GetObjectByName("Prey"),1)
+console @SetPlayer(GetObjectByName("Prey"),0)
+console @AddUnitToServer("Goblin","GoblinF1","Goblin",GetX(GetObjectByName("Prey")),Add(GetY(GetObjectByName("Prey")),3),0)
+waitfor 10 IsAlive(GetObjectByName("Goblin"))
+console @SetPlayer(GetObjectByName("Goblin"),6)
+console @Attack(GetObjectByName("Goblin"),GetObjectByName("Prey"))
+waitexpect 15 backstab with power=3
+console @KillUnit(GetObjectByName("Goblin"))
+
 # A wolf that saw him loses track of him once he is out of its senses for some time (the game's rules: never).
 console filter none
 console @FixWorldTime(0)

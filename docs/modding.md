@@ -2094,6 +2094,7 @@ The values:
 | `LooksWhereLost` | `true` | a unit goes to look where it lost sight of an enemy |
 | `KeptSight` | `1.05` | how much farther than it finds him a monster goes on seeing one it has found |
 | `GivesUpAt` | `1.0` | the gains of LosesTrack at which a unit gives an enemy up |
+| `EveryoneBackstabs` | `false` | a monster's blow from behind is a stab in the back as a player's unit's is; nobody then stabs one who runs |
 
 <!-- /lua-api -->
 
@@ -2125,6 +2126,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
 | `heroscanhideweapons` | | `SheathesWeapon` |
 | `damageboost` (1) | `str`, `dex`, `int` | `WeaponDamage`, `SpellPower` |
+| `backstabsforall` | | `EveryoneBackstabs` |
 | `visionfix` | | `SeesPursuers` |
 | `aggrmod` (6) | `losehardcore`, `losefactor1`, `losefactor2`, `losefactor3`, `difffactor`, `maxadd`, `follow`, `visiondependence` | `LosesTrack`, `GivesUpAt`, `SeesPursuers`, `LooksWhereLost`, `KeptSight` |
 | `linkremaster` (1) | | `LinkFlow` |

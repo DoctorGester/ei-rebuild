@@ -5,6 +5,7 @@
 #include "game/combat/combat.h"
 #include "game/console/console.h"
 #include "game/app/options.h"
+#include "game/script/script_rules.h"
 #include "game/units/unit.h"
 
 #include "engine/data/text_manager.h"
@@ -190,8 +191,12 @@ int UnitStats::ApplyHit(Unit* unit, UnitVitals* vitals, const DamageInfo* hit, I
     return damaged;
 }
 
-bool Unit::IsBehind(const MapObject* t) {
-    if (!player) return false;
+bool Unit::IsBehind(const Unit* t) {
+    if (rules::g_values.everyoneBackstabs) {
+        if (t->moveMode == MoveMode::Run) return false;
+    } else if (!player) {
+        return false;
+    }
     Vector3 towards = t->localPosition - localPosition;
     float length = std::sqrt(LengthSquared(towards));
     if (length > 0.0f) towards /= length;

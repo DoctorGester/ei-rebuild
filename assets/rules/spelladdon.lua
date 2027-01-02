@@ -162,6 +162,8 @@ if is("aggrmod", 6) then
     if number(gameplay, "improve", 0) ~= 0 then missing[#missing + 1] = "improve" end
 end
 
+rules.EveryoneBackstabs = gameplay.backstabsforall == 1
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -175,7 +177,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        backstabsforall
         bigmapspatch
         avrgarmors showallquestsinmulti spellsaimod spellsarealwaysconstructable archersdefence unbreakablebodyparts
         enablekillsinmulti rangedweaponbackstabs newattackdefence changeweightrangebonuses allowheroesarmors

@@ -381,9 +381,10 @@ public:
     // The controller's for text-key units, else the prototype's (reads through null without a prototype).
     int Level();
 
-    // For units with a player and no bow or crossbow in hand: is this unit behind `target` (the direction to
-    // it against the target's facing below -0.5)? 0/1.
-    bool IsBehind(const MapObject* target);
+    // For units with a player and no bow or crossbow in hand: is this unit behind `target` (the direction to it against
+    // the target's facing below -0.5)? With rules::Values::everyoneBackstabs all units can be, but behind nobody who
+    // runs.
+    bool IsBehind(const Unit* target);
 
     // Puts armour piece `item` (condition rounding above 0) into the armour slot of its type (referenced; the
     // controller's ArmourPutOn gets its id) and releases the piece that was there. Returns that piece (null

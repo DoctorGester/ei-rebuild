@@ -103,6 +103,9 @@ EI_RULES_VALUE(KeptSight, number, float, keptSight, 1.05f,
                "how much farther than it finds him a monster goes on seeing one it has found")
 EI_RULES_VALUE(GivesUpAt, number, float, givesUpAt, 1.0f,
                "the gains of LosesTrack at which a unit gives an enemy up")
+EI_RULES_VALUE(EveryoneBackstabs, boolean, bool, everyoneBackstabs, false,
+               "a monster's blow from behind is a stab in the back as a player's unit's is; nobody then stabs one who "
+               "runs")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

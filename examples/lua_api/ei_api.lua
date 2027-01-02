@@ -564,6 +564,7 @@ function Particle:kill() end
 ---@field LooksWhereLost? boolean # a unit goes to look where it lost sight of an enemy; the game's: true
 ---@field KeptSight? number # how much farther than it finds him a monster goes on seeing one it has found; the game's: 1.05
 ---@field GivesUpAt? number # the gains of LosesTrack at which a unit gives an enemy up; the game's: 1.0
+---@field EveryoneBackstabs? boolean # a monster's blow from behind is a stab in the back as a player's unit's is; nobody then stabs one who runs; the game's: false
 
 -- The rules files' own function.
 
