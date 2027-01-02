@@ -4,6 +4,7 @@
 #include "engine/core/random.h"
 #include "engine/data/text_manager.h"
 #include "game/items/item.h"
+#include "game/script/script_rules.h"
 #include "game/saves/save_versions.h"
 #include "game/spells/spell.h"
 #include "game/units/unit.h"
@@ -21,7 +22,6 @@
 
 namespace {
 constexpr float kStatBase = 25.0f;
-constexpr float kTwelve = 12.0f;
 constexpr float kPercent = 0.01f;
 constexpr float kFactorBase = 15.0f;
 constexpr float kPointThree = 0.3f;
@@ -151,7 +151,7 @@ float UnitStats::SkillLevelValue(int index) {
 }
 
 float UnitStats::ScaledStrength() {
-    float scaledStrength = strength * kTwelve;
+    float scaledStrength = strength * rules::g_values.carriedPerStrength;
     std::uint8_t level = skillLevels[kScaledStrengthSkill];
     if (level != 0) {
         const ::SkillLevelRecord* record = unitdb::SkillLevelAt(level + kScaledStrengthLevelBase);

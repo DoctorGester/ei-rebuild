@@ -39,6 +39,9 @@ console @GSSetVar(0,"x",GetX(GetLeader()))
 waitfor 2 IsGreater(Mana(GetLeader()),1)
 waitfor 5 IsGreater(Sub(GetX(GetLeader()),GSGetVar(0,"x")),3)
 
+# A point of his strength carries 15 (the game's rules: 12).
+check IsEqual(GetMaxEncumbrance(GetLeader()),Mul(GetStrength(GetLeader()),15))
+
 # Dusk and dawn by the mod's hours (the game's rules: 0, 1 and 0.25).
 console @FixWorldTime(19)
 check IsLess(Abs(Sub(IsNight(),0.25)),0.001)
@@ -56,5 +59,11 @@ console @BlockUnit(GetObjectByName("Seen"),1)
 waitfor 5 IsUnitVisible(GetObjectByName("Seen"))
 console @SetWeather("rain")
 waitfor 10 IsEqual(IsUnitVisible(GetObjectByName("Seen")),0)
+
+# The strength spell's 100 points add 5 % each to his hit points (the game's rules: 0.5 %): he has more than five times
+# his own.
+console @GSSetVar(0,"hp",MaxHP(GetLeader()))
+console @CastSpellUnit("strength",GetX(GetLeader()),GetY(GetLeader()),GetLeader())
+waitfor 5 IsGreater(MaxHP(GetLeader()),Mul(GSGetVar(0,"hp"),5))
 report
 quit

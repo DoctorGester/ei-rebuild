@@ -2083,6 +2083,9 @@ The values:
 | `ShowsHearing` | `false` | the unit panel's numbers have the unit's hearing beside its sight (labelled by texts.res's infounit_19, a mod's), and its attack and defence in one line |
 | `ShowsGait` | `false` | the unit panel says how the unit moves for those that walk too (texts.res's move_0), not only for the others |
 | `ShowsEveryMana` | `false` | the unit panel has the stamina bar for every unit, not only for the party's |
+| `CarriedPerStrength` | `12.0` | the load a point of strength carries (the encumbrance perk adds its percentage) |
+| `HitPointsPerMight` | `0.005` | what the strength and the weakness spell do to his hit points: times 1 + the strength's points * this, divided by 1 + the weakness's points * this |
+| `DamagePerMight` | `0.003` | the same for the damage he does |
 
 <!-- /lua-api -->
 
@@ -2113,6 +2116,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `nightpowervisionpatch` | `visionevening`, `visionnight`, `visionmorning`, `visionday`, `visionmulpowbetween` | `NightLevel` |
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
 | `heroscanhideweapons` | | `SheathesWeapon` |
+| `strengthstats` | `strhp`, `strdmg`, `strweight` | `HitPointsPerMight`, `DamagePerMight`, `CarriedPerStrength` |
 | `longnick` | | `NameLength` |
 | `infowindowremake` | | `ShowsHearing` |
 | `showtype` | | `ShowsGait` |

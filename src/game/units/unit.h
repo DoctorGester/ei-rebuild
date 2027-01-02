@@ -652,7 +652,7 @@ struct UnitStats {
     float WeaponSkill(int type);
     float SkillLevelValue(int index);
     ::SkillLevelRecord* SkillLevelRecord(int index);
-    // Strength * 12 scaled by (1 + 0.01 * the level value of skill level 21).
+    // Strength * 12 (a mod's CarriedPerStrength) scaled by (1 + 0.01 * the level value of skill level 21).
     float ScaledStrength();
     // Global + 0.01 * the level value of skill level 22.
     float BackstabFactor();
@@ -922,10 +922,11 @@ float WeaponPrototypeSkillBonus(std::uint32_t itemId);
 
 // The unit's active effects' total `stat` (EffectTotals; 0 without a unit).
 float EffectTotal(Unit* unit, EffectStat stat);
-// An attack's damage `value` plus the unit's effects' Damage, scaled by their Might and Frailty with k = 0.003, at
-// least 1: (1 + Might * k) / (1 + Frailty * k), 1 without a unit.
+// An attack's damage `value` plus the unit's effects' Damage, scaled by their Might and Frailty with k = 0.003
+// (a mod's DamagePerMight), at least 1: (1 + Might * k) / (1 + Frailty * k), 1 without a unit.
 float ScaleDamageByEffects(Unit* unit, float value);
-// A hit point maximum plus the effects' MaxHitPoints, scaled the same with k = 0.005, at least 1.
+// A hit point maximum plus the effects' MaxHitPoints, scaled the same with k = 0.005 (a mod's
+// HitPointsPerMight), at least 1.
 float ScaleHitPointsByEffects(Unit* unit, float value);
 static_assert(offsetof(UnitStats, attributes) == 0x6C8);
 static_assert(offsetof(UnitStats, skillLevels) == 0x6D3);

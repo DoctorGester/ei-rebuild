@@ -106,6 +106,12 @@ rules.ShowsHearing = gameplay.infowindowremake == 1
 rules.ShowsGait = gameplay.showtype == 1
 rules.ShowsEveryMana = gameplay.showmanaforeveryone == 1
 
+if gameplay.strengthstats == 1 then
+    rules.HitPointsPerMight = number(gameplay, "strhp", 0.005)
+    rules.DamagePerMight = number(gameplay, "strdmg", 0.003)
+    rules.CarriedPerStrength = number(gameplay, "strweight", 12)
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -119,7 +125,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        strengthstats
         damageboost
         linkremaster
         visionfix aggrmod

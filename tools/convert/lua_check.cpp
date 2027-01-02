@@ -1911,6 +1911,10 @@ void CheckRules() {
     addon("[gameplay]\ninfowindowremake=1\nshowtype=1\nshowmanaforeveryone=1\n");
     Expect(rules::g_values.showsHearing && rules::g_values.showsGait && rules::g_values.showsEveryMana,
            "spelladdon: the unit panel");
+    addon("[gameplay]\nstrengthstats=1\nstrhp=0.01\nstrdmg=0,25\nstrweight=15\n");
+    Expect(rules::g_values.hitPointsPerMight == 0.01f && rules::g_values.damagePerMight == 0.25f &&
+               rules::g_values.carriedPerStrength == 15.0f,
+           "spelladdon: strengthstats");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

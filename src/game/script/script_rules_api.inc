@@ -68,6 +68,13 @@ EI_RULES_VALUE(ShowsGait, boolean, bool, showsGait, false,
                "others")
 EI_RULES_VALUE(ShowsEveryMana, boolean, bool, showsEveryMana, false,
                "the unit panel has the stamina bar for every unit, not only for the party's")
+EI_RULES_VALUE(CarriedPerStrength, number, float, carriedPerStrength, 12.0f,
+               "the load a point of strength carries (the encumbrance perk adds its percentage)")
+EI_RULES_VALUE(HitPointsPerMight, number, float, hitPointsPerMight, 0.005f,
+               "what the strength and the weakness spell do to his hit points: times 1 + the strength's points * this, "
+               "divided by 1 + the weakness's points * this")
+EI_RULES_VALUE(DamagePerMight, number, float, damagePerMight, 0.003f,
+               "the same for the damage he does")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

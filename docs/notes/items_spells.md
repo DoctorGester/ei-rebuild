@@ -344,12 +344,12 @@ hook is Buff.lua's OnStats (a table by `effect.kind`), teleport's stun Teleport.
   docs/modding.md, "Active effects"): numbers from 0 that the C++ applies where the original applied its strongest
   values. `UnitStats::Recompute` adds the three protections, sight, day sight, near sense, the four conspicuities (the
   sight, hearing and near ones then at least 0, as the original's subtraction was) and the haste to the rate (at least
-  1), every total added even at 0 (the original always added); `EffectScale` (hit points x 0.005, damage x 0.003)
-  reads Might and Frailty; `Regenerate` multiplies by Regeneration above 0; `RecomputeScale` reads Girth and Size (the
-  original's integer levels, as floats); `AddEffect` stuns while Stunned is above 0, `EffectRemoved` unstuns when it is
-  not; `UnitServer::EffectsChanged` sets MapObjectFlag::NoCasting from NoCasting. "Scales" (AddEffect and the removals:
-  RecomputeHitPoints and RecomputeScale) is whether the effect's kind touched Might, Frailty, Girth or Size
-  (`ScalesWith`, asked before a removal).
+  1), every total added even at 0 (the original always added); `EffectScale` (hit points x 0.005, damage x 0.003,
+  or a mod's `HitPointsPerMight` and `DamagePerMight`) reads Might and Frailty; `Regenerate` multiplies by Regeneration
+  above 0; `RecomputeScale` reads Girth and Size (the original's integer levels, as floats); `AddEffect` stuns while
+  Stunned is above 0, `EffectRemoved` unstuns when it is not; `UnitServer::EffectsChanged` sets MapObjectFlag::NoCasting
+  from NoCasting. "Scales" (AddEffect and the removals: RecomputeHitPoints and RecomputeScale) is whether the effect's
+  kind touched Might, Frailty, Girth or Size (`ScalesWith`, asked before a removal).
 - **The stats no game buff touches**: Strength, Dexterity, Intelligence (Recompute, right after the skill levels', so
   the curves, the capacity and the rate have them), MaxHitPoints (unit_vitals.cpp's `EffectHitPoints`: added before
   Might's scale, in every place that scale is: Recompute, RecomputeHitPoints, RefreshMaxima, the Raise functions,

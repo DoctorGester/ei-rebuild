@@ -21,9 +21,6 @@
 namespace {
 constexpr float kPercent = 0.01f;
 constexpr float kPercentB = 0.01f;      // 0.01, a second copy
-constexpr float kHitPointEffect = 0.005f;
-constexpr float kDamageEffect = 0.003f;
-constexpr float kTwelve = 12.0f;
 constexpr float kPointTwo = 0.2f;
 constexpr float kRateBaseOffset = 10.0f;
 constexpr float kRevived = 0.001f;
@@ -89,7 +86,7 @@ float ScaledAtLeastOne(Unit* unit, float k, float value) {
 
 // A hit point maximum with the effects': plus MaxHitPoints, then Might's scale (at least 1).
 float EffectHitPoints(Unit* unit, float maximum) {
-    return ScaledAtLeastOne(unit, kHitPointEffect, maximum + EffectTotal(unit, EffectStat::MaxHitPoints));
+    return ScaledAtLeastOne(unit, rules::g_values.hitPointsPerMight, maximum + EffectTotal(unit, EffectStat::MaxHitPoints));
 }
 
 // A mana maximum from the curve plus the effects' MaxMana.
@@ -308,7 +305,7 @@ float UnitStats::RateValue() {
 }
 
 float ScaleDamageByEffects(Unit* unit, float value) {
-    return ScaledAtLeastOne(unit, kDamageEffect, value + EffectTotal(unit, EffectStat::Damage));
+    return ScaledAtLeastOne(unit, rules::g_values.damagePerMight, value + EffectTotal(unit, EffectStat::Damage));
 }
 
 float ScaleHitPointsByEffects(Unit* unit, float value) { return EffectHitPoints(unit, value); }
@@ -410,7 +407,7 @@ void UnitStats::Recompute(UnitVitals* vitals, Unit* unit) {
     }
 
     if (keyed) {
-        float scaledStrength = strength * kTwelve;
+        float scaledStrength = strength * rules::g_values.carriedPerStrength;
         sightCone = kKeyedUnknown044;
         capacity = (LevelValueOf(this, kSkillCapacity) * kPercent + 1.0f) * scaledStrength;
     } else {

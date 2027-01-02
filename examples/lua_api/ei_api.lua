@@ -553,6 +553,9 @@ function Particle:kill() end
 ---@field ShowsHearing? boolean # the unit panel's numbers have the unit's hearing beside its sight (labelled by texts.res's infounit_19, a mod's), and its attack and defence in one line; the game's: false
 ---@field ShowsGait? boolean # the unit panel says how the unit moves for those that walk too (texts.res's move_0), not only for the others; the game's: false
 ---@field ShowsEveryMana? boolean # the unit panel has the stamina bar for every unit, not only for the party's; the game's: false
+---@field CarriedPerStrength? number # the load a point of strength carries (the encumbrance perk adds its percentage); the game's: 12.0
+---@field HitPointsPerMight? number # what the strength and the weakness spell do to his hit points: times 1 + the strength's points * this, divided by 1 + the weakness's points * this; the game's: 0.005
+---@field DamagePerMight? number # the same for the damage he does; the game's: 0.003
 
 -- The rules files' own function.
 
