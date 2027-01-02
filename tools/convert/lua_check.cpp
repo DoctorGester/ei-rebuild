@@ -1888,6 +1888,12 @@ void CheckRules() {
     Expect(!rules::WandAccepts(true, "lightning", "e1 ic") && !rules::WandAccepts(true, "lightning", "it") &&
                rules::WandAccepts(true, "lightning", "e1 e1") && rules::WandAccepts(true, "lightning", ""),
            "spelladdon: batterycharge");
+    addon("[gameplay]\nnightpowervisionpatch=1\nvisionevening=18.0\nvisionnight=22.0\nvisionmorning=4.0\n"
+          "visionday=8.0\nvisionmulpowbetween=0.25\n");
+    const auto night = [](float hours) { return rules::NightLevel(0.0f, hours); };
+    Expect(night(0.0f) == 1.0f && night(4.0f) == 1.0f && night(5.0f) == 0.75f && night(8.0f) == 0.0f &&
+               night(18.0f) == 0.0f && night(21.0f) == 0.75f && night(22.0f) == 1.0f && night(23.5f) == 1.0f,
+           "spelladdon: nightpowervisionpatch");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

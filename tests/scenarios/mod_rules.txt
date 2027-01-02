@@ -38,5 +38,13 @@ check IsLess(Mana(GetLeader()),1)
 console @GSSetVar(0,"x",GetX(GetLeader()))
 waitfor 2 IsGreater(Mana(GetLeader()),1)
 waitfor 5 IsGreater(Sub(GetX(GetLeader()),GSGetVar(0,"x")),3)
+
+# Dusk and dawn by the mod's hours (the game's rules: 0, 1 and 0.25).
+console @FixWorldTime(19)
+check IsLess(Abs(Sub(IsNight(),0.25)),0.001)
+console @FixWorldTime(6)
+check IsLess(Abs(Sub(IsNight(),0.5)),0.001)
+console @FixWorldTime(21)
+check IsLess(Abs(Sub(IsNight(),0.75)),0.001)
 report
 quit

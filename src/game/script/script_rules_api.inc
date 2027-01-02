@@ -46,6 +46,9 @@ EI_RULES_HOOK(AreaSpellHits, "unit: unit, hits: boolean, spell: string", "boolea
 EI_RULES_HOOK(WandAccepts, "accepts: boolean, spell: string, runes: string", "boolean",
               "whether the camp's constructor may put the spell into a wand, one the wand's charge and level allow "
               "(`spell`, and `runes`, those in it with a space between: their codes in spells.sdb); the game's: always")
+EI_RULES_HOOK(NightLevel, "level: number, hours: number", "number",
+              "how much of the night there is at `hours` (0 to 24), 1 all of it: by it a unit sees its night's share "
+              "of its range. The game's: 0 from 8 to 20, then up to 1 at 24, and 1 until 8")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

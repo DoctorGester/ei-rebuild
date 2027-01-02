@@ -172,7 +172,8 @@ public:
     Clock GetTime();
     void SetWind(const Vector3& direction, float strength);
     Unit* FindUnit(int id);
-    // How dark the time of day is: 1 before 8 o'clock (and for a NaN), 0 until 20, then rising to 1 by midnight.
+    // How dark the time of day is: 1 before 8 o'clock (and for a NaN), 0 until 20, then rising to 1 by midnight, or as
+    // a mod's rules say (rules::NightLevel).
     float NightLevel();
     // A new empty network session shared into the world's session pointer, the previous one destroyed.
     void OpenSession();

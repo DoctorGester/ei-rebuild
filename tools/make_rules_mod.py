@@ -19,6 +19,12 @@ nonstopmanaregen=1
 possessioncharmlink=1
 splashdamageonair=2
 batterycharge=1
+nightpowervisionpatch=1
+visionevening=18.0
+visionnight=22.0
+visionmorning=4.0
+visionday=8.0
+visionmulpowbetween=0.25
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2

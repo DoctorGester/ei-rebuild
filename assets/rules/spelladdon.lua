@@ -9,7 +9,7 @@ if not settings then return {} end
 local rules = {}
 local gameplay, balance = settings.gameplay, settings.rebalanceengine
 -- The mod's file shares the library's tables: what the rules below call stays theirs whatever it does to them.
-local gmatch = string.gmatch
+local max, min, gmatch = math.max, math.min, string.gmatch
 
 -- SpellAddon takes a decimal comma too.
 local function number(section, key, default)
@@ -78,6 +78,19 @@ if number(gameplay, "batterycharge", 0) > 0 then
     end
 end
 
+-- Dusk and dawn: a ramp of visionmulpowbetween an hour between the day and the night.
+if gameplay.nightpowervisionpatch == 1 then
+    local evening, night = number(gameplay, "visionevening", 18), number(gameplay, "visionnight", 22)
+    local morning, day = number(gameplay, "visionmorning", 4), number(gameplay, "visionday", 8)
+    local slope = number(gameplay, "visionmulpowbetween", 0.25)
+    function rules.NightLevel(level, hours)
+        if hours >= night or hours <= morning then return 1 end
+        if hours < day then return max(1 - (hours - morning) * slope, 0) end
+        if hours > evening then return min((hours - evening) * slope, 1) end
+        return 0
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -91,7 +104,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        nightpowervisionpatch
         visioninweather
         heroscanhideweapons
         longnick
