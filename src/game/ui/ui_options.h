@@ -46,6 +46,7 @@ enum class OptionId : int {
     VoiceLanguage,
     WeatherOnGround,
     SoftwareCursor,
+    FollowDistance,
     Count,
 };
 
@@ -136,7 +137,8 @@ public:
     // control (kind 3) per setting.
     void BuildSettings();
     void LoadSettings();
-    // The sizes' percents beside their sliders, and the cursor shown at the size chosen (Cursor::previewSize).
+    // The sizes' percents and the follow distance beside their sliders, and the cursor shown at the size chosen
+    // (Cursor::previewSize).
     void ShowSizes();
     // The language rows: a list of the languages installed, or the one played as fixed text during a game and with none
     // to choose.

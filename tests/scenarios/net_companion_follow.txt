@@ -1,0 +1,128 @@
+# The follow distance (ours, [game] FollowDistance): the options window's slider, row 3 of the game group,
+# from 2 (the original's) to 10. This game makes two heroes, hosts alone with companions switched on (region 30), as
+# net_companion_dialogue, and takes "comp" to z3q2. Set to 8 there, the leader walks 16 away and the companion stops 8
+# behind it; the leader runs back past it and the companion only steps aside; set back to 2 it comes close by itself.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+timeout 100
+reject Script error
+waitmenu
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key c
+frames 3
+key o
+frames 3
+key m
+frames 3
+key p
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+
+clickregion 14
+frames 5
+clickregion 30
+frames 3
+clickregion 0
+waitwindow 25 briefing
+frames 20
+key f3
+frames 10
+clickregion 2
+frames 3
+clickregion 0
+frames 30
+companions 2
+
+# The sheriff's second topic (z3q2_1) picks the map; out through the gate.
+clickground 63 64 dblclick
+frames 60
+waitunit 10 Nsheriff
+clickunit Nsheriff
+waitdialogue 10 1
+clickregion 1
+talk 30
+clickground 61 50 dblclick
+frames 60
+clickground 59 43 dblclick
+waitzone 40 z3q2
+frames 60
+companions 2
+
+# 8: the companion stops about 8 behind.
+selected leader
+unitnear companion 22 139 2
+key esc
+waitwindow 5 escmenu
+clickregion 4
+waitwindow 10 options
+frames 5
+clickregion 5
+frames 3
+clickregion 16
+key right
+key right
+key right
+key right
+key right
+key right
+frames 5
+capture follow_options
+clickregion 0
+waitwindow 5 battle
+clickground 38 138
+frames 160
+unitnear leader 38 138 1
+unitnear companion 30 138 1.5
+clickground 22 138 dblclick
+frames 160
+unitnear leader 22 138 1
+unitnear companion 30 138 3
+
+# 2 again: it comes to the leader by itself.
+key esc
+waitwindow 5 escmenu
+clickregion 4
+waitwindow 10 options
+frames 5
+clickregion 5
+frames 3
+clickregion 16
+key left
+key left
+key left
+key left
+key left
+key left
+frames 5
+clickregion 0
+waitwindow 5 battle
+frames 160
+unitnear companion 22 138 3
+quit

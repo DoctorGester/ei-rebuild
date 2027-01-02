@@ -112,6 +112,7 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"voice_language", 4, 0, 3, 1},
     {"weather_on_ground", 1, 2, 0, 1},
     {"software_cursor", 1, 2, 2, 10},
+    {"follow_distance", 0, options::kFarthestFollow - options::kNearestFollow, 3, 3},
 };
 
 // A choice row's steps (kind 3): each one's text key (else the text itself) and the value it stands for, ascending.
@@ -198,6 +199,10 @@ constexpr AddedText kAddedTexts[] = {
     {"tip option_flying_hp_scale", "Размер чисел урона над бойцами: 100% - как в оригинале (больше на очень высоких "
      "разрешениях)",
      "The size of the damage numbers over units: 100% is the original's (larger at very high resolutions)"},
+    {"option_follow_distance", "Дистанция следования", "Follow distance"},
+    {"tip option_follow_distance", "На каком расстоянии от командира останавливаются те, кто идёт за ним: 2 - "
+     "как в оригинале",
+     "How far from their leader the units that follow stop: 2 is the original's"},
     {"option_text_language", "Язык текста", "Text language"},
     {"tip option_text_language", "Язык текстов игры. Озвучка этого языка, если она есть, выбирается вместе с ним",
      "The language of the game's texts. Its voices, when installed, are chosen with it"},
@@ -580,6 +585,7 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::CursorScale].value = SizePosition(o.cursorScale);
     s[OptionId::FlyingHpScale].value = SizePosition(o.flyingHpScale);
     s[OptionId::WeatherOnGround].value = o.weatherOnGround;
+    s[OptionId::FollowDistance].value = options::FollowInRange(o.followDistance) - options::kNearestFollow;
     s[OptionId::SoftwareCursor].value = o.softwareCursor;
 
     for (OptionSetting& setting : settings) {
@@ -602,6 +608,8 @@ void OptionsWindow::ShowSizes() {
     const int numbers = SizeAt(settings[OptionId::FlyingHpScale].value, options::g_options.flyingHpScale);
     settings[OptionId::CursorScale].valueText = std::format("{}%", cursor);
     settings[OptionId::FlyingHpScale].valueText = std::format("{}%", numbers);
+    settings[OptionId::FollowDistance].valueText =
+        std::to_string(options::kNearestFollow + settings[OptionId::FollowDistance].value);
     g_cursor.previewSize = cursor;
 }
 
@@ -635,6 +643,7 @@ void OptionsWindow::Apply() {
     options::g_options.flyingHpScale = SizeAt(s[OptionId::FlyingHpScale].value, options::g_options.flyingHpScale);
     options::g_options.cursorScale = SizeAt(s[OptionId::CursorScale].value, options::g_options.cursorScale);
     options::g_options.weatherOnGround = s[OptionId::WeatherOnGround].value;
+    options::g_options.followDistance = options::kNearestFollow + s[OptionId::FollowDistance].value;
     options::g_options.softwareCursor = s[OptionId::SoftwareCursor].value;
     options::g_options.showTutorial = s[OptionId::ShowTutorial].value;
     options::g_options.autosave = s[OptionId::Autosave].value;
@@ -870,7 +879,8 @@ void OptionsWindow::Update() {
                 float brightness = settings[OptionId::Brightness].value * kGammaScale - 1.0f;
                 float gamma = settings[OptionId::Gamma].value * kGammaScale - 1.0f;
                 g_sceneRenderer.SetGamma(brightness, gamma);
-            } else if (optionId == OptionId::CursorScale || optionId == OptionId::FlyingHpScale) {
+            } else if (optionId == OptionId::CursorScale || optionId == OptionId::FlyingHpScale ||
+                       optionId == OptionId::FollowDistance) {
                 ShowSizes();
             }
         }
