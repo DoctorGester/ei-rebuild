@@ -63,6 +63,7 @@ public:
     int resolutionX = 800;           // VideoResolution; 800x600 when its value is not a size
     int resolutionY = 600;
     int fullScreen = 0;              // FullScreen
+    int fullScreenWindow = 0;        // FullScreenWindow: full screen over the desktop (platform::DisplayMode)
     int video = 0;
     int audio = 0;
     int audioStreaming = 0;

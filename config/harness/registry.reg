@@ -109,6 +109,7 @@ Windows Registry Editor Version 5.00
 "VideoZBufferDepthInBits"=dword:00000010
 "VideoRefreshRate"=dword:00000000
 "FullScreen"=dword:00000001
+"FullScreenWindow"=dword:00000000
 "Joystick"=dword:00000000
 "Video"=dword:00000002
 "Audio"=dword:00000001

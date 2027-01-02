@@ -24,6 +24,9 @@ EI_SETTING(kVideo, "FullScreen", Bool(true), kWritten, "true / false",
            "A borderless window covering the monitor; false: a window with a title bar, the resolution's size, "
            "centred on the main monitor (it can be moved and resized). The display mode never changes. The "
            "options screen's display mode row sets it while the game runs.")
+EI_SETTING(kVideo, "FullScreenWindow", Bool(false), kLeftOut, "true / false",
+           "With FullScreen on macOS: a borderless window over the desktop instead of a Space of its own, so that Cmd+Tab "
+           "shows the other windows over the game at once. The other systems' full screen is such a window anyway.")
 EI_SETTING(kVideo, "Video", Int(2), kWritten, "0, 1 or 2",
            "The game's movies: 0 none, 1 at their own size in the middle of the screen, 2 stretched to the "
            "screen's width. Loading screens show either way.")

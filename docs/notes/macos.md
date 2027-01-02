@@ -61,7 +61,8 @@ settings across launches. The start movies are left out unless `--intro` is give
 centred window with the macOS title bar and controls; `true` SDL's desktop full screen, a Space of its own as the
 green button makes (platform_sdl.cpp): the menu bar and the Dock hidden, on a display with a notch the part below it
 (1728x1080 points of 1728x1117 on a 14" MacBook Pro). A borderless window over the display's bounds, as on Windows,
-stays under the menu bar and the Dock there.
+stays under the menu bar and the Dock there; `[video] FullScreenWindow` hides both while the game is active and makes
+full screen such a window (`DisplayMode::FullScreenWindow`).
 
 Bounded runs (at most 60 s; exit 124 when the time ran out):
 
