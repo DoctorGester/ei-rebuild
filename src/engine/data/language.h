@@ -35,8 +35,8 @@ unsigned PageOf(std::string_view path);
 // The code page of the texts in `place`, a layer's file or folder in full (platform::FilesByLayer).
 unsigned PageOfPlace(std::string_view place);
 // The bytes of the font for the characters the game's own lacks, and its number in a collection (.ttc): the language's,
-// else the mod's, else the game folder's; for Korean and Chinese texts without one, one of the system's
-// (platform::SystemFonts). No bytes for none.
+// else the mod's, else the game folder's; without one, when the texts of any of them are Korean or Chinese, one of the
+// system's (platform::SystemFonts). No bytes for none.
 struct Font {
     std::string bytes;
     int index = 0;

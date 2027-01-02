@@ -119,8 +119,9 @@ files take the place of the game's. The settings' rules are Mod's ("Choosing a m
   none, unless the voices were picked in this window or are another language's (`FollowTextLanguage`). OK asks for one
   switch for both. During a game, in a network session and with no language installed the rows are dim text, their
   tooltips saying why.
-- **The second font** (`language::SecondFont`): the `font` of the language, the mod or the game folder; for a two-byte code
-  page without one, the system's (`platform::SystemFonts`, tried in order; the log names it).
+- **The second font** (`language::SecondFont`): the `font` of the language, the mod or the game folder; without one, the
+  system's (`platform::SystemFonts`, tried in order; the log names it) for the first of the three with a two-byte code
+  page, so a Korean mod is readable over a game in another language.
 - **Fonts** are parsed by stb_truetype, which its author does not call safe against a hostile file; a language is as
   trusted as a mod.
 - **Checks:** `LanguageChecks` in tests/unit/path_layers.cpp; tests/scenarios/languages.txt (small ones of our own,

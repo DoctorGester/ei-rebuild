@@ -102,7 +102,13 @@ Font SecondFont() {
         if (platform::ReadLayerFile(file, &font.bytes)) return font;
         ei::Log("language: no font %s", file);
     }
-    const unsigned page = InfoFor(platform::FileOrigin::Language).codePage;
+    // None given: the system's, for the first of the three whose texts are in a two-byte code page (a Korean mod over a
+    // game in another language).
+    unsigned page = 0;
+    for (const auto origin : {platform::FileOrigin::Language, platform::FileOrigin::Mod, platform::FileOrigin::Game}) {
+        page = InfoFor(origin).codePage;
+        if (text::IsTwoBytePage(page)) break;
+    }
     if (!text::IsTwoBytePage(page)) return font;
     for (const platform::SystemFont& each : platform::SystemFonts(page)) {
         if (!platform::ReadLayerFile(each.path, &font.bytes)) continue;
