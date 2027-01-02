@@ -1,0 +1,50 @@
+# Two games without a mod, one with [Addon] AttackAnimSpeed from its own settings (docs/notes/network.md, "Mods"): its
+# units' messages are longer, so the peer's join (peer/net_pair_mod_setting.txt) is refused; with the setting off again
+# it is let in.
+timeout 180
+peer net_pair_mod_setting
+reject Script error
+waitmenu
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key h
+frames 3
+key o
+frames 3
+key s
+frames 3
+key t
+frames 5
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+key enter
+waitwindow 15 mpconnect
+
+# Row 0 (the new game), host.
+clickregion 14
+frames 5
+clickregion 0
+waitwindow 25 briefing
+peersignal hosted
+
+peerwait 120 refused
+netmod
+expect the server refused 1 joins for their mod, the last playing no mod
+expectlog it plays no mod, [Addon] AttackAnimSpeed
+peersignal again
+peerwait 120 joined
+frames 60
+netstate
+expect the server has 2 connections
+peersignal seen
+peerwait 60 leaving
+frames 60
+report
+quit

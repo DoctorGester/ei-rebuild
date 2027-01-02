@@ -1167,6 +1167,11 @@ Rebirth's addon reads more from the ai.reg a mod ships (`LogicSettings::Load`; t
 the settings work without a mod too, as every key of ai.reg does):
 - `[Addon] ShowAllQuests` (MPShowAllQuests): every quest zone of a multiplayer base is offered, in place of one per map
   (`PickZones`, game_flow.cpp). Scenario `net_mod_all_quests`.
+- `[Addon] AttackAnimSpeed`: an attack's animation lasts the attack interval (`UnitServer::AttackInterval`), a cast's
+  the cast time, at a matching speed; a cast of no time plays as always. By the game's rules both play at the model's
+  speed and a pause fills the rest. The blow comes at the same part of the animation. The client is sent the speed with
+  the animation (`NetField::Animation`): both games of a session have the setting or neither, as it marks the hash their
+  mods are compared by (`modidentity::Played`). Scenarios `mod_addon_settings`, `net_pair_mod_setting`.
 - `[Addon] DisableCrippledHL`: a hit that would sever a body part (kind 1, never healed) leaves it disabled (kind 2).
   Scenario `mod_addon_settings`.
 - `[AddonPerk]` (PerkLimit): `Melee`, `Archery`, `Elemental`, `Sense` and `Astral`, the level the camp's trade panel

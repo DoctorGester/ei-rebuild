@@ -53,6 +53,11 @@ bool g_logObjects = false;
 std::vector<Sample> g_objectSamples;      // the drawn place
 std::vector<Sample> g_objectOwnSamples;   // the object's own
 std::vector<std::string> g_objectAnimations;   // the animations it played (objplayed), each once
+struct PlayedFrame {
+    std::string animation;
+    double frame = 0.0, time = 0.0;
+};
+std::vector<PlayedFrame> g_objectPlayed;       // each traced frame's animation (objpace)
 std::map<std::string, double> g_objectFurthest;   // each animation's furthest frame played (objplayed past)
 
 double Step(const Sample& a, const Sample& b, int kind) {
@@ -140,6 +145,7 @@ void ObjectFrame() {
     if (!s.animation.empty()) {
         auto [it, added] = g_objectFurthest.try_emplace(s.animation, s.frame);
         if (!added) it->second = std::max(it->second, static_cast<double>(s.frame));
+        g_objectPlayed.push_back({s.animation, s.frame, s.time});
     }
     if (g_logObjects)
         Log("harness: objframe %d id %d own %.5f %.5f %.5f %.5f drawn %.5f %.5f %.5f %.5f animation %s %.3f blend %.3f",
@@ -151,7 +157,9 @@ bool UsedBy(const std::string& verb) {
     return verb == "camtrace" || verb == "camsame" || verb == "camsteadier" || verb == "camsmooth";
 }
 
-bool ObjectsUsedBy(const std::string& verb) { return verb == "objtrace" || verb == "objplayed" || verb == "animblend"; }
+bool ObjectsUsedBy(const std::string& verb) {
+    return verb == "objtrace" || verb == "objplayed" || verb == "objpace" || verb == "animblend";
+}
 
 void Step(const std::string& verb, const std::string& argument, std::vector<std::string>* failures,
           std::vector<std::string>* lines) {
@@ -195,6 +203,29 @@ void Step(const std::string& verb, const std::string& argument, std::vector<std:
         }
         return;
     }
+    if (verb == "objpace") {
+        char name[64] = "";
+        double least = 0.0, most = 0.0;
+        if (std::sscanf(argument.c_str(), "%63s %lf %lf", name, &least, &most) != 3) {
+            failures->push_back("objpace needs an animation's name or its beginning, the least and the most");
+            return;
+        }
+        double frames = 0.0, ticks = 0.0;
+        for (std::size_t i = 1; i < g_objectPlayed.size(); ++i) {
+            const PlayedFrame &a = g_objectPlayed[i - 1], &b = g_objectPlayed[i];
+            if (a.animation != b.animation || !b.animation.starts_with(name)) continue;
+            if (b.frame <= a.frame || b.time <= a.time) continue;
+            frames += b.frame - a.frame;
+            ticks += b.time - a.time;
+        }
+        const double pace = ticks > 0.0 ? frames / ticks : 0.0;
+        std::snprintf(text, sizeof(text), "objpace %s: %.3f frames a tick over %.1f ticks (wanted %.3f .. %.3f)", name,
+                      pace, ticks, least, most);
+        Log("harness: %s", text);
+        lines->push_back(text);
+        if (ticks <= 0.0 || pace < least || pace > most) failures->push_back(text);
+        return;
+    }
     if (verb == "objtrace") {
         char what[16] = "", who[64] = "", part[32] = "", log[16] = "";
         std::sscanf(argument.c_str(), "%15s %63s %31s %15s", what, who, part, log);
@@ -215,6 +246,7 @@ void Step(const std::string& verb, const std::string& argument, std::vector<std:
             g_objectOwnSamples.clear();
             g_objectAnimations.clear();
             g_objectFurthest.clear();
+            g_objectPlayed.clear();
             g_objectLost = false;
             g_objectRecording = true;
             return;

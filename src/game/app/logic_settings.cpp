@@ -75,6 +75,7 @@ void LogicSettings::Load(const std::string& path) {
     ReadDifficulties(reg, "Attack", attack);
     ReadDifficulties(reg, "Defence", defence);
     showAllQuests = reg.GetInt("Addon", "ShowAllQuests", 0) != 0;
+    attackAnimSpeed = reg.GetInt("Addon", "AttackAnimSpeed", 0) != 0;
     disableCrippled = reg.GetInt("Addon", "DisableCrippledHL", 0) != 0;
     for (const auto& skill : kCappedSkills) {
         int& cap = skillCaps[skill.index];

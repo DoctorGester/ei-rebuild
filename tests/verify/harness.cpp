@@ -209,6 +209,7 @@
 //                             (image::NetMod; a mod by its title and whether its files are this game's)
 //   originalnet               this game's lobby acts as the original's from now on: no mod mark sent or read, its
 //                             server admits any mod (net::g_originalPeer)
+//   attackanimspeed 0|1       [Addon] AttackAnimSpeed from now on
 //   badupdate                 in a pair's game: its next update to the other game carries a record of an
 //                             unknown type (harness_pair.h): the other game drops its connection
 //   peer <name>               run_all's: start a second game beside this one on tests/scenarios/peer/<name>.txt,
@@ -3460,6 +3461,8 @@ void RunSteps() {
             }
         } else if (s.verb == "originalnet") {
             image::OriginalNet();
+        } else if (s.verb == "attackanimspeed") {
+            image::SetAttackAnimSpeed(s.argument == "1");
         } else if (s.verb == "nolan" || s.verb == "badupdate") {
             if (!pair::Active()) g_failures.push_back(s.verb + ": not a pair's game (a \"peer\" line starts the other)");
             else if (s.verb == "nolan") pair::NoLan();

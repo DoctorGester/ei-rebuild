@@ -4,6 +4,7 @@
 
 #include "game/combat/combat_internal.h"
 #include "engine/core/random.h"
+#include "game/app/logic_settings.h"
 #include "game/items/item.h"
 #include "game/objects/object3d.h"
 #include "game/units/unit.h"
@@ -38,6 +39,7 @@ constexpr std::uint32_t kKeyHigh = AnimationKeyOf(AttackHeight::High);
 constexpr std::uint32_t kKeyMiddle = AnimationKeyOf(AttackHeight::Middle);
 constexpr std::uint32_t kKeyLow = AnimationKeyOf(AttackHeight::Low);
 constexpr std::uint32_t kKeyBlow = kAnimationAttackBlow;
+constexpr float kBaseCombatRate = 15.0f;
 constexpr std::uint32_t kKeyCastStanding = kKeyMiddle | kKeyBlow | AnimationKeyOf(AnimationMoveBits::Crawl);
 constexpr std::uint32_t kKeyCastA = kKeyMiddle | kKeyBlow;
 constexpr std::uint32_t kKeyCastB = kKeyHigh | kKeyBlow;
@@ -63,6 +65,11 @@ const char* const kNoAnimationMessage = "Fucking ShITTT!!! ArtIsTs MuSt diE!!! C
 bool HasRangedWeapon(Unit* unit) {
     ItemWeapon* weapon = unit->ActiveWeapon();
     return weapon && weapon->IsRanged();
+}
+
+// When the action of the animation comes if it lasts `ticks` (a mod's attackAnimSpeed).
+int MomentIn(const FigureAnimation* animation, int ticks) {
+    return static_cast<int>(static_cast<std::int64_t>(animation->moment) * ticks / animation->frameCount);
 }
 
 // Ticks of entry `index`'s `frames` (frameCount the whole animation, moment the moment of the action): the
@@ -176,6 +183,29 @@ int UnitServer::AnimationDuration(std::uint32_t index) { return EntryTicks(unit,
 
 int UnitServer::AnimationMoment(std::uint32_t index) { return EntryTicks(unit, index, &FigureAnimation::moment); }
 
+int UnitServer::AttackInterval() {
+    float factor = stats.rate;
+    if (factor != 0.0f) factor = kBaseCombatRate / factor;   // a NaN stays the same NaN
+    int base;
+    if (ItemWeapon* weapon = unit->ActiveWeapon()) {
+        base = static_cast<int>(weapon->GetPrototype()->category);
+    } else {
+        // _ftol, as the original truncates it: through 64 bits, the low half (0 for a NaN).
+        base = static_cast<int>(static_cast<std::int64_t>(stats.attackCategory));
+    }
+    float scaled = static_cast<float>(base) * factor;
+    return lib::RoundEven(scaled);
+}
+
+float UnitServer::ShownActionSpeed() const {
+    if (queue.steps.empty()) return 1.0f;
+    const AnimationStep& head = queue.steps[0];
+    if (head.pace != AnimationStep::kFits || head.duration <= 0) return 1.0f;
+    const FigureAnimation* entry = unit->AnimationEntry(head.animation);
+    if (!entry || entry->frameCount == 0) return 1.0f;
+    return static_cast<float>(entry->frameCount) / static_cast<float>(head.duration);
+}
+
 // --- Movement mode transitions -------------------------------------------------------------
 
 bool UnitServer::BuildTransition(AnimationSteps* steps, const MoveModeState* from, const MoveModeState* to) {
@@ -227,11 +257,18 @@ void UnitServer::BuildOrderSteps(AnimationSteps* steps, int* duration, UnitOrder
         }
     }
     std::uint8_t index = animation->index;
-    int length = EntryTicks(unit, index, &FigureAnimation::frameCount);
     AnimationStep& added = steps->steps.emplace_back();
-    added.animation = animation->index;
-    added.duration = length;
-    *duration += EntryTicks(unit, animation->index, &FigureAnimation::moment);
+    added.animation = index;
+    // By a mod's attackAnimSpeed an attack lasts until the next.
+    const bool fits = g_logicSettings.attackAnimSpeed && kind == UnitOrderKind::Attack && animation->frameCount > 0;
+    if (const int interval = fits ? AttackInterval() : 0; interval > 0) {
+        added.duration = interval;
+        added.pace = AnimationStep::kFits;
+        *duration += MomentIn(animation, interval);
+    } else {
+        added.duration = EntryTicks(unit, index, &FigureAnimation::frameCount);
+        *duration += EntryTicks(unit, index, &FigureAnimation::moment);
+    }
     if (frame) {
         AnimationSteps back;
         MoveModeState from{};
@@ -262,6 +299,13 @@ void UnitServer::BuildCastSteps(AnimationSteps* steps, int* duration, UnitOrderK
     if (!animation) return;
     std::uint8_t index = animation->index;
 
+    if (g_logicSettings.attackAnimSpeed && value > 0 && animation->frameCount > 0) {
+        // The animation is as long as the cast: no pause in it, no time after it.
+        steps->AddStep(index, value);
+        steps->steps.back().pace = AnimationStep::kFits;
+        *duration = MomentIn(animation, value);
+        return;
+    }
     if (value <= EntryTicks(unit, index, &FigureAnimation::frameCount)) {
         steps->AddStep(index, AnimationDuration(index));
         *duration = AnimationMoment(index);

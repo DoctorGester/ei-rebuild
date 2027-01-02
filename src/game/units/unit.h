@@ -503,6 +503,7 @@ public:
     // The animation entries (FigureAnimation::index) the unit shows: -1 none; the second -2 for the special idle. The
     // client's RestartAnimation plays them.
     std::int8_t animationEntry = -1;
+    float actionSpeed = 1.0f;       // the client: how fast an attack or a cast plays (UnitServer::ShownActionSpeed)
     std::int8_t secondEntry = -1;
     std::int8_t actionSound = 0;    // a hero's action sound (UnitClientSpecific's sounds)
     int animationStart = 0;         // the world tick the animation started at (+1 per paused tick)

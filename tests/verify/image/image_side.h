@@ -64,6 +64,7 @@ std::vector<std::string> NetList();
 std::string ServerScript(const std::string& line);
 // "originalnet" (MF16): this game's lobby acts as the original's from now on (net::g_originalPeer).
 void OriginalNet();
+void SetAttackAnimSpeed(bool on);
 // The awards the game server keeps queued (each for 60 s: ServerSession::QueueAward), -1 without a server.
 int ServerAwards();
 // The client session's player limit (ClientSession::PlayerLimit), -1 without a client.
@@ -440,6 +441,7 @@ struct ObjectState {
     ObjectPlace own, drawn;
     std::string animation;   // the animation playing ("" for none), its frame and the blend's weight now
     float frame = 0, blend = 1;
+    double time = 0;         // the client world's, in ticks
 };
 // The client world's object `id`, or with `id` 0 its first bow arrow (the figure "efar1"); `part` "" for the
 // object's origin, "light" for its own light (own: the light's localPosition, drawn: drawn::LightPosition),

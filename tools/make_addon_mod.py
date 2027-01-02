@@ -14,6 +14,7 @@ import make_test_mod as mod
 MOD = 'addon_mod'
 AI_REG = '''[Addon]
 ShowAllQuests = 1
+AttackAnimSpeed = 1
 DisableCrippledHL = 1
 
 [AddonPerk]
