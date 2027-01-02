@@ -211,6 +211,7 @@ GuardRadius = 12
 [Addon]
 ShowAllQuests = 1              # every quest of a multiplayer base is on offer, not one per map
 AttackAnimSpeed = 1            # attack and cast animations last as long as the action: quick hands move quickly
+ImproveInfoWindows = 1         # spells show tenths of their effect and the cast time in seconds, a unit its rate in %
 DisableCrippledHL = 1          # a body part that would be severed is only disabled, and heals
 
 [AddonPerk]                    # the level each skill can be trained to in the camp (without a line 100, at most 255)

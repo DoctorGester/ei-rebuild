@@ -55,6 +55,7 @@ struct LogicSettings {
     // [Addon], a mod's: every quest zone of a multiplayer base is offered, not one per map (PickZones).
     bool showAllQuests = false;
     bool attackAnimSpeed = false;   // an attack's or a cast's animation lasts as long as the action
+    bool improveInfoWindows = false;    // spells' descriptions have the effect to a tenth and the cast time in seconds
     bool disableCrippled = false;   // a hit that would sever a body part disables it (UnitStats::DamageSlot)
     // [AddonPerk], a mod's: the level the trade panel trains each skill to, by its index in UnitStats::skills.
     int skillCaps[6] = {100, 100, 100, 100, 100, 100};

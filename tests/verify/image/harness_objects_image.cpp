@@ -129,6 +129,16 @@ std::string HudStateOf(void* window, const std::string& argument) {
             if (each->state == 2 && argument.substr(6) == each->HeldSpell()->GetPrototype()->code) return "";
         return "hudstate spell: no " + argument.substr(6) + " lasts";
     }
+    // "tip <text>": a tip of the spell column has the text.
+    if (argument.starts_with("tip ")) {
+        std::string tips;
+        if (battle->spellColumn)
+            for (const auto& region : battle->spellColumn->regions)
+                if (region->tip) tips += region->tip->source + "|";
+        Log("harness: hudstate tips: %s", tips.c_str());
+        const std::string wanted = argument.substr(4);
+        return tips.find(wanted) != std::string::npos ? "" : "hudstate tip: none has '" + wanted + "'";
+    }
     Log("harness: hudstate: window %p, mode %d, slot %d, item %d, %d members", window,
         static_cast<int>(battle->pendingAction), battle->pendingSlot, battle->pendingItem, static_cast<int>(std::ssize(battle->party)));
     for (int i = 0; i < std::ssize(battle->party) && i < 8; ++i) {

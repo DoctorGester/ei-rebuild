@@ -4,6 +4,7 @@
 // reproduced for every window (screen_layout.h): the weapon bar and the action column at the screen's left edge, the
 // quick items and the spell column at its right (each window's origin, UiWindow::originX). See docs/notes/ui.md, sections 6 ("Battle screen") and 7.
 #include "game/ui/ui_hud.h"
+#include "game/app/logic_settings.h"
 #include "game/app/singletons.h"
 #include "game/items/item.h"
 #include "game/items/item_texts.h"
@@ -465,11 +466,15 @@ std::string HudQuickItems::ItemTip(unsigned index) {
         text += line;
         if (data->GetPrototype()->allowedModifiers[3] == 0)
             line = std::format("{} {}  ", labels[1], labels[11]);
+        else if (g_logicSettings.improveInfoWindows)
+            line = str::Format("%s %.1f  ", labels[1], data->damage);
         else
             line = std::format("{} {}  ", labels[1], Truncate(data->damage));
         text += line;
         float duration = data->speed;
-        if (duration < one)
+        if (g_logicSettings.improveInfoWindows)
+            line = str::Format("%s %.1f%s \n", labels[2], CastSeconds(data->castTime), labels[10]);
+        else if (duration < one)
             line = std::format("{} {} \n", labels[2], labels[7]);
         else
             line = std::format("{} {} \n", labels[2], Truncate(duration));
@@ -500,6 +505,8 @@ std::string HudQuickItems::ItemTip(unsigned index) {
         text += " \n";
         if (data->GetPrototype()->allowedModifiers[3] == 0)
             line = std::format("{} {}\n", labels[1], labels[11]);
+        else if (g_logicSettings.improveInfoWindows)
+            line = str::Format("%s %.1f\n", labels[1], data->damage);
         else
             line = std::format("{} {}\n", labels[1], Truncate(data->damage));
         text += line;
@@ -698,11 +705,15 @@ void HudSpellColumn::SetUnit(Unit* newUnit) {
             tip += line;
             if (data->GetPrototype()->allowedModifiers[3] == 0)
                 line = std::format("{} {}  ", currentLabels[2], currentLabels[12]);
+            else if (g_logicSettings.improveInfoWindows)
+                line = str::Format("%s %.1f  ", currentLabels[2], data->damage);
             else
                 line = std::format("{} {}  ", currentLabels[2], Truncate(data->damage));
             tip += line;
             const float one = 1.0f;
-            if (data->speed < one)
+            if (g_logicSettings.improveInfoWindows)
+                line = str::Format("%s %.1f%s \n", currentLabels[3], CastSeconds(data->castTime), currentLabels[11]);
+            else if (data->speed < one)
                 line = std::format("{} {} \n", currentLabels[3], currentLabels[8]);
             else
                 line = std::format("{} {} \n", currentLabels[3], Truncate(data->speed));

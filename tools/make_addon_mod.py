@@ -15,6 +15,7 @@ MOD = 'addon_mod'
 AI_REG = '''[Addon]
 ShowAllQuests = 1
 AttackAnimSpeed = 1
+ImproveInfoWindows = 1
 DisableCrippledHL = 1
 
 [AddonPerk]

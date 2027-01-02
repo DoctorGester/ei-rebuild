@@ -68,7 +68,7 @@ struct SpellValues {
     float manaCost = 0.0f;
     std::uint32_t complexity = 0;   // +1 per modifier
     float price = 0.0f;
-    std::uint32_t castTime = 0;     // only loaded and saved
+    std::uint32_t castTime = 0;     // the base cast time in ticks (the descriptions show it)
     std::uint32_t skillNeeded = 1;  // the prototype's plus the modifiers'
 };
 
@@ -149,6 +149,9 @@ constexpr bool NoPadding(const DamageInfo*) {
                            &DamageInfo::amount, &DamageInfo::multiplier, &DamageInfo::location, &DamageInfo::hitKind,
                            &DamageInfo::backstabFactor, &DamageInfo::calledShot, &DamageInfo::unused_39>();
 }
+
+// A spell's cast time in seconds (15 ticks each).
+constexpr double CastSeconds(std::uint32_t ticks) { return ticks / 15.0; }
 
 // Either unit regards the other's side as hostile (CanAffect's "ff" / "fe").
 bool SpellHostile(const Unit* caster, const Unit* unit);

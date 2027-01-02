@@ -43,5 +43,17 @@ objtrace start leader - log
 wait 4000
 objtrace stop hero
 objpace ucast 1.1 2
+
+# ImproveInfoWindows: the tip of the spell in the column and the unit panel's rate.
+hudstate tip 20.0
+hudstate tip 3.0
+click 10 175
+wait 500
+capture numbers
+click 10 205
+wait 500
+capture effects
+# The rate's "(107%)", where the game's panel (as the page of the effects) has nothing.
+diffcapture numbers effects 0.05 1 8 118 169 166 185
 report
 quit

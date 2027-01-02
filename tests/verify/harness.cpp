@@ -165,6 +165,7 @@
 //   hudstate party <name>|!<name>   require the unit with the script name to be, or not to be, one of the party
 //   hudstate disarm           leave the unit of the weapon bar with nothing in hand, as when its weapon broke
 //   hudstate spell <code>     require a cast of the spell (its code in spells.sdb) that lasts in the server's world
+//   hudstate tip <text>       require a tip of the spell column to hold <text>
 //   campputon <type> <count>  with the camp on top: put the first <count> of the player's items
 //                             of class type <type> (hex, e.g. 3006 quick items) on the hero, as a
 //                             click on them in the item strip does (the camp's slot 42, mode 1)

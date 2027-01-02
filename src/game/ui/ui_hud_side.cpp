@@ -8,6 +8,7 @@
 #include "engine/core/base_manager.h"
 #include "game/world/camera.h"
 #include "game/combat/combat.h"
+#include "game/app/logic_settings.h"
 #include "game/app/singletons.h"
 #include "game/objects/map_object.h"
 #include "game/objects/object3d.h"
@@ -395,6 +396,7 @@ const char* const kMoveKey = "move_%d";
 const char* const kSpeedLine = "%s %.1f %s";
 const char* const kValueUnit = "%s %d%s";
 const char* const kValue = "%s %d";
+const char* const kValuePercent = "%s %d (%.0f%%)";
 const char* const kTwoValues = "%s %d    %s %d";
 const char* const kTwoValuesUnit = "%s %d  %s %d%s";
 const char* const kDamageKey = "dmg_%d";
@@ -1320,7 +1322,11 @@ void HudUnitPanel::PaintUnitInfo(UiSurface& surface, Unit* unit) {
     panel.text = str::Format(kDamageLine, panel.labels[9], damageMin, damageMax,
                       suffix);
     panel.DrawLine();
-    panel.text = str::Format(kValue, panel.labels[15], static_cast<int>(params->rate));
+    if (g_logicSettings.improveInfoWindows)
+        panel.text = str::Format(kValuePercent, panel.labels[15], static_cast<int>(params->rate),
+                                 params->rate / 15.0 * 100.0);
+    else
+        panel.text = str::Format(kValue, panel.labels[15], static_cast<int>(params->rate));
     panel.DrawLine();
 
     auto description = params->ProtectionBlock(&unit->packedVitals, static_cast<unsigned char>(IsTextKey(unit->id)));
