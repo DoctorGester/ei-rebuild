@@ -413,7 +413,7 @@ void HelpWindow::ShowPage() {
     AddSurface(NewSurface(pageArea.BottomStrip(kStripHeight)))->PaintWith([this](UiSurface& out) { PaintFooter(out); });
     if (page > 0) previousButton->SetTip(0x7595);
     keyHint.clear();
-    if (const char* key = FindCommandByKey(kHelpAction)) {
+    if (const std::string key = FindCommandByKey(kHelpAction); !key.empty()) {
         keyHint = texts->GetString(kHelpKeyText);
         keyHint += kSpace;
         keyHint += key;

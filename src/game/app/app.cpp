@@ -83,7 +83,7 @@ void MenuOpen(void* flow) { static_cast<GameFlow*>(flow)->ProcessRequest(); }
 // Alt+F4 and Alt+Tab never get here: the backend makes Alt+F4 the close request, the system's switcher takes Alt+Tab
 // and the backend reports the focus it took.
 void OnKey(const platform::Event& event) {
-    if (event.type == EventType::KeyDown) g_interface.OnKeyDown(event.key, event.scan, event.repeat);
+    if (event.type == EventType::KeyDown) g_interface.OnKeyDown(event.key, event.scan, event.repeat, event.modifiers);
     else g_interface.OnKeyUp(event.key, event.scan);
 }
 

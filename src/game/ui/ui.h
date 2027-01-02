@@ -159,7 +159,7 @@ public:
     // A key pressed: the key, its set-1 scan code (0x100 extended: the key tables are indexed by it) and
     // whether it was down already (the keyboard's repeat). The key under Esc toggles the console; Scroll Lock saves
     // "shot<nnnn>.bmp"; an unhandled ';' shows help.
-    void OnKeyDown(platform::Key key, int scan, bool repeat);
+    void OnKeyDown(platform::Key key, int scan, bool repeat, std::uint8_t modifiers = 0);
     // Opens `window` on top of the stack (null is fatal). The first window keeps the server flag.
     void PushWindow(std::unique_ptr<UiContainer> window, WindowBackdrop keep);
     // Closes and deletes every window, then opens `window` as PushWindow does.
@@ -306,6 +306,19 @@ public:
     bool ctrlDown = false;
     std::uint8_t shiftDown = 0;
     bool altDown = false;
+    // The chord of each key held down (key_bindings.h): it keeps the action it was pressed for until it is let go, also
+    // when a modifier comes or goes meanwhile.
+    std::vector<int> heldChords;
+    // platform::kModifier... of the three flags above.
+    std::uint8_t HeldModifiers() const;
+    // Those of them that no held chord has: Ctrl with "Ctrl+Q" bound to a spell chooses the spell and does not cast it
+    // at once as Ctrl with the spell's own key does.
+    std::uint8_t FreeModifiers() const;
+    bool FreeControlOrAlt() const {
+        return (FreeModifiers() & (platform::kModifierControl | platform::kModifierAlt)) != 0;
+    }
+    // The action of a key pressed, held or let go.
+    int ActionOfKey(int scan) const;
     // The left press is a double click (a spell or quick item clicked twice is used at once).
     bool doubleClick = false;
     bool rightDown = false;
@@ -475,7 +488,7 @@ struct UiTooltip {
     int lineHeight = 0;              // the last line's height: the rows' step
     int keyWidth = 0;                // the title's last line with the key name, + 12
     int extra = 0;                   // a command whose key is shown
-    const char* keyName = nullptr;   // that key's name, or null
+    std::string keyName;             // that key's name, or empty
     UiRegion* region = nullptr;     // the region it belongs to
     int width = 0;                   // widest line + 12 (a text only)
     int height = 0;                  // the lines' heights + 8

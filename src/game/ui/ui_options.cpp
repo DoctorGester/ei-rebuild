@@ -509,7 +509,7 @@ void OptionsWindow::BuildBindings() {
         binding.action = action;
         binding.name = ShownName(kTextActionPrefix, action->name);
 
-        for (int scan = 0; scan < kKeyActionCount; ++scan) {
+        for (int scan = 0; scan < kScanCodeCount; ++scan) {
             if (keyOfScan[scan] != action->id) continue;
             for (int k = 0; k < kUiKeyNameCount; ++k) {
                 const UiKeyName* name = &g_keyNames[k];

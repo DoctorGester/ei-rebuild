@@ -28,7 +28,7 @@ constexpr std::uint32_t kReleaseSettleMs = 250;
 // How near that point a move counts as the pointer back there (pixels).
 constexpr int kReleaseNear = 2;
 
-bool ModifierHeld() { return g_interface.ctrlDown || g_interface.altDown; }
+bool ModifierHeld() { return g_interface.FreeControlOrAlt(); }
 
 // Layout units to a part of the screen and the rates' scales
 constexpr float kPerWidth = 0.0025f;
