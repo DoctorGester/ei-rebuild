@@ -38,6 +38,7 @@ void Load();
 
 // The hooks (script_rules_api.inc): the value the files make of the game's.
 float ExperienceFactor(const UnitValues& unit, float factor);
+float ExperienceShare(float share, float award);
 
 // The text of a file of assets/rules ("spelladdon"); empty without one.
 std::string_view BuiltinFile(std::string_view name);

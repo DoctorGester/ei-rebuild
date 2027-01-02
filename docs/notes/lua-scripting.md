@@ -534,6 +534,8 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
 - Where each is asked:
   - `ExperienceFactor`: unit_vitals.cpp, for the experience gained, the number shown over the hero
     (`PlayerClient::OnExperience`, by the packed statistics) and the intelligence tooltip.
+  - `ExperienceShare`: wherever an award is divided among several: world_quests.cpp (both ways), a network quest's among
+    the players (`ServerSession::CompleteZone`) and the console's `give`.
 
 ## Verification
 

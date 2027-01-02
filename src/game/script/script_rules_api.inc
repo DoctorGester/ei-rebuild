@@ -27,6 +27,10 @@
 EI_RULES_HOOK(ExperienceFactor, "unit: unit, factor: number", "number",
               "what the experience a unit gains is multiplied by; the game's: 1.04 ^ (intelligence - 25). Units placed "
               "on a map gain the experience of their record the same way")
+EI_RULES_HOOK(ExperienceShare, "share: number, award: number", "number",
+              "asked where an award is divided: the part of `award` one of them gets, before his ExperienceFactor; the "
+              "game's: an equal part, or for the heroes of a network game one by their experience. A network quest's "
+              "award is divided twice, among the players and then among each one's heroes")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

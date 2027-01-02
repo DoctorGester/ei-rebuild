@@ -357,6 +357,8 @@ void Load() {
 
 float ExperienceFactor(const UnitValues& unit, float factor) { return Ask(Hook::ExperienceFactor, &unit, factor); }
 
+float ExperienceShare(float share, float award) { return Ask(Hook::ExperienceShare, nullptr, share, {award}); }
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);

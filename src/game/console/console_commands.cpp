@@ -13,6 +13,7 @@
 #include "game/players/player_messages.h"
 #include "game/players/player.h"
 #include "engine/core/text_split.h"
+#include "game/script/script_rules.h"
 #include "game/ui/ui.h"
 #include "game/ui/ui_camp.h"
 #include "game/units/unit.h"
@@ -361,7 +362,9 @@ void Give(const CommandArgs& args) {
         int count = lib::Count(player->GetParty()->members);
         if (count == 0) return;
         // The typed number over the count.
-        const float share = str::ToFloat(args[2]) / static_cast<float>(count);
+        const float award = str::ToFloat(args[2]);
+        float share = award / static_cast<float>(count);
+        if (count > 1) share = rules::ExperienceShare(share, award);
         for (int i = 0; i < count; ++i)
             player->GetParty()->members[i].stats.AddScaledExperience(share);
         state->SendParty();

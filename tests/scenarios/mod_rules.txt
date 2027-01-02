@@ -1,6 +1,7 @@
 # The rules a mod changes in Lua (docs/notes/lua-scripting.md, "Rules"), in the game. The mod (tools/make_rules_mod.py)
-# has a SPELLADDON.INI that makes experience the same at any intelligence.
-# The hero, his intelligence raised to 85, gains the 100 of an award (the game's rules: 1052).
+# has a SPELLADDON.INI that makes experience the same at any intelligence and gives every hero the whole award.
+# - The hero, his intelligence raised to 85, and a second unit of his each gain the 100 of an award (the game's rules:
+#   the hero 526, the other 50 by its own intelligence).
 # Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
 # installs: vanilla
 # prepare: make_rules_mod.py
@@ -13,12 +14,17 @@ newgame
 waitfor 15 IsGreater(HP(GetLeader()),0)
 waitfor 15 IsUnitBlocked(GetLeader())
 console @BlockUnit(GetLeader(),0)
+console @AddUnitToServer("Second","Human Hero","Second",Add(GetX(GetLeader()),2),GetY(GetLeader()),0)
+waitfor 5 IsAlive(GetObjectByName("Second"))
+console @AddUnitUnderControl(0,GetObjectByName("Second"))
 console @GiveIntelligence(GetLeader(),60)
 frames 3
 check IsEqual(GetIntelligence(GetLeader()),85)
 console @GSSetVar(0,"first",GetUnitExp(GetLeader()))
+console @GSSetVar(0,"second",GetUnitExp(GetObjectByName("Second")))
 console @GiveExp(0,100)
 frames 3
 check IsLess(Abs(Sub(Sub(GetUnitExp(GetLeader()),GSGetVar(0,"first")),100)),0.1)
+check IsLess(Abs(Sub(Sub(GetUnitExp(GetObjectByName("Second")),GSGetVar(0,"second")),100)),0.1)
 report
 quit

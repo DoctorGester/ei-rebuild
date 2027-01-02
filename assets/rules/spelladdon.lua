@@ -26,6 +26,13 @@ if gameplay.changeexpforint == 1 then
     end
 end
 
+-- Every hero gets the whole award.
+if gameplay.fullexpforall == 1 then
+    function rules.ExperienceShare(share, award)
+        return award
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -39,7 +46,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        fullexpforall
         nonstopmanaregen
         possessioncharmlink
         splashdamageonair

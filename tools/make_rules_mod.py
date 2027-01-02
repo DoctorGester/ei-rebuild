@@ -14,6 +14,7 @@ FILES = {
     'SPELLADDON.INI': '''[gameplay]
 changeexpforint=1 ;experience without regard to intelligence
 expforint=1.0
+fullexpforall=1
 ''',
 }
 
