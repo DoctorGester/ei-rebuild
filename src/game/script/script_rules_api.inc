@@ -43,6 +43,9 @@ EI_RULES_HOOK(AreaSpellHits, "unit: unit, hits: boolean, spell: string", "boolea
               "whether a spell that hits an area (`spell`: its code in spells.sdb) hits the unit; the game's: all but "
               "those that fly and are 0.5 high or more in their figure's record. Asked for each unit in the area, for "
               "the target a unit would aim it at, and without a code by one that stands in a lasting spell")
+EI_RULES_HOOK(WandAccepts, "accepts: boolean, spell: string, runes: string", "boolean",
+              "whether the camp's constructor may put the spell into a wand, one the wand's charge and level allow "
+              "(`spell`, and `runes`, those in it with a space between: their codes in spells.sdb); the game's: always")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

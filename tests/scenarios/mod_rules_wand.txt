@@ -1,0 +1,53 @@
+# Which spells the camp puts into a wand by a mod's rules (docs/notes/lua-scripting.md, "Rules"): the mod
+# (tools/make_rules_mod.py) has batterycharge in its SPELLADDON.INI. In a camp with constructors (ui_camp_make) a wand's
+# instruction and iron are put into the item maker, then a lightning with the rune of an item worn ("ic"): it stays in
+# the strip and the maker as it was (the game's rules take it). The same spell without the rune goes in.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_rules_mod.py
+mod harness_saves\rules_mod
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+console @GiveMoney(0,100000)
+console @GiveItem(0,"material.iron")
+frames 5
+console @GiveItem(0,"spell container[lightning{ic}]")
+frames 5
+console @GiveItem(0,"spell container[lightning]")
+frames 5
+screen 5 3
+waitwindow 15 camp
+clickregion 9
+wait 300
+# The wands' instructions, the fourth; the iron, the first of the party's.
+click 783 19
+frames 5
+move 400 43
+frames 3
+click 400 43
+frames 5
+move 100 550
+frames 3
+click 100 550
+frames 5
+capture wand
+# The two containers.
+move 100 550
+frames 3
+click 100 550
+frames 5
+capture refused
+move 200 550
+frames 3
+click 200 550
+frames 5
+capture taken
+# The maker's place for the spell.
+samecapture wand refused 8 0.01 385 385 455 455
+diffcapture refused taken 0.5 1 8 385 385 455 455
+report
+quit

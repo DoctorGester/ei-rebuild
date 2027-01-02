@@ -18,6 +18,7 @@ fullexpforall=1
 nonstopmanaregen=1
 possessioncharmlink=1
 splashdamageonair=2
+batterycharge=1
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2

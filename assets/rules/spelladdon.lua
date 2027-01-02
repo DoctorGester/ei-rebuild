@@ -8,6 +8,8 @@ if not settings then return {} end
 ---@type ei.Rules
 local rules = {}
 local gameplay, balance = settings.gameplay, settings.rebalanceengine
+-- The mod's file shares the library's tables: what the rules below call stays theirs whatever it does to them.
+local gmatch = string.gmatch
 
 -- SpellAddon takes a decimal comma too.
 local function number(section, key, default)
@@ -66,6 +68,16 @@ if onAir == 1 or onAir == 2 then
     end
 end
 
+-- No spell with a rune of an item that casts by itself (ic: while it is worn, it: at a hit) goes into a wand.
+if number(gameplay, "batterycharge", 0) > 0 then
+    function rules.WandAccepts(accepts, spell, runes)
+        for rune in gmatch(runes, "%S+") do
+            if rune == "ic" or rune == "it" then return false end
+        end
+        return accepts
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -79,7 +91,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        batterycharge
         nightpowervisionpatch
         visioninweather
         heroscanhideweapons

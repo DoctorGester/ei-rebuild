@@ -371,6 +371,10 @@ bool AreaSpellHits(const UnitValues& unit, bool hits, std::string_view spell) {
     return Ask(Hook::AreaSpellHits, &unit, hits, {spell});
 }
 
+bool WandAccepts(bool accepts, std::string_view spell, std::string_view runes) {
+    return Ask(Hook::WandAccepts, nullptr, accepts, {spell, runes});
+}
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);

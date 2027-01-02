@@ -17,6 +17,7 @@
 #include "engine/core/random.h"
 #include "engine/data/resource_manager.h"
 #include "game/ui/screen_layout.h"
+#include "game/script/script_rules.h"
 #include "game/spells/spell.h"
 #include "engine/data/text_manager.h"
 #include "engine/scene/scene_renderer.h"
@@ -585,13 +586,15 @@ bool CampPages::CanEquip(Item* item, int mode) {
         if (!itemMade) return false;
         Spell* spell = item->spell;
         if (!spell) return false;
-        if (itemMade->Kind() != ItemKind::Quick && !spell->HasCastFlagModifier()) return false;
+        const bool wand = itemMade->Kind() == ItemKind::Quick;
+        if (!wand && !spell->HasCastFlagModifier()) return false;
         if (spell->skillNeeded > itemMade->magicLevel) return false;
         // The container's charge maximum below the spell's mana cost fails.
         float need = spell->manaCost;
         float room = itemMade->chargeMax;
         if (room < need) return false;
-        return std::ranges::none_of(itemResults->items, IsSpellContainer);
+        if (std::ranges::any_of(itemResults->items, IsSpellContainer)) return false;
+        return !wand || rules::WandAccepts(true, spell->GetPrototype()->code, spell->ModifierCodes());
     }
     case 6: {   // repair: worn weapons and armour
         ItemKind itemKind = item->Kind();

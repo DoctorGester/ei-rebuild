@@ -43,6 +43,7 @@ float RunCost(const UnitValues& unit, float cost, float maxMana);
 bool RegeneratesMana(const UnitValues& unit, bool regenerates);
 bool AllowsSpell(bool allowed, std::string_view spell);
 bool AreaSpellHits(const UnitValues& unit, bool hits, std::string_view spell);
+bool WandAccepts(bool accepts, std::string_view spell, std::string_view runes);
 
 // The text of a file of assets/rules ("spelladdon"); empty without one.
 std::string_view BuiltinFile(std::string_view name);

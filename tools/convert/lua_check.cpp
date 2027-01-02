@@ -1884,6 +1884,10 @@ void CheckRules() {
     Expect(rules::AreaSpellHits(unit, false, "inv_lit") && !rules::AreaSpellHits(unit, false, "fireball") &&
                rules::AreaSpellHits(unit, true, "fireball"),
            "spelladdon: splashdamageonair 2");
+    addon("[gameplay]\nbatterycharge=1\n");
+    Expect(!rules::WandAccepts(true, "lightning", "e1 ic") && !rules::WandAccepts(true, "lightning", "it") &&
+               rules::WandAccepts(true, "lightning", "e1 e1") && rules::WandAccepts(true, "lightning", ""),
+           "spelladdon: batterycharge");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

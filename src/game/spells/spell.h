@@ -110,6 +110,8 @@ public:
 
     // "ic" or "it": the modifiers that set cast flags 0x20000 and 0x10000 when the spell is constructed.
     bool HasCastFlagModifier();
+    // The codes of its modifiers, a space between.
+    std::string ModifierCodes();
 
     // By the target flags in the low 16 bits of flags; either may be null.
     bool CanAffect(const Unit* caster, MapObject* target) const;

@@ -545,6 +545,7 @@ function Particle:kill() end
 ---@field RegeneratesMana? fun(unit: ei.RulesUnit, regenerates: boolean): boolean # whether a unit below its maximum gets stamina back now (asked every 15 ticks); the game's: only while it does nothing
 ---@field AllowsSpell? fun(allowed: boolean, spell: string): boolean # whether a cast that has come to its end does anything (`spell`: the spell's code in spells.sdb); the game's: all but `"possession"`, `"charm"` and `"link"`, which it was shipped without
 ---@field AreaSpellHits? fun(unit: ei.RulesUnit, hits: boolean, spell: string): boolean # whether a spell that hits an area (`spell`: its code in spells.sdb) hits the unit; the game's: all but those that fly and are 0.5 high or more in their figure's record. Asked for each unit in the area, for the target a unit would aim it at, and without a code by one that stands in a lasting spell
+---@field WandAccepts? fun(accepts: boolean, spell: string, runes: string): boolean # whether the camp's constructor may put the spell into a wand, one the wand's charge and level allow (`spell`, and `runes`, those in it with a space between: their codes in spells.sdb); the game's: always
 
 -- The rules files' own function.
 

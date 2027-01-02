@@ -103,6 +103,16 @@ bool Spell::HasCastFlagModifier() {
     return false;
 }
 
+std::string Spell::ModifierCodes() {
+    std::string codes;
+    for (int i = 0; i < GetModifierCount(); ++i) {
+        const SpellModifierRecord* modifier = SpellModifierAt(static_cast<std::uint32_t>(modifiers[i] - 1));
+        if (i > 0) codes += ' ';
+        codes.append(modifier->code, strnlen(modifier->code, sizeof modifier->code));
+    }
+    return codes;
+}
+
 bool Spell::CanAffect(const Unit* caster, MapObject* target) const {
     std::uint32_t restricted = targetFlags & kSpellTargetRestrictions;
     if (restricted == 0) return true;

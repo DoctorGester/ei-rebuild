@@ -541,6 +541,7 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   - `RegeneratesMana`: `UnitVitals::Regenerate`.
   - `AllowsSpell`: `WorldServer::CastSpell`.
   - `AreaSpellHits`: the scripted spells' FindUnits and the AI's choice of a spell.
+  - `WandAccepts`: the camp (`CampPages::CanEquip`).
 
 ## Verification
 
