@@ -24,8 +24,9 @@ Files: `net/net_session.h` (sessions, lobby, message base), `net_session*.cpp`, 
 - **The base** (bz1mpg for game type 0) runs locally in each game; the other players are faces in the briefing
   screen's chat window, not units.
 - **Maps on offer.** FlowPickZones picks one zone per map group (zone3Obr, zone6, zone7, zone9 for bz1mpg) with one
-  IsaacRandom draw each, so the offer follows the game's draws before the server starts; after LeaveZone the next
-  offer leaves out the zone just played. The server queues a Zone message "<zone>_1" for each; a client marks the
+  IsaacRandom draw each (a mod can have every zone offered: mods.md, "The addon's settings"), so the offer follows the
+  game's draws before the server starts; after LeaveZone the next offer leaves out the zone just played, when its group
+  has another. The server queues a Zone message "<zone>_1" for each; a client marks the
   briefing "b.<speaker>.<zone>_1", so the zones are the speaker's topics (Nsheriff; a client's topics sorted by
   `_stricmp`). Finishing one sends command 1 "<zone>_1"; the host's server then sets the map ("<zone>_2" queued, the
   Map message, the network zone).
@@ -143,7 +144,7 @@ picked heroes are party members; a network zone only asks for the picked list ag
 
 Peers learn each other's mod from the lobby's info answer and at the join: the mod's title and its content
 hash (`modidentity::Identity`, src/game/net/mod_identity.h; the hash: mods.md, "Mods in multiplayer"). Scenarios
-`net_pair_mod_same`, `net_pair_mod_differ`, `net_pair_mod_none` and `net_pair_mod_list`.
+`net_pair_mod_same`, `net_pair_mod_differ`, `net_pair_mod_none`, `net_pair_mod_setting` and `net_pair_mod_list`.
 - **The mark** (`net::WriteModMark` / `ReadModMark`, net_lobby.cpp): `kModMark` "ei-rebuild mod" with its zero, a
   format byte (1), the hash's low and high dwords, the title's length (a byte) and its UTF-8 bytes. Our client writes it
   after the login's 20-byte password (`JoinWithPassword`); our server after the info answer's entry (`SendInfo`), an
@@ -166,7 +167,10 @@ hash (`modidentity::Identity`, src/game/net/mod_identity.h; the hash: mods.md, "
   a game drifting apart. Refused at the door, the original client shows its box for an unknown reason
   (`lmp_cannot_connect`). A Rebirth player of the original exe with the same classic mod (Lost in Astral) is refused
   as well; a host's option to admit unmarked clients would be the way back if wanted. A server without a mod admits
-  them as before, and our client without a mod joins an original server as before.
+  them as before, and our client without a mod joins an original server as before, unless the game's own ai.reg has
+  `[Addon] AttackAnimSpeed`: the units' messages are longer with it, so it marks the hash, also without a mod, and the
+  texts name it when nothing else differs (`lmp_mod_setting`, `lmp_mod_setting_msg`, `lmp_mod_refused_setting`,
+  `lmp_mod_cannot_join_setting`).
 - **The list**: the client reads the mark after an info answer's entry (`ClientBase::OnInfo`: `ServerEntry::mod`,
   `modRead`; an original server's answer has none, the original game). The connection screen names the selected
   host's mod in its details and dims the rows of hosts this game cannot join for the mods (`ServerEntry::ModAgrees`,
@@ -295,9 +299,11 @@ client reads them back; single player too, through the loopback.
   against and the received stream) and ends with `End`. `DeltaWrite::Full` keeps both channels' snapshots,
   `Changes` only channel 1's. `DeltaReader::SnapshotConsumed` is every reader's "the field ended where expected".
 - Format per value: an "all unchanged" bit, else a 0 bit and per 4-byte word an "unchanged" bit or 0 + the word, then
-  the remaining bytes raw. Quantised: 3D position (x, y as (v + 16) * 120.47, z as (v + 32) * 341.33, 16 bits each),
-  2D position ((v + 32) * 60.23), ranged ((v - min) * 65535 / (max - min)), 16-bit float (sign, exponent - 0x40 in 7
-  bits, 8 rounded mantissa bits).
+  the remaining bytes raw. Quantised: 3D position (x, y as (v + 16) * 120.47, z as (v + 32) * 341.33, 16 bits each;
+  x and y reach 528 units, so on a map longer than the game's 512 (a mod's: Universal Mod's zone35x) both ends take
+  steps twice as long, or longer, `PositionStretchOn` by `World::MapSide`), a path's 2D position ((v + 32) * 60.23, in
+  half cells: the same reach and the same longer steps), ranged ((v - min) * 65535 / (max - min)), 16-bit float (sign,
+  exponent - 0x40 in 7 bits, 8 rounded mantissa bits).
 - Kept: the 16-bit float's mantissa rounding past 8 bits wraps to 0 without raising the exponent; exponents below 0x40
   give 0, above 0xBF wrap in 7 bits; `ReadDelta` (every reader's) stores a changed value in snapshot 1 even when
   reading against snapshot 0; `ReadText` leaves the buffer empty for a string of `size - 1` characters or more.

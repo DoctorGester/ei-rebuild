@@ -1,0 +1,41 @@
+# How far the trade panel trains a skill (Config\ai.reg's [AddonPerk]; docs/notes/mods.md, "The addon's settings"). The
+# mod (tools/make_addon_mod.py) gives Melee 103 and Archery 20. With experience enough for all of it the button of each
+# row is held: Melee goes past the game's 100 to 103, Archery stops at 20, Science, which has no setting, at 100.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_addon_mod.py
+mod harness_saves\addon_mod
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+console @GiveExp(0,60000000)
+frames 20
+screen 5
+waitwindow 15 camp
+clickregion 5
+frames 5
+ldown 265 142
+frames 160
+lup 265 142
+frames 5
+ldown 265 157
+frames 60
+lup 265 157
+frames 5
+ldown 265 172
+frames 160
+lup 265 172
+frames 5
+# The button that keeps what was bought.
+click 32 470
+frames 5
+key esc
+waitwindow 15 battle
+check IsEqual(GetSkill(GetLeader(),"melee"),103)
+check IsEqual(GetSkill(GetLeader(),"archery"),20)
+check IsEqual(GetSkill(GetLeader(),"science"),100)
+report
+quit

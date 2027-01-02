@@ -7,6 +7,7 @@
 #include "game/objects/map_object.h"
 #include "engine/core/random.h"
 #include "game/script/script.h"
+#include "game/script/script_rules.h"
 #include "game/world/world.h"
 #include "game/effects/world_effect.h"
 #include "game/players/player.h"
@@ -125,7 +126,7 @@ void WorldServer::RollWeather() {
 
 void WorldServer::UpdateWeather() {
     nightLevel = NightLevel();
-    weatherFactor = weather == 0 ? kDayFactorDry : kDayFactorRain;
+    weatherFactor = rules::WeatherSight(weather == 0 ? kDayFactorDry : kDayFactorRain, weather);
 
     for (auto& node : objects.map) node.second->UpdateMoveFactors();    // the weather changed
     if (IsSinglePlayerMode(zoneMode)) UpdatePlayerTimes(0.0f);

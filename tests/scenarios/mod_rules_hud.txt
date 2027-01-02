@@ -1,0 +1,85 @@
+# What a mod's rules change on the battle screen (docs/notes/lua-scripting.md, "Rules"): the mod
+# (tools/make_rules_mod.py) has the switches in its SPELLADDON.INI.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_rules_mod.py
+mod harness_saves\rules_mod
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+wait 4000
+move 100 560
+wait 1000
+capture armed
+# A click on the weapon in hand puts it away, another takes it again.
+click 100 560
+wait 1000
+hudstate weapon none
+capture sheathed
+click 100 560
+wait 1000
+hudstate weapon 0
+capture again
+# The weapon bar: the weapon stands up while it is in hand.
+diffcapture armed sheathed 0.01 1 8 96 594 192 720
+samecapture armed again 8 0.02 96 594 192 720
+
+# Put away, it stays so through the camp, also when another of his weapons goes off there.
+console @GiveItem(0,"Axe.steel")
+frames 5
+screen 5
+waitwindow 15 camp
+campputon 3004 1
+frames 5
+key esc
+waitwindow 15 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+wait 6000
+hudstate weapon 0
+click 100 560
+wait 1000
+hudstate weapon none
+screen 5
+waitwindow 15 camp
+wait 500
+click 50 50
+wait 500
+key esc
+waitwindow 15 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+wait 6000
+hudstate weapon none
+click 100 560
+wait 1000
+hudstate weapon 0
+
+# The unit panel: the numbers, and the stamina bar of a wolf that is not the party's.
+click 10 175
+wait 500
+capture numbers
+click 10 115
+console @AddUnitToServer("Wolf","WolfTutor","Wolf",GetX(GetLeader()),Add(GetY(GetLeader()),3),0)
+waitfor 10 IsAlive(GetObjectByName("Wolf"))
+console @BlockUnit(GetObjectByName("Wolf"),1)
+wait 1000
+clickunit Wolf
+wait 500
+capture wolf
+click 10 175
+move 400 200
+wait 1000
+capture wolf_numbers
+# How he moves, his hearing and his defence stand where the game's panel has nothing, as the wolf's page there.
+diffcapture numbers wolf 0.05 1 8 118 79 166 95
+diffcapture numbers wolf 0.05 1 8 118 97 192 113
+diffcapture numbers wolf 0.05 1 8 104 115 192 131
+# The wolf's bar of stamina, left of its legs (the page of its numbers has nothing there).
+diffcapture wolf wolf_numbers 0.2 1 8 50 245 85 252
+report
+quit

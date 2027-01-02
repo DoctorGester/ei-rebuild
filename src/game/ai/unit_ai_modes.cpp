@@ -651,8 +651,7 @@ int FearMode::Evaluate(AIBrain* brain) {
 
     if (brain->memory.seesEnemy) return kSeesEnemy;
     const Vector3& here = self->localPosition;
-    float height = self->GetPrototype()->height;
-    if (g_serverWorld.aiMap.HasSpellAreaAt(here) && (self->sizeClass != 0 || height < 0.5f)) {
+    if (g_serverWorld.aiMap.HasSpellAreaAt(here) && AreaSpellHits(self, nullptr)) {
         shelter = here;
         return kShelter;
     }

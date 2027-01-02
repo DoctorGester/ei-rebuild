@@ -22,6 +22,7 @@
 #include "game/script/script_lua_scheduler.h"
 #include "game/script/script_lua_number.h"
 #include "game/script/script_lua_writer.h"
+#include "game/script/script_rules.h"
 #include "game/world/world.h"
 #include "engine/models/texture.h"
 #include "engine/particles/particle_data.h"
@@ -38,6 +39,7 @@
 #include <algorithm>
 #include <bit>
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <format>
@@ -191,7 +193,8 @@ void CheckDeclarations(ScriptLua& lua) {
                             row.kind == luaapi::Kind::Helper;
         if (global && !names.insert(row.name).second)
             Expect(false, std::format("{}: declared twice", row.name).c_str());
-        if (row.kind != luaapi::Kind::Field)
+        if (row.kind != luaapi::Kind::Field && row.kind != luaapi::Kind::RulesUnitField &&
+            row.kind != luaapi::Kind::RulesValue)
             for (const std::vector<lua_api::Param>& form : lua_api::Forms(row.params))
                 for (const lua_api::Param& param : form)
                     if (param.name.empty() || param.type.empty())
@@ -1752,6 +1755,214 @@ void CheckEffectHooks() {
     g_logCapture = nullptr;
 }
 
+// The rules files (script_rules.h): the chain, what a hook reads and may not do, and the game's own file over a mod's
+// SPELLADDON.INI (docs/notes/lua-scripting.md, "Rules").
+void CheckRules() {
+    std::vector<std::string> lines;
+    g_logCapture = &lines;
+    const auto told = [&lines](std::string_view text) {
+        return std::ranges::count_if(lines, [text](const std::string& line) { return line.find(text) != std::string::npos; });
+    };
+    const rules::UnitValues unit{20.0f, 30.0f, 35.0f, 1000.0f};
+    const float odd = 0.1f + 1.0f / 3.0f;
+
+    const auto asked = [&unit](float factor) { return rules::ExperienceFactor(unit, factor); };
+    const auto load = [](std::vector<std::pair<std::string, std::string>> texts, std::string_view settings = "") {
+        rules::LoadTexts(texts, settings);
+    };
+
+    load({});
+    Expect(asked(odd) == odd, "rules: without files the value is the game's");
+    load({{"first.lua", "return { ExperienceFactor = function(unit, factor) return factor * 2 end }"},
+          {"none.lua", "return {}"},
+          {"second.lua", "return { ExperienceFactor = function(unit, factor) return factor + unit.strength + "
+                         "unit.dexterity + unit.intelligence + unit.experience end }"}});
+    Expect(asked(1.5f) == 1088.0f, "rules: each file gets the last one's answer");
+    load({{"identity.lua", "return { ExperienceFactor = function(unit, factor) return factor end }"}});
+    Expect(asked(odd) == odd, "rules: a value through Lua keeps its bits");
+    load({{"add.lua", "return { ExperienceFactor = function(unit, factor) return factor + unit.intelligence end }"}});
+
+    // The packed statistics a client has ask the same rule as the server's.
+    UnitStats stats{};
+    stats.intelligence = 35.0f;
+    UnitParams params;
+    params.intelligence = 35;
+    const float game = std::pow(1.04f, 10.0f);
+    Expect(stats.ExperienceFactor() == params.ExperienceFactor() && std::fabs(stats.ExperienceFactor() - game - 35.0f) < 1e-3f,
+           "rules: ExperienceFactor of a unit's statistics, whole and packed");
+    load({});
+    Expect(std::fabs(stats.ExperienceFactor() - game) < 1e-5f && stats.ExperienceFactor() == params.ExperienceFactor(),
+           "rules: the game's own factor, whole and packed");
+
+    // What goes wrong: told once, the value what the file before came to.
+    const std::pair<const char*, const char*> kBroken[] = {
+        {"return unit.charm", "broken.lua:2: a unit has no value charm"},
+        {"unit.strength = 1", "broken.lua:2: a unit's values are read only"},
+        {"while true do end", "broken.lua:2: ran over 100000 instructions"},
+        {"pcall(function() while true do end end) return 42", "broken.lua:2: attempt to call a nil value (global 'pcall')"},
+        {"error(5)", "rules: 5; ExperienceFactor's value stays"},
+        {"error({})", "rules: an error that is a table; "},
+        {"setmetatable({}, {__gc = print})", "broken.lua:2: attempt to call a nil value (global 'setmetatable')"},
+        {"return nil", "gives no number"},
+        {"return 0 / 0", "gives no number"},
+        {"return 1 / 0", "gives no number"},
+        {"return 'x'", "gives no number"},
+        {"return Settings('any.ini').one.count", "broken.lua:2: Settings works only while the rules file loads"},
+    };
+    for (const auto& [body, message] : kBroken) {
+        lines.clear();
+        load({{"good.lua", "return { ExperienceFactor = function() return 3 end }"},
+              {"broken.lua", std::format("return {{ ExperienceFactor = function(unit)\n{} end }}", body)}});
+        const bool kept = asked(1.0f) == 3.0f && asked(1.0f) == 3.0f;
+        Expect(kept && told(message) == 1, std::format("rules: a hook that fails ({})", body).c_str());
+    }
+    load({{"sometimes.lua", "return { ExperienceFactor = function(unit, factor) return 1 / (factor - 1) end }"}});
+    Expect(asked(1.0f) == 1.0f && asked(3.0f) == 0.5f, "rules: a hook that failed once is asked again");
+
+    lines.clear();
+    // 98,800 steps and a few, just under the limit: the same for every call, however many came before.
+    load({{"long.lua", "return { ExperienceFactor = function()\n"
+                       "local n = 0\nfor i = 1, 49400 do n = n + 1 end\nreturn n end }"}});
+    for (int i = 0; i < 5; ++i) Expect(asked(1.0f) == 49400.0f, "rules: every call has the whole limit of steps");
+
+    const auto regenerates = [&unit](bool value) { return rules::RegeneratesMana(unit, value); };
+    load({{"not.lua", "return { RegeneratesMana = function(unit, regenerates) return not regenerates end }"}});
+    Expect(regenerates(false) && !regenerates(true), "rules: a hook that answers yes or no");
+    load({{"number.lua", "return { RegeneratesMana = function() return 1 end }"}});
+    Expect(!regenerates(false) && regenerates(true) && told("gives neither true nor false") == 1,
+           "rules: a number is no answer to yes or no");
+    lines.clear();
+    load({{"text.lua", "return {"}, {"number.lua", "return 5"}, {"misspelt.lua", "return { ExpFactor = print, [1] = 2 }"}});
+    Expect(asked(odd) == odd && told("text.lua:1:") == 1 && told("number.lua gives no table") == 1,
+           "rules: a file that does not load is left out");
+    Expect(told("no hook ExpFactor") == 1 && told("no hook (") == 1, "rules: a name that is no hook is told");
+    load({{"value.lua", "return { ExperienceFactor = 1 }"}});
+    Expect(asked(odd) == odd && told("ExperienceFactor is no function") == 1, "rules: a hook that is no function is left out");
+    load({{"endless.lua", "while true do end"}});
+    Expect(told("endless.lua:1: ran over 100000 instructions") == 1, "rules: a file that never ends is left out");
+
+    lines.clear();
+    load({{"value.lua", "return { SheathesWeapon = true }"}, {"number.lua", "return { SheathesWeapon = 1 }"}});
+    Expect(rules::g_values.sheathesWeapon && told("SheathesWeapon is of another type") == 1,
+           "rules: a value of the wrong type is left out");
+
+    load({{"settings.lua",
+           "local s = Settings('any.ini')\n"
+           "assert(s.one.count == 2 and s.one.part == 0.25 and s.one.text == 'a b' and s.none.x == nil)\n"
+           "return { ExperienceFactor = function() return s.one.count end }"}},
+         "[One]\nCount = 2 ; the first\ncount=3\npart=0.25;x\n[two]\n[ ONE ]\nText= a b ;c\n");
+    Expect(asked(1.0f) == 2.0f && told("[one] count is there twice") == 1,
+           "rules: Settings reads the sections, the first of a repeated key");
+    load({{"folder.lua", "Settings('Config\\\\x.ini')"}, {"other.lua", "Settings('readme.txt')"},
+          {"desktop.lua", "Settings('Desktop.ini')"}});
+    Expect(told("Settings takes an .ini file") == 3, "rules: Settings keeps to the mod's .ini files");
+
+    // assets/rules/spelladdon.lua over a mod's settings.
+    const auto addon = [](std::string_view settings) {
+        rules::LoadTexts({{"spelladdon.lua", std::string(rules::BuiltinFile("spelladdon"))}}, settings);
+    };
+    const auto near = [](float a, float b) { return std::fabs(a - b) < 1e-5f; };
+    addon("[gameplay]\nchangeexpforint=0\nexpforint=1.1\nfullexpforall=0\n[rebalanceengine]\nnewrunsystem=0\nrunconst=5\n");
+    Expect(rules::ExperienceFactor(unit, odd) == odd && rules::ExperienceShare(odd, 1.0f) == odd &&
+               rules::RunCost(unit, odd, 50.0f) == odd,
+           "spelladdon: switches that are off change nothing");
+    addon("[gameplay]\nchangeexpforint=1\nexpforint=1.1\n");
+    Expect(near(rules::ExperienceFactor(unit, 1.0f), std::pow(1.1f, 10.0f)), "spelladdon: changeexpforint");
+    addon("[gameplay]\nchangeexpforint=1\nexpforint=1.0\n");
+    Expect(rules::ExperienceFactor(unit, 7.0f) == 1.0f, "spelladdon: expforint 1 leaves intelligence out");
+    addon("[gameplay]\nfullexpforall=1 ; comment\n");
+    Expect(rules::ExperienceShare(25.0f, 100.0f) == 100.0f, "spelladdon: fullexpforall");
+    addon("[rebalanceengine]\nrewriterunabilitytime=1\nrunconst=0,01\nrunconstex=0.4\n");
+    Expect(near(rules::RunCost(unit, 9.0f, 50.0f), 0.5f), "spelladdon: rewriterunabilitytime");
+    addon("[rebalanceengine]\nnewrunsystem=1\nrewriterunabilitytime=1\nrunconst=0.01\n");
+    Expect(near(rules::RunCost(unit, 9.0f, 50.0f), 0.01f), "spelladdon: newrunsystem 1");
+    addon("[rebalanceengine]\nnewrunsystem=2\nrunconstex=0.4\n");
+    Expect(near(rules::RunCost(unit, 9.0f, 300.0f), 2.4f), "spelladdon: newrunsystem 2 on the game's own part");
+    addon("[gameplay]\nnonstopmanaregen=1\n");
+    Expect(rules::RegeneratesMana(unit, false) && rules::RegeneratesMana(unit, true), "spelladdon: nonstopmanaregen");
+    addon("[gameplay]\npossessioncharmlink=1\n");
+    Expect(rules::AllowsSpell(false, "charm") && rules::AllowsSpell(true, "fireball") && !rules::AllowsSpell(false, "fireball"),
+           "spelladdon: possessioncharmlink");
+    addon("[gameplay]\nsplashdamageonair=1\n");
+    Expect(rules::AreaSpellHits(unit, false, "fireball"), "spelladdon: splashdamageonair 1");
+    addon("[gameplay]\nsplashdamageonair=2\n");
+    Expect(rules::AreaSpellHits(unit, false, "inv_lit") && !rules::AreaSpellHits(unit, false, "fireball") &&
+               rules::AreaSpellHits(unit, true, "fireball"),
+           "spelladdon: splashdamageonair 2");
+    addon("[gameplay]\nbatterycharge=1\n");
+    Expect(!rules::WandAccepts(true, "lightning", "e1 ic") && !rules::WandAccepts(true, "lightning", "it") &&
+               rules::WandAccepts(true, "lightning", "e1 e1") && rules::WandAccepts(true, "lightning", ""),
+           "spelladdon: batterycharge");
+    addon("[gameplay]\nnightpowervisionpatch=1\nvisionevening=18.0\nvisionnight=22.0\nvisionmorning=4.0\n"
+          "visionday=8.0\nvisionmulpowbetween=0.25\n");
+    const auto night = [](float hours) { return rules::NightLevel(0.0f, hours); };
+    Expect(night(0.0f) == 1.0f && night(4.0f) == 1.0f && night(5.0f) == 0.75f && night(8.0f) == 0.0f &&
+               night(18.0f) == 0.0f && night(21.0f) == 0.75f && night(22.0f) == 1.0f && night(23.5f) == 1.0f,
+           "spelladdon: nightpowervisionpatch");
+    addon("[gameplay]\nvisioninweather=1\nvisionweathermul=0.5\n");
+    Expect(rules::WeatherSight(1.0f, 0) == 1.0f && rules::WeatherSight(0.9f, 1) == 0.5f && rules::WeatherSight(0.9f, 2) == 0.5f,
+           "spelladdon: visioninweather");
+    addon("[gameplay]\nheroscanhideweapons=1\n");
+    Expect(rules::g_values.sheathesWeapon, "spelladdon: heroscanhideweapons");
+    addon("[gameplay]\n");
+    Expect(!rules::g_values.sheathesWeapon, "spelladdon: a value is the game's again without its switch");
+    addon("[gameplay]\nlongnick=1\n");
+    Expect(rules::g_values.nameLength == 28.0f, "spelladdon: longnick");
+    addon("[gameplay]\ninfowindowremake=1\nshowtype=1\nshowmanaforeveryone=1\n");
+    Expect(rules::g_values.showsHearing && rules::g_values.showsGait && rules::g_values.showsEveryMana,
+           "spelladdon: the unit panel");
+    addon("[gameplay]\nstrengthstats=1\nstrhp=0.01\nstrdmg=0,25\nstrweight=15\n");
+    Expect(rules::g_values.hitPointsPerMight == 0.01f && rules::g_values.damagePerMight == 0.25f &&
+               rules::g_values.carriedPerStrength == 15.0f,
+           "spelladdon: strengthstats");
+    const rules::UnitValues strong{.strength = 50.0f, .dexterity = 75.0f, .intelligence = 50.0f};
+    const rules::UnitValues weak{.strength = 15.0f, .dexterity = 25.0f, .intelligence = 15.0f};
+    lines.clear();
+    addon("[gameplay]\ndamageboost=3\n");
+    Expect(rules::WeaponDamage(strong, 8.0f) == 8.0f && told("no rule here for damageboost=3") == 1,
+           "spelladdon: another way of a switch is told");
+    addon("[gameplay]\ndamageboost=1\nstr=50\ndex=200\nint=100\n");
+    Expect(rules::WeaponDamage(strong, 8.0f) == 14.0f && rules::WeaponDamage(weak, 10.0f) == 8.0f &&
+               rules::SpellPower(strong, 8.0f, "lightning") == 10.0f && rules::SpellPower(weak, 10.0f, "healing") == 9.0f,
+           "spelladdon: damageboost");
+    addon("[gameplay]\ndamageboost=1\n");
+    Expect(std::abs(rules::WeaponDamage(strong, 8.0f) - 8.0f * (1.0f + 25.0f / 100.0012f + 50.0f / 100.0013f)) < 1e-5f,
+           "spelladdon: damageboost's own numbers");
+    addon("[gameplay]\nlinkremaster=1\n");
+    Expect(rules::LinkFlow(0.0f, 40.0f, 50.0f, 10.0f, 50.0f, 20.0f) == 15.0f &&
+               rules::LinkFlow(0.0f, 40.0f, 50.0f, 10.0f, 50.0f, 6.0f) == 6.0f &&
+               rules::LinkFlow(0.0f, 0.0f, 100.0f, 30.0f, 50.0f, 6.0f) == -6.0f &&
+               rules::LinkFlow(0.0f, 20.0f, 100.0f, 10.0f, 50.0f, 6.0f) == 0.0f &&
+               rules::LinkFlow(0.0f, 0.0f, 100.0f, 30.0f, 50.0f, -6.0f) == 0.0f,
+           "spelladdon: linkremaster");
+    addon("[gameplay]\naggrmod=6\nlosehardcore=12000\nlosefactor1=32\nlosefactor2=12\nlosefactor3=16\ndifffactor=2\n"
+          "maxadd=2\nfollow=1\nloseallyfast=1\nvisiondependence=1.0\n");
+    const auto loses = [](int side, int level, float distance, int difficulty) {
+        return rules::LosesTrack(side == 0 ? -1.0f : 0.0f, side, level, distance, difficulty);
+    };
+    // (32 * 20 + 16) // (8 + 12) = 32 times 3; (32 + 16) // (40 + 12) = 0 times, so once.
+    Expect(loses(0, 8, 20.0f, 1) == -1.0f && loses(6, 8, 20.0f, 1) == 96.0f && loses(6, 40, 1.0f, 2) == 4.0f &&
+               rules::g_values.givesUpAt == 12000.0f && !rules::g_values.seesPursuers &&
+               !rules::g_values.looksWhereLost && rules::g_values.keptSight == 1.0f,
+           "spelladdon: aggrmod 6");
+    addon("[gameplay]\nvisionfix=1\n");
+    Expect(!rules::g_values.seesPursuers && rules::g_values.looksWhereLost && loses(6, 8, 20.0f, 1) == 0.0f,
+           "spelladdon: visionfix");
+    addon("[gameplay]\nbackstabsforall=1\n");
+    Expect(rules::g_values.everyoneBackstabs, "spelladdon: backstabsforall");
+    lines.clear();
+    addon("[gameplay]\naggrmod=6\nimprove=1\n");
+    Expect(rules::g_values.givesUpAt == 34464.0f && told("no rule here for loseallyfast=0, improve") == 1,
+           "spelladdon: aggrmod 6 by itself");
+    lines.clear();
+    addon("[gameplay]\naggrmod=2\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
+    Expect(told("no rule here for aggrmod=2, acidattack, allowmpspeed") == 1,
+           "spelladdon: the switches without a rule are told");
+
+    rules::LoadTexts({}, "");
+    g_logCapture = nullptr;
+}
+
 } // namespace
 
 int Main() {
@@ -1779,6 +1990,7 @@ int Main() {
     CheckEffectStats();
     CheckUnknownParticleType();
     CheckEffectHooks();
+    CheckRules();
     Expect(world.OnlyWorldReferences(), "every reference released at the end");
     std::printf("lua_check: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures ? 1 : 0;

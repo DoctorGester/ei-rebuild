@@ -31,6 +31,7 @@
 #include "lib/rounding.h"
 #include "lib/str.h"
 
+#include <algorithm>
 #include <bit>
 #include <cstdint>
 #include <cstring>
@@ -249,6 +250,11 @@ void WorldServer::RemoveObject(unsigned objectId) {
 float WorldServer::RawSurfaceHeightAt(float x, float y) {
     Vector3 point = {x, y, 0.0f};
     return aiMap.TopHeightAt(point);
+}
+
+// An AI cell is half a unit.
+float WorldServer::MapSide() const {
+    return static_cast<float>(std::max(aiMap.cells.width, aiMap.cells.height)) * 0.5f;
 }
 
 float WorldServer::GroundHeightAt(float x, float y) { return GridHeightAt(x, y); }

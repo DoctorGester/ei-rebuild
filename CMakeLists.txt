@@ -216,6 +216,16 @@ add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/spell_files/builtin.h
     COMMENT "Writing assets/spells as bytes"
     VERBATIM)
 target_sources(ei_game PRIVATE ${CMAKE_BINARY_DIR}/spell_files/builtin.h)
+# The rules that follow a mod's settings (assets/rules), the same way (docs/notes/lua-scripting.md, "Rules").
+file(GLOB EI_BUILTIN_RULES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/assets/rules/*.lua)
+add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/rule_files/builtin.h
+    COMMAND ${CMAKE_COMMAND} -DFOLDER=${CMAKE_SOURCE_DIR}/assets/rules -DLABEL=assets/rules
+            -DOUT=${CMAKE_BINARY_DIR}/rule_files/builtin.h -DNAMESPACE=builtin_rules -DSUFFIX=.lua
+            -P ${CMAKE_SOURCE_DIR}/src/engine/particles/embed_effects.cmake
+    DEPENDS ${EI_BUILTIN_RULES} ${CMAKE_SOURCE_DIR}/src/engine/particles/embed_effects.cmake
+    COMMENT "Writing assets/rules as bytes"
+    VERBATIM)
+target_sources(ei_game PRIVATE ${CMAKE_BINARY_DIR}/rule_files/builtin.h)
 # The game's own units.udb fields (assets/units/units.udb.toml: the models' blood and shock looks), the same way
 # (docs/modding.md, "Databases").
 file(GLOB EI_BUILTIN_UNITS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/assets/units/*)
@@ -540,7 +550,7 @@ if(WIN32)
                    src/engine/data/map_folder.cpp src/lib/png.cpp src/game/effects/weather_field.cpp src/engine/core/buffer.cpp src/engine/core/coder.cpp
                    tests/unit/figure_gltf.cpp src/engine/models/figure_gltf.cpp src/engine/models/figure_gltf_animation.cpp src/lib/json.cpp src/lib/vecmath.cpp tests/unit/lua_number.cpp
                    tests/unit/particle_record.cpp src/engine/particles/particle_expr.cpp src/engine/particles/particle_record.cpp src/engine/core/random.cpp src/lib/crt.cpp
-                   tests/unit/effect_inputs.cpp src/game/effects/effect_inputs.cpp src/game/net/net_delta.cpp
+                   tests/unit/effect_inputs.cpp tests/unit/net_positions.cpp src/game/effects/effect_inputs.cpp src/game/net/net_delta.cpp
                    src/audio/audio.cpp src/game/app/settings_document.cpp src/engine/core/core_streams.cpp src/engine/data/ini_file.cpp
                    src/game/saves/save_picture.cpp src/lib/qoi.cpp src/engine/core/asset_text.cpp src/engine/data/language.cpp src/lib/code_pages.cpp src/lib/hash_map.cpp src/lib/ipv4.cpp
                    src/lib/text_case.cpp src/lib/calendar.cpp src/lib/str.cpp src/lib/crt_format.cpp
@@ -585,7 +595,7 @@ else()
                    tests/unit/figure_gltf.cpp src/engine/models/figure_gltf.cpp src/engine/models/figure_gltf_animation.cpp src/lib/json.cpp src/lib/vecmath.cpp tests/unit/lua_number.cpp
                    tests/unit/spell_behaviour.cpp src/game/spells/spell_behaviour.cpp
                    tests/unit/particle_record.cpp src/engine/particles/particle_expr.cpp src/engine/particles/particle_record.cpp src/engine/core/random.cpp src/lib/crt.cpp
-                   tests/unit/effect_inputs.cpp src/game/effects/effect_inputs.cpp src/game/net/net_delta.cpp src/engine/core/core_streams.cpp src/engine/core/buffer.cpp src/engine/core/coder.cpp
+                   tests/unit/effect_inputs.cpp tests/unit/net_positions.cpp src/game/effects/effect_inputs.cpp src/game/net/net_delta.cpp src/engine/core/core_streams.cpp src/engine/core/buffer.cpp src/engine/core/coder.cpp
                    ${EI_PROGRAM_SOURCES} ${EI_GAME_CALLS} ${EI_SDL_CALLS})
     target_include_directories(ei_port_check PRIVATE src third_party)
     target_link_libraries(ei_port_check PRIVATE ei_platform tomlc17 stb_dxt wuffs cgltf eris SDL3::SDL3-static miniz)

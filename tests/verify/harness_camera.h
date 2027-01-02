@@ -40,6 +40,8 @@
 //   objplayed <animation>     require the last objtrace's object to have played <animation> in a traced frame
 //   objplayed <animation> past <frame>   ... and to have reached a frame of it beyond <frame>
 //                             (its database entry's name, "uspecial22")
+//   objpace <animation> <least> <most>   require its animations whose names begin with <animation> ("uattack") to have
+//                             gone through so many of their frames a tick in the last objtrace (1: as they were made)
 //   animblend on|off          animation switches blend (the default) or snap as in the original
 //                             (FigureAnimationState::SetBlends)
 //   animblend mark            start counting the blends begun in world figures (not interface previews)

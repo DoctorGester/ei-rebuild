@@ -27,7 +27,7 @@ public:
     UiEditField(Rect rect);
     ~UiEditField() override;
     // While focused and without Ctrl, a character of an allowed class: the first one starts editing from an
-    // empty text; inserted while shorter than maxLength and narrower than area.
+    // empty text; inserted while shorter than maxLength and narrower than area (unless mayOverflow).
     void Char(UiEvent& event);
     // SetText: not editing, changed, the caret at its end.
     void SetLook(std::uint32_t charClasses, char mode, int font, int maxLength, std::uint32_t colour, std::uint32_t caretColour);
@@ -39,6 +39,7 @@ public:
     std::uint8_t centred = 0;        // SetLook's mode
     int font = 1;                    // interface font
     int maxLength = 50;
+    bool mayOverflow = false;        // Char also takes what makes the text wider than area
     std::uint32_t colour = 0xFFFFFF;      // the text's colour
     std::uint32_t caretColour = 0xFF;     // SetLook's last argument (0xFF from the constructor)
     std::string text;

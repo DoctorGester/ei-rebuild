@@ -31,7 +31,6 @@ constexpr float kBlendGoal = 0.999f;     // the chase point: this much of the go
 constexpr float kBlendSelf = 0.001f;     // ... and this much of the unit's own place
 constexpr float kCloseEnoughSq = 0.001f;
 constexpr float kChasePatience = 5.0f;
-constexpr float kFifteen = 15.0f;
 constexpr float kArrived = 0.02f;
 constexpr float kMinClosing = 0.1f;   // the slowest closing speed
 
@@ -65,22 +64,6 @@ void SwitchToWalkForOrder(UnitServer* self) {
 void TakeOver(UnitServer* self) {
     self->action.Assign(&self->action2);
     self->action2.Reset();
-}
-
-// The unit's attack interval: the weapon's (or the stats' truncated) scaled by 15 / the combat rate (unscaled
-// when that is 0), rounded.
-int AttackInterval(UnitServer* self, ItemWeapon* weapon) {
-    float factor = self->stats.rate;
-    if (factor != 0.0f) factor = kFifteen / factor;   // a NaN stays the same NaN
-    int base;
-    if (weapon) {
-        base = static_cast<int>(weapon->GetPrototype()->category);
-    } else {
-        // _ftol, as the original truncates it: through 64 bits, the low half (0 for a NaN).
-        base = static_cast<int>(static_cast<std::int64_t>(self->stats.attackCategory));
-    }
-    float scaled = static_cast<float>(base) * factor;
-    return lib::RoundEven(scaled);
 }
 
 // Where the motion is heading: half its two members (as 0.5, the original's constant product).
@@ -453,7 +436,7 @@ void UnitServer::ExecuteOrder() {
                 return;
             }
         } else if (action.kind == UnitOrderKind::Attack) {
-            int interval = AttackInterval(this, unit->ActiveWeapon());
+            int interval = AttackInterval();
             int next = interval + now;
             if (nextAttackTime > next) next = nextAttackTime;
             nextAttackTime = next;

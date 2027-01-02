@@ -82,7 +82,10 @@ not in vanilla spells.sdb), FixAddMapObject, FixRepairPrice, FixProgressNames, F
 Always on: ExtendedServerName (the connect list's and the host screen's wider name fields and ellipsis), MPSpeedControl
 (no speed keys in a network client), PlayerNumbers (a new player gets the highest number of the other players + 1, else
 0), MQClient (`ClientSession::OnFileChunk` only collects the chunks: a client never writes a file the server sends).
-Not carried: SetDefaultRate, MPConsole, MpZone, ChatLog and the mod-only table (PerkLimit, ExpCalc, the Lua* rule
+MpZone applies whenever a mod is played, as the mod-folder patches below: the mod's config.reg names the maps of an
+allod for multiplayer in the game's place (`modfolders::AllodMaps`, `AllodOfMap` in `src/game/app/game_flow.cpp`;
+mods.md, "A mod's config.reg"). MPShowAllQuests and PerkLimit are settings of ai.reg (mods.md, "The addon's settings").
+Not carried: SetDefaultRate, MPConsole, ChatLog and the rest of the mod-only table (ExpCalc, the Lua* rule
 replacements, ...).
 
 ### Resources and paths
@@ -227,7 +230,8 @@ EI_Plugin.ini.
 The kinds (the `standalone` column of the CSV):
 - **always**: the bug fixes, the draw radii, FixProcessLogin, the scripting and console additions, the multiplayer ones
   (ExtendedServerName, PlayerNumbers, MPSpeedControl, MQClient) and EI_Plugin's NewMaster, Briefings and Fixes.
-- **mod**: the five mod-folder patches, whenever a mod is played.
+- **mod**: the five mod-folder patches, whenever a mod is played (MpZone too; the CSV has it as disabled, as it was in
+  the install analysed).
 - **host**: EI_Plugin's NPlayers and Pause (the create-server screen's player slider and pause mode).
 - **dropped**: Rebirth's infrastructure the rebuild replaces, DisableExitOnCrashReport and WideScreen (the layout
   follows the window).

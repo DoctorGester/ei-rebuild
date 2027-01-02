@@ -2,6 +2,9 @@
 // into its DeltaState for the clients. See docs/notes/units.md ("Network state").
 #include "game/objects/object3d.h"
 #include "game/net/net_delta.h"
+#include "game/net/net_session.h"
+#include "game/app/logic_settings.h"
+#include "game/combat/combat.h"
 
 #include "game/ai/ai_map.h"
 #include "game/ai/ai_motion.h"
@@ -37,6 +40,10 @@ bool Exceeds(float v) {
 }
 
 static_assert(sizeof(Vector3) == 0xC && sizeof(Quaternion) == 0x10 && sizeof(UnitParams) == 0x108);
+
+// Whether the animations come with the speed of an attack or a cast: a mod's setting, which both games of a session
+// then have (modidentity::Played). The original game's peers never get it.
+bool SendsActionSpeed() { return g_logicSettings.attackAnimSpeed && !net::g_originalPeer; }
 
 } // namespace
 
@@ -98,13 +105,17 @@ void Unit::WriteNetState() {
         Put(*field, secondEntry);
         Put(*field, animationStart);
         Put(*field, actionSound);
+        if (SendsActionSpeed()) {
+            const UnitServer* server = ServerController();
+            Put(*field, server ? server->ShownActionSpeed() : actionSpeed);
+        }
         field->End();
     }
     if (auto field = netState.WriteField(NetField::ScriptName)) {
         field->WriteStringBoth(scriptName);
         field->End();
     }
-    if (auto field = netState.WriteField(NetField::Path)) {
+    if (auto field = netState.WriteField(NetField::Path, PositionStretchOn(OwningWorld()->MapSide()))) {
         controller->Path()->WriteState(*field);
         field->End();
     }
@@ -219,6 +230,7 @@ bool Unit::ReadNetState(bool update) {
         field->ReadDelta(&secondEntry, 1);
         field->ReadDelta(&animationStart, 4);
         field->ReadDelta(&actionSound, 1);
+        if (SendsActionSpeed()) field->ReadDelta(&actionSpeed, 4);
         if (motionMode == 1) --animationStart;
         controller->RestartAnimation(static_cast<float>(OwningWorld()->tick));
         field->End();
@@ -228,7 +240,7 @@ bool Unit::ReadNetState(bool update) {
         complete &= field->SnapshotConsumed();
         field->End();
     }
-    if (auto field = netState.ReadField(NetField::Path)) {
+    if (auto field = netState.ReadField(NetField::Path, PositionStretchOn(OwningWorld()->MapSide()))) {
         ReadNetPath(*field);
         complete &= field->SnapshotConsumed();
         field->End();

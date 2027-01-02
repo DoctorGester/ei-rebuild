@@ -39,9 +39,12 @@ RestoreCell, BridgeDeckAt).
 - The AI's eye `AIViewer` (on the world server): Update, Refresh (nearby list every 8..11 ticks from the sector cells of
   the memory's spiral cache), See (sight range x line of sight inside the cone, peripheral, sense life), Prepare (eye
   height, facing from the orientation). `AIViewer::Noise` (attacks, skills, explosions): hostile units within 50 whose
-  hearing x loudness reaches hear it at the source's position. `MeasureExposure` (each server tick) writes five exposure
-  ratios into the unit.
-- Targets: `AIBrain::Choose` scores candidates; `CanReach`: a spell aimed at no object vs a large size-class-0 unit: no;
+  hearing x loudness reaches hear it at the source's position. A monster never loses an enemy it saw (`StillSees`),
+  unless a mod's rules let it (`rules::LosesTrack`, whose gains `AIMemory::trackLost` adds up; it is saved in the place
+  of a constant that the original game writes and never reads). `MeasureExposure` (each server tick) writes five
+  exposure ratios into the unit.
+- Targets: `AIBrain::Choose` scores candidates; `CanReach`: a spell aimed at no object vs one its area does not hit
+  (`AreaSpellHits`): no;
   else the order check from the unit, or from the end of a path search with the target lifted. `AIAttention::Build`
   makes the option lists when a unit's controller is set up and on ApplyBehaviour.
 - FearMode's unset x is -1313.0f (0xC4A42000). AIMemory::Update takes over a noticed point inline (a delayed sound: level

@@ -4,6 +4,7 @@
 
 #include "../../../src/platform/log.h"
 
+#include "game/combat/combat.h"
 #include "game/app/app.h"
 #include "game/world/camera.h"
 #include "game/console/console.h"
@@ -94,6 +95,50 @@ int WeaponTypeOf(ItemWeapon* weapon) { return static_cast<int>(weapon->GetType()
 // (regions 0-3).
 std::string HudStateOf(void* window, const std::string& argument) {
     auto* battle = static_cast<BattleScreen*>(window);
+    // "weapon <slot>|none": what the unit of the weapon bar has in hand, as the server told it.
+    if (argument.starts_with("weapon ")) {
+        const std::string wanted = argument.substr(7);
+        const Unit* unit = battle->weaponBar ? battle->weaponBar->unit : nullptr;
+        if (!unit) return "hudstate weapon: no unit";
+        const std::string held = unit->activeWeapon == kNoWeaponSlot ? "none" : std::to_string(unit->activeWeapon);
+        Log("harness: hudstate weapon: %s (asked for: %d, its button: %d)", held.c_str(), unit->pendingWeapon,
+            battle->weaponBar->selected);
+        return held == wanted ? "" : "hudstate weapon: " + held + ", wanted " + wanted;
+    }
+    // "party <name>|!<name>": whether the unit with the script name is one of the party.
+    if (argument.starts_with("party ")) {
+        const bool wanted = argument[6] != '!';
+        const std::string name = argument.substr(wanted ? 6 : 7);
+        const bool there = std::ranges::any_of(battle->party, [&name](Unit* member) {
+            const Unit* unit = member ? g_serverWorld.FindUnit(member->id) : nullptr;
+            return unit && unit->scriptName == name;
+        });
+        return there == wanted ? "" : "hudstate party: " + name + (there ? " is" : " is not") + " one of the party";
+    }
+    // "disarm": the server's unit of the weapon bar has nothing in hand, as when its weapon broke.
+    if (argument == "disarm") {
+        const Unit* shown = battle->weaponBar ? battle->weaponBar->unit : nullptr;
+        Unit* unit = shown ? g_serverWorld.FindUnit(shown->id) : nullptr;
+        if (!unit) return "hudstate disarm: no unit";
+        unit->ServerController()->ShowWeapon(kNoWeaponSlot);
+        return "";
+    }
+    // "spell <code>": a cast of the spell has taken effect in the server's world and lasts.
+    if (argument.starts_with("spell ")) {
+        for (SpellEffect* each : g_serverWorld.projectiles)
+            if (each->state == 2 && argument.substr(6) == each->HeldSpell()->GetPrototype()->code) return "";
+        return "hudstate spell: no " + argument.substr(6) + " lasts";
+    }
+    // "tip <text>": a tip of the spell column has the text.
+    if (argument.starts_with("tip ")) {
+        std::string tips;
+        if (battle->spellColumn)
+            for (const auto& region : battle->spellColumn->regions)
+                if (region->tip) tips += region->tip->source + "|";
+        Log("harness: hudstate tips: %s", tips.c_str());
+        const std::string wanted = argument.substr(4);
+        return tips.find(wanted) != std::string::npos ? "" : "hudstate tip: none has '" + wanted + "'";
+    }
     Log("harness: hudstate: window %p, mode %d, slot %d, item %d, %d members", window,
         static_cast<int>(battle->pendingAction), battle->pendingSlot, battle->pendingItem, static_cast<int>(std::ssize(battle->party)));
     for (int i = 0; i < std::ssize(battle->party) && i < 8; ++i) {
@@ -900,6 +945,7 @@ bool ClientObject(int id, const char* part, ObjectState* out) {
     if (FigureAnimationState* state = found->animation) {
         out->animation = state->current ? state->current->name : "";
         out->frame = state->time;
+        out->time = g_clientWorld.tick + static_cast<double>(g_clientWorld.tickFraction);
         out->blend = state->blendLength != 0 ? static_cast<float>(platform::FrameClock() - state->blendStart) /
                                                    static_cast<float>(state->blendLength)
                                              : 1.0f;

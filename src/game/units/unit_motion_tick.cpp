@@ -14,6 +14,7 @@
 #include "game/players/player_messages.h"
 #include "game/players/player.h"
 #include "game/ai/sector_map.h"
+#include "game/script/script_rules.h"
 #include "game/units/unit.h"
 #include "game/ai/unit_ai.h"
 #include "game/world/world.h"
@@ -30,8 +31,8 @@ constexpr float kQueueWaitLimit = 60.0f;   // squared distance a blocking ally m
 
 // --- Float helpers -------------------------------------------------------------------------------
 
-// The stamina drain step.
-constexpr float kDrainStep = 1.0f / 150.0f;
+// The part of its maximum a running unit's stamina loses in a tick.
+constexpr float kRunCost = 1.0f / 150.0f;
 
 void FromHalfCells(float* xy) {
     xy[0] = 0.5f * xy[0];
@@ -51,13 +52,6 @@ bool SpeedBelow(MapObject* object, const float* than) {
 }
 
 void SpeedOf(MapObject* object, float* out) { *out = object->MoveSpeed(); }
-
-// *value -= *rate * the drain step; true when the result is below 0.
-bool Drain(float* value, const float* rate) {
-    const float drained = *value - (*rate * kDrainStep);
-    *value = drained;
-    return drained < 0.0f;
-}
 
 // The world's time as a float (what Sample is called with).
 float TimeAsFloat(const int* time) { return static_cast<float>(*time); }
@@ -261,7 +255,7 @@ void Replan(UnitServer* c, WorldServer* world, bool liftBlocker, const Vector3& 
 }
 
 // Running units of a player tire: the server object's mana is their breath and drains
-// by the maximum times a factor per tick; out of breath they stop running (message 0x1D).
+// by a part of the maximum per tick, or as a mod's rules say; out of breath they stop running (message 0x1D).
 // Then the tick's end.
 void Exhaustion(UnitServer* c) {
     Unit* unit = c->unit;
@@ -271,10 +265,7 @@ void Exhaustion(UnitServer* c) {
     if (c->moveMode.wasMode3 && player && player->godMode == 0 && g_serverWorld.zoneMode != ZoneMode::Base) {
         UnitVitals& vitals = unit->Vitals();
         float* stamina = &vitals.mana;
-        const float* rate = &vitals.maxMana;
-        float value;
-        value = *stamina;
-        if (value == 0.0f) {
+        if (*stamina == 0.0f) {
             c->moveMode2.wasMode3 = 0;
             MoveMode mode = (c->moveMode2.wasMode3 & 1) ? MoveMode::Run : c->moveMode2.mode;
             if (mode != unit->moveMode2) {
@@ -282,7 +273,8 @@ void Exhaustion(UnitServer* c) {
                 c->unit->MarkChanged(NetField::Modes);
             }
         } else {
-            if (Drain(stamina, rate)) {
+            *stamina -= rules::RunCost(rules::ValuesOf(c->stats), vitals.maxMana * kRunCost, vitals.maxMana);
+            if (*stamina < 0.0f) {
                 if (c->unit->player)
                     c->unit->player->Server()->SendUnitSpeech(c->unit, AckKind::OutOfStamina);
                 *stamina = 0.0f;

@@ -70,9 +70,11 @@ int RunModHashChecks() {
     Expect("the data effects count", modhash::Counted("res\\effects\\showcase_aura.effect.toml"));
     Expect("the effects' Lua hooks count", modhash::Counted("res\\effects\\showcase_hooks.lua"));
     Expect("the spell scripts count", modhash::Counted("res\\spells\\chain_spark.lua"));
+    Expect("the rules count", modhash::Counted("res\\rules\\rules.lua") && modhash::Counted("spelladdon.ini") &&
+                                   modhash::Counted("any.ini"));
     Expect("looks and notes do not count", !modhash::Counted("res\\textures.res") &&
                                                !modhash::Counted("res\\figures\\a.glb") && !modhash::Counted("readme.txt") &&
-                                               !modhash::Counted("movies\\intro.bik"));
+                                               !modhash::Counted("movies\\intro.bik") && !modhash::Counted("desktop.ini"));
 
     std::error_code error;
     const fs::path root = fs::temp_directory_path() / "ei_unit_mod_hash";

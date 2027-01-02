@@ -9,6 +9,7 @@
 #include "game/objects/map_object.h"
 #include "game/ai/sector_map.h"
 #include "game/script/script_lua_scheduler.h"
+#include "game/script/script_rules.h"
 #include "game/spells/spell.h"
 #include "game/spells/spell_effect_internal.h"
 #include "game/units/unit.h"
@@ -28,10 +29,10 @@ constexpr float kTargetThreshold = 0.5f;
 constexpr float kSplitDamage = 4.0f;
 } // namespace
 
-bool AcceptsAreaSpells(Unit* unit) {
-    if (unit->sizeClass != 0) return true;
-    float value = unit->GetPrototype()->height;
-    return value < kTargetThreshold;
+bool AreaSpellHits(Unit* unit, const Spell* spell) {
+    const bool hits = unit->sizeClass != 0 || unit->GetPrototype()->height < kTargetThreshold;
+    const std::string_view code = spell ? std::string_view(spell->GetPrototype()->code) : std::string_view();
+    return rules::AreaSpellHits(rules::ValuesOf(unit->ServerController()->stats), hits, code);
 }
 
 void SpellEffect::HitUnit(DamageInfo* hit, MapObject* unit) {
@@ -162,7 +163,7 @@ namespace {
 // --- The spell types ----------------------------------------------------------------------------
 
 // Possession (only the sound here).
-// Unreached in the shipped game: CastSpell refuses possession, only a saved projectile of that type gets here.
+// CastSpell refuses possession without a mod's rules (rules::AllowsSpell); a save's cast goes on.
 void StartPossession(SpellEffect* e) {
     if (!e->target) {
         e->state = kStateEnded;
@@ -173,7 +174,7 @@ void StartPossession(SpellEffect* e) {
 }
 
 // Link between two different units that are both free; otherwise the caster complains (LinkImpossible).
-// Unreached in the shipped game: CastSpell refuses the link, only a saved projectile of that type gets here.
+// CastSpell refuses the link without a mod's rules (rules::AllowsSpell); a save's cast goes on.
 void StartLink(SpellEffect* e) {
     if (!IsUnit(e->target) || !IsUnit(e->caster)) {
         e->state = kStateEnded;
@@ -189,7 +190,8 @@ void StartLink(SpellEffect* e) {
     Vector3 from = e->caster->EyePoint();
     e->position = from;
     e->CreateParticle(1, ParticleType::Link, from, 1.0f, 1.0f, kZeroVector, nullptr);
-    if (e->visual) {
+    // A mod's Link.effect.toml may make it no wall.
+    if (e->visual && WallEffect(static_cast<int>(ParticleType::Link))) {
         Vector3 to = e->target->EyePoint();
         Vector3 direction = to - from;
         e->Visual<EffectWall>()->SetDirection(direction);
@@ -200,9 +202,12 @@ void StartLink(SpellEffect* e) {
 
 // Charm. The target is tamed by the caster until their units' players agree; a failed attempt makes the caster
 // complain (AckKind::LinkTameFailed).
-// Unreached in the shipped game: CastSpell refuses charm, only a saved projectile of that type gets here.
+// CastSpell refuses charm without a mod's rules (rules::AllowsSpell); a save's cast goes on.
 void StartCharm(SpellEffect* e) {
-    if (!IsUnit(e->target) || !IsUnit(e->caster)) return;   // the state stays: Start runs again
+    if (!IsUnit(e->target) || !IsUnit(e->caster)) {
+        e->state = kStateEnded;
+        return;
+    }
     UnitServer* tamed = ControllerOf(UnitOrNull(e->target));
     UnitServer* tamer = ControllerOf(e->caster);
     float skill = tamer->stats.intelligence + e->HeldSpell()->damage;
@@ -227,6 +232,11 @@ void StartScripted(SpellEffect* e) {
 
 void SpellEffect::Start(SpellType type) {
     flags &= ~1u;
+    if (caster) {
+        Spell* own = HeldSpell();
+        own->damage = rules::SpellPower(rules::ValuesOf(caster->ServerController()->stats), own->damage,
+                                        own->GetPrototype()->code);
+    }
     // Every case sets the state itself: the lasting one or the end.
     switch (type) {
     case SpellType::Possession: StartPossession(this); break;

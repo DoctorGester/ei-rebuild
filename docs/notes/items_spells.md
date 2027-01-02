@@ -195,8 +195,7 @@ lightning arc and curse magic (assets/spells/Lightning.lua), the missiles: fire 
 (Missile.lua), the fireball (Fireball.lua), the area strikes: light strike and acid column (Strike.lua), the lasting
 areas: fire wall, light wall and poison cloud (LastingArea.lua), the 20 buffs (Buff.lua), healing (Healing.lua),
 teleport (Teleport.lua), clairvoyance (Clairvoyance.lua), fireworks (Fireworks.lua), vision fog (VisionFog.lua) and the
-campfire (Campfire.lua). Still in code: possession, link and charm (cut from the game, unreached: only a save's cast of
-one starts them; "Unreached in the shipped game").
+campfire (Campfire.lua). Still in code: possession, link and charm (cut from the game: "Cut spells" below).
 
 - **Built in.** `assets/spells/` holds the scripts (CamelCase, by the spell they run) and `spells.sdb.toml`, the
   fields the game's records get: `script`, the use fields (`ai`, `damage_type`, `offensive`, `turns_victim`,
@@ -345,12 +344,12 @@ hook is Buff.lua's OnStats (a table by `effect.kind`), teleport's stun Teleport.
   docs/modding.md, "Active effects"): numbers from 0 that the C++ applies where the original applied its strongest
   values. `UnitStats::Recompute` adds the three protections, sight, day sight, near sense, the four conspicuities (the
   sight, hearing and near ones then at least 0, as the original's subtraction was) and the haste to the rate (at least
-  1), every total added even at 0 (the original always added); `EffectScale` (hit points x 0.005, damage x 0.003)
-  reads Might and Frailty; `Regenerate` multiplies by Regeneration above 0; `RecomputeScale` reads Girth and Size (the
-  original's integer levels, as floats); `AddEffect` stuns while Stunned is above 0, `EffectRemoved` unstuns when it is
-  not; `UnitServer::EffectsChanged` sets MapObjectFlag::NoCasting from NoCasting. "Scales" (AddEffect and the removals:
-  RecomputeHitPoints and RecomputeScale) is whether the effect's kind touched Might, Frailty, Girth or Size
-  (`ScalesWith`, asked before a removal).
+  1), every total added even at 0 (the original always added); `EffectScale` (hit points x 0.005, damage x 0.003,
+  or a mod's `HitPointsPerMight` and `DamagePerMight`) reads Might and Frailty; `Regenerate` multiplies by Regeneration
+  above 0; `RecomputeScale` reads Girth and Size (the original's integer levels, as floats); `AddEffect` stuns while
+  Stunned is above 0, `EffectRemoved` unstuns when it is not; `UnitServer::EffectsChanged` sets MapObjectFlag::NoCasting
+  from NoCasting. "Scales" (AddEffect and the removals: RecomputeHitPoints and RecomputeScale) is whether the effect's
+  kind touched Might, Frailty, Girth or Size (`ScalesWith`, asked before a removal).
 - **The stats no game buff touches**: Strength, Dexterity, Intelligence (Recompute, right after the skill levels', so
   the curves, the capacity and the rate have them), MaxHitPoints (unit_vitals.cpp's `EffectHitPoints`: added before
   Might's scale, in every place that scale is: Recompute, RecomputeHitPoints, RefreshMaxima, the Raise functions,
@@ -450,7 +449,7 @@ it; clients see what it makes.
   after this hook), and the world methods below.
 - **The world methods** (the modders' table: docs/modding.md, "Spells"), each on the code the original's spells call:
   `FindUnits` (`sectorMap.FindUnitsInRadius`, sorted by distance then id; filters `SpellHostile` (CanAffect's ff / fe
-  test), `IsDead`, `AcceptsAreaSpells`, `SpellHasLineOfSight`, HitUnit's affect test, an id set), `CanAffect` (that
+  test), `IsDead`, `AreaSpellHits`, `SpellHasLineOfSight`, HitUnit's affect test, an id set), `CanAffect` (that
   test), `Damage` (`SpellEffect::TypedHit`, GetDamage's hit, then `HitUnit`; `noCredit` sets flags bit 0 for the call,
   as the walls' later pulses), `Heal` (`controller->Heal`), `Apply` / `Remove` / `Has` (`BuffRecord`, ApplyBuff's
   record, with the kind's place as its type: a spell's code or `"own"`; `MapObject::RemoveEffects` drops a type's
@@ -578,26 +577,27 @@ Lights: the prototype's fields 23-27 are its light (`lightColor`, `lightRange`, 
 `lightRange / max(lightRiseDivisor, 1)` a tick, the impact lights 1.5 times faster and further.
 
 Hits: HitUnit skips units the spell may not affect (only checked with a caster) and calls the controller's TakeHit;
-FindUnits `area` keeps the units that area spells hit (size class set, or the prototype's height below 0.5); the walls'
-FindUnits `along` only those within 0.5 of the vertical plane along their direction.
+FindUnits `area` keeps the units that area spells hit (size class set, or the prototype's height below 0.5, or as
+`rules::AreaSpellHits` says); the walls' FindUnits `along` only those within 0.5 of the vertical plane along their
+direction.
 
-Kept: healing and charm read the target's class without a null check; charm with a target or caster that is not a unit
-returns without changing state, so it restarts every tick; the light strike uses -7 as bolt width factor (Strike.lua);
+Kept: healing reads the target's class without a null check; the light strike uses -7 as bolt width factor (Strike.lua);
 the light wall's footprint is half its bolt's `b - a` with the ends' heights in it (its reach grows with their
 difference), the fire wall's the span.
 
-Cut spells: WorldServer::CastSpell returns for possession, link and charm, so StartPossession, StartLink, StartCharm and
-their updates (Possession, Link) run for no cast; `spells_more` casts charm and link from the hero and checks that the
-wolf stays an enemy (the cast spends mana). Fireworks (a script cast) and teleport (the hero, then a ground click) run
-in `spells_more`; the teleport moves the hero when the effect's timer comes down to the duration.
+Cut spells: WorldServer::CastSpell returns for possession, link and charm unless a mod's rules allow them
+(`rules::AllowsSpell`, lua-scripting.md "Rules"; scenario `mod_rules_spells`), so StartPossession, StartLink, StartCharm
+and their updates (Possession, Link) run for no cast of the game's own, only for a save's; `spells_more` casts charm and
+link from the hero and checks that the wolf stays an enemy (the cast spends mana). Fireworks (a script cast) and
+teleport (the hero, then a ground click) run in `spells_more`; the teleport moves the hero when the effect's timer comes
+down to the duration.
 
 ## Unreached in the shipped game
 
 `StartCharm`, `StartLink`, `StartPossession` (spell_effect.cpp) and the Link and Possession updates
-(spell_effect_update.cpp) stay with a one-line comment: `WorldServer::CastSpell` returns for those three types, so only
-a saved projectile of one would start them. `GiveBriefingRewards` (world_quests.cpp, creating items with
-`CreateItemNamed`) stays too: `CompleteBriefing` returns before them in any network game (the host is a client too) and
-a single-player game never holds a briefing record.
+(spell_effect_update.cpp) run only with a mod's rules, or for a save's cast ("Cut spells" above).
+`GiveBriefingRewards` (world_quests.cpp, creating items with `CreateItemNamed`) stays too: `CompleteBriefing` returns
+before them in any network game (the host is a client too) and a single-player game never holds a briefing record.
 
 ## Quest database
 

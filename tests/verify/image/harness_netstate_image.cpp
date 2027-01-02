@@ -3,6 +3,7 @@
 
 #include "../harness_netstate_read.h"
 
+#include "game/app/logic_settings.h"
 #include "game/items/item.h"
 #include "game/net/mod_identity.h"
 #include "game/net/net_session.h"
@@ -70,6 +71,8 @@ std::string ServerScript(const std::string& line) {
 }
 
 void OriginalNet() { net::g_originalPeer = true; }
+
+void SetAttackAnimSpeed(bool on) { g_logicSettings.attackAnimSpeed = on; }
 
 int ServerAwards() {
     const net::ServerSession* server = net::g_gameServer.Get();

@@ -5,8 +5,10 @@
 #include "game/combat/combat.h"
 #include "game/console/console.h"
 #include "game/effects/effects.h"
+#include "game/app/options.h"
 #include "game/app/singletons.h"
 #include "game/objects/map_object.h"
+#include "game/script/script_rules.h"
 #include "game/world/diplomacy.h"
 #include "game/ai/sector_map.h"
 #include "game/units/unit.h"
@@ -30,7 +32,6 @@ namespace {
 constexpr float kNoCone = -1.0f;                // every direction
 constexpr float kNoLineOfSight = -1000.0f;      // below -100, no line-of-sight test
 constexpr int kNoGridOrigin = 0x7FFFFFFF;
-constexpr float kNonPlayerReach = 1.05f;        // units without a player keep sight a little longer
 constexpr float kEyeHeightFactor = 1.8f;
 constexpr float kSightCellsFactor = 2.0f;
 constexpr float kSectorScale = 0.03125f;
@@ -152,15 +153,28 @@ bool StillSees(UnitServer* owner, AIMemory* memory, Unit* other, float reachFact
         memory->SeeCorpse(self, other);
         return false;
     }
-    if (self->IsHostileTo(other) && self->player == nullptr) return true;
+    const bool hostile = self->IsHostileTo(other);
+    const bool keeps = hostile && self->player == nullptr;     // by the game's rules a monster never loses an enemy
+    const bool pursued = rules::g_values.seesPursuers;
     UnitServer* theirs = other->ServerController();
     AIBrain* theirBrain = &theirs->brain;
-    if (theirs->moveMode2.onGuard && theirBrain->target == self) return true;
+    if (pursued && theirs->moveMode2.onGuard && theirBrain->target == self) return true;
     float sight = SightRange(owner, theirs) * reachFactor;
     if (sight > distance) return true;
     float sense = theirs->stats.conspicuity[Sense::Near].current * owner->stats.perception[Sense::Near].current * reachFactor;
     if (sense > distance) return true;
-    return theirBrain->AggressionEnemy() == self;
+    if (pursued && theirBrain->AggressionEnemy() == self) return true;
+    if (!hostile) return false;
+    const float gain = rules::LosesTrack(keeps ? 0.0f : -1.0f, self->side, self->Level(), distance,
+                                         options::g_options.difficulty);
+    if (gain < 0.0f) return false;
+    if (gain == 0.0f) return true;
+    if (memory->trackLost >= rules::g_values.givesUpAt) {
+        memory->trackLost = 0.0f;
+        return false;
+    }
+    memory->trackLost += gain;
+    return true;
 }
 
 } // namespace
@@ -168,7 +182,7 @@ bool StillSees(UnitServer* owner, AIMemory* memory, Unit* other, float reachFact
 void AIViewer::Update(UnitServer* owner, AIMemory* memory) {
     Unit* self = owner->unit;
     bool hasPlayer = self->player != nullptr;
-    float reachFactor = hasPlayer ? 1.0f : kNonPlayerReach;
+    float reachFactor = hasPlayer ? 1.0f : rules::g_values.keptSight;   // the others keep sight a little longer
     ready = 0;
     eye = self->localPosition;
     eyeCell = WorldToCell(eye);
@@ -181,7 +195,7 @@ void AIViewer::Update(UnitServer* owner, AIMemory* memory) {
             continue;
         }
         console::EndLine(LogPair(self, " lost from sight unit ", other));
-        if (self->IsHostileTo(other) && memory->noticedLevel < kNoticeSeenLevel)
+        if (self->IsHostileTo(other) && rules::g_values.looksWhereLost && memory->noticedLevel < kNoticeSeenLevel)
             memory->SetNoticed(other->localPosition, kNoticeSeenLevel, kNoticeSeenDecay);
         visible.erase(visible.begin() + static_cast<std::ptrdiff_t>(i));
     }

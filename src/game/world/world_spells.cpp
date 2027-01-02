@@ -9,6 +9,7 @@
 #include "game/players/player_messages.h"
 #include "game/players/player.h"
 #include "game/script/script.h"
+#include "game/script/script_rules.h"
 #include "game/spells/spell.h"
 #include "game/units/unit.h"
 #include "game/ai/unit_ai.h"
@@ -52,7 +53,10 @@ void WorldServer::CastSpell(Spell* spell, Unit* caster, const Vector3& from, Map
     if (!spell) return;
     if (zoneMode != ZoneMode::Battle && caster) return;
     SpellType spellType = spell->Behaviour();
-    if (spellType == SpellType::Possession || spellType == SpellType::Link || spellType == SpellType::Charm) return;
+    // The three spells the game was shipped without, unless a mod's rules allow them.
+    const bool cut =
+        spellType == SpellType::Possession || spellType == SpellType::Link || spellType == SpellType::Charm;
+    if (!rules::AllowsSpell(!cut, spell->GetPrototype()->code)) return;
     // A scripted spell is one cast whatever its target count and filters (its script picks the targets), unless its
     // record says per_target.
     if (spellType == SpellType::Scripted && !spell->GetPrototype()->perTarget) {

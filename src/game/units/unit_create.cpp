@@ -133,6 +133,7 @@ void Unit::Reset() {
     player = nullptr;
     actionSound = 0;
     animationStart = 0;
+    actionSpeed = 1.0f;
     motionMode = 0;
     pathTimeShift = 0;
     moveMode = MoveMode::Walk;

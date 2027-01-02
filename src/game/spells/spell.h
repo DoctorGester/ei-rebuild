@@ -68,7 +68,7 @@ struct SpellValues {
     float manaCost = 0.0f;
     std::uint32_t complexity = 0;   // +1 per modifier
     float price = 0.0f;
-    std::uint32_t castTime = 0;     // only loaded and saved
+    std::uint32_t castTime = 0;     // the base cast time in ticks (the descriptions show it)
     std::uint32_t skillNeeded = 1;  // the prototype's plus the modifiers'
 };
 
@@ -110,6 +110,8 @@ public:
 
     // "ic" or "it": the modifiers that set cast flags 0x20000 and 0x10000 when the spell is constructed.
     bool HasCastFlagModifier();
+    // The codes of its modifiers, a space between.
+    std::string ModifierCodes();
 
     // By the target flags in the low 16 bits of flags; either may be null.
     bool CanAffect(const Unit* caster, MapObject* target) const;
@@ -148,10 +150,14 @@ constexpr bool NoPadding(const DamageInfo*) {
                            &DamageInfo::backstabFactor, &DamageInfo::calledShot, &DamageInfo::unused_39>();
 }
 
+// A spell's cast time in seconds (15 ticks each).
+constexpr double CastSeconds(std::uint32_t ticks) { return ticks / 15.0; }
+
 // Either unit regards the other's side as hostile (CanAffect's "ff" / "fe").
 bool SpellHostile(const Unit* caster, const Unit* unit);
-// Whether area spells hit `unit`: units with a size class, and those whose prototype's height is below 0.5 (or NaN).
-bool AcceptsAreaSpells(Unit* unit);
+// Whether the area spell `spell` hits `unit`: units with a size class, and those whose prototype's height is below 0.5,
+// or as a mod's rules say: rules::AreaSpellHits. Without a spell the rules are told none.
+bool AreaSpellHits(Unit* unit, const Spell* spell);
 
 // An effect object a scripted cast made (ScriptSpellHost's bindings): in the world's timed objects until it goes.
 struct SpellOwned {

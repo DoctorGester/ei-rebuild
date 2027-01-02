@@ -140,7 +140,8 @@ void DeltaField::Empty() {
 
 // --- Writing -----------------------------------------------------------------------------------
 
-DeltaWriter::DeltaWriter(DeltaField& target, DeltaWrite kind) : field(&target), keepSnapshot0(kind == DeltaWrite::Full) {
+DeltaWriter::DeltaWriter(DeltaField& target, DeltaWrite kind, float positionStretch)
+    : field(&target), keepSnapshot0(kind == DeltaWrite::Full), stretch(positionStretch) {
     target.snapshot[0].Seek(0);
     target.snapshot[1].Seek(0);
     target.out[0].Resize(0);
@@ -168,18 +169,20 @@ void DeltaWriter::WriteStreamBoth(MemoryStream* from) {
 }
 
 void DeltaWriter::WritePosition(const Vector3& position) {
-    int q = Quantize(position.x, kWriteOffsetXY, kWriteScaleXY);
+    const float scale = kWriteScaleXY / stretch;
+    int q = Quantize(position.x, kWriteOffsetXY, scale);
     WriteDelta(&q, 2);
-    q = Quantize(position.y, kWriteOffsetXY, kWriteScaleXY);
+    q = Quantize(position.y, kWriteOffsetXY, scale);
     WriteDelta(&q, 2);
     q = Quantize(position.z, kWriteOffsetZ, kWriteScaleZ);
     WriteDelta(&q, 2);
 }
 
 void DeltaWriter::WritePosition2D(Vector2 position) {
-    int q = Quantize(position.x, kWriteOffset2D, kWriteScale2D);
+    const float scale = kWriteScale2D / stretch;
+    int q = Quantize(position.x, kWriteOffset2D, scale);
     WriteDelta(&q, 2);
-    q = Quantize(position.y, kWriteOffset2D, kWriteScale2D);
+    q = Quantize(position.y, kWriteOffset2D, scale);
     WriteDelta(&q, 2);
 }
 
@@ -208,8 +211,8 @@ void DeltaWriter::End() {
 
 // --- Reading -----------------------------------------------------------------------------------
 
-DeltaReader::DeltaReader(DeltaField& target, int channel, MemoryStream* from)
-    : field(&target), snapshot(&target.snapshot[channel ? 1 : 0]), received(from) {
+DeltaReader::DeltaReader(DeltaField& target, int channel, MemoryStream* from, float positionStretch)
+    : field(&target), snapshot(&target.snapshot[channel ? 1 : 0]), received(from), stretch(positionStretch) {
     target.snapshot[0].Seek(0);
     target.snapshot[1].Seek(0);
 }
@@ -242,17 +245,19 @@ std::uint16_t DeltaReader::ReadQuantised() {
 }
 
 Vector3 DeltaReader::ReadPosition() {
+    const float scale = kReadScaleXY * stretch;
     Vector3 position;
-    position.x = Dequantize(ReadQuantised(), kReadScaleXY, kReadOffsetXY);
-    position.y = Dequantize(ReadQuantised(), kReadScaleXY, kReadOffsetXY);
+    position.x = Dequantize(ReadQuantised(), scale, kReadOffsetXY);
+    position.y = Dequantize(ReadQuantised(), scale, kReadOffsetXY);
     position.z = Dequantize(ReadQuantised(), kReadScaleZ, kReadOffsetZ);
     return position;
 }
 
 Vector2 DeltaReader::ReadPosition2D() {
+    const float scale = kReadScale2D * stretch;
     Vector2 position;
-    position.x = Dequantize(ReadQuantised(), kReadScale2D, kReadOffset2D);
-    position.y = Dequantize(ReadQuantised(), kReadScale2D, kReadOffset2D);
+    position.x = Dequantize(ReadQuantised(), scale, kReadOffset2D);
+    position.y = Dequantize(ReadQuantised(), scale, kReadOffset2D);
     return position;
 }
 
@@ -306,16 +311,16 @@ void DeltaState::BeginRead(int channel, MemoryStream* newReader) {
     mode = channel ? Mode::Read1 : Mode::Read0;
 }
 
-std::optional<DeltaWriter> DeltaState::WriteField(NetField index) {
+std::optional<DeltaWriter> DeltaState::WriteField(NetField index, float positionStretch) {
     const int i = static_cast<int>(index);
     if (!((1u << (i & 31)) & mask)) return std::nullopt;
-    return DeltaWriter(fields[i], mode == Mode::WriteFull ? DeltaWrite::Full : DeltaWrite::Changes);
+    return DeltaWriter(fields[i], mode == Mode::WriteFull ? DeltaWrite::Full : DeltaWrite::Changes, positionStretch);
 }
 
-std::optional<DeltaReader> DeltaState::ReadField(NetField index) {
+std::optional<DeltaReader> DeltaState::ReadField(NetField index, float positionStretch) {
     const int i = static_cast<int>(index);
     if (!((1u << (i & 31)) & mask)) return std::nullopt;
-    return DeltaReader(fields[i], mode == Mode::Read1 ? 1 : 0, reader);
+    return DeltaReader(fields[i], mode == Mode::Read1 ? 1 : 0, reader, positionStretch);
 }
 
 void DeltaState::Finish() {

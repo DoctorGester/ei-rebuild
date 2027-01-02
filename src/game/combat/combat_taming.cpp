@@ -22,7 +22,7 @@ constexpr int kStatTaming = 2;
 
 
 // The side that tamed the unit (-1 when not tamed) is the attacker's: the taming is undone.
-// Unreached in the shipped game: nothing starts a taming (see TryTame).
+// Only with the charm spell (see TryTame).
 void UndoIfTamedBy(UnitServer* self, Unit* tamer) {
     int side = self->tameStage == 0 ? -1 : self->tamerSide;
     if (side == tamer->side) self->UndoTaming();
@@ -30,7 +30,8 @@ void UndoIfTamedBy(UnitServer* self, Unit* tamer) {
 
 } // namespace
 
-// Unreached in the shipped game: the taming skill returns before its use case and the charm spell is refused.
+// Only for the charm spell, which CastSpell refuses without a mod's rules (rules::AllowsSpell): the taming skill
+// returns before its use case.
 bool UnitServer::TryTame(Unit* tamer, float roll) {
     float bonus = stats.AttributeWithItems(kStatTaming, unit);
     int level = TamingStage();
@@ -52,11 +53,13 @@ bool UnitServer::TryTame(Unit* tamer, float roll) {
         unit->SetSide(tamer->side);
         tameStage = 2;
         break;
-    case 2: {
+    case 2:
+    case 3: {   // tamed before, and its player let it go for another
         if (!tamerPlayer) break;
         tamerPlayer->ReleaseTamedUnits();
         unit->SetSide(tamer->side);
         unit->SetPlayer(tamerPlayer);
+        brain.RemoveModesOfType(AIModeType::Tamed);
         brain.AddMode(std::make_unique<TamedMode>());
         brain.memory.seenCorpses.clear();
         brain.memory.corpses.clear();
@@ -72,7 +75,7 @@ bool UnitServer::TryTame(Unit* tamer, float roll) {
     return true;
 }
 
-// Unreached in the shipped game: nothing tames a unit (see TryTame).
+// Only with the charm spell (see TryTame).
 void UnitServer::UndoTaming() {
     if (tameStage == 0) return;
     brain.RemoveModesOfType(AIModeType::Tamed);   // unit_ai.h: the tamed mode (8)

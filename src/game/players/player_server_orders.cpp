@@ -137,7 +137,7 @@ bool PlayerServer::OnWantedWeapon() {
     UnitByte message;
     in.ReadValue(message);
     Unit* unit = player->OwningWorld()->FindUnit(message.unitId);
-    if (Able(unit)) unit->ServerController()->SetWantedWeapon(message.value);
+    if (Able(unit)) unit->ServerController()->SetWantedWeapon(static_cast<std::int8_t>(message.value));   // 255: none
     return true;
 }
 

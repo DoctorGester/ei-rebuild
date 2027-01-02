@@ -505,6 +505,50 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
 - Lua 5.3 + Eris (Eris has no 5.4; Luau + Ares less proven). Vendored unmodified, pinned.
 - Saves: Eris only, old saves still load.
 
+## Rules
+
+`script_rules.*`: formulas of the game a mod changes in Lua (docs/modding.md, "Rules", has the modder's side).
+
+- **The chain.** `rules::Load` (StartGame, so a switch of mods too) makes one Lua state, which lives until the next, and runs
+  the files in order: the built-in `assets/rules/spelladdon.lua`, then the mod's `Res\rules\rules.lua`. That one comes
+  from the mod's own folder alone, not the layers: the peers of a network game compare the mod, not the game's folder.
+  A formula in C++ works out the game's value and passes it on to its function of `rules::`; each file that has the hook
+  is given the last answer and returns its own. Without a file's hook the value comes back untouched, so the game
+  without a mod is the same to the bit.
+- **Apart from the scripts' state**: that one lives with a zone and is saved; the rules are needed in the camp and the
+  menus too, and the client asks them for what it shows. So the state has the sandbox (`luasandbox`) without bindings,
+  no generator, and nothing that a save would have to keep. A hook that failed is asked again the next time, so that
+  an answer does not hang on what was asked before; `pcall` and `setmetatable` are not there, as they could get around
+  the limit of steps.
+- **Values** (`EI_RULES_VALUE`): plain values of the table, for what is no formula of its arguments (a switch, a
+  constant). They go into `rules::g_values` as the files load, which then costs a read of a field.
+- A hook's or value's row in `script_rules_api.inc` is its name, its declaration and its text in docs/modding.md and
+  ei_api.lua.
+- **SpellAddon** is a plugin of the original game with its settings in the mod's SPELLADDON.INI. `spelladdon.lua` reads
+  them through `Settings` and sets the hook or the value of each switch that is on; the others that are on go to the log
+  in one line. The list of them: spelladdon.md.
+  A new switch: its hook there, its name off the `switches` list, a case in `CheckRules`. What the switches do is
+  taken from their description (BGforge's eix, docs/spelladdon.md) and, where that leaves a formula open, from what the
+  plugin writes into the original program, not from anyone's source.
+- Checks: `--lua-check`'s `CheckRules`; the scenarios `mod_rules` and `mod_rules_*`, whose mod has the switches on
+  (tools/make_rules_mod.py).
+- Where each is asked:
+  - `ExperienceFactor`: unit_vitals.cpp, for the experience gained, the number shown over the hero
+    (`PlayerClient::OnExperience`, by the packed statistics) and the intelligence tooltip.
+  - `ExperienceShare`: wherever an award is divided among several: world_quests.cpp (both ways), a network quest's among
+    the players (`ServerSession::CompleteZone`) and the console's `give`.
+  - `RunCost`: unit_motion_tick.cpp.
+  - `RegeneratesMana`: `UnitVitals::Regenerate`.
+  - `AllowsSpell`: `WorldServer::CastSpell`.
+  - `AreaSpellHits`: the scripted spells' FindUnits and the AI's choice of a spell.
+  - `WandAccepts`: the camp (`CampPages::CanEquip`).
+  - `NightLevel`: `World::NightLevel`.
+  - `WeatherSight`: `WorldServer::UpdateWeather`.
+  - `WeaponDamage`: `UnitServer::BuildAttackHit`.
+  - `SpellPower`: as a spell of a caster takes effect, once for each effect it makes (`SpellEffect::Start`).
+  - `LinkFlow`: the link's update (spell_effect_update.cpp).
+  - `LosesTrack`: where the AI goes over what it sees (`StillSees`, unit_ai_senses.cpp).
+
 ## Verification
 
 - **The goldens.** The normal suite (`--golden --rebirth`) runs every script converted at its load, the converted

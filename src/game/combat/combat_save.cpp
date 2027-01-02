@@ -11,13 +11,17 @@
 #include "game/ai/unit_ai.h"
 #include "game/world/world.h"
 
+#include <bit>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include "game/app/singletons.h"
 #include "game/saves/save_versions.h"
 
 namespace {
-constexpr int kSavedConstant = 2;             // written between actingCheckTime and searchingTarget, read back and dropped
+// Written between actingCheckTime and searchingTarget, where the original reads nothing. AIMemory::trackLost, a mod's,
+// goes in its place while it is not 0.
+constexpr int kSavedConstant = 2;
 
 // Resolves an id read from the stream in `manager` (kNoObjectId: none).
 EngineObject* ReadObject(ByteStream* stream, const BaseManager* manager) {
@@ -138,8 +142,10 @@ void UnitServer::Load(ByteStream* stream) {
 
     if (stream->version < kVersionActingCheckTime) return;
     stream->ReadValue(actingCheckTime);
-    if (stream->version < kVersionUnusedDword) return;
-    stream->Skip(sizeof(kSavedConstant));
+    if (stream->version < kVersionTrackLost) return;
+    const auto lost = stream->ReadAs<std::uint32_t>();
+    const float trackLost = std::bit_cast<float>(lost);
+    brain.memory.trackLost = lost != kSavedConstant && std::isfinite(trackLost) && trackLost > 0.0f ? trackLost : 0.0f;
     if (stream->version < kVersionSearchingTarget) return;
     stream->ReadValue(searchingTarget);
     if (stream->version < kVersionProtection) return;
@@ -191,7 +197,8 @@ void UnitServer::Save(ByteStream* stream) {
     stream->WriteValue(followsLeader);
     stream->WriteId(followedLeader);
     stream->WriteValue(actingCheckTime);
-    stream->WriteValue(kSavedConstant);
+    if (brain.memory.trackLost > 0.0f) stream->WriteValue(brain.memory.trackLost);
+    else stream->WriteValue(kSavedConstant);
     stream->WriteValue(searchingTarget);
     stream->WriteValue(protection);
     stream->WriteValue(boredTicks);

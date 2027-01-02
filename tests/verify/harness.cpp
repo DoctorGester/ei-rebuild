@@ -161,6 +161,11 @@
 //                             quick items, the quick item panel and the spell column; with
 //                             <minquick>, fail when the quick item panel shows fewer of its unit's
 //                             own quick items (ui_quick_items)
+//   hudstate weapon <slot>|none   require what the unit of the weapon bar has in hand, as the server told it
+//   hudstate party <name>|!<name>   require the unit with the script name to be, or not to be, one of the party
+//   hudstate disarm           leave the unit of the weapon bar with nothing in hand, as when its weapon broke
+//   hudstate spell <code>     require a cast of the spell (its code in spells.sdb) that lasts in the server's world
+//   hudstate tip <text>       require a tip of the spell column to hold <text>
 //   campputon <type> <count>  with the camp on top: put the first <count> of the player's items
 //                             of class type <type> (hex, e.g. 3006 quick items) on the hero, as a
 //                             click on them in the item strip does (the camp's slot 42, mode 1)
@@ -205,6 +210,7 @@
 //                             (image::NetMod; a mod by its title and whether its files are this game's)
 //   originalnet               this game's lobby acts as the original's from now on: no mod mark sent or read, its
 //                             server admits any mod (net::g_originalPeer)
+//   attackanimspeed 0|1       [Addon] AttackAnimSpeed from now on
 //   badupdate                 in a pair's game: its next update to the other game carries a record of an
 //                             unknown type (harness_pair.h): the other game drops its connection
 //   peer <name>               run_all's: start a second game beside this one on tests/scenarios/peer/<name>.txt,
@@ -3456,6 +3462,8 @@ void RunSteps() {
             }
         } else if (s.verb == "originalnet") {
             image::OriginalNet();
+        } else if (s.verb == "attackanimspeed") {
+            image::SetAttackAnimSpeed(s.argument == "1");
         } else if (s.verb == "nolan" || s.verb == "badupdate") {
             if (!pair::Active()) g_failures.push_back(s.verb + ": not a pair's game (a \"peer\" line starts the other)");
             else if (s.verb == "nolan") pair::NoLan();

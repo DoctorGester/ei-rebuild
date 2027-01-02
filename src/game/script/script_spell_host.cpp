@@ -997,7 +997,7 @@ int ScriptSpellHost::FindUnits(lua_State* L) {
             if ((enemies && !hostile) || (friends && hostile)) return true;
         }
         if (alive && unit->IsDead()) return true;
-        if (area && !AcceptsAreaSpells(unit)) return true;
+        if (area && !AreaSpellHits(unit, effect.HeldSpell())) return true;
         if (sight && !SpellHasLineOfSight(effect.world, effect.HeldSpell(), caster, at, unit, unit->localPosition))
             return true;
         if (affect && !Affects(effect, unit)) return true;

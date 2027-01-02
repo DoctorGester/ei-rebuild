@@ -15,7 +15,6 @@
 #include "game/units/unit.h"
 #include "game/units/unit_db.h"
 
-#include "lib/maths.h"
 #include "lib/crt.h"
 #include "lib/rect.h"
 #include "platform/platform.h"
@@ -27,22 +26,18 @@
 
 #include <concepts>
 #include <vector>
+#include "game/app/logic_settings.h"
 #include "game/app/singletons.h"
 #include "game/world/world.h"
 #include "lib/str.h"
+#include "lib/rounding.h"
 #include <format>
 
 namespace {
 
 constexpr float kPercentScale = 100.0f;
 constexpr float kStatBase = 25.0f;        // an attribute's neutral value
-constexpr float kIntelligenceGrowth = 1.04f;
 
-// pow(base, exponent - subtrahend) * scale, truncated.
-int PowFtol(float base, float exponent, float subtrahend, float scale) {
-    const float power = lib::Pow(base, exponent - subtrahend);
-    return static_cast<int>(power * scale);
-}
 // b + a truncated; ScaledFtol the same of a * scale.
 int SumFtol(float a, float b) { return static_cast<int>(b + a); }
 int SumFtolScaled(float a, float b, float scale) { return static_cast<int>((b + a) * scale); }
@@ -134,11 +129,24 @@ unsigned FirstDamageKind(const std::array<float, kDamageTypeCount>& weights) {
     return i;
 }
 
-void SpellLevelLine(Writer& w, bool known, int level) {
+void SpellLevelLine(Writer& w, bool known, float level) {
     if (!known)
         w.line = std::format("{} {}", w.T(8), w.T(28));
+    else if (g_logicSettings.improveInfoWindows)
+        w.line = str::Format("%s %.1f", w.T(8), level);
     else
-        w.line = std::format("{} {}", w.T(8), level);
+        w.line = std::format("{} {}", w.T(8), static_cast<int>(level));
+    w.Text(w.line);
+    w.Down();
+}
+// How fast a spell goes: its missile's speed, or with a mod's setting its cast time in seconds.
+void SpellSpeedLine(Writer& w, float speed, std::uint32_t castTime) {
+    if (g_logicSettings.improveInfoWindows)
+        w.line = str::Format("%s %.1f%s", w.T(9), CastSeconds(castTime), w.T(27));
+    else if (speed < 1.0f)
+        w.line = std::format("{} {}", w.T(9), w.T(21));
+    else
+        w.line = std::format("{} {}", w.T(9), static_cast<int>(speed));
     w.Text(w.line);
     w.Down();
 }
@@ -172,8 +180,7 @@ void AttributeLines(Writer& w, UnitStats* stats, int index) {
         w.Down();
         break;
     case 2:
-        // 1.04 ^ (intelligence - 25) * 100.
-        line("%s %d%%", 4, PowFtol(kIntelligenceGrowth, stats->intelligence, kStatBase, kPercentScale));
+        line("%s %d%%", 4, lib::Truncate(stats->ExperienceFactor() * kPercentScale));
         line("%s %d%%", 24, static_cast<int>(stats->Period20() * kPercentScale));
         w.Down();
         break;
@@ -549,14 +556,8 @@ void ItemInfoPanel::DescribeSpellRecord() {
     w.Number(14, record->skill);
     w.School(record->castType);
     bool known = record->allowedModifiers[3] != 0;
-    SpellLevelLine(w, known, known ? static_cast<int>(record->damage) : 0);
-    float power = record->speed;
-    if (power < 1.0f)
-        w.line = std::format("{} {}", w.T(9), w.T(21));
-    else
-        w.line = std::format("{} {}", w.T(9), static_cast<int>(power));
-    w.Text(w.line);
-    w.Down();
+    SpellLevelLine(w, known, known ? record->damage : 0.0f);
+    SpellSpeedLine(w, record->speed, record->castTime);
     w.line = std::format("{} {}{}", w.T(10), static_cast<int>(record->range),
                   w.T(26));
     w.Text(w.line);
@@ -596,7 +597,7 @@ void ItemInfoPanel::DescribeQuickItem() {
     w.Head(name, kindText);
     if (Spell* spell = item->spell) {
         bool known = spell->GetPrototype()->allowedModifiers[3] != 0;
-        SpellLevelLine(w, known, known ? static_cast<int>(spell->damage) : 0);
+        SpellLevelLine(w, known, known ? spell->damage : 0.0f);
         DurationLine(w, spell->duration);
         w.Down();
     }
@@ -627,14 +628,8 @@ void ItemInfoPanel::DescribeCarriedSpell() {
     w.Number(14, static_cast<int>(spell->skillNeeded));
     w.School(spell->GetPrototype()->castType);
     bool known = spell->GetPrototype()->allowedModifiers[3] != 0;
-    SpellLevelLine(w, known, known ? static_cast<int>(spell->damage) : 0);
-    float power = spell->speed;
-    if (power < 1.0f)
-        w.line = std::format("{} {}", w.T(9), w.T(21));
-    else
-        w.line = std::format("{} {}", w.T(9), static_cast<int>(power));
-    w.Text(w.line);
-    w.Down();
+    SpellLevelLine(w, known, known ? spell->damage : 0.0f);
+    SpellSpeedLine(w, spell->speed, spell->castTime);
     w.line = std::format("{} {}{}", w.T(10), static_cast<int>(spell->range),
                   w.T(26));
     w.Text(w.line);

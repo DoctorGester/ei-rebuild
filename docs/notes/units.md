@@ -24,26 +24,27 @@ and every scenario that starts the game.
 
 ## Statistics in play
 
-- `UnitVitals::Regenerate` (every world update): every 15th call mana (unless the unit has an order) gains `(1 + 0.01 *
-  skill 19) * (regen + the effects' ManaRegen) * maximum`, hit points heal the slots by `maximum * (1 + 0.01 * skill 18)
-  * (regen + HitPointRegen)` (times the effects' Regeneration when positive) through `HealSlots`; returning 1 triggers
-  `Recompute`: stats from bases plus skills 23-25, protection and value pairs plus the active effects' totals (their
-  kinds' OnStats: items_spells.md, "Active effects on scripts"), maxima from the experience curves `base ^
-  (ln(experience / divisor) / ln(logBase)) * stat / divisor * scale * (1 + 0.01 * skill)` (in the original's order),
-  strengthen / weaken scale (at least 1), slot maxima, capacity, load, legs / arms factors, rate. The difficulty table
-  scales hits on units without a player.
+- `UnitVitals::Regenerate` (every world update): every 15th call mana (unless the unit has an order, or as
+  `rules::RegeneratesMana` says) gains `(1 + 0.01 * skill 19) * (regen + the effects' ManaRegen) * maximum`, hit points
+  heal the slots by `maximum * (1 + 0.01 * skill 18) * (regen + HitPointRegen)` (times the effects' Regeneration when
+  positive) through `HealSlots`; returning 1 triggers `Recompute`: stats from bases plus skills 23-25, protection and
+  value pairs plus the active effects' totals (their kinds' OnStats: items_spells.md, "Active effects on scripts"),
+  maxima from the experience curves `base ^ (ln(experience / divisor) / ln(logBase)) * stat / divisor * scale * (1 +
+  0.01 * skill)` (in the original's order), strengthen / weaken scale (at least 1), slot maxima, capacity, load, legs /
+  arms factors, rate. The difficulty table scales hits on units without a player.
 - Hits: `ApplyHit` (from UnitServer::TakeHit): damage per type beyond the vitals' protection (times the difficulty
   without a player), `WearItem`, `DamageSlot` on the hit location or all six slots for 6: layers (text-key units;
   `WearArmour`), backstab multiplier, sever (-5 x maximum; ArmCrippled / LegCrippled) or disable, the log line "<type>
   passed damage = <n>[ HL was crippled| HL is dead]"; then broken equipment is dropped. `IsBehind`: units with a player
-  and no bow / crossbow; behind when the dot with the target's facing is below -0.5 (or NaN). `PickLocation`: the aimed
-  slot is kept while its kind is 3; else a neighbour table (head 1, 2, 3; body 0, 2, 3, 4, 5; hand 2: 3, 1; hand 3: 2, 1;
-  leg 4: 5, 1; leg 5: 4, 1), then a random working slot, none gives 1.
+  (or all, by a mod's `EveryoneBackstabs`, and then not behind one who runs) and no bow / crossbow; behind when the dot
+  with the target's facing is below -0.5. `PickLocation`: the aimed slot is kept while its kind is 3; else a neighbour
+  table (head 1, 2, 3; body 0, 2, 3, 4, 5; hand 2: 3, 1; hand 3: 2, 1; leg 4: 5, 1; leg 5: 4, 1), then a random working
+  slot, none gives 1.
 - Raises: GiveStrength / Dexterity / Intelligence (script) -> Raise*: base + amount, maxima recomputed (strength and
   dexterity round the curve product to float before the skill percentage), strength widens the unit by 0.2, dexterity
   lowers y by 0.2 (at least 0), then Recompute. GiveSkill -> RaiseSkill / RaiseAttribute: the level byte grows and the
   difference of the worths `1.61 ^ (level / divisor) * scale` is booked as experience and spent experience.
-  AddScaledExperience is times 1.04 ^ (intelligence - 25).
+  AddScaledExperience is times 1.04 ^ (intelligence - 25), or as a mod's rules say (`rules::ExperienceFactor`).
 - Skills: `SkillPrice`: worth = 1.61 ^ (record value / divisor) * scale; cost = _ftol(worth - worth of the record before
   it (read unchecked)) when index % 3 > 0, else worth - worth of 0; price = base ^ (byte sum of the skill level bytes) *
   cost, kept to one significant digit (two when the first is 1-3), small prices rounded up. `CanLearn` checks the
@@ -162,7 +163,8 @@ invisible bookkeeping are fixed, not listed.
   kind without the movement substitution.
 - The lever's ApplyKey disables the lever it has just switched.
 
-By design (the user's decision): IsBehind is never true without a player (NPCs never backstab players).
+By design (the user's decision): IsBehind is never true without a player (NPCs never backstab players); a mod's rules
+may have it so (`rules::Values::everyoneBackstabs`).
 
 RaiseStrength raises the strength in use with its base before the maxima, so the slots scale to the new maximum (a
 hero at full health stays there; a wounded one keeps the fraction).

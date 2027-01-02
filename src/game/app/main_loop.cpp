@@ -40,6 +40,7 @@
 #include "game/ui/ui.h"
 #include "game/ui/ui_cursor.h"
 #include "game/ui/ui_screens.h"
+#include "game/script/script_rules.h"
 #include "game/units/unit_db.h"
 #include "game/world/quest_records.h"
 #include "game/world/world.h"
@@ -255,6 +256,7 @@ bool StartGame(const std::function<bool()>& openDisplay, bool showLoading = fals
     GameOptions* options = &options::g_options;
     g_gameFlow.Restart();
     g_logicSettings.Load(g_startFolder + "config\\ai.reg");
+    rules::Load();
     // The generators (and the CRT's rand) seeded again by World::Create, as at the program's start.
     g_random.seeded = 0;
     g_clientRandom.seeded = 0;

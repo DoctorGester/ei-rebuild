@@ -8,6 +8,7 @@
 #include "engine/core/base_manager.h"
 #include "game/world/camera.h"
 #include "game/combat/combat.h"
+#include "game/app/logic_settings.h"
 #include "game/app/singletons.h"
 #include "game/objects/map_object.h"
 #include "game/objects/object3d.h"
@@ -18,6 +19,7 @@
 #include "game/spells/spell.h"
 #include "engine/data/text_manager.h"
 #include "game/players/player.h"
+#include "game/script/script_rules.h"
 #include "game/spells/spell_db.h"
 #include "game/ui/ui.h"
 #include "game/ui/ui_battle.h"
@@ -280,11 +282,15 @@ float WheelZoomFactor(float notches) {
 constexpr TextStyle kPanelText{0, kUiTextColour};
 constexpr std::uint32_t kRed = 0x0000FF;                             // COLORREF
 
-// Whether `unit` is one of the battle screen's party (its mana is shown).
+// Whether `unit` is one of the battle screen's party.
 bool InParty(const BattleScreen* owner, const Unit* unit) {
     for (const Unit* member : owner->party)
         if (member == unit) return true;
     return false;
+}
+
+bool ShowsMana(const BattleScreen* owner, const Unit* unit) {
+    return rules::g_values.showsEveryMana || InParty(owner, unit);
 }
 
 constexpr int kEffectPlaces = 6;    // the effects listed
@@ -358,6 +364,7 @@ constexpr const char* kPartLabelKeys[4] = {"hl_skull", "hl_torso", "hl_leg", "hl
 float StripScale() { return 100.0f / 0.48157462f; }
 constexpr int kUnitTravel = 180;
 constexpr int kInfoTexts = 18;
+constexpr const char* kHearingLabel = "infounit_19";    // a mod's text
 
 constexpr const char* kDefaultPicture = "battle00";
 constexpr float kZoneUnit = 32.0f;            // world units per unit of a zone's size
@@ -389,6 +396,9 @@ const char* const kMoveKey = "move_%d";
 const char* const kSpeedLine = "%s %.1f %s";
 const char* const kValueUnit = "%s %d%s";
 const char* const kValue = "%s %d";
+const char* const kValuePercent = "%s %d (%.0f%%)";
+const char* const kTwoValues = "%s %d    %s %d";
+const char* const kTwoValuesUnit = "%s %d  %s %d%s";
 const char* const kDamageKey = "dmg_%d";
 const char* const kDamageLine = "%s %d-%d %s";
 const char* const kSpace = " ";
@@ -965,7 +975,7 @@ void HudUnitPanel::ShowHealth(Unit* unit) {
     float ratio;
     if (unit->packedVitals.maxHitPoints != 0 && unit->packedVitals.hitPoints > 0 && BarRatio(unit->packedVitals.hitPoints, unit->packedVitals.maxHitPoints, &ratio))
         FillBar(healthBar, ratio, 100.0f, 0.396484375f, 0.376953125f);
-    if (!InParty(owner, unit)) return;
+    if (!ShowsMana(owner, unit)) return;
     manaFrame->visible = true;
     if (unit->packedVitals.maxMana != 0 && unit->packedVitals.mana != 0 && BarRatio(unit->packedVitals.mana, unit->packedVitals.maxMana, &ratio))
         FillBar(manaBar, ratio, 100.0f, 0.369140625f, 0.349609375f);
@@ -974,7 +984,7 @@ void HudUnitPanel::ShowHealth(Unit* unit) {
 void HudUnitPanel::PaintHealth(UiSurface& surface, Unit* unit) {
     std::string health = std::format("{}", unit->packedVitals.hitPoints > 0 ? unit->packedVitals.hitPoints : 0);
     surface.DrawTextIn(health, Rect{130, 185, 160, 200}, kPanelText);
-    if (!InParty(owner, unit)) return;
+    if (!ShowsMana(owner, unit)) return;
     std::string mana = std::format("{}", static_cast<int>(unit->packedVitals.mana));
     surface.DrawTextIn(mana, Rect{130, 200, 160, 215}, kPanelText);
 }
@@ -1272,7 +1282,7 @@ void HudUnitPanel::PaintUnitInfo(UiSurface& surface, Unit* unit) {
     panel.DrawLine();
 
     std::uint8_t moveBonus = params->movementKind;
-    if (moveBonus > 1) {
+    if (moveBonus > (rules::g_values.showsGait ? 0 : 1)) {
         panel.text = str::Format(kMoveKey, moveBonus - 1);
         suffix = clientWorldTexts->TextManager::GetString(panel.text);
     } else {
@@ -1284,16 +1294,24 @@ void HudUnitPanel::PaintUnitInfo(UiSurface& surface, Unit* unit) {
 
     float dayTime = g_clientWorld.NightLevel();
     int vision = std::lround(params->VisionRange(dayTime));
-    panel.text = str::Format(kValueUnit, panel.labels[6], vision, panel.labels[13]);
+    if (rules::g_values.showsHearing)
+        panel.text = str::Format(kTwoValuesUnit, panel.labels[6], vision, clientWorldTexts->GetString(kHearingLabel),
+                                 params->perception[static_cast<int>(Sense::Hearing)], panel.labels[13]);
+    else
+        panel.text = str::Format(kValueUnit, panel.labels[6], vision, panel.labels[13]);
     panel.DrawLine();
 
     // The controller's attack parameters: attack, defence, the damage type (below 7 unsigned: "dmg_<n>" names
     // it) and range.
     AttackParams combat;
     unit->controller->GetAttackParams(&combat);
-    panel.text = str::Format(kValue, panel.labels[3], combat.attack);
-    panel.DrawLine();
-    panel.text = str::Format(kValue, panel.labels[4], combat.defence);
+    if (rules::g_values.showsHearing) {
+        panel.text = str::Format(kTwoValues, panel.labels[3], combat.attack, panel.labels[4], combat.defence);
+    } else {
+        panel.text = str::Format(kValue, panel.labels[3], combat.attack);
+        panel.DrawLine();
+        panel.text = str::Format(kValue, panel.labels[4], combat.defence);
+    }
     panel.DrawLine();
     if (static_cast<std::uint32_t>(combat.damageType) < 7) {
         panel.text = str::Format(kDamageKey, combat.damageType);
@@ -1304,7 +1322,11 @@ void HudUnitPanel::PaintUnitInfo(UiSurface& surface, Unit* unit) {
     panel.text = str::Format(kDamageLine, panel.labels[9], damageMin, damageMax,
                       suffix);
     panel.DrawLine();
-    panel.text = str::Format(kValue, panel.labels[15], static_cast<int>(params->rate));
+    if (g_logicSettings.improveInfoWindows)
+        panel.text = str::Format(kValuePercent, panel.labels[15], static_cast<int>(params->rate),
+                                 params->rate / 15.0 * 100.0);
+    else
+        panel.text = str::Format(kValue, panel.labels[15], static_cast<int>(params->rate));
     panel.DrawLine();
 
     auto description = params->ProtectionBlock(&unit->packedVitals, static_cast<unsigned char>(IsTextKey(unit->id)));

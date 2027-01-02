@@ -8,6 +8,7 @@
 #include "game/app/singletons.h"
 #include "game/net/net_connection.h"
 #include "game/net/net_messages.h"
+#include "game/script/script_rules.h"
 #include "game/world/quest_records.h"
 #include "game/ui/ui.h"
 #include "lib/crt.h"
@@ -148,7 +149,8 @@ void ServerSession::AwardHost(const QuestBriefingRecord* entry, bool withFinal) 
 // The zone completion command ("<zone>_3"). Announces the current map's title (text 7)
 // when a map message is held, then, when the map registry knows "zone_3", queues for every client
 // its share of the entry's two values (exp as Experience, money as Gold, divided by the number of
-// clients, at least 1) and the host's items with the final award. Then drops the map message and
+// clients, at least 1; the experience as a mod's rules say) and the host's items with the final
+// award. Then drops the map message and
 // empties queuedMaps, variables and files, and queues the following zones
 void ServerSession::CompleteZone(const std::string& zone) {
     auto* holder = &map;
@@ -163,7 +165,8 @@ void ServerSession::CompleteZone(const std::string& zone) {
         const float value0 = entry->exp;
         const float value1 = entry->money;
         const auto divisor = static_cast<float>(share);
-        const float award0 = value0 / divisor;
+        float award0 = value0 / divisor;
+        if (count > 1) award0 = rules::ExperienceShare(award0, value0);
         const float award1 = value1 / divisor;
 
         for (auto& node : clients) {

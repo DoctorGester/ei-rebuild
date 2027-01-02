@@ -25,7 +25,8 @@ inline constexpr int kVersionScenarioInput = 0x47;       // scenario.sav holds t
 inline constexpr int kVersionFastGame = 0x47;            // the interface's fast game flag
 inline constexpr int kVersionBattleText = 0x47;          // the battle screen's saved text
 inline constexpr int kVersionPlanDirection = 0x48;       // a plan's direction and an order's use-spot flag
-inline constexpr int kVersionUnusedDword = 0x48;         // a dword of the unit controller nothing reads
+inline constexpr int kVersionTrackLost = 0x48;           // a dword of the unit controller the original writes as 2 and
+                                                         // never reads: AIMemory::trackLost's place
 inline constexpr int kVersionFightAtWill = 0x49;
 inline constexpr int kVersionPlayerByte = 0x49;          // before: a byte that is read and dropped
 inline constexpr int kVersionSearchingTarget = 0x4A;

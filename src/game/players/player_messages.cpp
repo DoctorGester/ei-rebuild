@@ -258,7 +258,7 @@ void PlayerServer::SendPathMessage(EngineObject* unit, PathOrder* path, const Ve
     out.WriteValue(limit);
     if (kind == kPathKindNoPath) return;
     DeltaField field;
-    DeltaWriter writer(field, DeltaWrite::Full);
+    DeltaWriter writer(field, DeltaWrite::Full, PositionStretchOn(unit->OwningWorld()->MapSide()));
     path->WriteState(writer);
     writer.End();
     out.EndBits();

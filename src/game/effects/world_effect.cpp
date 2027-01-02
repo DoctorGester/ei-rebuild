@@ -27,23 +27,26 @@ namespace {
 // The local position moved by the velocity.
 void MoveByVelocity(Effect* e) { e->localPosition += e->velocity; }
 
+// The steps of the positions in an effect's fields: by the map of its world.
+float StretchOf(const Effect& e) { return PositionStretchOn(e.OwningWorld()->MapSide()); }
+
 } // namespace
 
 
 void Effect::SendFull() {
-    DeltaWriter field(state, DeltaWrite::Full);
+    DeltaWriter field(state, DeltaWrite::Full, StretchOf(*this));
     Pack(field);
     field.End();
 }
 
 void Effect::SendDelta() {
-    DeltaWriter field(state, DeltaWrite::Changes);
+    DeltaWriter field(state, DeltaWrite::Changes, StretchOf(*this));
     Pack(field);
     field.End();
 }
 
 int Effect::Receive(int update, MemoryStream* reader) {
-    DeltaReader field(state, update, reader);
+    DeltaReader field(state, update, reader, StretchOf(*this));
     int result = Unpack(update, field);
     field.End();
     return result;

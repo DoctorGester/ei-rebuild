@@ -22,6 +22,7 @@
 #include "engine/data/text_manager.h"
 #include "game/app/options.h"
 #include "game/players/player.h"
+#include "game/script/script_rules.h"
 #include "engine/core/random.h"
 #include "game/ai/sector_map.h"
 #include "game/spells/spell.h"
@@ -412,7 +413,7 @@ void UnitServer::BuildAttackHit(DamageInfo* out, int backstab, int location, cha
         out->weaponValue = weapon->actionValue;
         int face = static_cast<int>(g_random.Next() % kRollSides);
         out->attackRoll = static_cast<float>(2 * face - 4);   // -4 .. 4 in steps of 2
-        out->amount = weapon->RollDamage();   // stored as a float, as the original
+        out->amount = rules::WeaponDamage(rules::ValuesOf(stats), weapon->RollDamage());
     } else {
         std::memcpy(out->typeWeights, stats.damageWeights, sizeof(out->typeWeights));
         out->weaponValue = 0;

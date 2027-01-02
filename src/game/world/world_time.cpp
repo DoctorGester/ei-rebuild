@@ -3,6 +3,7 @@
 
 #include "game/app/options.h"
 #include "game/players/player.h"
+#include "game/script/script_rules.h"
 
 #include "lib/float_select.h"
 
@@ -35,10 +36,11 @@ void World::SetTimeSpeed(float speed) {
 }
 
 float World::NightLevel() {
-    float hours = TimeOfDay();
-    if (hours > 20.0f) return (hours - 20.0f) * 0.25f;
-    if (hours >= 8.0f) return 0.0f;
-    return 1.0f;   // also NaN
+    const float hours = TimeOfDay();
+    float level = 1.0f;     // also for a NaN
+    if (hours > 20.0f) level = (hours - 20.0f) * 0.25f;
+    else if (hours >= 8.0f) level = 0.0f;
+    return rules::NightLevel(level, hours);
 }
 
 bool World::IsNight() {

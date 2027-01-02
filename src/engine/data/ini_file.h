@@ -16,6 +16,15 @@ class IniFile {
 public:
     // Reads the file at `path` (a missing one leaves the text empty).
     void Load(std::string_view path);
+    // Uses the given UTF-8 text instead of reading a file.
+    void LoadText(std::string_view contents) { text = contents; }
+
+    // Every "key=value" line in file order; the names trimmed, as GetString's value is.
+    struct Entry {
+        std::string_view section, key;
+        std::string value;
+    };
+    std::vector<Entry> AllEntries() const;
 
     // The key names of `section` (the part before '=', trimmed), in file order; none for an empty or missing section.
     std::vector<std::string> GetKeyNames(std::string_view section) const;

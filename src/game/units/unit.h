@@ -85,6 +85,7 @@ inline constexpr std::int16_t kResetParams20 = 7;
 // The unit's parameter block: UnitStats rounded to bytes and shorts, what the client and the saved games see.
 struct UnitParams {
     float Period();
+    float ExperienceFactor() const;     // UnitStats::ExperienceFactor on the packed numbers
     // Zeroes the block; the slot types become 4 and lastHitSource 7.
     int Reset();
     // UnitStats::WeaponSkillBonus on the packed bytes (the client's party units), with the weapon's prototype
@@ -380,9 +381,10 @@ public:
     // The controller's for text-key units, else the prototype's (reads through null without a prototype).
     int Level();
 
-    // For units with a player and no bow or crossbow in hand: is this unit behind `target` (the direction to
-    // it against the target's facing below -0.5)? 0/1.
-    bool IsBehind(const MapObject* target);
+    // For units with a player and no bow or crossbow in hand: is this unit behind `target` (the direction to it against
+    // the target's facing below -0.5)? With rules::Values::everyoneBackstabs all units can be, but behind nobody who
+    // runs.
+    bool IsBehind(const Unit* target);
 
     // Puts armour piece `item` (condition rounding above 0) into the armour slot of its type (referenced; the
     // controller's ArmourPutOn gets its id) and releases the piece that was there. Returns that piece (null
@@ -501,6 +503,7 @@ public:
     // The animation entries (FigureAnimation::index) the unit shows: -1 none; the second -2 for the special idle. The
     // client's RestartAnimation plays them.
     std::int8_t animationEntry = -1;
+    float actionSpeed = 1.0f;       // the client: how fast an attack or a cast plays (UnitServer::ShownActionSpeed)
     std::int8_t secondEntry = -1;
     std::int8_t actionSound = 0;    // a hero's action sound (UnitClientSpecific's sounds)
     int animationStart = 0;         // the world tick the animation started at (+1 per paused tick)
@@ -591,8 +594,8 @@ constexpr bool NoPadding(const UnitStatPair*) { return lib::FieldsFill<&UnitStat
 
 // The hit points, mana and protection of a unit as the server keeps them (party records keep one too).
 struct UnitVitals {
-    // Every 15th call mana (unless `inCombat`) and hit points (through the slots) regenerate. Returns 1 when
-    // something may have changed.
+    // Every 15th call mana (unless `inCombat`, or as a mod's rules say) and hit points (through the slots)
+    // regenerate. Returns 1 when something may have changed.
     bool Regenerate(UnitStats* stats, Unit* unit, char inCombat);
     // Zeroes everything but the first dword.
     void Reset();
@@ -651,7 +654,7 @@ struct UnitStats {
     float WeaponSkill(int type);
     float SkillLevelValue(int index);
     ::SkillLevelRecord* SkillLevelRecord(int index);
-    // Strength * 12 scaled by (1 + 0.01 * the level value of skill level 21).
+    // Strength * 12 (a mod's CarriedPerStrength) scaled by (1 + 0.01 * the level value of skill level 21).
     float ScaledStrength();
     // Global + 0.01 * the level value of skill level 22.
     float BackstabFactor();
@@ -696,6 +699,8 @@ struct UnitStats {
     float RateValue();
     // Adds `amount` to the pending experience; a positive total moves into the experience.
     void AddExperience(float amount);
+    // What the experience the unit gains is multiplied by, by its intelligence.
+    float ExperienceFactor() const;
     void AddScaledExperience(float amount);
     void TakePendingExperience(float amount);
     // For a unit with a server object: AddScaledExperience, then the maxima of its vitals from the curves
@@ -919,10 +924,11 @@ float WeaponPrototypeSkillBonus(std::uint32_t itemId);
 
 // The unit's active effects' total `stat` (EffectTotals; 0 without a unit).
 float EffectTotal(Unit* unit, EffectStat stat);
-// An attack's damage `value` plus the unit's effects' Damage, scaled by their Might and Frailty with k = 0.003, at
-// least 1: (1 + Might * k) / (1 + Frailty * k), 1 without a unit.
+// An attack's damage `value` plus the unit's effects' Damage, scaled by their Might and Frailty with k = 0.003
+// (a mod's DamagePerMight), at least 1: (1 + Might * k) / (1 + Frailty * k), 1 without a unit.
 float ScaleDamageByEffects(Unit* unit, float value);
-// A hit point maximum plus the effects' MaxHitPoints, scaled the same with k = 0.005, at least 1.
+// A hit point maximum plus the effects' MaxHitPoints, scaled the same with k = 0.005 (a mod's
+// HitPointsPerMight), at least 1.
 float ScaleHitPointsByEffects(Unit* unit, float value);
 static_assert(offsetof(UnitStats, attributes) == 0x6C8);
 static_assert(offsetof(UnitStats, skillLevels) == 0x6D3);

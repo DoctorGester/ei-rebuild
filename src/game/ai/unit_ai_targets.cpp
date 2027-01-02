@@ -79,12 +79,10 @@ bool AIBrain::CanReach(const AITargetChoice& choice, bool fromHere) {
     Unit* self = owner->unit;
     Unit* object = choice.object;
     int part = choice.part;
-    // A spell aimed at no object cannot be cast on a large unit of size class 0.
+    // A spell aimed at no object cannot be cast on one its area does not hit.
     if (part >= 0) {
         Spell* spell = self->GetSpellObject(part);
-        if (spell && (spell->targetFlags & SpellTargetFlag::AtPoint) && object->sizeClass == 0 &&
-            object->GetPrototype()->height >= kSmallHeight)
-            return false;
+        if (spell && (spell->targetFlags & SpellTargetFlag::AtPoint) && !AreaSpellHits(object, spell)) return false;
     }
 
     // Where the order is checked from: the unit's place, or the end of a path towards the target.

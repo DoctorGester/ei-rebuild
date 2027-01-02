@@ -75,6 +75,10 @@ Description = "What it is."    # shown beside the list; \n starts a new line. Wi
 [RES]                          # only for a mod that ships archives:
 "textures.res" = ["Res\\mytextures.res"]   # read before the game's textures.res
 "outro.res" = ["Res\\myoutro.res", "-"]    # "-": the game's archive is not read at all
+
+[MPZone]                       # only for a mod with multiplayer maps of its own: the maps whose quests each base offers,
+Gipath = ["zone7", "myzone"]   # in place of the game's list (also Ingos, Suslanger; without a line the game's stays).
+                               # The quests on any other map are offered at the fourth base.
 ```
 
 A picture for the mod window: `mod.png` in the mod's folder, any size (about 4:3 fills its place).
@@ -200,6 +204,22 @@ Examples, each a whole mod file:
 # Config\ai.reg.toml: one value of the AI settings; the other keys stay the game's.
 [Logic]
 GuardRadius = 12
+```
+
+```toml
+# Config\ai.reg.toml: settings the game does not have in its own file.
+[Addon]
+ShowAllQuests = 1              # every quest of a multiplayer base is on offer, not one per map
+AttackAnimSpeed = 1            # attack and cast animations last as long as the action: quick hands move quickly
+ImproveInfoWindows = 1         # spells show tenths of their effect and the cast time in seconds, a unit its rate in %
+DisableCrippledHL = 1          # a body part that would be severed is only disabled, and heals
+
+[AddonPerk]                    # the level each skill can be trained to in the camp (without a line 100, at most 255)
+Melee = 120
+Archery = 120
+Elemental = 120
+Sense = 120
+Astral = 120
 ```
 
 ```toml
@@ -2013,6 +2033,135 @@ return spell
 | `effect:Damage(amount: number, type: string, options?: DamageOptions)` | `number` | a hit of `amount` of a damage type on the unit, as `cast:Damage`'s without a caster (no one has the credit; `noCredit` is not read). Gives the hit points lost |
 | `effect:Heal(amount: number)` | `number` | heals the unit as `cast:Heal` does; gives the hit points gained |
 | `effect:Remove()` | `boolean` | the effect taken off the unit now (its `OnEffectEnded` follows, `"removed"`); whether it was still on |
+
+<!-- /lua-api -->
+
+## Rules
+
+Some of the game's formulas can be a mod's own: `Res\rules\rules.lua` returns a table of hooks, each given the value the
+game came to and returning the one to use.
+
+```lua
+-- Res\rules\rules.lua: half the stamina for running, and experience without regard to intelligence
+---@type ei.Rules
+local rules = {}
+
+function rules.RunCost(unit, cost, maxMana)
+    return cost / 2
+end
+
+function rules.ExperienceFactor(unit, factor)
+    return 1
+end
+
+return rules
+```
+
+- **SpellAddon's settings**: a mod that has a `SPELLADDON.INI` in its folder (Universal Mod and others) needs no rules
+  file for the switches in the table below. The log names those that are on and have no rule here yet
+  (`rules: lua: SPELLADDON.INI: no rule here for ...`). The mod's rules.lua is asked after them, so it has the last word.
+- **Values**: beside the hooks the table may hold plain values (`rules.SheathesWeapon = true`), below. They are read
+  once, as the files load.
+- **Only its arguments**: a hook works on its arguments alone. The world, the scripts' functions and random numbers are
+  not there, and the same arguments must give the same answer: nothing of the rules is saved, and in a network game each
+  player's own game works some of it out. Work out at the top of the file what does not change; a hook such as `RunCost`
+  runs every tick.
+- **Problems**: a file that does not load, a hook that fails, runs too long (100,000 Lua steps) or gives something else
+  than it should is a `warning: rules:` line, once; the value then stays what it was before the hook. `print` writes to
+  the log.
+- Everyone in a network game must play the same rules: both files are part of what the games compare when a player
+  joins.
+
+<!-- lua-api: rules-hooks -->
+
+| Hook | What it gives |
+|---|---|
+| `ExperienceFactor(unit, factor)` | what the experience a unit gains is multiplied by; the game's: 1.04 ^ (intelligence - 25). Units placed on a map gain the experience of their record the same way |
+| `ExperienceShare(share, award)` | asked where an award is divided: the part of `award` one of them gets, before his ExperienceFactor; the game's: an equal part, or for the heroes of a network game one by their experience. A network quest's award is divided twice, among the players and then among each one's heroes |
+| `RunCost(unit, cost, maxMana)` | the stamina one tick of running takes from a player's unit; the game's: `maxMana` / 150 |
+| `RegeneratesMana(unit, regenerates)` | whether a unit below its maximum gets stamina back now (asked every 15 ticks); the game's: only while it does nothing |
+| `AllowsSpell(allowed, spell)` | whether a cast that has come to its end does anything (`spell`: the spell's code in spells.sdb); the game's: all but `"possession"`, `"charm"` and `"link"`, which it was shipped without |
+| `AreaSpellHits(unit, hits, spell)` | whether a spell that hits an area (`spell`: its code in spells.sdb) hits the unit; the game's: all but those that fly and are 0.5 high or more in their figure's record. Asked for each unit in the area, for the target a unit would aim it at, and without a code by one that stands in a lasting spell |
+| `WandAccepts(accepts, spell, runes)` | whether the camp's constructor may put the spell into a wand, one the wand's charge and level allow (`spell`, and `runes`, those in it with a space between: their codes in spells.sdb); the game's: always |
+| `NightLevel(level, hours)` | how much of the night there is at `hours` (0 to 24), 1 all of it: by it a unit sees its night's share of its range. The game's: 0 from 8 to 20, then up to 1 at 24, and 1 until 8 |
+| `WeatherSight(factor, weather)` | what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when it is dry, else 0.9 |
+| `WeaponDamage(unit, damage)` | the damage rolled for the unit's blow or shot with a weapon, before the spells on it and the other's armour; asked for the units with a weapon of their own (the heroes), not for a monster's claws |
+| `SpellPower(unit, power, spell)` | how strong the spell that the unit has cast is, its `damage` in spells.sdb with the runes' share (`spell`: its code there); what it means is the spell's own: a harm, a healing, the strength of an effect |
+| `LinkFlow(flow, mana, maxMana, otherMana, otherMax, power)` | the stamina that goes from the caster of a link to the one he is linked to (below 0: to him), asked every 32 ticks of it, `power` being the spell's strength; no more goes than one has and the other has room for. The game's: none, its link does nothing but hold. Asked only when both can have stamina |
+| `LosesTrack(gain, side, level, distance, difficulty)` | asked every time a unit thinks and an enemy it knows of is out of its senses, unless SeesPursuers keeps him in sight: how much nearer it is to giving him up (`side`: the unit's, 0 the heroes'; `distance`: to the enemy; `difficulty`: 0 to 2). The gains of a unit add up, for all its enemies together; once they have come to GivesUpAt, the next gain makes it give that enemy up and count from 0. 0: it goes on seeing him. Below 0: it gives him up at once. The game's: 0 for a monster, which never does, and -1 for a player's unit |
+
+<!-- /lua-api -->
+
+The values:
+
+<!-- lua-api: rules-values -->
+
+| Value | The game's | What it holds |
+|---|---|---|
+| `SheathesWeapon` | `false` | the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare hands |
+| `NameLength` | `10.0` | the characters a hero of the network game may have in his name, and as many in the suffix he can be given later (1 to 200, without a fraction); above 10 they may also be wider than the field they are typed in |
+| `ShowsHearing` | `false` | the unit panel's numbers have the unit's hearing beside its sight (labelled by texts.res's infounit_19, a mod's), and its attack and defence in one line |
+| `ShowsGait` | `false` | the unit panel says how the unit moves for those that walk too (texts.res's move_0), not only for the others |
+| `ShowsEveryMana` | `false` | the unit panel has the stamina bar for every unit, not only for the party's |
+| `CarriedPerStrength` | `12.0` | the load a point of strength carries (the encumbrance perk adds its percentage) |
+| `HitPointsPerMight` | `0.005` | what the strength and the weakness spell do to his hit points: times 1 + the strength's points * this, divided by 1 + the weakness's points * this |
+| `DamagePerMight` | `0.003` | the same for the damage he does |
+| `SeesPursuers` | `true` | a unit goes on seeing one that is after it, wherever he is |
+| `LooksWhereLost` | `true` | a unit goes to look where it lost sight of an enemy |
+| `KeptSight` | `1.05` | how much farther than it finds him a monster goes on seeing one it has found |
+| `GivesUpAt` | `1.0` | the gains of LosesTrack at which a unit gives an enemy up |
+| `EveryoneBackstabs` | `false` | a monster's blow from behind is a stab in the back as a player's unit's is; nobody then stabs one who runs |
+
+<!-- /lua-api -->
+
+What `unit` has:
+
+<!-- lua-api: rules-unit -->
+
+| Field | What it holds |
+|---|---|
+| `unit.strength` | its strength at the moment |
+| `unit.dexterity` | its dexterity at the moment |
+| `unit.intelligence` | its intelligence at the moment |
+| `unit.experience` | all the experience it has gained, the spent part too; where a player's own game shows a number (the experience over a hero) the four are rounded and may be a tick old |
+
+<!-- /lua-api -->
+
+The switches of `SPELLADDON.INI` the game follows, each with its parameters and what they are without a line in the file:
+
+| Switch | Parameters | What it does | Hook or value |
+|---|---|---|---|
+| `changeexpforint` = 1 | `expforint` (1.0245) | experience grows by this factor for each point of intelligence above 25, and shrinks for each below; the game's: 1.04 | `ExperienceFactor` |
+| `fullexpforall` = 1 |  | every hero gets the whole award of experience; the game divides it | `ExperienceShare` |
+| `rewriterunabilitytime` = 1 | `runconst` (1 / 150) | the part of the maximum stamina a tick of running costs; the game's: 1 / 150 | `RunCost` |
+| `newrunsystem` = 1 or 2 | `runconstex` (0.5) | 1: that number is the cost itself, the same for everyone. 2: `runconstex` is added to the part | `RunCost` |
+| `nonstopmanaregen` = 1 or more |  | stamina comes back in a fight and on the run too; the game's: only to a unit that does nothing | `RegeneratesMana` |
+| `possessioncharmlink` = 1 |  | the spells Possession, Charm and Link work; the game was shipped with them switched off | `AllowsSpell` |
+| `splashdamageonair` = 1 or 2 |  | 1: spells that hit an area hit those who fly too. 2: Invoke Lightning alone does. The game's hit none who fly | `AreaSpellHits` |
+| `batterycharge` = 1 or more |  | no spell with the runes `ic` or `it`, of items that cast by themselves, goes into a wand; the game allows it | `WandAccepts` |
+| `nightpowervisionpatch` = 1 | `visionevening` (18), `visionnight` (22), `visionmorning` (4), `visionday` (8), `visionmulpowbetween` (0.25) | night, when units see less far, comes between the first two hours and goes between the other two, by `visionmulpowbetween` of the whole an hour; the game's comes from 20 to 24 and goes at once, at 8 | `NightLevel` |
+| `visioninweather` = 1 | `visionweathermul` (0.9) | how much of their range units see in rain and snow; the game's: 0.9 | `WeatherSight` |
+| `heroscanhideweapons` = 1 |  | the weapon in hand can be put away by its key or a click on it, and the hero fights with his bare hands | `SheathesWeapon` |
+| `damageboost` = 1 | `str`, `dex`, `int` (100) | each point above 25 adds 1 / this number of the damage, and each below takes it away: strength and dexterity with a weapon, intelligence with a spell | `WeaponDamage`, `SpellPower` |
+| `strengthstats` = 1 | `strhp` (0.005), `strdmg` (0.003), `strweight` (12) | what a point of the strength spell adds to hit points and damage, and the load a point of strength carries; the numbers are the game's | `HitPointsPerMight`, `DamagePerMight`, `CarriedPerStrength` |
+| `backstabsforall` = 1 |  | a monster's blow from behind is a stab in the back too, and nobody stabs one who runs; in the game only the players' units stab | `EveryoneBackstabs` |
+| `visionfix` = 1 |  | a unit loses sight of one that is after it as of anyone else; in the game it goes on seeing him, wherever he is | `SeesPursuers` |
+| `aggrmod` = 6 | `losehardcore` (100000), `losefactor1` (15), `losefactor2` (5), `losefactor3` (5), `difffactor` (2), `maxadd` (2) | monsters give up who got away, what the game's never do: out of their senses they count towards `losehardcore`, the faster the farther he is, the lower their level and the higher the difficulty. `visionfix` is then on | `LosesTrack`, `GivesUpAt`, `SeesPursuers` |
+| with `aggrmod` = 6 | `follow` (0) | 0: they go to look where they lost him, as the game's do; else they do not | `LooksWhereLost` |
+| with `aggrmod` = 6 | `visiondependence` (1.05) | how many times farther than they find an enemy they go on seeing one they have found; the game's: 1.05 | `KeptSight` |
+| `linkremaster` = 1 |  | the Link spell evens out the stamina of the two it ties, by at most its strength at a time; needs `possessioncharmlink` | `LinkFlow` |
+| `longnick` = 1 |  | 28 characters for the name of a hero of the network game; the game's: 10 | `NameLength` |
+| `infowindowremake` = 1 |  | the unit panel shows hearing beside sight, and attack and defence in one line | `ShowsHearing` |
+| `showtype` = 1 |  | the unit panel says how the unit moves for those that walk too | `ShowsGait` |
+| `showmanaforeveryone` = 1 |  | the unit panel has the stamina bar for every unit, not only for the party's | `ShowsEveryMana` |
+
+And at the top of the file:
+
+<!-- lua-api: rules-functions -->
+
+| Method | Gives | What it does |
+|---|---|---|
+| `Settings(file: string)` | `table?` | the .ini file `file` of the mod's own folder as `settings[section][key]`, the names in lower case: a number where the text is one, else the text, without the comment after a `;`. A section it lacks is empty; nil without the file. Not for desktop.ini. Only while the rules file loads |
 
 <!-- /lua-api -->
 

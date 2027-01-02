@@ -144,6 +144,8 @@ public:
     // client's also clamp.
     virtual float GroundHeightAt(float x, float y) = 0;
     virtual float SurfaceHeightAt(float x, float y) = 0;
+    // The longer side of the loaded map in units (meaningless without one).
+    virtual float MapSide() const = 0;
     // The time of day becomes `hours` (the base is moved so that fmod(tick * secondsPerTick + base, 24)
     // = hours). The server's also updates the players' times first (game kinds 1 and 3), marks them
     // dirty (4) and updates the weather.
@@ -172,7 +174,8 @@ public:
     Clock GetTime();
     void SetWind(const Vector3& direction, float strength);
     Unit* FindUnit(int id);
-    // How dark the time of day is: 1 before 8 o'clock (and for a NaN), 0 until 20, then rising to 1 by midnight.
+    // How dark the time of day is: 1 before 8 o'clock (and for a NaN), 0 until 20, then rising to 1 by midnight, or as
+    // a mod's rules say (rules::NightLevel).
     float NightLevel();
     // A new empty network session shared into the world's session pointer, the previous one destroyed.
     void OpenSession();
@@ -284,6 +287,7 @@ public:
     const char* ClassName() override;
     ClassId GetClassId() override;
     Item* DuplicateItem(Item* item) override { return CopyItem(item); }
+    float MapSide() const override;
     float GridHeightAt(float x, float y) override { return GridHeight(x, y); }
     // RawSurfaceHeightAt: the AI map's top height at (x, y, 0); the other two return GridHeightAt /
     // RawSurfaceHeightAt unclamped.
@@ -549,7 +553,7 @@ public:
 
     // WorldDayTime's value: the script's IsNight reads it, the units' movement factors scale by it.
     float nightLevel = 0.0f;
-    float weatherFactor = 1.0f;           // 1 dry, 0.9 in rain or snow (the units' fourth movement factor)
+    float weatherFactor = 1.0f;           // 1 dry, 0.9 in rain or snow, or a mod's (the units' fourth movement factor)
     WorldAlarm alarms[5] = {};
     // The zone's weather kind (its record's climate): 3 storms with lightning strikes, 1 light rain,
     // other non-zero values heavier weather; 0 none. Single-player only.
@@ -833,6 +837,7 @@ public:
     bool RunTick() override;
     const char* ClassName() override;
     ClassId GetClassId() override;
+    float MapSide() const override;
     float GridHeightAt(float x, float y) override { return ClampedGroundHeight(x, y); }
     // The height of whatever surface is on top at (x, y): the ground, or the water when the point is submerged.
     float RawSurfaceHeightAt(float x, float y) override;

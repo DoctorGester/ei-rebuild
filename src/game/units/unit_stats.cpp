@@ -4,6 +4,7 @@
 #include "engine/core/random.h"
 #include "engine/data/text_manager.h"
 #include "game/items/item.h"
+#include "game/script/script_rules.h"
 #include "game/saves/save_versions.h"
 #include "game/spells/spell.h"
 #include "game/units/unit.h"
@@ -18,10 +19,10 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 
 namespace {
 constexpr float kStatBase = 25.0f;
-constexpr float kTwelve = 12.0f;
 constexpr float kPercent = 0.01f;
 constexpr float kFactorBase = 15.0f;
 constexpr float kPointThree = 0.3f;
@@ -151,7 +152,7 @@ float UnitStats::SkillLevelValue(int index) {
 }
 
 float UnitStats::ScaledStrength() {
-    float scaledStrength = strength * kTwelve;
+    float scaledStrength = strength * rules::g_values.carriedPerStrength;
     std::uint8_t level = skillLevels[kScaledStrengthSkill];
     if (level != 0) {
         const ::SkillLevelRecord* record = unitdb::SkillLevelAt(level + kScaledStrengthLevelBase);
@@ -392,7 +393,9 @@ int UnitStats::PickLocation(int location) {
 int SchoolPrice(int from, int to) {
     const float upper = Worth(to);
     const float lower = Worth(from);
-    return lib::Truncate(upper - lower);
+    const float cost = upper - lower;
+    // The levels a mod allows above 200 may cost more than an int or a float holds: a price nobody can pay.
+    return cost < 2147483648.0f ? lib::Truncate(cost) : std::numeric_limits<int>::max();
 }
 
 int UnitStats::SkillPrice(const ::SkillLevelRecord* level) {

@@ -156,6 +156,13 @@ constexpr std::uint32_t kKeyNotHero = AnimationKeyOf(AnimationMoveBits::Walk);
 constexpr std::uint32_t kKeySpecialIdle = kAnimationSpecialIdleKey;
 } // namespace
 
+// How fast the unit's attack or cast plays; 1 for its other animations.
+static float ActionSpeedOf(const Unit* unit, const FigureAnimationState* state) {
+    const FigureAnimation* current = state->current;
+    if (!current || (current->Kind() != AnimationKind::Attack && current->Kind() != AnimationKind::Cast)) return 1.0f;
+    return unit->actionSpeed;
+}
+
 void UnitClientSpecific::AdvanceTime(float time) {
     float stored = time - lastTime;
     float step = stored;
@@ -176,7 +183,7 @@ void UnitClientSpecific::AdvanceTime(float time) {
         step = scaled;
     }
     FigureAnimationState* state = unit->AsObject3D()->animation;
-    if (state && unit->motionMode != kMotionPaused) state->Advance(step);
+    if (state && unit->motionMode != kMotionPaused) state->Advance(step * ActionSpeedOf(unit, state));
 }
 
 void UnitClientSpecific::RestartAnimation(float time) {
@@ -204,7 +211,7 @@ void UnitClientSpecific::RestartAnimation(float time) {
     state = unit->AsObject3D()->animation;
     if (step > 0.0f && state) {
         lastTime = static_cast<float>(start) + step;
-        state->Advance(step);
+        state->Advance(step * ActionSpeedOf(unit, state));
         state = unit->AsObject3D()->animation;
         lastAnimationTime = state->time;
         lastAnimation = state->current;

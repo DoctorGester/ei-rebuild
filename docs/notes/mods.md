@@ -1151,11 +1151,34 @@ mods:
   `music.reg = res\music.reg`, the lights `.ini` files, keyboard.ini, addrbook.ini, tutorial.ini; IronMod:
   `ai.reg`). In every shipped mod each value is where the game folder has the file of that name (`config\`, the
   resources' `res\`), so the mod's layer gives the mod's file; the section itself is not read.
+- `[MPZone]`: `Gipath`, `Ingos` and `Suslanger` each list the maps (map.txt's `#res` name) whose quest zones that
+  allod's multiplayer base offers (Universal Mod). A list stands for the game's whole one (`kAllodMaps`,
+  game_flow.cpp); an allod without one keeps the game's. A map in no list goes to the fourth base, so a mod with new
+  maps needs the section. Scenario `net_mod_allod_maps`.
 - `[DEV] Plugin`: a DLL that patches game.exe (Lost in Astral's fixshops.plg, IronMod's fixfslpatei.plg), which the
   starter loads; neither loaded nor read by our exe ("The mods' plugins").
 
 Rebirth's own Maps, CameraPatch, MoviesPatch and StreamPatch look in `ModPath()` too; with the layer they find the
 same files.
+
+### The addon's settings
+
+Rebirth's addon reads more from the ai.reg a mod ships (`LogicSettings::Load`; the game's own file has none of it, and
+the settings work without a mod too, as every key of ai.reg does):
+- `[Addon] ShowAllQuests` (MPShowAllQuests): every quest zone of a multiplayer base is offered, in place of one per map
+  (`PickZones`, game_flow.cpp). Scenario `net_mod_all_quests`.
+- `[Addon] AttackAnimSpeed`: an attack's animation lasts the attack interval (`UnitServer::AttackInterval`), a cast's
+  the cast time, at a matching speed; a cast of no time plays as always. By the game's rules both play at the model's
+  speed and a pause fills the rest. The blow comes at the same part of the animation. The client is sent the speed with
+  the animation (`NetField::Animation`): both games of a session have the setting or neither, as it marks the hash their
+  mods are compared by (`modidentity::Played`). Scenarios `mod_addon_settings`, `net_pair_mod_setting`.
+- `[Addon] ImproveInfoWindows`: the spells' descriptions (the camp's and the battle screen's tips) have the effect to a
+  tenth and, where the missile's speed stood, the cast time in seconds; the unit panel has the action rate with its
+  share of the usual 15 in percent. Scenario `mod_addon_settings`.
+- `[Addon] DisableCrippledHL`: a hit that would sever a body part (kind 1, never healed) leaves it disabled (kind 2).
+  Scenario `mod_addon_settings`.
+- `[AddonPerk]` (PerkLimit): `Melee`, `Archery`, `Elemental`, `Sense` and `Astral`, the level the camp's trade panel
+  trains each skill to, in place of 100 (0..255: a level is a byte). Science stays at 100. Scenario `mod_skill_caps`.
 
 ## The mods' plugins
 
@@ -1454,7 +1477,8 @@ server that plays a mod).
   world is the server's, so a peer's own copy of these changes what it shows, not the game), the per-user `.ini`
   files the game writes into `Config\` (tutorial.ini, addrbook.ini) and the notes. The data effects (`Res\effects\`,
   effects.md "Data effects") count: their `[server]` block decides when the world's effect objects end. So do the
-  spell scripts (`Res\spells\`, items_spells.md "Scripted spells"), which the server runs.
+  spell scripts (`Res\spells\`, items_spells.md "Scripted spells"), which the server runs, and the rules
+  (`Res\rules\`, and for their settings the `.ini` files of the mod's folder itself; lua-scripting.md "Rules").
 - **Cheap**: a zip mod's files are not unpacked, their CRC-32 is the zip's own (`platform::LayerFileCrc32`, the zip's
   list of files), so a mod hashes the same as a folder or as its zip, and Rebirth's LostInAstral.zip costs only its
   list. A folder's counted files are read once, on a thread of its own begun by the main menu's Multiplayer button

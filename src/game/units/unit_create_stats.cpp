@@ -4,6 +4,7 @@
 #include "game/app/logic_settings.h"
 #include "engine/data/text_manager.h"
 #include "game/items/item.h"
+#include "game/script/script_rules.h"
 #include "game/units/unit.h"
 #include "game/units/unit_create.h"
 #include "game/units/unit_db.h"
@@ -20,7 +21,6 @@ namespace {
 
 constexpr float kOneF = 1.0f;
 constexpr float kPercent = 0.01f;
-constexpr float kTwelve = 12.0f;
 constexpr float kPointTwo = 0.2f;
 constexpr float kTenF = 10.0f;
 constexpr float kMinusTwo = -2.0f;
@@ -119,7 +119,7 @@ void UnitStats::ResetToBase(float newLoad) {
     }
 
     load = newLoad;   // a dword copy
-    float strengthCapacity = strength * kTwelve;
+    float strengthCapacity = strength * rules::g_values.carriedPerStrength;
     capacity = (LevelOrZero(this, kSkillCapacity) * kPercent + kOneF) * strengthCapacity;
     float legs = LegsFactor();
     loadFactor = legs;

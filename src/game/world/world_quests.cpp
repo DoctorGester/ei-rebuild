@@ -15,6 +15,7 @@
 #include "game/players/player_manager.h"
 #include "game/players/player_messages.h"
 #include "game/players/player.h"
+#include "game/script/script_rules.h"
 #include "game/world/quest_records.h"
 #include "game/script/script.h"
 #include "engine/core/text_split.h"
@@ -135,7 +136,7 @@ float Weight(UnitServer* controller) {
 
 // Without a player: every player whose first hero stands takes a part of `amount` in proportion to that hero's
 // weight, and its heroes (the first, and its companions in a game that has them) share the part in proportion to
-// theirs; a hero alone takes the whole part.
+// theirs; a hero alone takes the whole part. What each gets of it is a mod's to change (rules::ExperienceShare).
 void ShareAmongSoloPlayers(WorldServer* world, float amount) {
     if (world->PlayerList()->objects.size() == 0) return;
     std::vector<Share> list{};
@@ -170,6 +171,8 @@ void ShareAmongSoloPlayers(WorldServer* world, float amount) {
         const float partyDivisor = MaxKeepB(partyTotal, minimum);
         for (int i = part.first; i < part.end; ++i) list[i].share = share * (Weight(list[i].controller) / partyDivisor);
     }
+    if (list.size() > 1)
+        for (Share& entry : list) entry.share = rules::ExperienceShare(entry.share, amount);
     for (Share& entry : list) entry.controller->AddExperience(entry.share);
     for (Share& entry : list) entry.record->stats.AddScaledExperience(entry.share);
     for (Player* p = it.First(world->PlayerList()); p; p = it.Next()) {
@@ -179,7 +182,7 @@ void ShareAmongSoloPlayers(WorldServer* world, float amount) {
     }
 }
 
-// With a player: its living heroes share `amount` equally.
+// With a player: its living heroes share `amount` equally, or as a mod's rules say.
 void ShareAmongHeroes(WorldServer* world, Player* player, float amount) {
     std::vector<int> heroes{};
     for (auto node = player->units.begin(); node != player->units.end() && node->second; ++node) {
@@ -191,6 +194,7 @@ void ShareAmongHeroes(WorldServer* world, Player* player, float amount) {
     int count = lib::Count(heroes);
     if (count >= 1) {
         float share = amount / static_cast<float>(count);
+        if (count > 1) share = rules::ExperienceShare(share, amount);
         for (int i = 0; i < std::ssize(heroes); ++i) {
             Unit* unit = world->FindUnit(heroes[i]);
             unit->ServerController()->AddExperience(share);

@@ -34,10 +34,10 @@ bool EndsWith(std::string_view text, std::string_view end) {
 }
 
 // Whether Res\'s entry `name` (an archive or its folder) is a counted one: the databases, the texts and the data
-// effects (their [server] blocks decide the effects' world objects) and the spell scripts.
+// effects (their [server] blocks decide the effects' world objects), the spell scripts and the rules.
 bool CountedResource(std::string_view name) {
     return StartsWith(name, "database") || StartsWith(name, "texts") || StartsWith(name, "effects") ||
-           StartsWith(name, "spells");
+           StartsWith(name, "spells") || StartsWith(name, "rules");
 }
 
 // Whether the folder at `relative` (lower case) may hold a counted file: the walk goes into no other.
@@ -71,6 +71,8 @@ void Walk(const std::string& folder, const std::string& relative, std::vector<Fi
 
 bool Counted(std::string_view relative) {
     if (relative == "config.reg" || relative == "config.reg.toml") return true;
+    // The settings the rules read (rules::Settings): the .ini files of the mod's folder itself, but Windows' own.
+    if (relative.find('\\') == std::string_view::npos && EndsWith(relative, ".ini")) return relative != "desktop.ini";
     if (StartsWith(relative, "maps\\")) return true;
     if (StartsWith(relative, "config\\")) {
         const bool inside = relative.find('\\', 7) == std::string_view::npos;   // not in a folder below Config

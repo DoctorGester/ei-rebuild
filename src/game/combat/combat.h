@@ -63,12 +63,13 @@ struct UnitAction : AIOrder {
 };
 
 // One step of an animation list: animation is the index of the unit's animation entry (0xFF: a pause), variant
-// the emote / animation variant (0xFF: none), flags UnitSetAnimation's flags, a padding byte, duration in game
+// the emote / animation variant (0xFF: none), flags UnitSetAnimation's flags, pace, duration in game
 // ticks, kind (1 holds the queue time, 2 lying, a fall; Unit::SetMotionMode). A blank step is 0xFF, 0xFF, 0,
-// duration -1, kind 0. The padding byte is never set: the original's steps carried a stack byte there, ours
-// carry 0.
+// duration -1, kind 0. Where the pace is the original has a padding byte, never set: its steps carried a stack byte
+// there, ours carry 0 but for a step that kFits.
 struct AnimationStep {
     static constexpr std::uint8_t kNone = 0xFF;   // no animation (a pause) / no variant
+    static constexpr std::uint8_t kFits = 0x46;   // the pace that makes the animation last `duration` (attackAnimSpeed)
 
     // Neither an animation nor a variant (nothing to show).
     bool IsBlank() const { return animation == kNone && variant == kNone; }
@@ -76,7 +77,7 @@ struct AnimationStep {
     std::uint8_t animation = kNone;
     std::uint8_t variant = kNone;
     std::uint8_t flags = 0;
-    std::uint8_t padding = 0;
+    std::uint8_t pace = 0;
     int duration = -1;
     int kind = 0;
 };
@@ -91,7 +92,7 @@ struct AnimationSteps {
     void AddEmote(int emote);
     // The sum of the durations; -1 when one is negative (open-ended).
     int Duration() const;
-    // Compares the count, then each step but its padding byte.
+    // Compares the count, then each step but its pace.
     bool SameAs(const AnimationSteps* other) const;
     // The count, each step's 12 bytes, extra. A count the stream did not deliver is 0 (the original's was its
     // stack garbage).
@@ -416,6 +417,11 @@ public:
     // For an Attack `source` is the attack key from BuildAttackSteps. Uses are framed by stepping out of and
     // back into the movement mode; *duration = the ticks until the action happens.
     void BuildOrderSteps(struct AnimationSteps* steps, int* duration, UnitOrderKind kind, std::uint32_t source);
+    // The ticks from one attack to the next: the weapon's (or the stats' truncated) scaled by 15 / the combat rate,
+    // rounded; 0 when the rate is 0.
+    int AttackInterval();
+    // The speed the animation of the queue's first step plays at to last as long as the step (kFits); 1 for others.
+    float ShownActionSpeed() const;
     // Draws a random number for heroes.
     void BuildCastSteps(struct AnimationSteps* steps, int* duration, UnitOrderKind kind, int value);
     // The hit location (plan->hitLocation) and the height of the blow from both units' heights and the

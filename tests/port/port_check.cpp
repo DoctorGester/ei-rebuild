@@ -42,6 +42,7 @@ int RunLuaNumberChecks();
 int RunSpellBehaviourChecks();
 int RunParticleRecordChecks();
 int RunEffectInputsChecks();
+int RunNetPositionChecks();
 
 namespace {
 void Check(bool ok, const char* message) {
@@ -76,6 +77,7 @@ int main() {
     Check(RunSpellBehaviourChecks() == 0, "the spells' behaviours over a fake table");
     Check(RunParticleRecordChecks() == 0, "the data effects' expressions, records and state machine");
     Check(RunEffectInputsChecks() == 0, "a data effect's server inputs packed and saved");
+    Check(RunNetPositionChecks() == 0, "positions packed on a map of any size");
     Check(CallerCaptured(), "caller frame starts at the return address");
     Check(lib::FormatLocalTime(0, "%Y-%m-%d").size() == 10, "format saved timestamp");
     const std::string tooLong(128, 'x');

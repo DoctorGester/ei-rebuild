@@ -1,0 +1,59 @@
+# What a mod's ai.reg [Addon] section changes in fights (docs/notes/mods.md, "The addon's settings"); the mod is
+# tools/make_addon_mod.py's.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_addon_mod.py
+mod harness_saves\addon_mod
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+
+# DisableCrippledHL: a fireball far beyond what a wolf can take severs none of its parts (the game's rules: some).
+console filter rpg on
+console @AddUnitToServer("Wolf","WolfTutor","Wolf",GetX(GetLeader()),Add(GetY(GetLeader()),9),0)
+waitfor 10 IsAlive(GetObjectByName("Wolf"))
+console @BlockUnit(GetObjectByName("Wolf"),1)
+reject HL was crippled
+console @CastSpellUnit("fireball",GetX(GetLeader()),Add(GetY(GetLeader()),5),GetObjectByName("Wolf"))
+waitfor 10 IsDead(GetObjectByName("Wolf"))
+expect HL is dead
+
+# AttackAnimSpeed: a hero made quick strikes an ogre.
+console @GodMode(0,1)
+console @AddUnitToServer("Post","OgreGipatF7","Post",Add(GetX(GetLeader()),2),GetY(GetLeader()),0)
+waitfor 10 IsAlive(GetObjectByName("Post"))
+console @BlockUnit(GetObjectByName("Post"),1)
+console @SetPlayer(GetObjectByName("Post"),6)
+console @CastSpellUnit("speed{e2;e2;e2;e2}",GetX(GetLeader()),GetY(GetLeader()),GetLeader())
+wait 1000
+console @Attack(GetLeader(),GetObjectByName("Post"))
+objtrace start leader - log
+wait 8000
+objtrace stop hero
+objpace uattack 1.3 2
+# And heals himself: the cast is shorter than its animation was made.
+click 780 450
+wait 200
+click 400 318
+objtrace start leader - log
+wait 4000
+objtrace stop hero
+objpace ucast 1.1 2
+
+# ImproveInfoWindows: the tip of the spell in the column and the unit panel's rate.
+hudstate tip 20.0
+hudstate tip 3.0
+click 10 175
+wait 500
+capture numbers
+click 10 205
+wait 500
+capture effects
+# The rate's "(107%)", where the game's panel (as the page of the effects) has nothing.
+diffcapture numbers effects 0.05 1 8 118 169 166 185
+report
+quit
