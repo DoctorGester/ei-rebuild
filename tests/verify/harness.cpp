@@ -614,6 +614,7 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -1392,6 +1393,9 @@ unsigned ParseModifiers(const std::string& text, std::string* bad) {
 
 using platform::MouseButton;
 
+std::uint8_t g_modifiersHeld = 0;          // platform::kModifier...: a key's event carries them, as the backend's do
+std::set<platform::Key> g_keysHeld;        // by "keydown"; one more "keydown" is the keyboard's repeat
+
 void PostModifiers(unsigned mods, bool down) {
     // Alt's own press and release hold Alt, as the backend's key events carry it.
     struct ModifierKey { unsigned mod; platform::Key key; unsigned scan; std::uint8_t modifiers; };
@@ -1400,6 +1404,10 @@ void PostModifiers(unsigned mods, bool down) {
                                        {kModAlt, platform::Key::Alt, 0x38, platform::kModifierAlt}};
     for (const ModifierKey& key : keys) {
         if (!(mods & key.mod)) continue;
+        const std::uint8_t held = key.mod == kModCtrl    ? platform::kModifierControl
+                                  : key.mod == kModShift ? platform::kModifierShift
+                                                         : platform::kModifierAlt;
+        g_modifiersHeld = static_cast<std::uint8_t>(down ? g_modifiersHeld | held : g_modifiersHeld & ~held);
         if (down) input::PressKey(key.key, key.scan, key.modifiers);
         else input::ReleaseKey(key.key, key.scan, key.modifiers);
     }
@@ -1508,12 +1516,16 @@ void PostKey(const std::string& name, KeyPart part = KeyPart::Both) {
                           vk == platform::Key::End || vk == platform::Key::Delete;
     if (part != KeyPart::Both && extended) scan |= 0x100;
     if (part != KeyPart::Up) {
-        input::PressKey(vk, scan);
+        const bool repeat = !g_keysHeld.insert(vk).second;
+        input::PressKey(vk, scan, g_modifiersHeld, repeat);
         if (part == KeyPart::Both && vk >= Key::Digit0 && vk <= Key::Z)   // a letter's or a digit's: the name's
             input::TypeCharacter(static_cast<unsigned>(std::tolower(static_cast<unsigned char>(name[0]))), scan);
         if (part == KeyPart::Both && name == "enterchar") input::TypeCharacter(0x0D, scan);
     }
-    if (part != KeyPart::Down) input::ReleaseKey(vk, scan);
+    if (part != KeyPart::Down) {
+        input::ReleaseKey(vk, scan, g_modifiersHeld);
+        g_keysHeld.erase(vk);
+    }
 }
 
 // The image's renderer's present counts.

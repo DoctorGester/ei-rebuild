@@ -105,7 +105,7 @@ unsigned ScanCode(Key key) {
     }
 }
 
-void PressKey(Key key, unsigned scan, std::uint8_t modifiers) {
+void PressKey(Key key, unsigned scan, std::uint8_t modifiers, bool repeat) {
     // Alt+F4 is the window's close request, as the game's backend gives it (sdl_input.h, IsCloseKey).
     if (key == Key::F4 && (modifiers & platform::kModifierAlt) && !(modifiers & platform::kModifierControl)) {
         Event close;
@@ -113,7 +113,9 @@ void PressKey(Key key, unsigned scan, std::uint8_t modifiers) {
         harnessplatform::Queue(close);
         return;
     }
-    harnessplatform::Queue(KeyEvent(EventType::KeyDown, key, scan, modifiers));
+    Event event = KeyEvent(EventType::KeyDown, key, scan, modifiers);
+    event.repeat = repeat;
+    harnessplatform::Queue(event);
 }
 
 void ReleaseKey(Key key, unsigned scan, std::uint8_t modifiers) {

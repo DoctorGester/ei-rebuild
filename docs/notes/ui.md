@@ -45,8 +45,11 @@ what the global map's buttons do (for 5 it first sets "constr.current" to 0) fro
 
 **Keyboard.** Key down goes to `Interface3D::OnKeyDown` (the console toggle on scan 0x29, the modifier flags Ctrl / Shift /
 Alt, a screenshot "shot%.4d.bmp" on scan 0x46), then to the top window's KeyDown. In-game hotkeys are looked up by scan code
-in the key table (`config\keyboard.ini`, `key_bindings.cpp`); a zone has no inventory or map-screen key (`I` is quick item
-3, `M` the minimap).
+in the key table (`config\keyboard.ini`, `key_bindings.cpp`) under the modifiers held, then, without an action there,
+alone (`UiEvent::action`), so Ctrl with a spell's key still casts at once. A modifier that belongs to the chord pressed
+does nothing else (`Interface3D::FreeModifiers`), and the key keeps its action until it is let go (`heldChords`; a
+window opened or closed forgets it, so a repeat after that goes by the modifiers still held); `ui_options_chords`.
+A zone has no inventory or map-screen key (`I` is quick item 3, `M` the minimap).
 
 | Files | Screen |
 |---|---|
@@ -447,9 +450,10 @@ the digest), the graphics rows ui_options_graphics; objectives ui_hud's TAB (Reb
   "saveb" marks it changed.
 - Key handlers run only when the window is not sliding in, pass the key to the container first and mark the event used
   for the keys they use. Options: while a binding row waits, the next scan code is looked up in
-  the key names (88 entries), a key bound to another row asks "key_already_mapped", else CommitBinding and RefreshRows. OK
-  only copies the window's table into the key table (Apply); `config\keyboard.ini` ("<key name> <action>" lines) is written
-  on the interface's shutdown, so a game that ends without it keeps the remap for that session only. Settings go to the
+  the key names (88 entries) and bound with the Ctrl, Alt and Shift held (a modifier alone waits for its key), a key
+  bound to another row asks "key_already_mapped", else CommitBinding and RefreshRows. OK only copies the window's table
+  into the key table (Apply); `config\keyboard.ini` ("<key name> <action>" lines, "CTRL+W weapon2" with modifiers) is
+  written on the interface's shutdown, so a game that ends without it keeps the remap for that session only. Settings go to the
   settings file (standalone.md, "Settings file").
 - Slide-in eases the model from y 700 to its place (550 / 620 save/load, 480 options): `e = 2s^2` below s = 0.5, else `1 -
   2(1-s)^2`, then `(a - 700) * e + 700` stored once as float; `Update` adds `FrameTime() / 0.5` and compares the unrounded sum

@@ -16,7 +16,6 @@
 #include "platform/platform.h"
 #include "lib/vecmath.h"
 #include "game/app/singletons.h"
-#include "game/app/key_bindings.h"
 #include "lib/str.h"
 
 #include <cmath>
@@ -157,7 +156,7 @@ void GlobalMap::KeyDown(UiEvent& event) {
         event.handled = true;
     }
     if (event.handled) return;
-    int action = g_keyActions[event.scan];
+    int action = event.action;
     if (action == kActionQuickSave)
         ::QuickSave(kQuickSaveSlot, false);
     else if (action == kActionQuickLoad)

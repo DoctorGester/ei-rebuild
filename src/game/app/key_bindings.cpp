@@ -1,8 +1,8 @@
 // The key bindings file (the base path + the name): loaded at start and saved on the interface's shutdown.
-// Each line is "<key> <action>". The tables are the ones FindCommandByKey and the options window use: the
-// action of each scan code (0x200 signed bytes, g_keyActions), the keys (0x48-byte entries at Scan code, the
-// file's name, Windows' display text) and the actions (0x10-byte entries at Id, name, options group and row;
-// the first is a blank id 0). See docs/notes/ui.md section 8.
+// Each line is "<key> <action>", the key with its modifiers before it ("CTRL+W weapon2"; the original game skips such
+// a line). The tables are the ones FindCommandByKey and the options window use: the action of each chord
+// (g_keyActions), the keys (0x48-byte entries at Scan code, the file's name, Windows' display text) and the actions
+// (0x10-byte entries at Id, name, options group and row; the first is a blank id 0). See docs/notes/ui.md section 8.
 #include "game/console/console.h"
 
 #include "platform/platform.h"
@@ -47,13 +47,52 @@ namespace {
 constexpr int kKeyCount = kUiKeyNameCount;
 constexpr int kActionCount = 60;
 
+struct ModifierName {
+    std::uint8_t modifier = 0;
+    std::string_view file;    // the bindings file's prefix
+    std::string_view shown;
+};
+constexpr ModifierName kModifierNames[] = {{platform::kModifierControl, "CTRL+", "Ctrl+"},
+                                           {platform::kModifierAlt, "ALT+", "Alt+"},
+                                           {platform::kModifierShift, "SHIFT+", "Shift+"}};
 
+const UiKeyName* KeyOf(int chord) {
+    for (const UiKeyName& key : g_keyNames)
+        if (key.scan == keybind::ScanOf(chord)) return &key;
+    return nullptr;
+}
+
+std::string ModifierPrefix(int chord, std::string_view ModifierName::* name) {
+    std::string prefix;
+    for (const ModifierName& each : kModifierNames)
+        if (ModifiersOf(chord) & each.modifier) prefix += each.*name;
+    return prefix;
+}
+
+// The chord the bindings file names, or 0. "+" itself is a key's name, so only the prefixes are taken off.
+int ChordNamed(std::string_view name) {
+    std::uint8_t modifiers = 0;
+    for (bool again = true; again;) {
+        again = false;
+        for (const ModifierName& each : kModifierNames) {
+            if (name.size() <= each.file.size() ||
+                text::CompareIgnoringCase(name.substr(0, each.file.size()), each.file) != 0)
+                continue;
+            modifiers |= each.modifier;
+            name.remove_prefix(each.file.size());
+            again = true;
+        }
+    }
+    for (const UiKeyName& key : g_keyNames)
+        if (text::CompareIgnoringCase(key.file, name) == 0) return Chord(key.scan, modifiers);
+    return 0;
+}
 
 } // namespace
 
 // Each key's text from its scan code (empty when Windows has no name), the table
 // cleared, then "key action" lines read: both names looked up case-insensitively, the action's id
-// stored for the key's scan code (a line whose key is unknown is skipped after the action lookup).
+// stored for the chord (a line whose key is unknown is skipped after the action lookup).
 void LoadKeyBindings() {
     for (int i = 0; i < kKeyCount; ++i) {
         UiKeyName& k = g_keyNames[i];
@@ -69,60 +108,57 @@ void LoadKeyBindings() {
     }
     std::vector<std::string> words;
     std::string bytes;
-    std::memset(g_keyActions, 0, 0x200);
+    std::memset(g_keyActions, 0, sizeof(g_keyActions));
     if (!platform::ReadWholeFile(g_dataFolder + "config\\keyboard.ini", &bytes)) return;
     for (const std::string& line : str::Lines(bytes)) {
         words = text::SplitWords(line, ' ');
         if (words.size() <= 1) continue;
-        bool known = false;
-        int key = 0;
-        for (; key < kKeyCount; ++key) {
-            if (text::CompareIgnoringCase(g_keyNames[key].file, words[0]) == 0) {
-                known = true;
-                break;
-            }
-        }
+        const int chord = ChordNamed(words[0]);
         for (int action = 0; action < kActionCount; ++action) {
             if (text::CompareIgnoringCase(kActionDefinitions[action].name, words[1]) != 0) continue;
-            if (known) g_keyActions[g_keyNames[key].scan] = static_cast<signed char>(kActionDefinitions[action].id);
+            if (chord != 0) g_keyActions[chord] = static_cast<signed char>(kActionDefinitions[action].id);
             break;
         }
     }
 }
 
-// One line per scan code with an action, when both the key and the action are known:
+// One line per chord with an action, when both the key and the action are known:
 // key name, action name.
 void SaveKeyBindings() {
     platform::File file;
     if (!file.Open(g_dataFolder + "config\\keyboard.ini", platform::FileMode::Create)) return;
-    for (int scan = 0; scan < 0x200; ++scan) {
-        signed char id = g_keyActions[scan];
+    for (int chord = 0; chord < kKeyActionCount; ++chord) {
+        signed char id = g_keyActions[chord];
         if (!id) continue;
-        bool known = false;
-        int key = 0;
-        for (; key < kKeyCount; ++key) {
-            if (g_keyNames[key].scan == scan) {
-                known = true;
-                break;
-            }
-        }
+        const UiKeyName* key = KeyOf(chord);
         for (int action = 0; action < kActionCount; ++action) {
             if (kActionDefinitions[action].id != id) continue;
-            if (known) file.WriteLine(std::format("{} {}", g_keyNames[key].file, kActionDefinitions[action].name));
+            if (key)
+                file.WriteLine(std::format("{}{} {}", ModifierPrefix(chord, &ModifierName::file), key->file,
+                                           kActionDefinitions[action].name));
             break;
         }
     }
     file.Close();
 }
 
+int PressedChord(int scan, std::uint8_t modifiers) {
+    const int chord = Chord(scan, modifiers);
+    return g_keyActions[chord] != 0 ? chord : scan;
+}
+
+std::string ChordName(int chord) {
+    const UiKeyName* key = KeyOf(chord);
+    if (!key) return {};
+    return ModifierPrefix(chord, &ModifierName::shown) + (key->name[0] ? key->name : key->file);
+}
+
 } // namespace keybind
 
-const char* FindCommandByKey(int key) {
-    const signed char* keys = g_keyActions;
-    for (int slot = 0; slot < 0x200; ++slot) {
-        if (keys[slot] != key) continue;
-        for (UiKeyName& entry : g_keyNames)
-            if (entry.scan == slot) return entry.name;
+std::string FindCommandByKey(int action) {
+    for (int chord = 0; chord < kKeyActionCount; ++chord) {
+        if (g_keyActions[chord] != action) continue;
+        if (std::string name = keybind::ChordName(chord); !name.empty()) return name;
     }
-    return nullptr;
+    return {};
 }

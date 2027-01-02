@@ -306,14 +306,29 @@ void Interface3D::SaveState(ByteStream* stream) {
 
 namespace {
 
-// The key bindings' action of a scan code (g_keyActions), as a byte.
-std::uint8_t KeyCharacter(int scan) { return static_cast<std::uint8_t>(g_keyActions[scan]); }
-
 std::uint32_t g_shotCounter = /*007C7E24*/ {};
 
 } // namespace
 
-void Interface3D::OnKeyDown(platform::Key key, int scan, bool repeat) {
+std::uint8_t Interface3D::HeldModifiers() const {
+    return static_cast<std::uint8_t>((shiftDown ? platform::kModifierShift : 0) |
+                                     (ctrlDown ? platform::kModifierControl : 0) |
+                                     (altDown ? platform::kModifierAlt : 0));
+}
+
+std::uint8_t Interface3D::FreeModifiers() const {
+    std::uint8_t free = HeldModifiers();
+    for (const int chord : heldChords) free &= static_cast<std::uint8_t>(~keybind::ModifiersOf(chord));
+    return free;
+}
+
+int Interface3D::ActionOfKey(int scan) const {
+    for (const int chord : heldChords)
+        if (keybind::ScanOf(chord) == scan) return g_keyActions[chord];
+    return g_keyActions[scan];
+}
+
+void Interface3D::OnKeyDown(platform::Key key, int scan, bool repeat, std::uint8_t modifiers) {
     console::ConsoleWindow* consoleWindow = console;
     switch (scan) {
     case 0x1D:
@@ -353,14 +368,20 @@ void Interface3D::OnKeyDown(platform::Key key, int scan, bool repeat) {
         consoleWindow->OnKeyDown(key, scan, repeat);
         return;
     }
-    UiEvent event{.kind = UiEventKind::KeyDown, .key = key, .scan = scan, .repeat = repeat};
+    // The press's own modifiers too: a window opened or closed clears the flags, and the modifier may be held on.
+    modifiers |= HeldModifiers();
+    const auto held = std::ranges::find(heldChords, scan, keybind::ScanOf);
+    if (held == heldChords.end()) heldChords.push_back(keybind::PressedChord(scan, modifiers));
+    else if (!repeat) *held = keybind::PressedChord(scan, modifiers);
+    UiEvent event{.kind = UiEventKind::KeyDown, .key = key, .scan = scan, .action = ActionOfKey(scan),
+                  .modifiers = modifiers, .repeat = repeat};
     ChatOverlay* chat = root;
     if (IsMultiplayerClient() && chat->chatOpen) {
         chat->OnEvent(event);
         return;
     }
     if (!stack.empty()) stack.back()->OnEvent(event);
-    if (!stack.empty() && !event.handled && KeyCharacter(scan) == ';') OpenHelp(true);
+    if (!stack.empty() && !event.handled && event.action == ';') OpenHelp(true);
 }
 
 // Every depth clear goes to render::ClearDepth (docs/notes/renderer.md, sections 5 and 8).

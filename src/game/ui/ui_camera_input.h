@@ -14,7 +14,7 @@ inline float KeyboardSpeed(const options::CameraMotionOptions& motion) { return 
 class CameraInput final : public UiInput {
 public:
     void OnEvent(UiEvent& event) override;
-    // A direction key (actions 5-10 of g_keyActions) sets its axis; actions 13-16 restore camera view 0-3,
+    // A direction key (actions 5-10) sets its axis; actions 13-16 restore camera view 0-3,
     // or save it with Ctrl / Alt. Then, when used, the camera's motion is set from the axes as KeyUp does.
     void KeyDown(UiEvent& event);
     // A direction key released clears its axis and marks the key used; then, when used, the camera's motion

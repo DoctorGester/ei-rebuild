@@ -6,7 +6,6 @@
 #include "game/console/console.h"
 #include "game/app/game_flow.h"
 #include "game/app/singletons.h"
-#include "game/app/key_bindings.h"
 #include "engine/core/named_floats.h"
 #include "game/map/map_database.h"
 #include "game/players/player_client.h"
@@ -710,7 +709,7 @@ void ObjectivesWindow::KeyDown(UiEvent& event) {
         RefreshQuests();
         event.handled = true;
     }
-    if (!event.handled && g_keyActions[event.scan] == kActionObjectives && !twoButtons) {
+    if (!event.handled && event.action == kActionObjectives && !twoButtons) {
         g_interface.PlayInterfaceSound(kMessageBoxOkSound);
         g_interface.SetPendingValue(0);
     }

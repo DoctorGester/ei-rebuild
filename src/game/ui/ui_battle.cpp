@@ -18,7 +18,6 @@
 #include "engine/models/texture.h"
 #include "game/net/net_session.h"
 #include "game/net/net_messages.h"
-#include "game/app/key_bindings.h"
 #include "game/app/options.h"
 #include "game/players/party.h"
 #include "game/players/player_client.h"
@@ -836,7 +835,7 @@ void BattleScreen::LeftDouble(UiEvent& event) {
 void BattleScreen::KeyUp(UiEvent& event) {
     if (portraitMode != 0) return;
     UiContainer::OnEvent(event);
-    int action = g_keyActions[event.scan] - kFirstOrderKeyAction;
+    int action = event.action - kFirstOrderKeyAction;
     if (action >= 0 && action < 6) orderKeys[kOrderKeyOfAction[action]] = 0;
 }
 
@@ -858,7 +857,7 @@ void BattleScreen::Wheel(UiEvent& event) {
 
 // The battle screen's key-down handler: the chat line's keys on a
 // network client, the panels' own keys, Esc (the pending action dropped, else the escape menu) and
-// the key actions of the key table (g_keyActions): pause and game speed, the objectives window, the
+// the key actions of the key bindings: pause and game speed, the objectives window, the
 // camera, the order keys, movement modes, the action, spell, weapon and quick item buttons, the
 // unit panel's body parts, the top panel's pages, the map's slide, quick save / load, the party
 // members and the message window. Rebirth's MPSpeedControl (the two JNEs
@@ -898,7 +897,7 @@ void BattleScreen::KeyDown(UiEvent& event) {
         return;
     }
 
-    const int action = g_keyActions[event.scan];
+    const int action = event.action;
     Camera* camera = &g_camera;
     switch (action) {
     case KeyAction::Pause: {
@@ -964,7 +963,7 @@ void BattleScreen::KeyDown(UiEvent& event) {
     case KeyAction::Spell + 6:
     case KeyAction::Spell + 7:
         // With Ctrl or Alt the spell is cast at once.
-        if (!g_interface.ctrlDown && !g_interface.altDown)
+        if (!g_interface.FreeControlOrAlt())
             spellColumn->Click(action - KeyAction::Spell);
         else
             spellColumn->ClickAlternate(action - KeyAction::Spell);
@@ -980,7 +979,7 @@ void BattleScreen::KeyDown(UiEvent& event) {
     case KeyAction::QuickItem + 2:
     case KeyAction::QuickItem + 3:
         // With Ctrl or Alt the item is used at once.
-        if (!g_interface.ctrlDown && !g_interface.altDown)
+        if (!g_interface.FreeControlOrAlt())
             quickItems->Pick(action - KeyAction::QuickItem);
         else
             quickItems->UseNow(action - KeyAction::QuickItem);
@@ -1016,7 +1015,7 @@ void BattleScreen::KeyDown(UiEvent& event) {
         g_interface.PlayInterfaceSound(kSoundOnOff);
         ToggleMember(member);
         // With Ctrl or Alt the camera follows the member.
-        if ((g_interface.ctrlDown || g_interface.altDown) && std::ssize(party) > member)
+        if (g_interface.FreeControlOrAlt() && std::ssize(party) > member)
             camera->SetTarget(party[member]);
         return;
     }
@@ -1150,7 +1149,7 @@ void BattleScreen::HoverUnit(Unit* unit, Point mouse) {
     if (selected == 0) return;
 
     CursorShape shape = CursorShape::Default;
-    if (g_interface.altDown) {
+    if (g_interface.FreeModifiers() & platform::kModifierAlt) {
         Vector3 at = pick();
         if (!g_clientWorld.FindExitAt(at)) return;
         g_cursor.SetShape(CursorShape::Move);
@@ -1162,7 +1161,7 @@ void BattleScreen::HoverUnit(Unit* unit, Point mouse) {
             return;
         }
     }
-    if (g_interface.ctrlDown) {
+    if (g_interface.FreeModifiers() & platform::kModifierControl) {
         g_cursor.SetShape(CursorShape::Attack);
         return;
     }
@@ -1290,7 +1289,7 @@ void BattleScreen::ToggleMember(int index) {
         Unit* member = unitAt(i);
         chosen.push_back(static_cast<std::uint32_t>(member ? (member->flags & MapObjectFlag::Selected) : 0));
     }
-    if (g_interface.shiftDown) {
+    if (g_interface.FreeModifiers() & platform::kModifierShift) {
         chosen[index] = chosen[index] == 0 ? 1u : 0u;
     } else {
         for (auto& flag : chosen)
@@ -1505,13 +1504,13 @@ void BattleScreen::SelectUnit(Unit* unit, Point mouse) {
         return;
     }
 
-    if (g_interface.altDown) {
+    if (g_interface.FreeModifiers() & platform::kModifierAlt) {
         OrderAt(unit ? unitPosition(unit) : pick(), false, ctrl);
         return;
     }
     bool anyFlag = false;
     for (int i = 0; i < 6 && !anyFlag; ++i) anyFlag = orderKeys[i] != 0;
-    if (anyFlag || g_interface.ctrlDown) {
+    if (anyFlag || (g_interface.FreeModifiers() & platform::kModifierControl)) {
         if (unit && !unitDead(unit)) {
             AttackUnit(unit, ctrl);
             return;

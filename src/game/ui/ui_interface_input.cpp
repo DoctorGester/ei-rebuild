@@ -29,6 +29,7 @@
 #include "lib/crt.h"
 #include "lib/rect.h"
 #include "lib/str.h"
+#include "game/app/key_bindings.h"
 #include "platform/platform.h"
 #include "render/render_state.h"
 
@@ -88,10 +89,12 @@ void Interface3D::OnKeyUp(platform::Key key, int scan) {
         altDown = false;
     if (console->shown) {
         console->OnKeyUp(key, scan);
-        return;
+    } else if (!stack.empty()) {
+        UiEvent event{.kind = UiEventKind::KeyUp, .key = key, .scan = scan, .action = ActionOfKey(scan)};
+        stack.back()->OnEvent(event);
     }
-    UiEvent event{.kind = UiEventKind::KeyUp, .key = key, .scan = scan};
-    if (!stack.empty()) stack.back()->OnEvent(event);
+    // After the event: until then the chord's modifiers are its own.
+    std::erase_if(heldChords, [scan](int chord) { return keybind::ScanOf(chord) == scan; });
 }
 
 void console::ConsoleWindow::OnKeyUp(platform::Key key, int) {
@@ -113,6 +116,7 @@ void Interface3D::ResetInput() {
     ctrlDown = false;
     altDown = false;
     shiftDown = 0;
+    heldChords.clear();
     rightDown = false;
     doubleClick = false;
     if (!stack.empty()) stack.back()->Deactivate();
