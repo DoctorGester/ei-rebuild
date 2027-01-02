@@ -1167,6 +1167,8 @@ Rebirth's addon reads more from the ai.reg a mod ships (`LogicSettings::Load`; t
 the settings work without a mod too, as every key of ai.reg does):
 - `[Addon] ShowAllQuests` (MPShowAllQuests): every quest zone of a multiplayer base is offered, in place of one per map
   (`PickZones`, game_flow.cpp). Scenario `net_mod_all_quests`.
+- `[AddonPerk]` (PerkLimit): `Melee`, `Archery`, `Elemental`, `Sense` and `Astral`, the level the camp's trade panel
+  trains each skill to, in place of 100 (0..255: a level is a byte). Science stays at 100. Scenario `mod_skill_caps`.
 
 ## The mods' plugins
 

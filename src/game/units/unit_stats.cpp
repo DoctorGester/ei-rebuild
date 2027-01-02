@@ -19,6 +19,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 
 namespace {
 constexpr float kStatBase = 25.0f;
@@ -392,7 +393,9 @@ int UnitStats::PickLocation(int location) {
 int SchoolPrice(int from, int to) {
     const float upper = Worth(to);
     const float lower = Worth(from);
-    return lib::Truncate(upper - lower);
+    const float cost = upper - lower;
+    // The levels a mod allows above 200 may cost more than an int or a float holds: a price nobody can pay.
+    return cost < 2147483648.0f ? lib::Truncate(cost) : std::numeric_limits<int>::max();
 }
 
 int UnitStats::SkillPrice(const ::SkillLevelRecord* level) {

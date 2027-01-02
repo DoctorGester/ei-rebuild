@@ -13,6 +13,14 @@ void ReadDifficulties(FileRegistry& reg, const char* key, float* out) {
     reg.GetFloatArray("DifficultyLevels", key, &values);
     std::copy_n(values.begin(), std::min<std::size_t>(values.size(), 3), out);
 }
+
+// The skills with a cap of their own and their index in UnitStats::skills (the trade panel has no row for 2, the
+// backstab). A level is a byte.
+constexpr struct {
+    const char* key = nullptr;
+    int index = 0;
+} kCappedSkills[] = {{"Melee", 0}, {"Archery", 1}, {"Elemental", 3}, {"Sense", 4}, {"Astral", 5}};
+constexpr int kHighestLevel = 255;
 } // namespace
 
 void LogicSettings::Load(const std::string& path) {
@@ -67,4 +75,8 @@ void LogicSettings::Load(const std::string& path) {
     ReadDifficulties(reg, "Attack", attack);
     ReadDifficulties(reg, "Defence", defence);
     showAllQuests = reg.GetInt("Addon", "ShowAllQuests", 0) != 0;
+    for (const auto& skill : kCappedSkills) {
+        int& cap = skillCaps[skill.index];
+        cap = std::clamp(reg.GetInt("AddonPerk", skill.key, cap), 0, kHighestLevel);
+    }
 }

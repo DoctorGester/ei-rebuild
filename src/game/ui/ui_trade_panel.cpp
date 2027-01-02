@@ -2,6 +2,7 @@
 // See docs/notes/ui.md ("Camp, global map, hero screens").
 #include "game/ui/ui_camp.h"
 #include "engine/core/core_maths.h"
+#include "game/app/logic_settings.h"
 #include "game/app/singletons.h"
 #include "game/items/item.h"
 #include "game/players/party.h"
@@ -60,12 +61,12 @@ void PriceSprite(TradePanel* panel, const Rect& row, float left, float right) {
                          static_cast<float>(row.bottom + 100), 0x7C, 0x8A, 0xA4, 0x99);
 }
 
-void DrawSchool(TradePanel* panel, Rect* row, const TradeRow& school) {
+void DrawSchool(TradePanel* panel, Rect* row, const TradeRow& school, int cap) {
     panel->labels.push_back({school.name, *row, {0, kUiTextColour, render::text::Format::Left}});
     Rect levelRect = *row;
     levelRect.Offset(-40, 0);
     panel->labels.push_back({std::format("{}", school.level), levelRect, {0, kUiTextColour, render::text::Format::Right}});
-    if (school.level < 100) {
+    if (school.level < cap) {
         panel->labels.push_back({TradePanel::FormatPrice(school.price), *row, {0, PriceColour(school.price, panel->experience), render::text::Format::Right}});
         PriceSprite(panel, *row, 350.0f, 390.0f);
     }
@@ -75,7 +76,7 @@ UnitStats* PartyMemberStats(int index) { return &LocalPlayerData()->members[inde
 
 const char* const kPerkSound = "buttons\\camp\\perk.wav";
 
-constexpr int kMaxLevel = 100;
+constexpr int kScienceCap = 100;
 constexpr int kFirstHoldTicks = -500;    // milliseconds: the first repeat waits 750 ms
 constexpr int kRepeatTicks = 250;        // then a level every frame
 
@@ -196,11 +197,11 @@ void TradePanel::DrawLists() {
             Down(&row);
             continue;
         }
-        DrawSchool(this, &row, schools[i]);
+        DrawSchool(this, &row, schools[i], g_logicSettings.skillCaps[i]);
         Down(&row);
     }
     row = {15, 65, 180, 80};
-    DrawSchool(this, &row, science[0]);
+    DrawSchool(this, &row, science[0], kScienceCap);
 
     row = {15, 230, 180, 245};
     unsigned index = static_cast<unsigned>(perkTop);
@@ -429,12 +430,12 @@ void TradePanel::LeftDown(UiEvent& event) {
     const int learnableRow = RegionIndex(learnableRows, region);
     if (school >= 0) {
         row = &schools[school];
-        if (row->level >= kMaxLevel || row->price > experience) return;
+        if (row->level >= g_logicSettings.skillCaps[school] || row->price > experience) return;
         ++stats->skills[school];
         hold = true;
     } else if (region == scienceRow) {
         row = &science[0];
-        if (row->level >= kMaxLevel || row->price > experience) return;
+        if (row->level >= kScienceCap || row->price > experience) return;
         ++stats->attributes[0];
         hold = true;
     } else if (learnableRow >= 0) {
@@ -478,16 +479,18 @@ void TradePanel::Update() {
     UnitStats* stats = &owner->HeroRecord()->stats;
     const TradeRow* row;
     std::uint8_t* level;
+    int cap = kScienceCap;
     if (const int school = RegionIndex(schoolRows, heldRow); school >= 0) {
         row = &schools[school];
         level = &stats->skills[school];
+        cap = g_logicSettings.skillCaps[school];
     } else if (heldRow == scienceRow) {
         row = &science[0];
         level = &stats->attributes[0];
     } else {
         return;
     }
-    if (row->level < kMaxLevel && row->price <= experience) {
+    if (row->level < cap && row->price <= experience) {
         ++*level;
         stats->spentExperience = row->price + stats->spentExperience;
         BuildLists();
