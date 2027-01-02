@@ -54,7 +54,7 @@ clickregion 3
 waitwindow 10 options
 frames 5
 clickregion 21
-key enter
+key left
 frames 3
 logmark
 clickregion 0
@@ -68,7 +68,7 @@ clickregion 3
 waitwindow 10 options
 frames 5
 clickregion 21
-key enter
+key right
 frames 3
 droplist open
 frames 3

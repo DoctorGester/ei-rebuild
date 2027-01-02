@@ -122,6 +122,7 @@ struct Choice {
 constexpr Choice kDisplayModes[] = {
     {"option_window", static_cast<int>(platform::DisplayMode::Window)},
     {"option_full_screen", static_cast<int>(platform::DisplayMode::FullScreen)},
+    {"option_full_screen_window", static_cast<int>(platform::DisplayMode::FullScreenWindow)},   // the last
 };
 // The shadows and the clouds' shadows (options::GameOptions' shadows, cloudShadows).
 constexpr Choice kShadowChoices[] = {{kTextOptionOff, 0}, {kTextOptionOn, 1}, {"option_with_clouds", 2}};
@@ -132,7 +133,8 @@ std::span<const Choice> ChoicesOf(OptionId setting) {
     if (setting == OptionId::Shadows) return kShadowChoices;
     if (setting == OptionId::Msaa) return kMsaaLevels;
     if (setting == OptionId::Anisotropy) return kAnisotropyLevels;
-    return kDisplayModes;
+    // Without Spaces both full screens are the same.
+    return std::span(kDisplayModes).first(platform::kFullScreenSpace ? 3 : 2);
 }
 
 // The step of the last choice at or below `value` (the first when none is).
@@ -172,6 +174,7 @@ constexpr AddedText kAddedTexts[] = {
      "the resolution's size"},
     {"option_window", "В окне", "Window"},
     {"option_full_screen", "Весь экран", "Full screen"},
+    {"option_full_screen_window", "Весь экран, в окне", "Full screen, windowed"},
     {"option_vsync", "Вертикальная синхронизация", "Vertical sync"},
     {"tip option_vsync", "Каждый кадр ждёт обновления монитора: без разрывов изображения",
      "Each frame waits for the monitor's refresh: no tearing"},
@@ -575,7 +578,7 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::Difficulty].value = o.difficulty;
     s[OptionId::Resolution].value = static_cast<int>(
         std::find(resolutions.begin(), resolutions.end(), ScreenSize()) - resolutions.begin());
-    s[OptionId::DisplayMode].value = static_cast<int>(app::ChosenDisplayMode());
+    s[OptionId::DisplayMode].value = ChoiceIndex(kDisplayModes, static_cast<int>(app::ChosenDisplayMode()));
     s[OptionId::Vsync].value = render::Vsync() ? 1 : 0;
     s[OptionId::Msaa].value = ChoiceIndex(kMsaaLevels, render::Msaa());
     s[OptionId::Anisotropy].value = ChoiceIndex(kAnisotropyLevels, render::Anisotropy());

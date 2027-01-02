@@ -416,6 +416,13 @@ struct Event {
 // own; FullScreenWindow covers the desktop, where the others are. Elsewhere both are the same borderless window.
 enum class DisplayMode { Window, FullScreen, FullScreenWindow };
 
+// Whether FullScreen is a Space of its own, so that FullScreenWindow is a choice: on macOS.
+#if defined(__APPLE__)
+constexpr bool kFullScreenSpace = true;
+#else
+constexpr bool kFullScreenSpace = false;
+#endif
+
 // Starts the window system for the program `name` (on Windows the game window's class name, by which
 // BringOtherInstanceForward finds a running game).
 void StartWindowSystem(const char* name);
