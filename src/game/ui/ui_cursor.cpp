@@ -5,6 +5,7 @@
 
 #include "game/ui/camera_trace.h"
 #include "game/ui/screen_layout.h"
+#include "game/app/app.h"
 #include "game/app/options.h"
 #include "game/app/singletons.h"
 #include "engine/scene/device.h"
@@ -132,7 +133,7 @@ float CursorScale() {
 }
 
 void CursorDrawFrame(Cursor* self) {
-    if (!g_sceneRenderer.running) return;
+    if (app::g_active == 0) return;    // the mouse is another window's
     if (!self->enabled) return;
     self->UpdatePosition();
     if (!self->imageShown) return;

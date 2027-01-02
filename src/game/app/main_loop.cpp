@@ -437,10 +437,10 @@ void DrawFrame() {
 }
 
 // One pass of the loop while no message waits. Returns whether the interface takes the input
-// messages from now on: not while the renderer is inactive.
+// messages from now on: not while the window is inactive.
 bool RunPass() {
     TakeModSwitch();
-    g_sceneRenderer.running = g_active != 0;
+    g_sceneRenderer.running = GoesOn();
     TakeResolutionChange();
     UpdateCursorConfinement();
     std::uint32_t elapsed = TimeSinceLastPass();
@@ -464,7 +464,7 @@ bool RunPass() {
         UpdateCamera(fraction, elapsed);
     }
     DrawFrame();
-    return true;
+    return g_active != 0;
 }
 
 bool EventWaits(ei::mainloop::Site where) {
@@ -588,7 +588,7 @@ std::string FolderOfSetting(const std::string& setting) {
 
 // ---- The frame step's state ------------------------------------------------------------------------
 
-bool Running() { return app::g_active != 0 && app::g_interfaceHasScreen != 0; }
+bool Running() { return app::GoesOn() && app::g_interfaceHasScreen != 0; }
 
 std::uint32_t g_movieFrame = /*0079BC58*/ {};   // the number of the next frame file of the movie being written
 
@@ -631,6 +631,8 @@ std::uint8_t g_interfaceHasScreen = /*00784750*/ 1;
 std::uint8_t g_recordingFrames = /*0079BC54*/ {};
 int g_showClientSpeed = /*0079BC60*/ {};
 const char* g_loadingMovieName = /*00791EE0*/ "progres.bik";
+
+bool GoesOn() { return g_active != 0 || options::g_options.runInBackground != 0; }
 
 void StepMusic() {
     if (g_clientWorld.sounds != nullptr) g_clientWorld.sounds->FollowClock(platform::FrameClock());

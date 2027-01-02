@@ -46,6 +46,7 @@ enum class OptionId : int {
     VoiceLanguage,
     WeatherOnGround,
     SoftwareCursor,
+    RunInBackground,
     Count,
 };
 

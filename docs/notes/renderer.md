@@ -432,7 +432,8 @@ stand-in for any of them:
 - The game's mouse coordinates are always mapped to frame pixels (platform.md, "Window and events"); over the bars they
   go to the frame's nearest pixel and presses there are ignored ("Resolution changes").
 - **Focus loss and return** (Alt+Tab, minimise): the game's own path (app.cpp OnActivate): inactive deactivates the
-  cursor, the mouse, the sound and the network; the window stays as it is; active resumes them. Minimised the client area
+  cursor, the mouse, the sound and the network (the last two go on with [game] RunInBackground: app.md); the window
+  stays as it is; active resumes them. Minimised the client area
   is empty: the swap chain gives no texture and nothing is presented.
 - Harness steps: `fullscreen 0|1`, `focus off|on`, `windowsize <w> <h>`, `waitpresent <seconds> [gamma]` (a frame
   presented on the game window; with gamma, checked against a ramp that is not the identity). Scenario

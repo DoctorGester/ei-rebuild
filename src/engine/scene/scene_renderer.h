@@ -113,8 +113,8 @@ public:
     // SetSun, then the colour from r, g, b in 0..1, packed as SetFogColour packs them.
     void SetSunAndAmbient(Light* light, float r, float g, float b);
 
-    // The window is active, as the main loop took it at the start of its pass (app::g_active): frames, the cursor,
-    // the client's lighting and the main menu's lightning are updated and drawn only then.
+    // The game runs, as the main loop took it at the start of its pass (app::GoesOn): frames, the client's lighting
+    // and the main menu's lightning are updated and drawn only then.
     bool running = false;
     Ref<TransformPipeline> pipeline;
     std::uint32_t fogColour = 0;               // also the colour the frame is cleared with

@@ -1,5 +1,6 @@
 // Containers (UiContainer, ui.h): the draw, and the input dispatch, which passes an
 // event on to the extra inputs and the child windows. See docs/notes/ui.md ("Container input dispatch").
+#include "game/app/app.h"
 #include "game/app/singletons.h"
 #include "engine/scene/device.h"
 #include "engine/scene/scene_renderer.h"
@@ -25,7 +26,7 @@ void UiContainer::DrawSprites(SceneRenderer* pass) {
 
 void DrawScreen(UiContainer* self, SceneRenderer* pass, bool mouseMove) {
     g_clientWorld.Render();
-    if (mouseMove) {
+    if (mouseMove && app::g_active != 0) {
         UiEvent move{.kind = UiEventKind::MouseMove, .at = g_cursor.position};
         self->OnEvent(move);
     }

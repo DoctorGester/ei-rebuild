@@ -1,0 +1,44 @@
+# [game] RunInBackground (ours; docs/notes/app.md, "The main loop"): off, as the original, the world stands still while
+# another window has the focus; switched on in the options (the game group's row 7, region 20) the leader walks on.
+# installs: vanilla
+timeout 60
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+frames 20
+unitnear leader 54 138 0.5
+clickground 60 138
+frames 3
+focus off
+wait 4000
+unitnear leader 54 138 1
+focus on
+frames 200
+waitidle 10
+unitnear leader 60 138 1
+
+key esc
+waitwindow 5 escmenu
+clickregion 4
+waitwindow 10 options
+frames 5
+clickregion 5
+frames 3
+clickregion 20
+key enter
+frames 5
+capture background_option
+clickregion 0
+waitwindow 5 battle
+clickground 54 138
+frames 3
+focus off
+wait 4000
+unitnear leader 54 138 1
+focus on
+frames 5
+quit

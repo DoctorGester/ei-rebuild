@@ -104,6 +104,7 @@ constexpr Value kGameValues[] = {
     {kGame, "CursorScale", &GameOptions::cursorScale},
     {kGame, "SoftwareCursor", &GameOptions::softwareCursor, kFlag},
     {kGame, "FlyingHPScale", &GameOptions::flyingHpScale},
+    {kGame, "RunInBackground", &GameOptions::runInBackground, kFlag},
 };
 
 // One string option: section, value name, field.
