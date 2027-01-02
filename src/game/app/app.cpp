@@ -46,7 +46,7 @@ void OnActivate(bool active, bool minimized) {
         g_active = 0;
         g_cursor.ShowImage(0);
         render::CursorToSystem();
-        if (sounds) sounds->PauseAll();
+        if (sounds && !GoesOn()) sounds->PauseAll();
         UpdateCursorConfinement();
         return;
     }

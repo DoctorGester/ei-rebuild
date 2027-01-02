@@ -111,6 +111,7 @@ public:
     int drawFlyingHp = 0;            // DrawFlyingHP
     int flyingHpScale = 100;         // FlyingHPScale: the damage numbers' size, percent of their size at the window's
     int cursorScale = 100;           // CursorScale: the cursor's size, percent of its size at the window's (CursorScale, ui_cursor.h)
+    int runInBackground = 0;         // RunInBackground: the game goes on while its window is inactive
     int showTutorial = 0;
     int autosave = 0;
     float toolTipTime = 0.0f;        // "ToolTip Time"

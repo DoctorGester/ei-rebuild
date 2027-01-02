@@ -34,6 +34,8 @@ extern int g_updatePeriod;
 // whether a device was named on the command line; the loading screen's movie file. The game window and its title are
 // engine/core/program_window.h's.
 extern std::uint8_t g_active;
+// Whether the game runs: its window is active, or the player lets it go on without ([game] RunInBackground).
+bool GoesOn();
 extern std::uint8_t g_interfaceHasScreen;
 extern std::uint8_t g_recordingFrames;
 extern int g_showClientSpeed;

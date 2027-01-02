@@ -29,13 +29,13 @@ from balance = waiting updates - fraction (e^(balance / 10) when negative, 1 up 
 kept within 0.1 .. 10; 1 in a local game), the camera for the real time of the pass, the camera file's record /
 playback, the interface and a frame (`FrameStep`). A waiting message goes to the interface's input.
 
-A pass (`RunPass`) reads top to bottom: the window's activation taken into `SceneRenderer::running` (nothing more
-while the window is inactive), the resolution and cursor confinement, the clock (`LoopClock`: `TimeSinceLastPass`,
+A pass (`RunPass`) reads top to bottom: whether the game runs taken into `SceneRenderer::running` (`GoesOn`: nothing
+more while the window is inactive, unless [game] RunInBackground, ours, lets it go on: then without the cursor and the
+mouse, with the sound), the resolution and cursor confinement, the clock (`LoopClock`: `TimeSinceLastPass`,
 `AdvanceClock`), the idle session's recovery, `net::Pump`, `RunWorlds`, the game flow's request and the tick
 fraction, `UpdateClientSpeed`, `UpdateCamera`, `DrawFrame`. The places of the `net::Pump` calls are behaviour.
-`SceneRenderer::running` is `g_active` as it was at the pass's start: a focus change handled inside the pass (a
-loading screen's `PumpMessages`) reaches the frame, the cursor, the client's lighting and the main menu's lightning
-only at the next pass.
+`SceneRenderer::running` is `GoesOn` as it was at the pass's start: a focus change handled inside the pass (a loading
+screen's `PumpMessages`) reaches the client's lighting and the main menu's lightning only at the next pass.
 
 The harness's hook points (`src/game/app/harness_hooks.h`, `g_harnessHooks`, each called as `CallOr(hook, function,
 arguments...)`) sit at the loop's calls: the frame capture between the interface draw and the cursor blit, "freeze"
