@@ -2127,30 +2127,33 @@ What `unit` has:
 
 <!-- /lua-api -->
 
-The switches of `SPELLADDON.INI` the game follows, with their parameters:
+The switches of `SPELLADDON.INI` the game follows, each with its parameters and what they are without a line in the file:
 
-| Switch | Parameters | Hook or value |
-|---|---|---|
-| `changeexpforint` | `expforint` | `ExperienceFactor` |
-| `fullexpforall` | | `ExperienceShare` |
-| `rewriterunabilitytime`, `newrunsystem` | `runconst`, `runconstex` | `RunCost` |
-| `nonstopmanaregen` | | `RegeneratesMana` |
-| `possessioncharmlink` | | `AllowsSpell` |
-| `splashdamageonair` | | `AreaSpellHits` |
-| `batterycharge` | | `WandAccepts` |
-| `nightpowervisionpatch` | `visionevening`, `visionnight`, `visionmorning`, `visionday`, `visionmulpowbetween` | `NightLevel` |
-| `visioninweather` | `visionweathermul` | `WeatherSight` |
-| `heroscanhideweapons` | | `SheathesWeapon` |
-| `damageboost` (1) | `str`, `dex`, `int` | `WeaponDamage`, `SpellPower` |
-| `backstabsforall` | | `EveryoneBackstabs` |
-| `visionfix` | | `SeesPursuers` |
-| `aggrmod` (6) | `losehardcore`, `losefactor1`, `losefactor2`, `losefactor3`, `difffactor`, `maxadd`, `follow`, `visiondependence` | `LosesTrack`, `GivesUpAt`, `SeesPursuers`, `LooksWhereLost`, `KeptSight` |
-| `linkremaster` (1) | | `LinkFlow` |
-| `strengthstats` | `strhp`, `strdmg`, `strweight` | `HitPointsPerMight`, `DamagePerMight`, `CarriedPerStrength` |
-| `longnick` | | `NameLength` |
-| `infowindowremake` | | `ShowsHearing` |
-| `showtype` | | `ShowsGait` |
-| `showmanaforeveryone` | | `ShowsEveryMana` |
+| Switch | Parameters | What it does | Hook or value |
+|---|---|---|---|
+| `changeexpforint` = 1 | `expforint` (1.0245) | experience grows by this factor for each point of intelligence above 25, and shrinks for each below; the game's: 1.04 | `ExperienceFactor` |
+| `fullexpforall` = 1 |  | every hero gets the whole award of experience; the game divides it | `ExperienceShare` |
+| `rewriterunabilitytime` = 1 | `runconst` (1 / 150) | the part of the maximum stamina a tick of running costs; the game's: 1 / 150 | `RunCost` |
+| `newrunsystem` = 1 or 2 | `runconstex` (0.5) | 1: that number is the cost itself, the same for everyone. 2: `runconstex` is added to the part | `RunCost` |
+| `nonstopmanaregen` = 1 or more |  | stamina comes back in a fight and on the run too; the game's: only to a unit that does nothing | `RegeneratesMana` |
+| `possessioncharmlink` = 1 |  | the spells Possession, Charm and Link work; the game was shipped with them switched off | `AllowsSpell` |
+| `splashdamageonair` = 1 or 2 |  | 1: spells that hit an area hit those who fly too. 2: Invoke Lightning alone does. The game's hit none who fly | `AreaSpellHits` |
+| `batterycharge` = 1 or more |  | no spell with the runes `ic` or `it`, of items that cast by themselves, goes into a wand; the game allows it | `WandAccepts` |
+| `nightpowervisionpatch` = 1 | `visionevening` (18), `visionnight` (22), `visionmorning` (4), `visionday` (8), `visionmulpowbetween` (0.25) | night, when units see less far, comes between the first two hours and goes between the other two, by `visionmulpowbetween` of the whole an hour; the game's comes from 20 to 24 and goes at once, at 8 | `NightLevel` |
+| `visioninweather` = 1 | `visionweathermul` (0.9) | how much of their range units see in rain and snow; the game's: 0.9 | `WeatherSight` |
+| `heroscanhideweapons` = 1 |  | the weapon in hand can be put away by its key or a click on it, and the hero fights with his bare hands | `SheathesWeapon` |
+| `damageboost` = 1 | `str`, `dex`, `int` (100) | each point above 25 adds 1 / this number of the damage, and each below takes it away: strength and dexterity with a weapon, intelligence with a spell | `WeaponDamage`, `SpellPower` |
+| `strengthstats` = 1 | `strhp` (0.005), `strdmg` (0.003), `strweight` (12) | what a point of the strength spell adds to hit points and damage, and the load a point of strength carries; the numbers are the game's | `HitPointsPerMight`, `DamagePerMight`, `CarriedPerStrength` |
+| `backstabsforall` = 1 |  | a monster's blow from behind is a stab in the back too, and nobody stabs one who runs; in the game only the players' units stab | `EveryoneBackstabs` |
+| `visionfix` = 1 |  | a unit loses sight of one that is after it as of anyone else; in the game it goes on seeing him, wherever he is | `SeesPursuers` |
+| `aggrmod` = 6 | `losehardcore` (100000), `losefactor1` (15), `losefactor2` (5), `losefactor3` (5), `difffactor` (2), `maxadd` (2) | monsters give up who got away, what the game's never do: out of their senses they count towards `losehardcore`, the faster the farther he is, the lower their level and the higher the difficulty. `visionfix` is then on | `LosesTrack`, `GivesUpAt`, `SeesPursuers` |
+| with `aggrmod` = 6 | `follow` (0) | 0: they go to look where they lost him, as the game's do; else they do not | `LooksWhereLost` |
+| with `aggrmod` = 6 | `visiondependence` (1.05) | how many times farther than they find an enemy they go on seeing one they have found; the game's: 1.05 | `KeptSight` |
+| `linkremaster` = 1 |  | the Link spell evens out the stamina of the two it ties, by at most its strength at a time; needs `possessioncharmlink` | `LinkFlow` |
+| `longnick` = 1 |  | 28 characters for the name of a hero of the network game; the game's: 10 | `NameLength` |
+| `infowindowremake` = 1 |  | the unit panel shows hearing beside sight, and attack and defence in one line | `ShowsHearing` |
+| `showtype` = 1 |  | the unit panel says how the unit moves for those that walk too | `ShowsGait` |
+| `showmanaforeveryone` = 1 |  | the unit panel has the stamina bar for every unit, not only for the party's | `ShowsEveryMana` |
 
 And at the top of the file:
 
