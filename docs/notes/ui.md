@@ -667,6 +667,10 @@ closes. Close or Esc closes. It leaves a value no screen takes. In the base the 
 camp lists and edits them like any member (its hero arrows step through them). Closing it leaves the base screen as it
 was (its dialogue state, topics and regions); issue #2's dead topic lines came from an Esc on a topic list ("Briefing / base
 screen", MP1d).
+A unit that leaves the client world is taken out of the battle screen first (`BattleScreen::UnitRemoved`, from
+`WorldClient::RemoveObject`): the ids alone do not tell of a companion that comes back from the hero's death, a new unit
+with its old id, while the hero's new id may arrive some frames later. Before, the panels kept the old unit and the game
+could end in `HudQuickItems::Update`.
 The battle screen's client party puts the hero's companions (its party's records after the first, with a unit) right after
 the camera's hero (`companionPortraits`), so the HUD shows their portraits with health bars beside the other players'
 faces (AddPortrait centres the hero, its companions and the players); ToggleMember (portrait clicks, the member keys) then

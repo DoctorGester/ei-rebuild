@@ -302,6 +302,10 @@ void Interface3D::OnUnitLeft(Unit* unit) {
     if (!stack.empty()) stack.back()->UnitLeft(unit);
 }
 
+void Interface3D::OnUnitRemoved(Unit* unit) {
+    if (battle) battle->UnitRemoved(unit);
+}
+
 void Interface3D::OnGameLost() {
     if (!stack.empty()) stack.back()->GameOver(false);
 }
