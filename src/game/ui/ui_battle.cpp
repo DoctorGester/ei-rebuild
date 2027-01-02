@@ -62,6 +62,7 @@
 #include <memory>
 #include <new>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -276,6 +277,7 @@ void BattleScreen::CreateScreen() {
     CreateTexture(0x100, 0x100, TextureKind::Blank1555);
     CreateTexture(0x100, 0x100, TextureKind::Blank1555);
     LoadTexture("battle00", TextureKind::Interface);
+    CreateTexture(0x100, 0x100, TextureKind::Blank1555);   // ours: the companions' spells
 
     BuildPanels(mapZoom);
     // The saved message text goes back to the top panel and, when it shows page 0, the log.
@@ -341,6 +343,11 @@ void BattleScreen::BuildPanels(float mapZoom) {
     topPanel = AddChild(std::make_unique<HudTopPanel>(this));
     topPanel->AddObject(objects[2]);
     topPanel->Setup(g_interface.hudTopPage, g_interface.hudPanelsIn[1] != 0);
+
+    for (int i = 0; i < std::ssize(companionSpells); ++i) {
+        companionSpells[i] = AddChild(std::make_unique<HudSpellColumn>(this, i + 1));
+        companionSpells[i]->AddObject(objects[3]);
+    }
 }
 
 void BattleScreen::LayoutChanged() {
@@ -354,6 +361,7 @@ void BattleScreen::LayoutChanged() {
     const std::string pageTexts[2] = {topPanel->pageTexts[0], topPanel->pageTexts[1]};
     const PendingAction mode = pendingAction;
     const int slot = pendingSlot, item = pendingItem;
+    Unit* const caster = pendingCaster;
     for (const auto& child : children) child->Deactivate();
     children.clear();   // a child (or its part) that took the mouse lets it go (~UiWindow)
     BuildPanels(mapZoom);
@@ -363,7 +371,7 @@ void BattleScreen::LayoutChanged() {
     topPanel->ShowItems();
     if (!IsMultiplayerClient()) portraits->Rebuild(false);
     RefreshSelection();
-    SetPendingAction(mode, slot, item);
+    SetPendingAction(mode, slot, item, caster);
     clock->blink = blink;
     clock->dial = dial;
     clock->highlight = highlight;
@@ -435,6 +443,7 @@ void BattleScreen::UnitRemoved(Unit* unit) {
     if (!IsMultiplayerClient()) return;   // UnitLeft takes it out of the party
     const auto member = std::find(party.begin(), party.end(), unit);
     if (member == party.end()) return;
+    if (member - party.begin() < BoxMembers() && unit->id != clientParty.camera) --companionPortraits;
     party.erase(member);
     partyStale = true;
     RefreshSelection();
@@ -573,6 +582,7 @@ void BattleScreen::Update() {
     }
 
     if (IsMultiplayerClient()) RebuildClientParty(this);
+    ShowCompanionSpells();
 
     UiContainer::Update();
     g_interface.ShowMessage(false);
@@ -808,6 +818,7 @@ void BattleScreen::RefreshSelection() {
     quickItems->SetUnit(shown);
     spellColumn->SetUnit(shown);
     actionColumn->SetUnit(shown, selected > 0);
+    ShowCompanionSpells();
 
     // The unit panel shows the first selected unit (also a dead one, or the first of several).
     HudUnitPanel* panel = unitPanel;
@@ -973,13 +984,16 @@ void BattleScreen::KeyDown(UiEvent& event) {
     case KeyAction::Spell + 4:
     case KeyAction::Spell + 5:
     case KeyAction::Spell + 6:
-    case KeyAction::Spell + 7:
-        // With Ctrl or Alt the spell is cast at once.
-        if (!g_interface.ctrlDown && !g_interface.altDown)
-            spellColumn->Click(action - KeyAction::Spell);
+    case KeyAction::Spell + 7: {
+        // With Ctrl or Alt the spell is cast at once; a companion's, which Shift or Alt asks for, with Ctrl.
+        const int place = AskedCompanion();
+        HudSpellColumn* column = place ? companionSpells[place - 1] : spellColumn;
+        if (!g_interface.ctrlDown && (place || !g_interface.altDown))
+            column->Click(action - KeyAction::Spell);
         else
-            spellColumn->ClickAlternate(action - KeyAction::Spell);
+            column->ClickAlternate(action - KeyAction::Spell);
         return;
+    }
     case KeyAction::Weapon:
     case KeyAction::Weapon + 1:
     case KeyAction::Weapon + 2:
@@ -1161,7 +1175,8 @@ void BattleScreen::HoverUnit(Unit* unit, Point mouse) {
     if (selected == 0) return;
 
     CursorShape shape = CursorShape::Default;
-    if (g_interface.altDown) {
+    if (pendingCaster) first = pendingCaster;   // Ctrl and Alt, held for its spell, say nothing with it
+    if (g_interface.altDown && !pendingCaster) {
         Vector3 at = pick();
         if (!g_clientWorld.FindExitAt(at)) return;
         g_cursor.SetShape(CursorShape::Move);
@@ -1173,7 +1188,7 @@ void BattleScreen::HoverUnit(Unit* unit, Point mouse) {
             return;
         }
     }
-    if (g_interface.ctrlDown) {
+    if (g_interface.ctrlDown && !pendingCaster) {
         g_cursor.SetShape(CursorShape::Attack);
         return;
     }
@@ -1356,6 +1371,51 @@ std::vector<int> BattleScreen::SelectedIndexes() const {
     return indexes;
 }
 
+std::vector<int> BattleScreen::UserIndexes() const {
+    if (!pendingCaster) return SelectedIndexes();
+    const auto member = std::ranges::find(party, pendingCaster);
+    return member == party.end() ? std::vector<int>{} : std::vector<int>{static_cast<int>(member - party.begin())};
+}
+
+Unit* BattleScreen::ActiveMember() const {
+    const std::vector<int> selected = SelectedIndexes();
+    return selected.empty() ? nullptr : party[selected.front()];
+}
+
+std::vector<Unit*> BattleScreen::Companions() const {
+    std::vector<Unit*> companions;
+    Unit* const active = ActiveMember();
+    if (!active) return companions;
+    for (int i = 0; i < BoxMembers(); ++i)
+        if (party[i] && party[i] != active) companions.push_back(party[i]);
+    return companions;
+}
+
+int BattleScreen::AskedCompanion() const {
+    const int companions = lib::Count(Companions());
+    if (g_interface.shiftDown) return companions > 0 ? 1 : 0;
+    return g_interface.altDown && companions > 1 ? 2 : 0;
+}
+
+void BattleScreen::ShowCompanionSpells() {
+    const std::vector<Unit*> companions = Companions();
+    for (int i = 0; i < std::ssize(companionSpells); ++i) {
+        HudSpellColumn* column = companionSpells[i];
+        Unit* unit = i < std::ssize(companions) && !companions[i]->IsDead() ? companions[i] : nullptr;
+        if (column->Shows(unit)) continue;
+        // The server sends the party anew every minute or so, the same spells as new items: one aimed stays so.
+        const bool aimed = pendingCaster && pendingCaster == column->unit;
+        const std::string spell = aimed ? column->TipOf(pendingSlot) : std::string();
+        column->SetUnit(unit);
+        column->ClearHighlights();
+        if (!aimed) continue;
+        if (unit == pendingCaster && column->TipOf(pendingSlot) == spell)
+            column->Highlight(pendingSlot, true);
+        else
+            SetPendingAction(PendingAction::None, -1, -1);
+    }
+}
+
 int BattleScreen::BoxMembers() const {
     const int members = lib::Count(party);
     if (!IsMultiplayerClient()) return members;
@@ -1389,7 +1449,7 @@ void BattleScreen::OrderDeadUnit(Unit* target, bool ctrl) {
 // --- the pending spell or quick item used --------------------------------------------------------
 
 void BattleScreen::UseOnUnit(Unit* target, bool quick, bool ctrl) {
-    for (int i : SelectedIndexes()) {
+    for (int i : UserIndexes()) {
         Unit* member = party[i];
         bool able;
         if (!quick) {
@@ -1407,7 +1467,7 @@ void BattleScreen::UseOnUnit(Unit* target, bool quick, bool ctrl) {
 
 // The shift below stays for the later members.
 void BattleScreen::UseAtPoint(Vector3 point, Unit* unit, bool quick) {
-    for (int i : SelectedIndexes()) {
+    for (int i : UserIndexes()) {
         Unit* member = party[i];
         if (member == unit) {
             Vector3 axis = unit->localRotation.AxisY();
@@ -1475,6 +1535,8 @@ void BattleScreen::Speech(int unitId, AckKind kind, std::string_view extra) {
 // --- BattleScreen::SelectUnit --------------------------------------------------------
 
 void BattleScreen::SelectUnit(Unit* unit, Point mouse) {
+    if (std::exchange(companionClick, false) && g_interface.doubleClick && !pendingCaster) return;
+    companionClick = pendingCaster != nullptr;
     const bool ctrl = g_interface.doubleClick;
     auto unitDead = [](Unit* u) { return u->IsDead(); };
     auto pick = [mouse]() { return g_clientWorld.PickSurface(mouse.x, mouse.y); };
@@ -1516,13 +1578,13 @@ void BattleScreen::SelectUnit(Unit* unit, Point mouse) {
         return;
     }
 
-    if (g_interface.altDown) {
+    if (g_interface.altDown && !pendingCaster) {
         OrderAt(unit ? unitPosition(unit) : pick(), false, ctrl);
         return;
     }
     bool anyFlag = false;
     for (int i = 0; i < 6 && !anyFlag; ++i) anyFlag = orderKeys[i] != 0;
-    if (anyFlag || g_interface.ctrlDown) {
+    if (anyFlag || (g_interface.ctrlDown && !pendingCaster)) {
         if (unit && !unitDead(unit)) {
             AttackUnit(unit, ctrl);
             return;
@@ -1680,16 +1742,23 @@ void BattleScreen::OrderAt(Vector3 point, bool goTo, bool run) {
 
 // --- The pending action ------------------------------------------------------------------------
 
-void BattleScreen::SetPendingAction(PendingAction mode, int slot, int item) {
+void BattleScreen::SetPendingAction(PendingAction mode, int slot, int item, Unit* caster) {
     pendingSlot = slot;
     pendingAction = mode;
     pendingItem = item;
+    pendingCaster = caster;
     quickItems->ClearHighlights();
     spellColumn->ClearHighlights();
+    for (HudSpellColumn* column : companionSpells) column->ClearHighlights();
     actionColumn->ClearHighlights();
     switch (mode) {
     case PendingAction::SpellOnUnit:
     case PendingAction::SpellAtPoint:
+        if (caster) {
+            for (HudSpellColumn* column : companionSpells)
+                if (column->unit == caster) column->Highlight(slot, true);
+            break;
+        }
         spellColumn->Highlight(slot, true);
         break;
     case PendingAction::QuickOnUnit:

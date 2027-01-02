@@ -92,7 +92,7 @@ void UiTooltip::PaintLines(UiSurface& out) const {
     for (int i = 0; i < static_cast<int>(lines.size()); ++i) {
         std::uint32_t colour = i < titleLines ? kTitleColour : kUiTextColour;
         if (i == titleLines - 1 && keyName) {
-            std::string text = lines[i] + kKeyOpen + keyName + kKeyClose;
+            std::string text = lines[i] + kKeyOpen + keyPrefix + keyName + kKeyClose;
             out.DrawTextIn(text, row, TextStyle{kFont, colour, render::text::Format::Left, false});
         } else {
             out.DrawTextIn(lines[i], row, TextStyle{kFont, colour, render::text::Format::Left, false});
@@ -125,7 +125,8 @@ void UiTooltip::OnMouseMove(Point point) {
         if (extra) {
             keyName = FindCommandByKey(extra);
             if (keyName) {
-                keyWidth = g_interface.TextExtent(lines[titleLines - 1] + kKeyOpen + keyName + kKeyClose, kFont).w + kPaddingX;
+                const std::string title = lines[titleLines - 1] + kKeyOpen + keyPrefix + keyName + kKeyClose;
+                keyWidth = g_interface.TextExtent(title, kFont).w + kPaddingX;
             }
         }
         state = State::Appearing;

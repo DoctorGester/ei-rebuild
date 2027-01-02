@@ -1,0 +1,78 @@
+# A companion's spell in a network game (ours; docs/notes/ui.md, "The companions' spells"): this game hosts alone with a
+# companion, a mage of a made file, to whom the base's camp gives the fire arrow of the made files. In the game zone
+# Shift and 1 aim it; the server sends the party anew (SendCurrentParty: the same items as new objects), as it does by
+# itself every minute or so, the spell stays aimed, and a click on the hero's portrait casts it: the hero on the client
+# has less than all his hit points.
+# prepare: make_mp_hero.py --name host --file 1.mp
+# prepare: make_mp_hero.py --name mage --file 2.mp --stats 25 25 85 --skills 50
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+timeout 100
+reject Script error
+waitmenu
+clickregion 5
+waitwindow 15 heroes
+frames 20
+key enter
+waitwindow 15 mpconnect
+
+clickregion 14
+frames 5
+clickregion 30
+frames 3
+clickregion 0
+waitwindow 25 briefing
+frames 20
+key f3
+frames 10
+clickregion 2
+frames 3
+clickregion 0
+frames 30
+companions 2
+frames 10
+screen 5
+waitwindow 15 camp
+clickregion 5
+wait 500
+campnexthero
+campputon 3008 1
+frames 3
+key esc
+waitwindow 15 briefing
+frames 20
+
+# The sheriff's second topic (z3q2_1) picks the map; out through the gate.
+clickground 63 64 dblclick
+frames 60
+waitunit 10 Nsheriff
+clickunit Nsheriff
+waitdialogue 10 1
+clickregion 1
+talk 30
+clickground 61 50 dblclick
+frames 60
+clickground 59 43 dblclick
+waitzone 40 z3q2
+frames 60
+companions 2
+selected leader
+freeze
+capture net_companion_spells
+unfreeze
+clienthurt 0 0
+key 1 shift
+frames 3
+serverscript SendCurrentParty(0)
+frames 10
+serverscript SendCurrentParty(0)
+frames 10
+serverscript SendCurrentParty(0)
+frames 10
+serverscript SendCurrentParty(0)
+frames 10
+click 380 550
+frames 45
+clienthurt 1 1
+report
+quit

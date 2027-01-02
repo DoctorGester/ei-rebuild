@@ -100,6 +100,7 @@ public:
 };
 
 // Spell column on the right (760..800 x 190..510).
+// Ours: with `place` 1 or 2 the column of a companion, that many to the left of the selected member's.
 class HudSpellColumn : public UiWindow {
 public:
     void OnEvent(UiEvent& event) override;
@@ -108,21 +109,30 @@ public:
     // Spell `index` (its button or key) becomes the pending action: 1 on a unit for a spell with flag
     // 0x10000000, else 2 at a point; the highlighted one again drops it.
     void Click(int index);
-    // A double click (or the key handler's Ctrl / Alt) casts at once: on the unit itself, or an attack spell
-    // on the nearest unit it sees (none: the "nomagic" sound). The pending action is dropped after.
+    // A double click (or the key handler's Ctrl / Alt) casts at once: on the unit itself (ours: a companion's on the
+    // active member), or an attack spell on the nearest unit it sees (none: the "nomagic" sound). The pending action
+    // is dropped after.
     void ClickAlternate(int index);
     // selected = index either way.
     void Highlight(int index, bool on);
     // selected = -1.
     void ClearHighlights();
     // Rebirth-patched (WideScreen: the column at the screen's right edge).
-    HudSpellColumn(BattleScreen* owner);
+    explicit HudSpellColumn(BattleScreen* owner, int place = 0);
+    // Ours: whether the column shows `newUnit` with the spell items it has now.
+    bool Shows(Unit* newUnit) const;
+    // Ours: what the tip of button `index` says of its spell; empty past the last.
+    std::string TipOf(int index) const;
+    // Ours, a companion's column every frame: small while its modifier key is not held, a spell without the mana dark.
+    void Update() override;
     // The next button at the bottom, the ones so far moved up a step; selected = its index.
     void AddSpell(std::string_view model, std::string_view image);
     // A sprite (Rebirth-patched) and a tooltip per spell slot that holds one.
     void SetUnit(Unit* unit);
 
     BattleScreen* owner = nullptr;
+    int place = 0;
+    int shown[8] = {};               // ours: the ids of the unit's spells as SetUnit found them, -1 none
     int count = 0;                   // sprites added
     int selected = -1;
     Unit* unit = nullptr;
