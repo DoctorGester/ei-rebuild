@@ -9,6 +9,7 @@
 #include "game/items/item_texts.h"
 #include "game/players/player_client.h"
 #include "game/players/player.h"
+#include "game/script/script_rules.h"
 #include "game/ui/screen_layout.h"
 #include "game/spells/spell.h"
 #include "engine/data/text_manager.h"
@@ -166,7 +167,11 @@ void HudWeaponBar::LeftUp(UiEvent& event) {
 
 void HudWeaponBar::Choose(int slot) {
     const int previous = selected;
-    if (slot >= count || slot == previous) return;
+    if (slot >= count) return;
+    if (slot == previous) {
+        if (!rules::g_values.sheathesWeapon) return;
+        slot = static_cast<int>(kNoWeaponSlot);
+    }
     if (previous >= 0 && previous < count) Highlight(previous, false);
     Highlight(slot, true);
     selected = slot;

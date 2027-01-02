@@ -4,6 +4,7 @@
 
 #include "../../../src/platform/log.h"
 
+#include "game/combat/combat.h"
 #include "game/app/app.h"
 #include "game/world/camera.h"
 #include "game/console/console.h"
@@ -94,6 +95,16 @@ int WeaponTypeOf(ItemWeapon* weapon) { return static_cast<int>(weapon->GetType()
 // (regions 0-3).
 std::string HudStateOf(void* window, const std::string& argument) {
     auto* battle = static_cast<BattleScreen*>(window);
+    // "weapon <slot>|none": what the unit of the weapon bar has in hand, as the server told it.
+    if (argument.starts_with("weapon ")) {
+        const std::string wanted = argument.substr(7);
+        const Unit* unit = battle->weaponBar ? battle->weaponBar->unit : nullptr;
+        if (!unit) return "hudstate weapon: no unit";
+        const std::string held = unit->activeWeapon == kNoWeaponSlot ? "none" : std::to_string(unit->activeWeapon);
+        Log("harness: hudstate weapon: %s (asked for: %d, its button: %d)", held.c_str(), unit->pendingWeapon,
+            battle->weaponBar->selected);
+        return held == wanted ? "" : "hudstate weapon: " + held + ", wanted " + wanted;
+    }
     // "party <name>|!<name>": whether the unit with the script name is one of the party.
     if (argument.starts_with("party ")) {
         const bool wanted = argument[6] != '!';
@@ -103,6 +114,14 @@ std::string HudStateOf(void* window, const std::string& argument) {
             return unit && unit->scriptName == name;
         });
         return there == wanted ? "" : "hudstate party: " + name + (there ? " is" : " is not") + " one of the party";
+    }
+    // "disarm": the server's unit of the weapon bar has nothing in hand, as when its weapon broke.
+    if (argument == "disarm") {
+        const Unit* shown = battle->weaponBar ? battle->weaponBar->unit : nullptr;
+        Unit* unit = shown ? g_serverWorld.FindUnit(shown->id) : nullptr;
+        if (!unit) return "hudstate disarm: no unit";
+        unit->ServerController()->ShowWeapon(kNoWeaponSlot);
+        return "";
     }
     // "spell <code>": a cast of the spell has taken effect in the server's world and lasts.
     if (argument.starts_with("spell ")) {

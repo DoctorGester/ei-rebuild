@@ -98,6 +98,8 @@ if gameplay.visioninweather == 1 then
     end
 end
 
+rules.SheathesWeapon = gameplay.heroscanhideweapons == 1
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -111,7 +113,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        heroscanhideweapons
         longnick
         infowindowremake showtype showmanaforeveryone
         strengthstats

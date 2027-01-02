@@ -2044,7 +2044,8 @@ return rules
 - **SpellAddon's settings**: a mod that has a `SPELLADDON.INI` in its folder (Universal Mod and others) needs no rules
   file for the switches in the table below. The log names those that are on and have no rule here yet
   (`rules: lua: SPELLADDON.INI: no rule here for ...`). The mod's rules.lua is asked after them, so it has the last word.
-- **Values**: beside the hooks the table may hold plain values, below. They are read once, as the files load.
+- **Values**: beside the hooks the table may hold plain values (`rules.SheathesWeapon = true`), below. They are read
+  once, as the files load.
 - **Only its arguments**: a hook works on its arguments alone. The world, the scripts' functions and random numbers are
   not there, and the same arguments must give the same answer: nothing of the rules is saved, and in a network game each
   player's own game works some of it out. Work out at the top of the file what does not change; a hook such as `RunCost`
@@ -2077,6 +2078,7 @@ The values:
 
 | Value | The game's | What it holds |
 |---|---|---|
+| `SheathesWeapon` | `false` | the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare hands |
 
 <!-- /lua-api -->
 
@@ -2106,6 +2108,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `batterycharge` | | `WandAccepts` |
 | `nightpowervisionpatch` | `visionevening`, `visionnight`, `visionmorning`, `visionday`, `visionmulpowbetween` | `NightLevel` |
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
+| `heroscanhideweapons` | | `SheathesWeapon` |
 
 And at the top of the file:
 

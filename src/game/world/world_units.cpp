@@ -20,6 +20,7 @@
 #include "game/world/diplomacy.h"
 #include "game/players/player_messages.h"
 #include "game/players/player.h"
+#include "game/script/script_rules.h"
 #include "game/ai/sector_map.h"
 #include "game/spells/spell.h"
 #include "game/objects/torch.h"
@@ -233,8 +234,12 @@ void WorldServer::CreateUnits(Player* player, std::vector<PartyUnitRecord*>* rec
             else unit->moveMode2 = static_cast<MoveMode>(placement->moveMode);
         }
         controller->ResyncWithUnit();
-        if (IsSinglePlayerMode(zoneMode))
+        if (IsSinglePlayerMode(zoneMode)) {
             unit->pendingWeapon = static_cast<int>(record->weaponIndex);
+            // One a mod lets him put away is away before the first tick, which would cast its spells.
+            if (rules::g_values.sheathesWeapon && record->weaponIndex == kNoWeaponSlot)
+                controller->ShowWeapon(kNoWeaponSlot);
+        }
         if (placement && zoneMode != ZoneMode::Base) unit->pendingWeapon = static_cast<int>(placement->weapon);
     }
 

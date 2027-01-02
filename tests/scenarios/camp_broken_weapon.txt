@@ -1,0 +1,43 @@
+# A hero whose weapon in hand broke and who has others. Two weapons, neither in hand; one goes off in the camp, and he
+# holds the other there, and then in the zone.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+console @GiveItem(0,"Axe.steel")
+frames 5
+screen 5
+waitwindow 15 camp
+campputon 3004 1
+frames 5
+key esc
+waitwindow 15 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+wait 6000
+hudstate weapon 0
+hudstate disarm
+wait 1000
+hudstate weapon none
+screen 5
+waitwindow 15 camp
+wait 500
+capture bare
+click 50 50
+wait 500
+capture armed
+# His right hand with the axe below it.
+diffcapture bare armed 0.3 1 8 430 380 490 450
+key esc
+waitwindow 15 battle
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+wait 6000
+hudstate weapon 0
+report
+quit

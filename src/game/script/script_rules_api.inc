@@ -53,6 +53,10 @@ EI_RULES_HOOK(WeatherSight, "factor: number, weather: number", "number",
               "what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when "
               "it is dry, else 0.9")
 
+EI_RULES_VALUE(SheathesWeapon, boolean, bool, sheathesWeapon, false,
+               "the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare "
+               "hands")
+
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")
 EI_RULES_UNIT(intelligence, "its intelligence at the moment")

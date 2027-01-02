@@ -908,16 +908,17 @@ Item* CampPages::TakeOff(Item* item) {
     Item* result = LocalPlayerData()->AddItem(item, false, true);
     switch (item->Kind()) {
     case ItemKind::Weapon: {
-        // The chosen weapon moves back when the item lies before it.
+        // The chosen weapon moves back when the item lies before it; one a mod lets him put away stays away.
+        const bool sheathed = rules::g_values.sheathesWeapon && heroRecord->weaponIndex == kNoWeaponSlot;
         int count = lib::Count(heroRecord->weapons);
         Item** weapons = heroRecord->weapons.data();
         for (int i = 0; i < count; ++i) {
             if (weapons[i] != item) continue;
-            if (static_cast<std::uint32_t>(i) < heroRecord->weaponIndex) --heroRecord->weaponIndex;
+            if (!sheathed && static_cast<std::uint32_t>(i) < heroRecord->weaponIndex) --heroRecord->weaponIndex;
             break;
         }
         heroRecord->RemoveWeapon(item);
-        if (heroRecord->weaponIndex >= static_cast<std::uint32_t>(std::ssize(heroRecord->weapons)))
+        if (!sheathed && heroRecord->weaponIndex >= static_cast<std::uint32_t>(std::ssize(heroRecord->weapons)))
             heroRecord->weaponIndex = static_cast<std::uint32_t>(std::ssize(heroRecord->weapons) - 1);
         RefreshWeapons();
         break;

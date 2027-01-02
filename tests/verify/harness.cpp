@@ -161,7 +161,9 @@
 //                             quick items, the quick item panel and the spell column; with
 //                             <minquick>, fail when the quick item panel shows fewer of its unit's
 //                             own quick items (ui_quick_items)
+//   hudstate weapon <slot>|none   require what the unit of the weapon bar has in hand, as the server told it
 //   hudstate party <name>|!<name>   require the unit with the script name to be, or not to be, one of the party
+//   hudstate disarm           leave the unit of the weapon bar with nothing in hand, as when its weapon broke
 //   hudstate spell <code>     require a cast of the spell (its code in spells.sdb) that lasts in the server's world
 //   campputon <type> <count>  with the camp on top: put the first <count> of the player's items
 //                             of class type <type> (hex, e.g. 3006 quick items) on the hero, as a

@@ -1841,6 +1841,11 @@ void CheckRules() {
     load({{"endless.lua", "while true do end"}});
     Expect(told("endless.lua:1: ran over 100000 instructions") == 1, "rules: a file that never ends is left out");
 
+    lines.clear();
+    load({{"value.lua", "return { SheathesWeapon = true }"}, {"number.lua", "return { SheathesWeapon = 1 }"}});
+    Expect(rules::g_values.sheathesWeapon && told("SheathesWeapon is of another type") == 1,
+           "rules: a value of the wrong type is left out");
+
     load({{"settings.lua",
            "local s = Settings('any.ini')\n"
            "assert(s.one.count == 2 and s.one.part == 0.25 and s.one.text == 'a b' and s.none.x == nil)\n"
@@ -1897,6 +1902,10 @@ void CheckRules() {
     addon("[gameplay]\nvisioninweather=1\nvisionweathermul=0.5\n");
     Expect(rules::WeatherSight(1.0f, 0) == 1.0f && rules::WeatherSight(0.9f, 1) == 0.5f && rules::WeatherSight(0.9f, 2) == 0.5f,
            "spelladdon: visioninweather");
+    addon("[gameplay]\nheroscanhideweapons=1\n");
+    Expect(rules::g_values.sheathesWeapon, "spelladdon: heroscanhideweapons");
+    addon("[gameplay]\n");
+    Expect(!rules::g_values.sheathesWeapon, "spelladdon: a value is the game's again without its switch");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,
