@@ -236,7 +236,8 @@ void StartWindowSystem(const char* name) {
         ei::Log("platform: no SDL video: %s", SDL_GetError());
 }
 
-NativeWindow CreateGameWindow(const char* title, int width, int height, bool fullScreen) {
+NativeWindow CreateGameWindow(const char* title, int width, int height, DisplayMode mode) {
+    const bool fullScreen = mode != DisplayMode::Window;
 #if defined(__APPLE__)
     // The window in points, so that its drawable holds `width` x `height` pixels (on Retina half as many points).
     if (const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
@@ -321,7 +322,8 @@ std::optional<MonitorCover> CoverMonitor(NativeWindow window) {
 #endif
 }
 
-void SetFullScreen(NativeWindow window, bool fullScreen) {
+void SetDisplayMode(NativeWindow window, DisplayMode mode) {
+    const bool fullScreen = mode != DisplayMode::Window;
     SDL_Window* w = WindowOf(window);
     if (!w) return;
 #if defined(__APPLE__)

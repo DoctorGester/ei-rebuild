@@ -119,7 +119,10 @@ struct Choice {
     const char* text = nullptr;
     int value = 0;
 };
-constexpr Choice kDisplayModes[] = {{"option_window", 0}, {"option_full_screen", 1}};
+constexpr Choice kDisplayModes[] = {
+    {"option_window", static_cast<int>(platform::DisplayMode::Window)},
+    {"option_full_screen", static_cast<int>(platform::DisplayMode::FullScreen)},
+};
 // The shadows and the clouds' shadows (options::GameOptions' shadows, cloudShadows).
 constexpr Choice kShadowChoices[] = {{kTextOptionOff, 0}, {kTextOptionOn, 1}, {"option_with_clouds", 2}};
 constexpr Choice kMsaaLevels[] = {{kTextOptionOff, 1}, {"2x", 2}, {"4x", 4}, {"8x", 8}};
@@ -572,7 +575,7 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::Difficulty].value = o.difficulty;
     s[OptionId::Resolution].value = static_cast<int>(
         std::find(resolutions.begin(), resolutions.end(), ScreenSize()) - resolutions.begin());
-    s[OptionId::DisplayMode].value = g_sceneRenderer.device->fullScreen ? 1 : 0;
+    s[OptionId::DisplayMode].value = static_cast<int>(app::ChosenDisplayMode());
     s[OptionId::Vsync].value = render::Vsync() ? 1 : 0;
     s[OptionId::Msaa].value = ChoiceIndex(kMsaaLevels, render::Msaa());
     s[OptionId::Anisotropy].value = ChoiceIndex(kAnisotropyLevels, render::Anisotropy());
@@ -647,8 +650,9 @@ void OptionsWindow::Apply() {
     }
     if (shadowsChanged) g_clientWorld.DropShadows();
     // The display mode first: a window takes the chosen resolution's size after it.
-    if (const bool fullScreen = s[OptionId::DisplayMode].value == 1; fullScreen != g_sceneRenderer.device->fullScreen)
-        app::ChooseFullScreen(fullScreen);
+    if (const auto mode = static_cast<platform::DisplayMode>(s[OptionId::DisplayMode].value);
+        mode != app::ChosenDisplayMode())
+        app::ChooseDisplayMode(mode);
     if (const Size chosen = resolutions[s[OptionId::Resolution].value]; chosen != ScreenSize())
         app::ChooseResolution(chosen.w, chosen.h);
 

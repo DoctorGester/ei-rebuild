@@ -242,9 +242,13 @@ void ChooseResolution(int width, int height) {
     present_window::SizeClient(g_sceneRenderer.device, width, height);
 }
 
-void ChooseFullScreen(bool fullScreen) {
-    options::g_options.fullScreen = fullScreen ? 1 : 0;
-    present_window::SetFullScreen(g_sceneRenderer.device, fullScreen);
+platform::DisplayMode ChosenDisplayMode() {
+    return options::g_options.fullScreen != 0 ? platform::DisplayMode::FullScreen : platform::DisplayMode::Window;
+}
+
+void ChooseDisplayMode(platform::DisplayMode mode) {
+    options::g_options.fullScreen = mode != platform::DisplayMode::Window ? 1 : 0;
+    present_window::SetDisplayMode(g_sceneRenderer.device, mode);
 }
 
 void TakeResolutionChange() {

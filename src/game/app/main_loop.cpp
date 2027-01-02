@@ -673,7 +673,7 @@ int GameMain(char* commandLine) {
             return false;
         }
         g_mainWindow = platform::CreateGameWindow(g_windowTitle, options->resolutionX, options->resolutionY,
-                                                  options->fullScreen != 0);
+                                                  ChosenDisplayMode());
         if (!g_mainWindow) return false;
         platform::ShowGameWindow(g_mainWindow);
         platform::SetModalLoopStep(StepMusic);
