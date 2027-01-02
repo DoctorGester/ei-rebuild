@@ -112,6 +112,7 @@ constexpr OptionDefinition kOptionDefinitions[kOptionDefinitionCount] = {
     {"voice_language", 4, 0, 3, 1},
     {"weather_on_ground", 1, 2, 0, 1},
     {"software_cursor", 1, 2, 2, 10},
+    {"run_in_background", 1, 2, 3, 7},
 };
 
 // A choice row's steps (kind 3): each one's text key (else the text itself) and the value it stands for, ascending.
@@ -198,6 +199,9 @@ constexpr AddedText kAddedTexts[] = {
     {"tip option_flying_hp_scale", "Размер чисел урона над бойцами: 100% - как в оригинале (больше на очень высоких "
      "разрешениях)",
      "The size of the damage numbers over units: 100% is the original's (larger at very high resolutions)"},
+    {"option_run_in_background", "Игра идёт в фоне", "Runs in the background"},
+    {"tip option_run_in_background", "Игра и её звук не останавливаются, когда открыто другое окно (Alt+Tab)",
+     "The game and its sound go on while another window is open (Alt+Tab)"},
     {"option_text_language", "Язык текста", "Text language"},
     {"tip option_text_language", "Язык текстов игры. Озвучка этого языка, если она есть, выбирается вместе с ним",
      "The language of the game's texts. Its voices, when installed, are chosen with it"},
@@ -581,6 +585,7 @@ void OptionsWindow::LoadSettings() {
     s[OptionId::FlyingHpScale].value = SizePosition(o.flyingHpScale);
     s[OptionId::WeatherOnGround].value = o.weatherOnGround;
     s[OptionId::SoftwareCursor].value = o.softwareCursor;
+    s[OptionId::RunInBackground].value = o.runInBackground;
 
     for (OptionSetting& setting : settings) {
         if (setting.bar)
@@ -636,6 +641,7 @@ void OptionsWindow::Apply() {
     options::g_options.cursorScale = SizeAt(s[OptionId::CursorScale].value, options::g_options.cursorScale);
     options::g_options.weatherOnGround = s[OptionId::WeatherOnGround].value;
     options::g_options.softwareCursor = s[OptionId::SoftwareCursor].value;
+    options::g_options.runInBackground = s[OptionId::RunInBackground].value;
     options::g_options.showTutorial = s[OptionId::ShowTutorial].value;
     options::g_options.autosave = s[OptionId::Autosave].value;
     options::g_options.switchFilters = s[OptionId::SwitchFilters].value;

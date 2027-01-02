@@ -219,7 +219,8 @@ EI_SETTING(kGame, "FlyingHPScale", Int(100), kLeftOut, "50 .. 400 (percent)",
            "slider sets it in steps of 5.")
 EI_SETTING(kGame, "RunInBackground", Bool(false), kLeftOut, "true / false",
            "The game goes on, with its sound, while another window is active (Alt+Tab). false: it stands still until you "
-           "come back, as the original does; a network game you host then stands still for everybody.")
+           "come back, as the original does; a network game you host then stands still for everybody. The options screen's "
+           "runs in the background row sets it.")
 EI_SETTING(kGame, "Difficulty Level", Int(0), kLeftOut, "0 or 1",
            "1 Easy, 0 Hard, as the new game's question names them: scales the monsters' attack, defence and "
            "armour. Network games always play at 0.")
