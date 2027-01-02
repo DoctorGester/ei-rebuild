@@ -26,6 +26,7 @@ int RunLuaNumberChecks();      // lua_number.cpp: script floats across the Lua b
 int RunSpellBehaviourChecks(); // spell_behaviour.cpp: the spells' behaviours and record fields over a fake table
 int RunParticleRecordChecks(); // particle_record.cpp: the data effects' expressions, records and state machine
 int RunEffectInputsChecks();   // effect_inputs.cpp: a data effect's server inputs packed into a delta field and saved
+int RunNetPositionChecks();    // net_positions.cpp: a position packed into a delta field, also on a large map
 
 int main() {
     std::setvbuf(stdout, nullptr, _IONBF, 0);   // what was printed survives a crashing check
@@ -35,7 +36,7 @@ int main() {
                          RunPlatformTextChecks() + RunAssetTextChecks() + RunModHashChecks() + RunPathLayersChecks() + RunWeatherFieldChecks() + RunRainSpellChecks() + RunTomlChecks() +
                          RunTexturePngChecks() + RunMapFolderChecks() +
                          RunFigureGltfChecks() + RunLuaNumberChecks() + RunSpellBehaviourChecks() +
-                         RunParticleRecordChecks() + RunEffectInputsChecks();
+                         RunParticleRecordChecks() + RunEffectInputsChecks() + RunNetPositionChecks();
     std::printf("ei_unit_check: %d problems\n", failures);
     return failures ? 1 : 0;
 }

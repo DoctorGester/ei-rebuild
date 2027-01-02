@@ -56,11 +56,20 @@ struct DeltaField {
 // against the last full write), or both (Full).
 enum class DeltaWrite : bool { Changes, Full };
 
+// How much longer than the original's the steps of a position's x and y are. Its 16 bits reach 528 units, past the
+// game's largest map (512 units a side); on a mod's larger one the steps are doubled until they reach its end. Both
+// ends take it from the map's size, so a position needs no word about it.
+constexpr float PositionStretchOn(float mapSide) {
+    float stretch = 1.0f;
+    while (mapSide > 512.0f * stretch) stretch *= 2.0f;
+    return stretch;
+}
+
 // Writes one field: every value on both channels, each against its channel's snapshot.
 class DeltaWriter {
 public:
     // Rewinds both snapshots and empties both outputs.
-    DeltaWriter(DeltaField& target, DeltaWrite kind);
+    DeltaWriter(DeltaField& target, DeltaWrite kind, float positionStretch = 1.0f);
 
     // Writes `size` bytes on both channels against their snapshots. Without a snapshot to compare with (it is
     // shorter than its position + size) everything is sent and appended to the snapshot. Otherwise a 1 bit
@@ -74,9 +83,9 @@ public:
     // MemoryStream::WriteStream of `from` into both outputs (the pending bits stored before each).
     void WriteStreamBoth(MemoryStream* from);
     // Writes a position as three 16-bit values (WriteDelta of 2 bytes each): x and y as
-    // (v + 16) * 120.46875, z as (v + 32) * 341.328125, rounded through a float, then to nearest.
+    // (v + 16) * 120.46875 / stretch, z as (v + 32) * 341.328125, rounded through a float, then to nearest.
     void WritePosition(const Vector3& position);
-    // The same for a 2D position: (v + 32) * 60.234375.
+    // The same for a path's 2D position, in half cells (two to a unit): (v + 32) * 60.234375 / stretch.
     void WritePosition2D(Vector2 position);
     // A value in [min, max] as 16 bits: (v - min) * (65535 / (max - min)), rounded through a float, then to
     // nearest.
@@ -91,13 +100,14 @@ public:
 private:
     DeltaField* field = nullptr;
     bool keepSnapshot0 = false;  // channel 1 always keeps what it sends
+    float stretch = 1.0f;        // PositionStretchOn the map
 };
 
 // Reads one field from a received stream against the snapshots of the channel it was written for.
 class DeltaReader {
 public:
     // Rewinds both snapshots.
-    DeltaReader(DeltaField& target, int channel, MemoryStream* from);
+    DeltaReader(DeltaField& target, int channel, MemoryStream* from, float positionStretch = 1.0f);
 
     // Reads `size` bytes written by WriteDelta: from the snapshot when unchanged, else the changed words from
     // the received stream, and then the whole value is also stored in snapshot[1] at the same place (even
@@ -112,9 +122,9 @@ public:
     void ReadText(char* text, int size);
     // MemoryStream::ReadStream from the received stream into `to`.
     int ReadStream(MemoryStream* to);
-    // Reads what WritePosition wrote: x, y = q * 0.0083009 - 16; z = q * 0.0029297 - 32.
+    // Reads what WritePosition wrote: x, y = q * 0.0083009 * stretch - 16; z = q * 0.0029297 - 32.
     Vector3 ReadPosition();
-    // Reads what WritePosition2D wrote: q * 0.0166018 - 32.
+    // Reads what WritePosition2D wrote: q * 0.0166018 * stretch - 32.
     Vector2 ReadPosition2D();
     // Reads what WriteRanged wrote: q * float((max - min) / 65535) + min.
     float ReadRanged(float min, float max);
@@ -132,6 +142,7 @@ private:
     DeltaField* field = nullptr;
     MemoryStream* snapshot = nullptr;  // the one read against
     MemoryStream* received = nullptr;
+    float stretch = 1.0f;              // the writer's
 };
 
 // The fields of one object.
@@ -160,9 +171,9 @@ struct DeltaState {
     // Reading: takes the field mask from `reader`, read against `channel`'s snapshots.
     void BeginRead(int channel, MemoryStream* reader);
     // The writer of field `index` for the current write; none when it is not in mask.
-    std::optional<DeltaWriter> WriteField(NetField index);
+    std::optional<DeltaWriter> WriteField(NetField index, float positionStretch = 1.0f);
     // The reader of field `index` for the current read; none when it is not in mask.
-    std::optional<DeltaReader> ReadField(NetField index);
+    std::optional<DeltaReader> ReadField(NetField index, float positionStretch = 1.0f);
     // Ends a write or a read. After a write of the changes the written fields join
     // sentMask and become lastMask, and each header is rebuilt: its mask (sentMask for channel
     // 0, lastMask for channel 1), then the channel's output of every field in the mask. After a

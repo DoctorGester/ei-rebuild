@@ -165,8 +165,8 @@ end
 rules.EveryoneBackstabs = gameplay.backstabsforall == 1
 
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
--- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
--- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
+-- ones the game has no use for: what it does itself (automaticruncontrol, bigmapspatch) and the patches of the original
+-- program (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
 local switches = {
     aicastertable = [[
         rebuildedaicastertable]],
@@ -177,7 +177,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        bigmapspatch
         avrgarmors showallquestsinmulti spellsaimod spellsarealwaysconstructable archersdefence unbreakablebodyparts
         enablekillsinmulti rangedweaponbackstabs newattackdefence changeweightrangebonuses allowheroesarmors
         newrangedweapontypes randomlessaimedhits increasinghitchance runawaydistcontrol nightpower duels acidattack

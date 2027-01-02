@@ -115,7 +115,7 @@ void Unit::WriteNetState() {
         field->WriteStringBoth(scriptName);
         field->End();
     }
-    if (auto field = netState.WriteField(NetField::Path)) {
+    if (auto field = netState.WriteField(NetField::Path, PositionStretchOn(OwningWorld()->MapSide()))) {
         controller->Path()->WriteState(*field);
         field->End();
     }
@@ -240,7 +240,7 @@ bool Unit::ReadNetState(bool update) {
         complete &= field->SnapshotConsumed();
         field->End();
     }
-    if (auto field = netState.ReadField(NetField::Path)) {
+    if (auto field = netState.ReadField(NetField::Path, PositionStretchOn(OwningWorld()->MapSide()))) {
         ReadNetPath(*field);
         complete &= field->SnapshotConsumed();
         field->End();

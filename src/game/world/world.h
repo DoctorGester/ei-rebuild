@@ -144,6 +144,8 @@ public:
     // client's also clamp.
     virtual float GroundHeightAt(float x, float y) = 0;
     virtual float SurfaceHeightAt(float x, float y) = 0;
+    // The longer side of the loaded map in units (meaningless without one).
+    virtual float MapSide() const = 0;
     // The time of day becomes `hours` (the base is moved so that fmod(tick * secondsPerTick + base, 24)
     // = hours). The server's also updates the players' times first (game kinds 1 and 3), marks them
     // dirty (4) and updates the weather.
@@ -285,6 +287,7 @@ public:
     const char* ClassName() override;
     ClassId GetClassId() override;
     Item* DuplicateItem(Item* item) override { return CopyItem(item); }
+    float MapSide() const override;
     float GridHeightAt(float x, float y) override { return GridHeight(x, y); }
     // RawSurfaceHeightAt: the AI map's top height at (x, y, 0); the other two return GridHeightAt /
     // RawSurfaceHeightAt unclamped.
@@ -834,6 +837,7 @@ public:
     bool RunTick() override;
     const char* ClassName() override;
     ClassId GetClassId() override;
+    float MapSide() const override;
     float GridHeightAt(float x, float y) override { return ClampedGroundHeight(x, y); }
     // The height of whatever surface is on top at (x, y): the ground, or the water when the point is submerged.
     float RawSurfaceHeightAt(float x, float y) override;

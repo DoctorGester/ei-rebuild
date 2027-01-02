@@ -299,9 +299,11 @@ client reads them back; single player too, through the loopback.
   against and the received stream) and ends with `End`. `DeltaWrite::Full` keeps both channels' snapshots,
   `Changes` only channel 1's. `DeltaReader::SnapshotConsumed` is every reader's "the field ended where expected".
 - Format per value: an "all unchanged" bit, else a 0 bit and per 4-byte word an "unchanged" bit or 0 + the word, then
-  the remaining bytes raw. Quantised: 3D position (x, y as (v + 16) * 120.47, z as (v + 32) * 341.33, 16 bits each),
-  2D position ((v + 32) * 60.23), ranged ((v - min) * 65535 / (max - min)), 16-bit float (sign, exponent - 0x40 in 7
-  bits, 8 rounded mantissa bits).
+  the remaining bytes raw. Quantised: 3D position (x, y as (v + 16) * 120.47, z as (v + 32) * 341.33, 16 bits each;
+  x and y reach 528 units, so on a map longer than the game's 512 (a mod's: Universal Mod's zone35x) both ends take
+  steps twice as long, or longer, `PositionStretchOn` by `World::MapSide`), a path's 2D position ((v + 32) * 60.23, in
+  half cells: the same reach and the same longer steps), ranged ((v - min) * 65535 / (max - min)), 16-bit float (sign,
+  exponent - 0x40 in 7 bits, 8 rounded mantissa bits).
 - Kept: the 16-bit float's mantissa rounding past 8 bits wraps to 0 without raising the exponent; exponents below 0x40
   give 0, above 0xBF wrap in 7 bits; `ReadDelta` (every reader's) stores a changed value in snapshot 1 even when
   reading against snapshot 0; `ReadText` leaves the buffer empty for a string of `size - 1` characters or more.

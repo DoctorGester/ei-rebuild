@@ -459,10 +459,11 @@ bool PlayerClient::OnPathMarker() {
         auto* walker = g_clientWorld.objectManager->CreateObjectAs<Unit>(MapObjectType::Hero, -1);
         walker->AddRef();
         PathOrder* path = &walker->ClientController()->motion;
-        DeltaWriter writing(field, DeltaWrite::Full);
+        const float stretch = PositionStretchOn(g_clientWorld.MapSide());
+        DeltaWriter writing(field, DeltaWrite::Full, stretch);
         path->WriteState(writing);
         writing.End();
-        DeltaReader reading(field, 0, &in);
+        DeltaReader reading(field, 0, &in, stretch);
         path->ReadState(reading);
         reading.End();
         if (MarkersShown()) {

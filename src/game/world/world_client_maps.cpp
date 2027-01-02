@@ -262,6 +262,8 @@ void WorldClient::CentreOn(const Vector3& point) {
     camera->ClampAboveObjects();
 }
 
+float WorldClient::MapSide() const { return terrain ? std::max(terrain->width, terrain->height) : 0.0f; }
+
 float WorldClient::GroundHeightAt(float x, float y) {
     Vector3 point = {x, y, 0.0f};
     float height = GridHeightAt(x, y);
