@@ -11,6 +11,8 @@
 #include "engine/core/core_streams.h"
 #include "game/app/singletons.h"
 #include "game/app/logic_settings.h"
+#include "game/app/options.h"
+#include "game/map/map_database.h"
 #include "game/map/map_spec.h"
 #include "game/net/net_session.h"
 #include "game/world/diplomacy.h"
@@ -383,6 +385,7 @@ constexpr int kLeaderSide = 40;
 constexpr float kOnTheWaySq = 1.3f;
 constexpr float kSideOffset = 1.3649999f;    // (1.365)
 constexpr float kReachedSq = 0.1f;
+constexpr float kStepAsideSq = 2.0f;                 // a step aside is no longer than this
 constexpr float kPassRange = 10.0f;
 
 } // namespace
@@ -466,6 +469,20 @@ std::optional<Vector3> AIBrain::FindStandPoint(const Vector3& point, float radiu
     return spot;
 }
 
+FollowRange FollowRangeBehind(const Unit* leader) {
+    const FollowRange original{g_logicSettings.followMinDist, g_logicSettings.followMaxDist};
+    if (!leader->player) return original;
+    // In an exit the party gathers close: it leaves only when every unit stands there.
+    const Vector3& at = leader->localPosition;
+    for (const ZoneExit& exit : g_serverWorld.exits)
+        if (exit.Contains(at.x, at.y) && str::Compare(exit.target, "none") != 0) return original;
+    const int distance = options::FollowInRange(options::g_options.followDistance);
+    if (distance == options::kNearestFollow) return original;
+    // The original's two are of this line too: 2 and 4.
+    const float stop = static_cast<float>(distance);
+    return {stop, (stop + 1.0f) * 4.0f / 3.0f};
+}
+
 void AIBrain::UpdateFollow() {
     if (!target || target->IsDead()) {
         StopAction();
@@ -473,9 +490,7 @@ void AIBrain::UpdateFollow() {
     }
     if (followTimer++ < kFollowWait) return;
 
-    float farSq = g_logicSettings.followMaxDist * g_logicSettings.followMaxDist;
     Unit* self = owner->unit;
-    float nearSq = g_logicSettings.followMinDist * g_logicSettings.followMinDist;
     // A script may name another object as the leader (Follow): it ends the following like a lost leader (the
     // original read it as a unit).
     Unit* leader = UnitOrNull(target.Get());
@@ -483,6 +498,9 @@ void AIBrain::UpdateFollow() {
         StopAction();
         return;
     }
+    const FollowRange range = FollowRangeBehind(leader);
+    const float farSq = range.start * range.start;
+    const float nearSq = range.stop * range.stop;
     Vector3 toLeader = leader->localPosition - self->localPosition;
     int now = g_serverWorld.tick;
     float distance = std::sqrt(LengthSquared(toLeader));
@@ -504,6 +522,11 @@ void AIBrain::UpdateFollow() {
 
     // The leader walks: where it will be in a moment.
     Vector3 goal = owner->GetMovePoint().value_or(self->localPosition);
+    // Ours: with a follow distance of the player's, a walk that leads nearer than that ends (a step aside goes on).
+    const bool original = range.stop <= g_logicSettings.followMinDist;
+    auto keepDistance = [&] {
+        if (!original && distance < range.stop && DistanceSquaredXY(goal, self->localPosition) > kStepAsideSq) owner->Idle();
+    };
     Vector3 soon = leader->PositionAt(now + kLeaderAhead);
     float soonSq = DistanceSquaredXY(self->localPosition, soon);
     if (soonSq >= distance * distance || soonSq >= nearSq) {
@@ -511,6 +534,8 @@ void AIBrain::UpdateFollow() {
         if (DistanceSquaredXY(soon, goal) > farSq) {
             owner->OrderMove(soon, 0, 0);
             followTimer = kFollowPause;
+        } else {
+            keepDistance();
         }
         return;
     }
@@ -521,10 +546,10 @@ void AIBrain::UpdateFollow() {
     for (int ahead = kLeaderFirstStep;; ) {
         Vector3 later = leader->PositionAt(now + ahead);
         float laterSq = DistanceSquaredXY(self->localPosition, later);
-        if (laterSq > best) return;
+        if (laterSq > best) return keepDistance();
         if (laterSq < kOnTheWaySq) break;
         best = laterSq;
-        if (++ahead >= kLeaderLastStep) return;
+        if (++ahead >= kLeaderLastStep) return keepDistance();
     }
 
     Vector3 passing = leader->PositionAt(now + kLeaderSide);
@@ -543,12 +568,13 @@ void AIBrain::UpdateFollow() {
     }
 
     AIPath path;
-    Vector3 aside = passing + side;
+    // The original's follower goes on beside the leader's way ahead; one that keeps its distance only makes room.
+    Vector3 aside = (original ? passing : self->localPosition) + side;
     bool found = g_serverWorld.aiMap.FindPath(self, aside, &path, kPassRange, 0.0f);
     if (found && LengthSquared2D(XY(aside) - 0.5f * path.target) < kReachedSq) {
         owner->OrderMove(aside, 0, 0);
         followTimer = kFollowPause;
-    } else {
+    } else if (original) {
         if (DistanceSquaredXY(goal, passing) > 0.5f) {
             owner->OrderMove(passing, 0, 0);
             followTimer = kFollowPause;

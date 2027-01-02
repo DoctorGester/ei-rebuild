@@ -729,6 +729,9 @@ window's destructor), so it grows under the hand; cancel leaves the stored size 
 `ui_cursor_hp_scale_options` (the cursor's thumb dragged to 300%, checked while held, cancelled; then both set to 200%, saved, checked at
 1920x1080 and 3840x2160).
 
+**The follow distance (ours)**: a slider of the game group (`OptionId::FollowDistance`, row 3) for [game] FollowDistance
+(unit_ai.md), its number shown before it like the sizes'. Scenario `net_companion_follow`.
+
 **Drawn by the game** ([game] SoftwareCursor, GitHub issue 30; off by default, `OptionId::SoftwareCursor`): the renderer
 draws the cursor over the present and hides the system's (renderer.md section 9, "The cursor"), for screens where the
 system's flickers or is missing from recordings. Scenario `ui_software_cursor`.

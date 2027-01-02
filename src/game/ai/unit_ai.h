@@ -233,6 +233,15 @@ public:
     Vector3 point{};
 };
 
+// How a unit follows `leader`: it stops when nearer than `stop` and walks again when its goal is farther than `start`
+// from the leader. ai.reg's FollowMinDist and FollowMaxDist, or what the player's FollowDistance asks for behind a
+// player's unit.
+struct FollowRange {
+    float stop = 0.0f;
+    float start = 0.0f;
+};
+FollowRange FollowRangeBehind(const Unit* leader);
+
 // Follow: stay with a leader.
 class FollowMode : public AIMode {
 public:

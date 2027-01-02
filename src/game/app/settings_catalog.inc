@@ -217,6 +217,10 @@ EI_SETTING(kGame, "FlyingHPScale", Int(100), kLeftOut, "50 .. 400 (percent)",
            "The damage numbers' size: percent of their size at the screen's height (the original's 8 x 12 pixel "
            "digits up to 1024x768, growing with the height above it). The options screen's damage numbers size "
            "slider sets it in steps of 5.")
+EI_SETTING(kGame, "FollowDistance", Int(2), kLeftOut, "2 .. 10 (world units)",
+           "How near their leader a player's units stop when they follow; they set off again at (distance + 1) * 4 / 3 "
+           "(5: at 8). 2: the original's, off again at 4. In a network game the host's setting counts. "
+           "The options screen's follow distance slider sets it.")
 EI_SETTING(kGame, "Difficulty Level", Int(0), kLeftOut, "0 or 1",
            "1 Easy, 0 Hard, as the new game's question names them: scales the monsters' attack, defence and "
            "armour. Network games always play at 0.")
