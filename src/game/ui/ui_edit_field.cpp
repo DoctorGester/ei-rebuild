@@ -12,6 +12,7 @@
 #include "render/text_format.h"
 #include "game/ui/screen_layout.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -121,7 +122,8 @@ void UiEditField::Char(UiEvent& event) {
     std::string tail = str::Mid(currentText, caret);
     std::string head = str::Left(currentText, caret);
     std::string typed = text::Typed(head, character) + tail;
-    if (text::CharacterCount(currentText) < maxLength && g_interface.TextExtent(typed, font).w < area.Width()) {
+    if (text::CharacterCount(currentText) < maxLength &&
+        (mayOverflow || g_interface.TextExtent(typed, font).w < area.Width())) {
         currentText = typed;
         changed = true;
         caret += text::TypedLength(character);
@@ -165,11 +167,22 @@ void UiEditField::PaintContents(UiSurface& surface) const {
     const int width = area.Width();
     const int height = area.Height();
     Rect box{0, 0, width, height};
-    surface.DrawTextIn(currentText, box, TextStyle{font, colour, centred ? render::text::Format::NoPrefix | render::text::Format::Center : render::text::Format::NoPrefix});
     // The caret stands after the first caret characters; a centred text starts half its width left
     // of the middle.
     int caretX = g_interface.TextExtent(str::Left(currentText, caret), font).w;
-    if (centred) caretX += width / 2 - g_interface.TextExtent(currentText, font).w / 2;
+    const int textWidth = centred || mayOverflow ? g_interface.TextExtent(currentText, font).w : 0;
+    const bool overflows = mayOverflow && textWidth >= width;
+    if (overflows) {
+        // The text from its start, moved left as far as the caret needs to be seen.
+        const int moved = std::max(0, caretX - (width - 1));
+        box = {-moved, 0, textWidth, height};
+        caretX -= moved;
+    } else if (centred) {
+        caretX += width / 2 - textWidth / 2;
+    }
+    auto format = render::text::Format::NoPrefix;
+    if (centred && !overflows) format = format | render::text::Format::Center;
+    surface.DrawTextIn(currentText, box, TextStyle{font, colour, format});
     if (caretX >= 0 && caretX < width) {
         Point top{caretX, 0};
         Point bottom{caretX, height};

@@ -100,6 +100,8 @@ end
 
 rules.SheathesWeapon = gameplay.heroscanhideweapons == 1
 
+if gameplay.longnick == 1 then rules.NameLength = 28 end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -113,7 +115,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        longnick
         infowindowremake showtype showmanaforeveryone
         strengthstats
         damageboost

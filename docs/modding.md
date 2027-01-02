@@ -2079,6 +2079,7 @@ The values:
 | Value | The game's | What it holds |
 |---|---|---|
 | `SheathesWeapon` | `false` | the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare hands |
+| `NameLength` | `10.0` | the characters a hero of the network game may have in his name, and as many in the suffix he can be given later (1 to 200, without a fraction); above 10 they may also be wider than the field they are typed in |
 
 <!-- /lua-api -->
 
@@ -2109,6 +2110,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `nightpowervisionpatch` | `visionevening`, `visionnight`, `visionmorning`, `visionday`, `visionmulpowbetween` | `NightLevel` |
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
 | `heroscanhideweapons` | | `SheathesWeapon` |
+| `longnick` | | `NameLength` |
 
 And at the top of the file:
 

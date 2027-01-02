@@ -56,6 +56,10 @@ EI_RULES_HOOK(WeatherSight, "factor: number, weather: number", "number",
 EI_RULES_VALUE(SheathesWeapon, boolean, bool, sheathesWeapon, false,
                "the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare "
                "hands")
+EI_RULES_VALUE(NameLength, number, float, nameLength, 10.0f,
+               "the characters a hero of the network game may have in his name, and as many in the suffix he can be "
+               "given later (1 to 200, without a fraction); above 10 they may also be wider than the field they are "
+               "typed in")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

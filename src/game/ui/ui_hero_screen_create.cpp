@@ -5,6 +5,7 @@
 #include "game/app/game_flow.h"
 #include "game/players/party.h"
 #include "game/players/saved_parties.h"
+#include "game/script/script_rules.h"
 #include "game/ui/ui.h"
 #include "game/ui/ui_mesh.h"
 #include "game/ui/ui_scrollbar.h"
@@ -41,7 +42,8 @@ constexpr std::uint32_t kSelectionColour = 0xC8A06800;
 constexpr std::uint32_t kBackColour = 0xA0000000;
 constexpr std::uint32_t kWhite = 0xFFFFFF;
 constexpr std::uint32_t kCaretColour = 0x31B3FF;
-constexpr int kNameLength = 10;
+constexpr float kLongestName = 200.0f;    // a mod's NameLength counts up to this
+constexpr int kNameLength = 10;             // the original's; the fields are wide enough for it
 
 // objects: 0 "campinfo", 1 and 2 the item screen's (CreateBase), 3 "saveload", 4..7 the four
 // quarters of the frame around the figure.
@@ -234,11 +236,14 @@ void MpHeroScreen::CreateScreen() {
 
     // The edit windows: a listed hero's new name, and the new hero's name.
     renameEdit = AddChild(std::make_unique<UiEditField>(Rect{558, 110, 695, 126}));
-    renameEdit->SetLook(3, 0, 1, kNameLength, kUiTextColour, kCaretColour);
+    const int nameLength = static_cast<int>(std::clamp(rules::g_values.nameLength, 1.0f, kLongestName));
+    renameEdit->SetLook(3, 0, 1, nameLength, kUiTextColour, kCaretColour);
+    renameEdit->mayOverflow = nameLength > kNameLength;
     renameEdit->SetEnabled(false);
     renameEdit->SetFocused(false);
     nameEdit = AddChild(std::make_unique<UiEditField>(Rect{0, 127, 200, 143}));
-    nameEdit->SetLook(3, 1, 1, kNameLength, kWhite, kCaretColour);
+    nameEdit->SetLook(3, 1, 1, nameLength, kWhite, kCaretColour);
+    nameEdit->mayOverflow = nameLength > kNameLength;
     nameEdit->SetEnabled(false);
     nameEdit->SetFocused(false);
     voiceScroll = AddChild(std::make_unique<UiScrollbar>(Rect{10, 325, 190, 490}, 3.0f, 0, 1.0f));

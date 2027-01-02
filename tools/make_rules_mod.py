@@ -28,6 +28,7 @@ visionmulpowbetween=0.25
 visioninweather=1
 visionweathermul=0.1
 heroscanhideweapons=1
+longnick=1
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2

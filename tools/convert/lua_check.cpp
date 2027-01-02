@@ -1906,6 +1906,8 @@ void CheckRules() {
     Expect(rules::g_values.sheathesWeapon, "spelladdon: heroscanhideweapons");
     addon("[gameplay]\n");
     Expect(!rules::g_values.sheathesWeapon, "spelladdon: a value is the game's again without its switch");
+    addon("[gameplay]\nlongnick=1\n");
+    Expect(rules::g_values.nameLength == 28.0f, "spelladdon: longnick");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

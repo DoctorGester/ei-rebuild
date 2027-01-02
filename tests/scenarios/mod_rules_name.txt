@@ -1,0 +1,88 @@
+# A long name for a hero of the network game by a mod's rules (docs/notes/lua-scripting.md, "Rules"): the mod
+# (tools/make_rules_mod.py) has longnick in its SPELLADDON.INI. 30 letters typed, 28 of them stay (the game's: 10), and
+# the made hero stands in the list with them.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_rules_mod.py
+mod harness_saves\rules_mod
+reject Script error
+waitmenu
+clickregion 5
+waitwindow 15 heroes
+wait 500
+clickregion 5
+frames 10
+clickregion 4
+frames 5
+key m
+frames 2
+key a
+frames 2
+key k
+frames 2
+key s
+frames 2
+key y
+frames 2
+key m
+frames 2
+key i
+frames 2
+key l
+frames 2
+key i
+frames 2
+key a
+frames 2
+capture ten
+key n
+frames 2
+key w
+frames 2
+key i
+frames 2
+key e
+frames 2
+key l
+frames 2
+key k
+frames 2
+key i
+frames 2
+key z
+frames 2
+key w
+frames 2
+key r
+frames 2
+key z
+frames 2
+key o
+frames 2
+key s
+frames 2
+key o
+frames 2
+key w
+frames 2
+key i
+frames 2
+key s
+frames 2
+key k
+frames 2
+capture typed
+key a
+frames 2
+key x
+frames 2
+capture more
+diffcapture ten typed 0.05 1 8 0 152 240 172
+samecapture typed more 8 0.001 0 152 240 172
+clickregion 1
+frames 10
+clickregion 1
+frames 10
+heroxp maksymilianwielkizwrzosowisk
+report
+quit
