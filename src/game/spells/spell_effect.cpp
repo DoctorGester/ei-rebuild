@@ -9,6 +9,7 @@
 #include "game/objects/map_object.h"
 #include "game/ai/sector_map.h"
 #include "game/script/script_lua_scheduler.h"
+#include "game/script/script_rules.h"
 #include "game/spells/spell.h"
 #include "game/spells/spell_effect_internal.h"
 #include "game/units/unit.h"
@@ -28,10 +29,10 @@ constexpr float kTargetThreshold = 0.5f;
 constexpr float kSplitDamage = 4.0f;
 } // namespace
 
-bool AcceptsAreaSpells(Unit* unit) {
-    if (unit->sizeClass != 0) return true;
-    float value = unit->GetPrototype()->height;
-    return value < kTargetThreshold;
+bool AreaSpellHits(Unit* unit, const Spell* spell) {
+    const bool hits = unit->sizeClass != 0 || unit->GetPrototype()->height < kTargetThreshold;
+    const std::string_view code = spell ? std::string_view(spell->GetPrototype()->code) : std::string_view();
+    return rules::AreaSpellHits(rules::ValuesOf(unit->ServerController()->stats), hits, code);
 }
 
 void SpellEffect::HitUnit(DamageInfo* hit, MapObject* unit) {

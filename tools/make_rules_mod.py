@@ -17,6 +17,7 @@ expforint=1.0
 fullexpforall=1
 nonstopmanaregen=1
 possessioncharmlink=1
+splashdamageonair=2
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2

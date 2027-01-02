@@ -449,7 +449,7 @@ it; clients see what it makes.
   after this hook), and the world methods below.
 - **The world methods** (the modders' table: docs/modding.md, "Spells"), each on the code the original's spells call:
   `FindUnits` (`sectorMap.FindUnitsInRadius`, sorted by distance then id; filters `SpellHostile` (CanAffect's ff / fe
-  test), `IsDead`, `AcceptsAreaSpells`, `SpellHasLineOfSight`, HitUnit's affect test, an id set), `CanAffect` (that
+  test), `IsDead`, `AreaSpellHits`, `SpellHasLineOfSight`, HitUnit's affect test, an id set), `CanAffect` (that
   test), `Damage` (`SpellEffect::TypedHit`, GetDamage's hit, then `HitUnit`; `noCredit` sets flags bit 0 for the call,
   as the walls' later pulses), `Heal` (`controller->Heal`), `Apply` / `Remove` / `Has` (`BuffRecord`, ApplyBuff's
   record, with the kind's place as its type: a spell's code or `"own"`; `MapObject::RemoveEffects` drops a type's
@@ -577,8 +577,9 @@ Lights: the prototype's fields 23-27 are its light (`lightColor`, `lightRange`, 
 `lightRange / max(lightRiseDivisor, 1)` a tick, the impact lights 1.5 times faster and further.
 
 Hits: HitUnit skips units the spell may not affect (only checked with a caster) and calls the controller's TakeHit;
-FindUnits `area` keeps the units that area spells hit (size class set, or the prototype's height below 0.5); the walls'
-FindUnits `along` only those within 0.5 of the vertical plane along their direction.
+FindUnits `area` keeps the units that area spells hit (size class set, or the prototype's height below 0.5, or as
+`rules::AreaSpellHits` says); the walls' FindUnits `along` only those within 0.5 of the vertical plane along their
+direction.
 
 Kept: healing reads the target's class without a null check; the light strike uses -7 as bolt width factor (Strike.lua);
 the light wall's footprint is half its bolt's `b - a` with the ends' heights in it (its reach grows with their

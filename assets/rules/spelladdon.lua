@@ -58,6 +58,14 @@ if gameplay.possessioncharmlink == 1 then
     end
 end
 
+-- Every area spell reaches those who fly (1), or Invoke Lightning alone (2).
+local onAir = gameplay.splashdamageonair
+if onAir == 1 or onAir == 2 then
+    function rules.AreaSpellHits(unit, hits, spell)
+        return hits or onAir == 1 or spell == "inv_lit"
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -71,7 +79,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        splashdamageonair
         batterycharge
         nightpowervisionpatch
         visioninweather

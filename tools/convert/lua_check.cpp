@@ -1878,6 +1878,12 @@ void CheckRules() {
     addon("[gameplay]\npossessioncharmlink=1\n");
     Expect(rules::AllowsSpell(false, "charm") && rules::AllowsSpell(true, "fireball") && !rules::AllowsSpell(false, "fireball"),
            "spelladdon: possessioncharmlink");
+    addon("[gameplay]\nsplashdamageonair=1\n");
+    Expect(rules::AreaSpellHits(unit, false, "fireball"), "spelladdon: splashdamageonair 1");
+    addon("[gameplay]\nsplashdamageonair=2\n");
+    Expect(rules::AreaSpellHits(unit, false, "inv_lit") && !rules::AreaSpellHits(unit, false, "fireball") &&
+               rules::AreaSpellHits(unit, true, "fireball"),
+           "spelladdon: splashdamageonair 2");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

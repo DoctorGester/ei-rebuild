@@ -367,6 +367,10 @@ bool RegeneratesMana(const UnitValues& unit, bool regenerates) {
 
 bool AllowsSpell(bool allowed, std::string_view spell) { return Ask(Hook::AllowsSpell, nullptr, allowed, {spell}); }
 
+bool AreaSpellHits(const UnitValues& unit, bool hits, std::string_view spell) {
+    return Ask(Hook::AreaSpellHits, &unit, hits, {spell});
+}
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);

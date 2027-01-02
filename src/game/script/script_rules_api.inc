@@ -39,6 +39,10 @@ EI_RULES_HOOK(RegeneratesMana, "unit: unit, regenerates: boolean", "boolean",
 EI_RULES_HOOK(AllowsSpell, "allowed: boolean, spell: string", "boolean",
               "whether a cast that has come to its end does anything (`spell`: the spell's code in spells.sdb); the "
               "game's: all but `\"possession\"`, `\"charm\"` and `\"link\"`, which it was shipped without")
+EI_RULES_HOOK(AreaSpellHits, "unit: unit, hits: boolean, spell: string", "boolean",
+              "whether a spell that hits an area (`spell`: its code in spells.sdb) hits the unit; the game's: all but "
+              "those that fly and are 0.5 high or more in their figure's record. Asked for each unit in the area, for "
+              "the target a unit would aim it at, and without a code by one that stands in a lasting spell")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

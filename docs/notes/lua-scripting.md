@@ -540,6 +540,7 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   - `RunCost`: unit_motion_tick.cpp.
   - `RegeneratesMana`: `UnitVitals::Regenerate`.
   - `AllowsSpell`: `WorldServer::CastSpell`.
+  - `AreaSpellHits`: the scripted spells' FindUnits and the AI's choice of a spell.
 
 ## Verification
 

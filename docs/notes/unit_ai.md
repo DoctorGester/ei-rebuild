@@ -41,7 +41,8 @@ RestoreCell, BridgeDeckAt).
   height, facing from the orientation). `AIViewer::Noise` (attacks, skills, explosions): hostile units within 50 whose
   hearing x loudness reaches hear it at the source's position. `MeasureExposure` (each server tick) writes five exposure
   ratios into the unit.
-- Targets: `AIBrain::Choose` scores candidates; `CanReach`: a spell aimed at no object vs a large size-class-0 unit: no;
+- Targets: `AIBrain::Choose` scores candidates; `CanReach`: a spell aimed at no object vs one its area does not hit
+  (`AreaSpellHits`): no;
   else the order check from the unit, or from the end of a path search with the target lifted. `AIAttention::Build`
   makes the option lists when a unit's controller is set up and on ApplyBehaviour.
 - FearMode's unset x is -1313.0f (0xC4A42000). AIMemory::Update takes over a noticed point inline (a delayed sound: level

@@ -42,6 +42,17 @@ click 400 560
 frames 3
 hudstate
 
+# A bat flies over the hero: a light strike (inv_lit) hits it, a fireball does not (the game's rules: neither).
+console @AddUnitToServer("Bat","BatRedM5","Bat",Add(GSGetVar(0,"hx"),8),GSGetVar(0,"hy"),0)
+waitfor 10 IsAlive(GetObjectByName("Bat"))
+console @BlockUnit(GetObjectByName("Bat"),1)
+console @GSSetVar(0,"bat",HP(GetObjectByName("Bat")))
+console @CastSpellPoint("fireball",GetX(GetObjectByName("Bat")),Sub(GetY(GetObjectByName("Bat")),4),GetX(GetObjectByName("Bat")),GetY(GetObjectByName("Bat")))
+wait 3000
+check IsEqual(HP(GetObjectByName("Bat")),GSGetVar(0,"bat"))
+console @CastSpellPoint("inv_lit",GetX(GetObjectByName("Bat")),Sub(GetY(GetObjectByName("Bat")),4),GetX(GetObjectByName("Bat")),GetY(GetObjectByName("Bat")))
+waitfor 5 IsLess(HP(GetObjectByName("Bat")),GSGetVar(0,"bat"))
+
 # Two wolves, enemies of the hero, standing blocked next to it.
 console @AddUnitToServer("MagicWolf0","WolfTutor","MagicWolf0",Add(GSGetVar(0,"hx"),3),GSGetVar(0,"hy"),0)
 console @AddUnitToServer("MagicWolf1","WolfTutor","MagicWolf1",GSGetVar(0,"hx"),Add(GSGetVar(0,"hy"),3),0)

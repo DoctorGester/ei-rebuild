@@ -150,8 +150,9 @@ constexpr bool NoPadding(const DamageInfo*) {
 
 // Either unit regards the other's side as hostile (CanAffect's "ff" / "fe").
 bool SpellHostile(const Unit* caster, const Unit* unit);
-// Whether area spells hit `unit`: units with a size class, and those whose prototype's height is below 0.5 (or NaN).
-bool AcceptsAreaSpells(Unit* unit);
+// Whether the area spell `spell` hits `unit`: units with a size class, and those whose prototype's height is below 0.5,
+// or as a mod's rules say: rules::AreaSpellHits. Without a spell the rules are told none.
+bool AreaSpellHits(Unit* unit, const Spell* spell);
 
 // An effect object a scripted cast made (ScriptSpellHost's bindings): in the world's timed objects until it goes.
 struct SpellOwned {
