@@ -52,6 +52,13 @@ EI_RULES_HOOK(NightLevel, "level: number, hours: number", "number",
 EI_RULES_HOOK(WeatherSight, "factor: number, weather: number", "number",
               "what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when "
               "it is dry, else 0.9")
+EI_RULES_HOOK(WeaponDamage, "unit: unit, damage: number", "number",
+              "the damage rolled for the unit's blow or shot with a weapon, before the spells on it and the other's "
+              "armour; asked for the units with a weapon of their own (the heroes), not for a monster's claws")
+EI_RULES_HOOK(SpellPower, "unit: unit, power: number, spell: string", "number",
+              "how strong the spell that the unit has cast is, its `damage` in spells.sdb with the runes' share "
+              "(`spell`: its code there); what it means is the spell's own: a harm, a healing, the strength of an "
+              "effect")
 
 EI_RULES_VALUE(SheathesWeapon, boolean, bool, sheathesWeapon, false,
                "the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare "

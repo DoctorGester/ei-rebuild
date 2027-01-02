@@ -15,11 +15,13 @@ waitfor 40 IsUnitBlocked(GetLeader())
 console @BlockUnit(GetLeader(),0)
 console @GodMode(0,1)
 
-# The hero's spells: charm, link and possession (the camp's magic page, as spells_hero.txt).
+# The hero's spells: lightning, charm, link and possession (the camp's magic page, as spells_hero.txt).
 console @GiveSkill(GetLeader(),"elemental",10)
 console @GiveSkill(GetLeader(),"sense",10)
 console @GiveSkill(GetLeader(),"astral",10)
 console @GiveIntelligence(GetLeader(),200)
+console @GiveItem(0,"spell container[lightning]")
+frames 5
 console @GiveItem(0,"spell container[charm]")
 frames 5
 console @GiveItem(0,"spell container[link]")
@@ -30,7 +32,7 @@ screen 5
 waitwindow 15 camp
 clickregion 5
 wait 500
-campputon 3008 3
+campputon 3008 4
 frames 3
 key esc
 waitwindow 15 battle
@@ -102,6 +104,21 @@ waitfor 25 IsLess(Mana(GetLeader()),GSGetVar(0,"m0"))
 frames 20
 hudstate spell link
 expectlog effects: Link (
+
+# He is clever beyond measure: his lightning's 8 becomes more than a hundred, a tenth of it on the head.
+console @SetWeather("clear")
+console @FixWorldTime(12)
+console @AddUnitToServer("Post","DragonkinGreenF7","Post",Add(GSGetVar(0,"hx"),7),GSGetVar(0,"hy"),0)
+waitfor 10 IsAlive(GetObjectByName("Post"))
+console @BlockUnit(GetObjectByName("Post"),1)
+console @SetPlayer(GetObjectByName("Post"),6)
+waitunit 10 Post
+console filter rpg on
+click 780 370
+wait 200
+clickunit Post
+waitfor 25 IsDead(GetObjectByName("Post"))
+expect electrical passed damage = 13.
 
 # Possession (the last): the hero sees what the wolf sees, here one more unit far from both, also after a save and its
 # load, until the spell ends. The first wolf is the hero's still.

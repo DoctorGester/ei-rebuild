@@ -46,6 +46,8 @@ bool AreaSpellHits(const UnitValues& unit, bool hits, std::string_view spell);
 bool WandAccepts(bool accepts, std::string_view spell, std::string_view runes);
 float NightLevel(float level, float hours);
 float WeatherSight(float factor, int weather);
+float WeaponDamage(const UnitValues& unit, float damage);
+float SpellPower(const UnitValues& unit, float power, std::string_view spell);
 
 // The text of a file of assets/rules ("spelladdon"); empty without one.
 std::string_view BuiltinFile(std::string_view name);

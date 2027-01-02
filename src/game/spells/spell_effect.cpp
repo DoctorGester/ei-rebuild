@@ -232,6 +232,11 @@ void StartScripted(SpellEffect* e) {
 
 void SpellEffect::Start(SpellType type) {
     flags &= ~1u;
+    if (caster) {
+        Spell* own = HeldSpell();
+        own->damage = rules::SpellPower(rules::ValuesOf(caster->ServerController()->stats), own->damage,
+                                        own->GetPrototype()->code);
+    }
     // Every case sets the state itself: the lasting one or the end.
     switch (type) {
     case SpellType::Possession: StartPossession(this); break;

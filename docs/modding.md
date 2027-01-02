@@ -2069,6 +2069,8 @@ return rules
 | `WandAccepts(accepts, spell, runes)` | whether the camp's constructor may put the spell into a wand, one the wand's charge and level allow (`spell`, and `runes`, those in it with a space between: their codes in spells.sdb); the game's: always |
 | `NightLevel(level, hours)` | how much of the night there is at `hours` (0 to 24), 1 all of it: by it a unit sees its night's share of its range. The game's: 0 from 8 to 20, then up to 1 at 24, and 1 until 8 |
 | `WeatherSight(factor, weather)` | what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when it is dry, else 0.9 |
+| `WeaponDamage(unit, damage)` | the damage rolled for the unit's blow or shot with a weapon, before the spells on it and the other's armour; asked for the units with a weapon of their own (the heroes), not for a monster's claws |
+| `SpellPower(unit, power, spell)` | how strong the spell that the unit has cast is, its `damage` in spells.sdb with the runes' share (`spell`: its code there); what it means is the spell's own: a harm, a healing, the strength of an effect |
 
 <!-- /lua-api -->
 
@@ -2116,6 +2118,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `nightpowervisionpatch` | `visionevening`, `visionnight`, `visionmorning`, `visionday`, `visionmulpowbetween` | `NightLevel` |
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
 | `heroscanhideweapons` | | `SheathesWeapon` |
+| `damageboost` (1) | `str`, `dex`, `int` | `WeaponDamage`, `SpellPower` |
 | `strengthstats` | `strhp`, `strdmg`, `strweight` | `HitPointsPerMight`, `DamagePerMight`, `CarriedPerStrength` |
 | `longnick` | | `NameLength` |
 | `infowindowremake` | | `ShowsHearing` |

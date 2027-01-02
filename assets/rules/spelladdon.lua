@@ -21,6 +21,13 @@ end
 -- What the log names: a switch that is on and has no rule here.
 local missing = {}
 
+-- Whether `switch`, which has several ways of its own, is set to the one there is a rule for.
+local function is(switch, followed)
+    local value = number(gameplay, switch, 0)
+    if value ~= 0 and value ~= followed then missing[#missing + 1] = string.format("%s=%g", switch, value) end
+    return value == followed
+end
+
 if gameplay.changeexpforint == 1 then
     local perPoint = number(gameplay, "expforint", 1.0245)
     function rules.ExperienceFactor(unit, factor)
@@ -112,6 +119,18 @@ if gameplay.strengthstats == 1 then
     rules.CarriedPerStrength = number(gameplay, "strweight", 12)
 end
 
+-- Each point of strength and dexterity above 25 strengthens a weapon by its share, each of intelligence a spell.
+if is("damageboost", 1) then
+    local strength, dexterity = number(gameplay, "str", 100.0012), number(gameplay, "dex", 100.0013)
+    local intelligence = number(gameplay, "int", 100.0014)
+    function rules.WeaponDamage(unit, damage)
+        return damage * (1 + (unit.strength - 25) / strength + (unit.dexterity - 25) / dexterity)
+    end
+    function rules.SpellPower(unit, power, spell)
+        return power * (1 + (unit.intelligence - 25) / intelligence)
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -125,7 +144,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        damageboost
         linkremaster
         visionfix aggrmod
         backstabsforall

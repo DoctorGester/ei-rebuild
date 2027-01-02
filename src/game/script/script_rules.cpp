@@ -381,6 +381,12 @@ float WeatherSight(float factor, int weather) {
     return Ask(Hook::WeatherSight, nullptr, factor, {static_cast<float>(weather)});
 }
 
+float WeaponDamage(const UnitValues& unit, float damage) { return Ask(Hook::WeaponDamage, &unit, damage); }
+
+float SpellPower(const UnitValues& unit, float power, std::string_view spell) {
+    return Ask(Hook::SpellPower, &unit, power, {spell});
+}
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);

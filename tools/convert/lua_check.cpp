@@ -1915,6 +1915,19 @@ void CheckRules() {
     Expect(rules::g_values.hitPointsPerMight == 0.01f && rules::g_values.damagePerMight == 0.25f &&
                rules::g_values.carriedPerStrength == 15.0f,
            "spelladdon: strengthstats");
+    const rules::UnitValues strong{.strength = 50.0f, .dexterity = 75.0f, .intelligence = 50.0f};
+    const rules::UnitValues weak{.strength = 15.0f, .dexterity = 25.0f, .intelligence = 15.0f};
+    lines.clear();
+    addon("[gameplay]\ndamageboost=3\n");
+    Expect(rules::WeaponDamage(strong, 8.0f) == 8.0f && told("no rule here for damageboost=3") == 1,
+           "spelladdon: another way of a switch is told");
+    addon("[gameplay]\ndamageboost=1\nstr=50\ndex=200\nint=100\n");
+    Expect(rules::WeaponDamage(strong, 8.0f) == 14.0f && rules::WeaponDamage(weak, 10.0f) == 8.0f &&
+               rules::SpellPower(strong, 8.0f, "lightning") == 10.0f && rules::SpellPower(weak, 10.0f, "healing") == 9.0f,
+           "spelladdon: damageboost");
+    addon("[gameplay]\ndamageboost=1\n");
+    Expect(std::abs(rules::WeaponDamage(strong, 8.0f) - 8.0f * (1.0f + 25.0f / 100.0012f + 50.0f / 100.0013f)) < 1e-5f,
+           "spelladdon: damageboost's own numbers");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

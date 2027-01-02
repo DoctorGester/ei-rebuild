@@ -65,5 +65,20 @@ waitfor 10 IsEqual(IsUnitVisible(GetObjectByName("Seen")),0)
 console @GSSetVar(0,"hp",MaxHP(GetLeader()))
 console @CastSpellUnit("strength",GetX(GetLeader()),GetY(GetLeader()),GetLeader())
 waitfor 5 IsGreater(MaxHP(GetLeader()),Mul(GSGetVar(0,"hp"),5))
+
+# Strong, he strikes the harder: 45 points of strength make a blow 41 times as much, the spell on him that six times.
+# From some 60 comes more than 10000 (the game's rules: some 80, by the spell alone).
+console @SetWeather("clear")
+console @GiveStrength(GetLeader(),Sub(45,GetStrength(GetLeader())))
+console @AddUnitToServer("Post","DragonkinGreenF7","Post",Add(GetX(GetLeader()),2),GetY(GetLeader()),0)
+waitfor 10 IsAlive(GetObjectByName("Post"))
+console @BlockUnit(GetObjectByName("Post"),1)
+console @SetPlayer(GetObjectByName("Post"),6)
+console @GodMode(0,1)
+wait 1000
+console filter rpg on
+console @Attack(GetLeader(),GetObjectByName("Post"))
+waitfor 30 IsDead(GetObjectByName("Post"))
+expect impaling passed damage = 1
 report
 quit

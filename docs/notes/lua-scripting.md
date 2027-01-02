@@ -544,6 +544,8 @@ into the mission script, console_addon.cpp), AddMob'd mobs, the zone's .mob and 
   - `WandAccepts`: the camp (`CampPages::CanEquip`).
   - `NightLevel`: `World::NightLevel`.
   - `WeatherSight`: `WorldServer::UpdateWeather`.
+  - `WeaponDamage`: `UnitServer::BuildAttackHit`.
+  - `SpellPower`: as a spell of a caster takes effect, once for each effect it makes (`SpellEffect::Start`).
 
 ## Verification
 
