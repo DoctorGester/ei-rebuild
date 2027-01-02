@@ -466,6 +466,8 @@ std::optional<Vector3> AIBrain::FindStandPoint(const Vector3& point, float radiu
     return spot;
 }
 
+FollowRange FollowRangeBehind(const Unit*) { return {g_logicSettings.followMinDist, g_logicSettings.followMaxDist}; }
+
 void AIBrain::UpdateFollow() {
     if (!target || target->IsDead()) {
         StopAction();
@@ -473,9 +475,7 @@ void AIBrain::UpdateFollow() {
     }
     if (followTimer++ < kFollowWait) return;
 
-    float farSq = g_logicSettings.followMaxDist * g_logicSettings.followMaxDist;
     Unit* self = owner->unit;
-    float nearSq = g_logicSettings.followMinDist * g_logicSettings.followMinDist;
     // A script may name another object as the leader (Follow): it ends the following like a lost leader (the
     // original read it as a unit).
     Unit* leader = UnitOrNull(target.Get());
@@ -483,6 +483,9 @@ void AIBrain::UpdateFollow() {
         StopAction();
         return;
     }
+    const FollowRange range = FollowRangeBehind(leader);
+    const float farSq = range.start * range.start;
+    const float nearSq = range.stop * range.stop;
     Vector3 toLeader = leader->localPosition - self->localPosition;
     int now = g_serverWorld.tick;
     float distance = std::sqrt(LengthSquared(toLeader));

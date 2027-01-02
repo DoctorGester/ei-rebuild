@@ -875,7 +875,7 @@ bool PlayerMode::StaysWithParty(AIBrain* brain, bool moving) {
         PlayerMode* mode = member->ServerController()->brain.FindModeOf<PlayerMode>();
         if (!mode || mode->leader != unit) continue;
         Vector3 d = member->localPosition - unit->localPosition;
-        float limit = g_logicSettings.followMaxDist * slack + 1.0f;
+        float limit = FollowRangeBehind(unit).start * slack + 1.0f;
         if (limit * limit < LengthSquared(d)) return false;
     }
     return true;
