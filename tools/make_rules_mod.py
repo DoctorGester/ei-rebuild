@@ -3,7 +3,7 @@ r"""A mod with rules of its own (tests/scenarios/mod_rules*.txt; docs/notes/lua-
 usage: python tools/make_rules_mod.py <saves dir>
 
 Writes <saves dir>\rules_mod (the scenarios' `mod harness_saves\rules_mod`): a SPELLADDON.INI with SpellAddon's
-settings, and a Res\rules\rules.lua that is asked after them.
+settings, the label of a unit's hearing, and a Res\rules\rules.lua that is asked after the settings.
 """
 import os, sys
 
@@ -29,12 +29,16 @@ visioninweather=1
 visionweathermul=0.1
 heroscanhideweapons=1
 longnick=1
+infowindowremake=1
+showtype=1
+showmanaforeveryone=1
 [rebalanceengine]
 rewriterunabilitytime=1
 newrunsystem=2
 runconst=0.004
 runconstex=0.4
 ''',
+    os.path.join('Res', 'texts', 'texts.toml'): '"string infounit_19" = "  Hearing:"\n',
     os.path.join('Res', 'rules', 'rules.lua'): '''-- Running costs ten times what SPELLADDON.INI came to.
 return {
     RunCost = function(unit, cost, maxMana) return cost * 10 end,

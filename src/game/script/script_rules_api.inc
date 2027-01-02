@@ -60,6 +60,14 @@ EI_RULES_VALUE(NameLength, number, float, nameLength, 10.0f,
                "the characters a hero of the network game may have in his name, and as many in the suffix he can be "
                "given later (1 to 200, without a fraction); above 10 they may also be wider than the field they are "
                "typed in")
+EI_RULES_VALUE(ShowsHearing, boolean, bool, showsHearing, false,
+               "the unit panel's numbers have the unit's hearing beside its sight (labelled by texts.res's "
+               "infounit_19, a mod's), and its attack and defence in one line")
+EI_RULES_VALUE(ShowsGait, boolean, bool, showsGait, false,
+               "the unit panel says how the unit moves for those that walk too (texts.res's move_0), not only for the "
+               "others")
+EI_RULES_VALUE(ShowsEveryMana, boolean, bool, showsEveryMana, false,
+               "the unit panel has the stamina bar for every unit, not only for the party's")
 
 EI_RULES_UNIT(strength, "its strength at the moment")
 EI_RULES_UNIT(dexterity, "its dexterity at the moment")

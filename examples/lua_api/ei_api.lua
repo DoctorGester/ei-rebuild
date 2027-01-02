@@ -550,6 +550,9 @@ function Particle:kill() end
 ---@field WeatherSight? fun(factor: number, weather: number): number # what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when it is dry, else 0.9
 ---@field SheathesWeapon? boolean # the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare hands; the game's: false
 ---@field NameLength? number # the characters a hero of the network game may have in his name, and as many in the suffix he can be given later (1 to 200, without a fraction); above 10 they may also be wider than the field they are typed in; the game's: 10.0
+---@field ShowsHearing? boolean # the unit panel's numbers have the unit's hearing beside its sight (labelled by texts.res's infounit_19, a mod's), and its attack and defence in one line; the game's: false
+---@field ShowsGait? boolean # the unit panel says how the unit moves for those that walk too (texts.res's move_0), not only for the others; the game's: false
+---@field ShowsEveryMana? boolean # the unit panel has the stamina bar for every unit, not only for the party's; the game's: false
 
 -- The rules files' own function.
 

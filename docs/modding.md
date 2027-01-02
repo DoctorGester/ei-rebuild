@@ -2080,6 +2080,9 @@ The values:
 |---|---|---|
 | `SheathesWeapon` | `false` | the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare hands |
 | `NameLength` | `10.0` | the characters a hero of the network game may have in his name, and as many in the suffix he can be given later (1 to 200, without a fraction); above 10 they may also be wider than the field they are typed in |
+| `ShowsHearing` | `false` | the unit panel's numbers have the unit's hearing beside its sight (labelled by texts.res's infounit_19, a mod's), and its attack and defence in one line |
+| `ShowsGait` | `false` | the unit panel says how the unit moves for those that walk too (texts.res's move_0), not only for the others |
+| `ShowsEveryMana` | `false` | the unit panel has the stamina bar for every unit, not only for the party's |
 
 <!-- /lua-api -->
 
@@ -2111,6 +2114,9 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
 | `heroscanhideweapons` | | `SheathesWeapon` |
 | `longnick` | | `NameLength` |
+| `infowindowremake` | | `ShowsHearing` |
+| `showtype` | | `ShowsGait` |
+| `showmanaforeveryone` | | `ShowsEveryMana` |
 
 And at the top of the file:
 
