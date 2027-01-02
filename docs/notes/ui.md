@@ -364,6 +364,23 @@ top panel. `UseNow` (`ui_hud_slots.cpp`) casts at once on the unit, or for an at
 - Spell buttons: the newest spell's region at (760, 470)-(800, 510), older ones 40 up; action column regions 0..40 x (470 -
   40 i)..(510 - 40 i); with a selected unit SetUnit adds "skill0011" (action -1) first, then science (action 0).
 
+- **The companions' spells (ours)**: with a member selected, a spell column of each of the player's own other members
+  (`BattleScreen::Companions`: `BoxMembers`, two at most) stands left of his (`HudSpellColumn::place` 1, 2; the
+  icons on a texture of their own). `ShowCompanionSpells` keeps them to the party and its spells every frame. Small
+  buttons, full size while their modifier is held, dark without the mana.
+  - Keys: Shift and a spell's key choose the first companion's, Alt the second's (`AskedCompanion`), with Ctrl too it
+    is cast at once. Without that companion the modifiers mean what they did: Alt, as Ctrl, casts the selected
+    member's own at once.
+  - The pending action holds who casts (`pendingCaster`, `UserIndexes`); the selected members stay as they are and get
+    no order. Alt or Ctrl still held with the click says nothing then, and the second half of a double click
+    (`companionClick`) orders the selected members nowhere.
+  - The server sends the party anew every minute or so, its items as new objects: the columns are built again, and a
+    spell aimed stays aimed while its button's tip says the same.
+  - At once: an attack at the nearest enemy of the companion, as the member's own; any other spell on the active member
+    (`ActiveMember`, the first selected), not on the companion. Without a living target: the "nomagic" sound.
+  - Several selected: the first of them is the active one, the others count as companions. Nothing new in the protocol
+    (`SendCastOnUnit` names its caster). Scenarios `companion_spells`, `net_companion_spells`.
+
 Regions without a button get SetTip(0), an empty tooltip. FCOMP-style compares treat NaN as equal (damage "Unknown" when all
 weights are zero; quest values 2 and 3).
 
@@ -667,6 +684,10 @@ closes. Close or Esc closes. It leaves a value no screen takes. In the base the 
 camp lists and edits them like any member (its hero arrows step through them). Closing it leaves the base screen as it
 was (its dialogue state, topics and regions); issue #2's dead topic lines came from an Esc on a topic list ("Briefing / base
 screen", MP1d).
+A unit that leaves the client world is taken out of the battle screen first (`BattleScreen::UnitRemoved`, from
+`WorldClient::RemoveObject`): the ids alone do not tell of a companion that comes back from the hero's death, a new unit
+with its old id, while the hero's new id may arrive some frames later. Before, the panels kept the old unit and the game
+could end in `HudQuickItems::Update`.
 The battle screen's client party puts the hero's companions (its party's records after the first, with a unit) right after
 the camera's hero (`companionPortraits`), so the HUD shows their portraits with health bars beside the other players'
 faces (AddPortrait centres the hero, its companions and the players); ToggleMember (portrait clicks, the member keys) then
@@ -892,7 +913,8 @@ pause (the clock's sound), 2 / 3 normal / fast speed (not while paused or on a n
 / 27 ms), 4 the objectives window of the player's zone, 0xB the camera follows the first selected member (or nobody), 0xC
 the camera faces north, 0x11..0x16 the order keys (orderKeys), 0x17..0x1A the selected members' movement mode 0..3 and 0x1B
 their flag (the movement panel), 0x1C / 0x1D the action buttons "follow" / "science", 0x1E..0x25 spells 0..7 and 0x2A..0x2D
-quick items 0..3 (cast or used at once with Ctrl or Alt), 0x26..0x29 weapons 0..3, 0x2E..0x31 the unit panel's body parts
+quick items 0..3 (cast or used at once with Ctrl or Alt; "The companions' spells" for theirs),
+0x26..0x29 weapons 0..3, 0x2E..0x31 the unit panel's body parts
 and 0x32 / 0x33 the top panel's pages (a panel slid away comes back, the choice already shown slides it away), 0x34 the map
 slides, 0x35 / 0x36 quick save / load ("saveq"), 0x37..0x39 party members 0..2 (ToggleMember; with Ctrl or Alt the camera
 follows the member), 0x3A every member selected (not on a network client), 0x3B the message window opens. Pause, the

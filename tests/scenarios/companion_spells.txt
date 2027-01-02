@@ -1,0 +1,207 @@
+# The companions' spells (ours; docs/notes/ui.md, "The companions' spells"). Three heroes of one party, each with
+# healing (the key 1), the second with lightning and the third with fireball (3). With the first selected:
+# - Ctrl, Shift and 1: the second heals the first at once. The first casts nothing.
+# - Alt and 1, a click on the first's portrait with Alt held: the third heals him.
+# - Shift and 1, a click on that portrait: the second does; Esc first drops the spell once. The party sent
+#   anew (partyresend: the same items as new objects) before the click leaves it aimed.
+# - Two selected: the spell helps the first of them, and the other casts it.
+# With the second selected Shift asks for the first's. Then at an enemy: Shift and 3 with a double click on it, whose
+# second half does not send the first there; Ctrl, Alt and 3 at once.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+timeout 90
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitfor 15 IsUnitBlocked(GetLeader())
+console @CreateParty(0,"Trio")
+console @AddUnitToParty(0,"Trio::Hero","Human Hero")
+console @AddUnitToParty(0,"Trio::One","Human Hero")
+console @AddUnitToParty(0,"Trio::Two","Human Hero")
+console @SetCurrentParty(0,"Trio")
+console @RedeployParty(0)
+waitfor 5 IsAlive(GetObjectByName("One"))
+waitfor 5 IsAlive(GetObjectByName("Two"))
+waitfor 5 IsAlive(GetObjectByName("Hero"))
+waitwindow 15 battle
+
+# The camp: lightning for the second, fireball for the third (the key 3).
+console @GiveSkill(GetObjectByName("One"),"elemental",5) GiveSkill(GetObjectByName("Two"),"elemental",5)
+console @GiveIntelligence(GetObjectByName("One"),60) GiveIntelligence(GetObjectByName("Two"),60)
+console @GiveItem(0,"spell container[lightning]")
+console @GiveItem(0,"spell container[fireball]")
+frames 5
+screen 5
+waitwindow 15 camp
+clickregion 5
+wait 500
+campnexthero
+campputon 3008 1
+campnexthero
+campputon 3008 1
+frames 3
+key esc
+waitwindow 15 battle
+frames 20
+key f1
+frames 5
+freeze
+capture companion_columns
+unfreeze
+
+# The second at once.
+waitfor 20 IsGreater(Mana(GetObjectByName("Hero")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Two")),49)
+console @InflictDamage(GetObjectByName("Hero"),20)
+frames 3
+console @GSSetVar(0,"hp",HP(GetObjectByName("Hero")))
+frames 3
+key 1 ctrl+shift
+waitfor 6 IsLess(Mana(GetObjectByName("One")),49)
+check IsGreater(Mana(GetObjectByName("Hero")),49)
+check IsGreater(Mana(GetObjectByName("Two")),49)
+waitfor 8 IsGreater(HP(GetObjectByName("Hero")),Add(GSGetVar(0,"hp"),3))
+
+# The third at once.
+waitfor 20 IsGreater(Mana(GetObjectByName("Hero")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Two")),49)
+console @InflictDamage(GetObjectByName("Hero"),20)
+frames 3
+console @GSSetVar(0,"hp",HP(GetObjectByName("Hero")))
+frames 3
+key 1 ctrl+alt
+waitfor 6 IsLess(Mana(GetObjectByName("Two")),49)
+check IsGreater(Mana(GetObjectByName("Hero")),49)
+check IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 8 IsGreater(HP(GetObjectByName("Hero")),Add(GSGetVar(0,"hp"),3))
+
+# The third, aimed, Alt held with the click.
+waitfor 20 IsGreater(Mana(GetObjectByName("Hero")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Two")),49)
+console @InflictDamage(GetObjectByName("Hero"),20)
+frames 3
+console @GSSetVar(0,"hp",HP(GetObjectByName("Hero")))
+frames 3
+key 1 alt
+frames 3
+click 345 550 alt
+waitfor 6 IsLess(Mana(GetObjectByName("Two")),49)
+check IsGreater(Mana(GetObjectByName("Hero")),49)
+check IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 8 IsGreater(HP(GetObjectByName("Hero")),Add(GSGetVar(0,"hp"),3))
+
+# The second, aimed: dropped once, then at the first's portrait.
+waitfor 20 IsGreater(Mana(GetObjectByName("Hero")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Two")),49)
+console @InflictDamage(GetObjectByName("Hero"),20)
+frames 3
+console @GSSetVar(0,"hp",HP(GetObjectByName("Hero")))
+frames 3
+key 1 shift
+frames 3
+freeze
+capture companion_aims
+unfreeze
+key esc
+frames 3
+key 1 shift
+frames 3
+console partyresend
+frames 10
+click 345 550
+waitfor 6 IsLess(Mana(GetObjectByName("One")),49)
+check IsGreater(Mana(GetObjectByName("Hero")),49)
+check IsGreater(Mana(GetObjectByName("Two")),49)
+waitfor 8 IsGreater(HP(GetObjectByName("Hero")),Add(GSGetVar(0,"hp"),3))
+
+# Two selected.
+waitfor 20 IsGreater(Mana(GetObjectByName("Hero")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Two")),49)
+console @InflictDamage(GetObjectByName("Hero"),20)
+frames 3
+console @GSSetVar(0,"hp",HP(GetObjectByName("Hero")))
+frames 3
+key f2 shift
+frames 3
+key 1 ctrl+shift
+waitfor 6 IsLess(Mana(GetObjectByName("One")),49)
+check IsGreater(Mana(GetObjectByName("Hero")),49)
+check IsGreater(Mana(GetObjectByName("Two")),49)
+waitfor 8 IsGreater(HP(GetObjectByName("Hero")),Add(GSGetVar(0,"hp"),3))
+
+# The second selected: Shift is the first.
+waitfor 20 IsGreater(Mana(GetObjectByName("Hero")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Two")),49)
+console @InflictDamage(GetObjectByName("One"),20)
+frames 3
+console @GSSetVar(0,"hp",HP(GetObjectByName("One")))
+frames 3
+key f2
+frames 3
+key 1 ctrl+shift
+waitfor 6 IsLess(Mana(GetObjectByName("Hero")),49)
+check IsGreater(Mana(GetObjectByName("One")),49)
+check IsGreater(Mana(GetObjectByName("Two")),49)
+waitfor 8 IsGreater(HP(GetObjectByName("One")),Add(GSGetVar(0,"hp"),3))
+
+# A tip names the one whose spell it is and the keys.
+move 738 490
+wait 1500
+freeze
+capture companion_tip
+unfreeze
+move 400 300
+
+# An enemy: lightning aimed by the second, then at once by the third.
+console @GSSetVar(0,"hx",GetX(GetObjectByName("Hero"))) GSSetVar(0,"hy",GetY(GetObjectByName("Hero")))
+key f4
+frames 3
+key a
+key f1
+frames 3
+waitfor 20 IsGreater(Mana(GetObjectByName("One")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Two")),49)
+waitfor 20 IsGreater(Mana(GetObjectByName("Hero")),49)
+console @AddUnitToServer("Wolf","DragonkinGreenF7","Wolf",Add(GSGetVar(0,"hx"),4),Sub(GSGetVar(0,"hy"),2),0)
+waitfor 10 IsAlive(GetObjectByName("Wolf"))
+console @BlockUnit(GetObjectByName("Wolf"),1)
+console @SetPlayer(GetObjectByName("Wolf"),6)
+frames 10
+freeze
+capture companion_wolf
+unfreeze
+console @GSSetVar(0,"wolf",HP(GetObjectByName("Wolf")))
+console @GSSetVar(0,"one",Mana(GetObjectByName("One"))) GSSetVar(0,"two",Mana(GetObjectByName("Two")))
+frames 3
+key 3 shift
+frames 3
+clickunit Wolf
+clickunit Wolf dbl
+waitfor 8 IsLess(HP(GetObjectByName("Wolf")),GSGetVar(0,"wolf"))
+check IsLess(Mana(GetObjectByName("One")),GSGetVar(0,"one"))
+check IsLess(Sub(GSGetVar(0,"two"),Mana(GetObjectByName("Two"))),0.1)
+frames 20
+check IsLess(DistanceUnitPoint(GetObjectByName("Hero"),GSGetVar(0,"hx"),GSGetVar(0,"hy")),0.1)
+console @KillUnit(GetObjectByName("Wolf"))
+waitfor 5 IsDead(GetObjectByName("Wolf"))
+console @AddUnitToServer("Next","DragonkinGreenF7","Next",Add(GSGetVar(0,"hx"),4),Sub(GSGetVar(0,"hy"),2),0)
+waitfor 10 IsAlive(GetObjectByName("Next"))
+console @BlockUnit(GetObjectByName("Next"),1)
+console @SetPlayer(GetObjectByName("Next"),6)
+frames 10
+console @GSSetVar(0,"wolf",HP(GetObjectByName("Next"))) GSSetVar(0,"two",Mana(GetObjectByName("Two")))
+frames 3
+key 3 ctrl+alt
+waitfor 8 IsLess(HP(GetObjectByName("Next")),GSGetVar(0,"wolf"))
+check IsLess(Mana(GetObjectByName("Two")),GSGetVar(0,"two"))
+check IsGreater(Mana(GetObjectByName("Hero")),49)
+report
+quit

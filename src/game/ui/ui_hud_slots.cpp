@@ -89,20 +89,15 @@ void MakePlain(UiMesh* sprite) {
 constexpr const char* kSoundNoMagic = "buttons\\battle\\nomagic.wav";
 
 // The shared tail of the quick item and the spell use: `spell` (an item's spell) used at once by `unit`'s
-// side. An attack spell goes to the nearest unit `unit` sees (none: the "nomagic" sound and the pending
-// action dropped; false), any other to `unit` itself; then UseOnUnit for a spell aimed at a unit, else
+// side. An attack spell goes to the nearest unit `unit` sees, any other to `helped` (none: the "nomagic" sound and the
+// pending action dropped; false); then UseOnUnit for a spell aimed at a unit, else
 // UseAtPoint at the target's position, with `quick`.
-bool UseAtOnce(BattleScreen* screen, Unit* unit, Spell* spell, bool quick) {
-    Unit* target = unit;
-    if (spell->Use().offensive) {
-        target = g_clientWorld.NearestVisibleUnit(unit);
-        if (!target) {
-            g_interface.PlayInterfaceSound(kSoundNoMagic);
-            screen->SetPendingAction(PendingAction::None, -1, -1);
-            return false;
-        }
-    } else if (!target) {
-        return true;
+bool UseAtOnce(BattleScreen* screen, Unit* unit, Unit* helped, Spell* spell, bool quick) {
+    Unit* target = spell->Use().offensive ? g_clientWorld.NearestVisibleUnit(unit) : helped;
+    if (!target) {
+        g_interface.PlayInterfaceSound(kSoundNoMagic);
+        screen->SetPendingAction(PendingAction::None, -1, -1);
+        return false;
     }
     if (spell->targetFlags & SpellTargetFlag::AtUnits)
         screen->UseOnUnit(target, quick, 0);
@@ -114,6 +109,8 @@ bool UseAtOnce(BattleScreen* screen, Unit* unit, Spell* spell, bool quick) {
 constexpr std::uint32_t kButtonColourOn = 0xFF404040;
 constexpr float kButtonScaleOn = 1.15f;
 constexpr float kButtonScaleOff = 1.0f;
+constexpr float kCompanionScale = 0.8f;      // a companion's spell while its modifier key is not held
+constexpr std::uint32_t kNoManaColour = 0xFF505050;
 constexpr float kQuickScaleOn = 0.65f;    // the unit's quick items (bottom row)
 constexpr float kQuickScaleOff = 0.55f;
 constexpr float kOwnScaleOn = 1.0f;       // the player's items (top row)
@@ -411,7 +408,7 @@ void HudQuickItems::UseNow(int slot) {
     owner->SetPendingAction(PendingAction::QuickOnUnit, slot, -1);
     QuickItemCategory category = item->GetCategory();
     if ((category == QuickItemCategory::Wand || category == QuickItemCategory::Potion) && item->spell)
-        if (!UseAtOnce(owner, unit, item->spell, true)) return;
+        if (!UseAtOnce(owner, unit, unit, item->spell, true)) return;
     g_interface.PlayInterfaceSound(kSoundClick);
     owner->SetPendingAction(PendingAction::None, -1, -1);
 }
@@ -581,8 +578,8 @@ void HudQuickItems::SetUnit(Unit* newUnit) {
 
 // --- Spell column ----------------------------------------------------------------------------------------------------
 
-HudSpellColumn::HudSpellColumn(BattleScreen* newOwner) : owner(newOwner) {
-    originX = screen_layout::EdgeShift();
+HudSpellColumn::HudSpellColumn(BattleScreen* newOwner, int newPlace) : owner(newOwner), place(newPlace) {
+    originX = screen_layout::EdgeShift() - place * kStep;
     rect = {760 + originX, 190, 800 + originX, 510};
     ClearSceneObjects();
     ClearRegions();
@@ -616,7 +613,8 @@ void HudSpellColumn::AddSpell(std::string_view model, std::string_view image) {
         float y = kColumnBottom - ((count - i) * kStep);
         sceneObjects[i]->Place(780.0f + originX, y, 40.0f);
     }
-    const IconPlace at = IconAt(count, 0x80);
+    // The texture's other half is the action column's, the two companions' share one.
+    const IconPlace at = IconAt(count, place == 1 ? 0 : 0x80);
     CopyImage(objects[0], image, kIconSize, kIconSize, kIconSize, kIconSize, at.x, at.y);
     UiMesh* sprite = AddSprite(model);
     SetOffsets(sprite, at.x, at.y + kIconSize);
@@ -645,17 +643,46 @@ void HudSpellColumn::Click(int index) {
     if (!item) return;
     Spell* spell = item->spell;
     if (!spell) return;
-    owner->SetPendingAction((spell->targetFlags & SpellTargetFlag::AtUnits) ? PendingAction::SpellOnUnit : PendingAction::SpellAtPoint, index, -1);
+    const bool atUnits = (spell->targetFlags & SpellTargetFlag::AtUnits) != 0;
+    owner->SetPendingAction(atUnits ? PendingAction::SpellOnUnit : PendingAction::SpellAtPoint, index, -1,
+                            place ? unit : nullptr);
 }
 
 void HudSpellColumn::ClickAlternate(int index) {
     if (!unit || index < 0 || index >= count) return;
-    owner->SetPendingAction(PendingAction::SpellOnUnit, index, -1);
+    owner->SetPendingAction(PendingAction::SpellOnUnit, index, -1, place ? unit : nullptr);
     Item* item = unit->GetSpell(index);
+    Unit* helped = place ? owner->ActiveMember() : unit;
+    if (helped && helped->IsDead()) helped = nullptr;
     if (item && item->spell)
-        if (!UseAtOnce(owner, unit, item->spell, false)) return;
+        if (!UseAtOnce(owner, unit, helped, item->spell, false)) return;
     g_interface.PlayInterfaceSound(kSoundClick);
     owner->SetPendingAction(PendingAction::None, -1, -1);
+}
+
+namespace {
+int IdOf(const Item* spell) { return spell ? spell->id : -1; }
+} // namespace
+
+bool HudSpellColumn::Shows(Unit* newUnit) const {
+    if (unit != newUnit) return false;
+    for (int i = 0; unit && i < std::ssize(shown); ++i)
+        if (IdOf(unit->GetSpell(i)) != shown[i]) return false;
+    return true;
+}
+
+std::string HudSpellColumn::TipOf(int index) const {
+    return index >= 0 && index < count && regions[index]->tip ? regions[index]->tip->source : std::string();
+}
+
+void HudSpellColumn::Update() {
+    UiWindow::Update();
+    if (place == 0) return;
+    const float scale = owner->AskedCompanion() == place ? kButtonScaleOff : kCompanionScale;
+    for (int i = 0; i < count; ++i) {
+        sceneObjects[i]->flatColour = unit->CanCastSpell(i) ? kWhite : kNoManaColour;
+        if (i != selected) sceneObjects[i]->SetScale(scale);
+    }
 }
 
 void HudSpellColumn::Highlight(int index, bool on) { HighlightButton(this, &selected, index, on); }
@@ -674,9 +701,11 @@ void HudSpellColumn::SetUnit(Unit* newUnit) {
 
     for (unsigned i = 0; i < 8; ++i) {
         Item* spell = unit->GetSpell(i);
+        shown[i] = IdOf(spell);
         if (!spell) continue;
         AddSpell(spell->PictureName(), spell->FigureName());
         tip = GetItemTexts(g_clientWorld.texts.get(), spell).name;
+        if (const std::string name = place ? owner->UnitName(unit) : ""; !name.empty()) tip += " - " + name;
 
         // The spell's numbers below its name: one line per label of the panel's table.
         Spell* data = spell->spell;    // the spell item's spell
@@ -727,6 +756,7 @@ void HudSpellColumn::SetUnit(Unit* newUnit) {
         // The slot's button is the one AddSpell just added (the original indexed the regions by slot, reading past
         // them after an empty slot); the tip's key is still by slot.
         regions.back()->SetTipString(tip, static_cast<int>(i) + 0x1E);
+        if (place) regions.back()->tip->keyPrefix = place == 1 ? "Shift+" : "Alt+";
     }
 }
 

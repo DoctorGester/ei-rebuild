@@ -210,6 +210,8 @@ public:
     void OnItemsPicked(const std::vector<Item*>& items, int money, bool crippled);
     void OnUnitJoined(Unit* unit);
     void OnUnitLeft(Unit* unit);
+    // Ours: the client world lets `unit` go: the battle screen, on top or not, forgets it.
+    void OnUnitRemoved(Unit* unit);
     void OnGameLost();
     void OnUnitSpeech(int id, AckKind kind);
     void OnPlayersChanged(int added);
@@ -475,6 +477,7 @@ struct UiTooltip {
     int keyWidth = 0;                // the title's last line with the key name, + 12
     int extra = 0;                   // a command whose key is shown
     const char* keyName = nullptr;   // that key's name, or null
+    const char* keyPrefix = "";      // ours: what is held with it ("Shift+")
     UiRegion* region = nullptr;     // the region it belongs to
     int width = 0;                   // widest line + 12 (a text only)
     int height = 0;                  // the lines' heights + 8

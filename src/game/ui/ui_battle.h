@@ -31,7 +31,7 @@ enum class PendingAction : int {
 
 // The in-game screen (CreateScreen id 1); its Create builds the HUD panels as children in order: weapon
 // bar, quick items, spell column, action column, portraits, unit panel, map, clock, movement panel, message
-// log, top panel. See docs/notes/ui.md, section 6.
+// log, top panel, and ours, the companions' spell columns. See docs/notes/ui.md, section 6.
 class BattleScreen : public UiContainer {
 public:
     // A click on `unit` (or, without one, at screen point x, y): with party members selected, by the pending
@@ -46,8 +46,9 @@ public:
     // exit whose "z.<zone>" variable is not 1 is remembered (exitPending).
     void OrderAt(Vector3 point, bool goTo, bool run);
     // The pending action becomes `mode` on `slot` with `item`, the panels' highlights move to `slot` in the
-    // panel of that mode. PendingAction::None with slot and item -1 cancels.
-    void SetPendingAction(PendingAction mode, int slot, int item);
+    // panel of that mode. PendingAction::None with slot and item -1 cancels. Ours: with `caster` the spell is that
+    // companion's, which casts it in place of the selected members.
+    void SetPendingAction(PendingAction mode, int slot, int item, Unit* caster = nullptr);
 
     // Reads the screen's saved state when a game is being loaded, else remembers the local player's first
     // hero.
@@ -98,6 +99,18 @@ public:
     void ToggleMember(int index);
     // The party indexes of the selected members (flag 0x10), in order.
     std::vector<int> SelectedIndexes() const;
+    // Ours: the same of who uses the pending spell or quick item.
+    std::vector<int> UserIndexes() const;
+    // Ours: the first selected member; null with nobody selected.
+    Unit* ActiveMember() const;
+    // Ours: the player's own members (BoxMembers) but the active one, in the portraits' order; none without an
+    // active one.
+    std::vector<Unit*> Companions() const;
+    // Ours: the place (1, 2) of the companion whose spells the keys choose now: Shift the first's, Alt the second's; 0
+    // the selected member's. Without a companion there the modifiers keep their own meaning.
+    int AskedCompanion() const;
+    // Ours: the companions' spell columns show who is there now, with the spells they have.
+    void ShowCompanionSpells();
     // Ours: how many members from the party's first a selection box may select: all in a single-player game; on a
     // multiplayer client the local hero and its companions (RebuildClientParty puts them first), never another
     // player's unit.
@@ -107,8 +120,8 @@ public:
     void AttackUnit(Unit* target, bool ctrl);
     // The same for a dead `target` (no kind, no levels).
     void OrderDeadUnit(Unit* target, bool ctrl);
-    // The pending spell (or with `quick` the quick item) used on `target` by each selected member; the
-    // pending action is dropped after.
+    // The pending spell (or with `quick` the quick item) used on `target` by each selected member, or by the pending
+    // caster; the pending action is dropped after.
     void UseOnUnit(Unit* target, bool quick, bool ctrl);
     // The same at the point. For the member that is `unit` itself the point first moves 0.1 behind it, for
     // it and the members after it.
@@ -125,6 +138,9 @@ public:
     void ItemsPicked(const std::vector<Item*>& items, int money, bool crippled);
     // A network client instead empties the top panel's page-0 text.
     void UnitLeft(Unit* unit) override;
+    // Ours: `unit` is about to go from the client world: no panel keeps it, and a network client's party is built anew
+    // at the next update. A companion comes back from the hero's death as a new unit of the same id.
+    void UnitRemoved(Unit* unit);
     // The count and ids of the selected party units, the map's zoom, the server flag (a byte), the local
     // player's first value, the top panel's page-0 text with its zero, exitPending (a byte), pendingExit.
     void SaveState() override;
@@ -157,6 +173,9 @@ public:
     PendingAction pendingAction = {};
     int pendingSlot = 0;
     int pendingItem = 0;
+    Unit* pendingCaster = nullptr;   // ours: the companion whose spell it is; null: the selected members'
+    // Ours: the last click was for a companion's spell: a double click's second half is no order then.
+    bool companionClick = false;
     // A zone exit OrderAt found under the clicked point; the update asks about leaving while exitPending is
     // set. Saved with the game (version 0x62).
     int pendingExit = 0;
@@ -166,6 +185,7 @@ public:
     HudWeaponBar* weaponBar = nullptr;
     HudQuickItems* quickItems = nullptr;
     HudSpellColumn* spellColumn = nullptr;
+    HudSpellColumn* companionSpells[2] = {};   // ours: the companions', by place - 1
     HudActionColumn* actionColumn = nullptr;
     HudPortraits* portraits = nullptr;
     HudUnitPanel* unitPanel = nullptr;
@@ -183,6 +203,7 @@ public:
     int questSound = 0;              // the quest sound to play (1 quest, 2 part done, 3 done)
     bool hasHero = false;            // a hero id was added (new game)
     PartyIds clientParty;            // the client's party ids last built
+    bool partyStale = false;         // ours: a unit of the party was removed since (UnitRemoved)
     int companionPortraits = 0;      // ours: the local hero's companions, the portraits after the first
     // The key a player's item gives when it starts mode 6; SelectUnit and the hover hand it to the target's
     // AcceptsKey.
