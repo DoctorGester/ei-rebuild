@@ -211,6 +211,7 @@ bool PlayerServer::OnUseOrder() {
     const UseSource kind = static_cast<UseSource>(skillWord);
     // A map object (the use order's target), or null.
     MapObject* object = g_serverWorld.FindObject(static_cast<unsigned>(objectId));
+    if (!object && kind == UseSource::SearchBody) return true;   // another player's hero has searched it since
 
     Unit* chosen = nullptr;
     if (std::ssize(units) >= 2) {

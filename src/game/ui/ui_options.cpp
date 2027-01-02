@@ -198,6 +198,10 @@ constexpr AddedText kAddedTexts[] = {
     {"tip option_flying_hp_scale", "Размер чисел урона над бойцами: 100% - как в оригинале (больше на очень высоких "
      "разрешениях)",
      "The size of the damage numbers over units: 100% is the original's (larger at very high resolutions)"},
+    {"action_pick_up", "Обыскать ближайшее тело", "Search the nearest body"},
+    {"tip action_pick_up", "Выбранный герой подойдёт к ближайшему телу, которое видно, и заберёт всё, что при нём. "
+     "Повторное нажатие - бегом",
+     "The selected hero walks to the nearest body in sight and takes what it has. Pressed again: at a run"},
     {"option_text_language", "Язык текста", "Text language"},
     {"tip option_text_language", "Язык текстов игры. Озвучка этого языка, если она есть, выбирается вместе с ним",
      "The language of the game's texts. Its voices, when installed, are chosen with it"},
@@ -275,7 +279,7 @@ bool GameTextsInRussian() {
     return std::any_of(title.begin(), title.end(), [](char c) { return c == '\xD0' || c == '\xD1'; });
 }
 
-const ActionDefinition kActionDefinitions[60] = /*00787070*/ {
+const ActionDefinition kActionDefinitions[kActionDefinitionCount + 1] = /*00787070*/ {
     {0, "", 0, 0},
     {1, "pause", 3, 6},
     {2, "decel", 3, 5},
@@ -336,6 +340,7 @@ const ActionDefinition kActionDefinitions[60] = /*00787070*/ {
     {57, "select3", 4, 2},
     {58, "select_all", 4, 4},
     {59, "tutorial_script", 10, 10},
+    {60, "pick_up", 5, 9},   // ours
 };
 
 void OptionsWindow::RefreshRows() {

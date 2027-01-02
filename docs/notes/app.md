@@ -70,8 +70,9 @@ keeps the line. The camera's side: core.md, "Camera".
 
 - `NamedFloatTable` (named_floats.cpp; party and player variables): a `lib::HashMap<std::string, float>`; Set of zero
   removes the entry (a NaN removes it too), CopyPrefixed, Load, Save.
-- Key bindings (key_bindings.cpp): config\keyboard.ini of "command key" lines, key texts from the platform's key
-  names; `platform.md` for the keys themselves.
+- Key bindings (key_bindings.cpp): config\keyboard.ini of "key command" lines, key texts from the platform's key
+  names; `platform.md` for the keys themselves. An action of ours ("pick_up") has a key of its own until the file names
+  it, when that key is free; left without a key, it is saved as "NONE pick_up".
 - The lever table (objects/lever.cpp, Levers.ldb).
 - The original's copy protection on every new object (a 1% `rand()` draw, then a list nothing fills) is not ported;
   nothing depends on its draw.

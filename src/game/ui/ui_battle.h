@@ -107,6 +107,9 @@ public:
     void AttackUnit(Unit* target, bool ctrl);
     // The same for a dead `target` (no kind, no levels).
     void OrderDeadUnit(Unit* target, bool ctrl);
+    // Ours, a key's: the selected members sent to the nearest dead unit in sight, as by a click on it; the key again,
+    // for the same one: at a run. The server picks the member as for a click.
+    void PickUpNearest();
     // The pending spell (or with `quick` the quick item) used on `target` by each selected member; the
     // pending action is dropped after.
     void UseOnUnit(Unit* target, bool quick, bool ctrl);
@@ -161,6 +164,14 @@ public:
     // set. Saved with the game (version 0x62).
     int pendingExit = 0;
     bool exitPending = false;
+    // PickUpNearest's last order: the body's id, the selected members, whether at a run, the client's tick.
+    struct PickUp {
+        int body = -1;
+        std::vector<int> members{};
+        bool run = false;
+        int tick = 0;
+    };
+    PickUp pickUp;
     // Key actions 0x11..0x16 held; AttackUnit's order kind is the first one set.
     std::uint8_t orderKeys[6] = {};
     HudWeaponBar* weaponBar = nullptr;

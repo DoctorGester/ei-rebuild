@@ -167,6 +167,11 @@ constexpr int kOrderKeyOfAction[6] = {0, 1, 5, 4, 3, 2};
 constexpr const char* kSoundSling = "buttons\\battle\\sling.wav";
 constexpr const char* kSoundOnOff = "buttons\\battle\\on_off.wav";
 constexpr const char* kQuickSaveName = "saveq";
+constexpr const char* kSoundNoTarget = "buttons\\battle\\nomagic.wav";
+
+// The pick-up key: how far from a selected member a body may lie, and the ticks it is not sent to the same one again.
+constexpr float kPickUpDistance = 30.0f;
+constexpr int kPickUpPause = 70;     // about 4 s
 
 // The key actions (the key table's values). A family of actions (the spells, the weapons) is a run of consecutive
 // numbers from its first, so they are numbers for the dispatch's `case Spell + 1:`, not an enum class.
@@ -193,6 +198,7 @@ constexpr int QuickLoad = 0x36;
 constexpr int Member = 0x37;        // .. 0x39: party members 0..2
 constexpr int SelectAll = 0x3A;
 constexpr int Message = 0x3B;
+constexpr int PickUp = 0x3C;        // ours
 } // namespace KeyAction
 
 // The action column's buttons the keys select (the original compares the names "follow" and "science"
@@ -652,6 +658,7 @@ void BattleScreen::LeftUp(UiEvent& event) {
         return;
     }
     viewPressed = false;
+    pickUp = {};     // the click may send them elsewhere
     WorldClient* world = &g_clientWorld;
     if (!boxSelecting) {
         Unit* unit = world->UnitAt(event.at);
@@ -1030,6 +1037,9 @@ void BattleScreen::KeyDown(UiEvent& event) {
         if (!party.empty() && party[0]) Speech(party[0]->id, AckKind::Selected, {});
         RefreshSelection();
         return;
+    case KeyAction::PickUp:
+        PickUpNearest();
+        return;
     case KeyAction::Message:
         g_interface.ShowMessage(true);
         event.handled = true;
@@ -1373,6 +1383,33 @@ void BattleScreen::OrderDeadUnit(Unit* target, bool ctrl) {
         portraits->Wobble(i, kWobbleNod);
     }
     if (!units.empty()) g_clientWorld.LocalView()->SendUseDead(units, target, ctrl);
+}
+
+void BattleScreen::PickUpNearest() {
+    const std::vector<int> selected = SelectedIndexes();
+    if (selected.empty()) return;
+    Unit* nearest = nullptr;
+    float best = kPickUpDistance * kPickUpDistance;
+    for (const int id : g_clientWorld.LocalView()->partyUnitIds) {   // the units in sight
+        Unit* body = g_clientWorld.FindUnit(id);
+        if (!body || !body->IsDead()) continue;
+        for (const int i : selected) {
+            const float distance = DistanceSquaredXY(body->localPosition, party[i]->localPosition);
+            if (distance >= best) continue;
+            best = distance;
+            nearest = body;
+        }
+    }
+    if (!nearest) {
+        g_interface.PlayInterfaceSound(kSoundNoTarget);
+        return;
+    }
+    const int now = g_clientWorld.ticksRun;
+    const bool again = nearest->id == pickUp.body && selected == pickUp.members;
+    // On his way at a run or at it already: the order given anew would only make him begin again.
+    if (again && pickUp.run && now - pickUp.tick < kPickUpPause) return;
+    pickUp = {nearest->id, selected, again, now};
+    OrderDeadUnit(nearest, again);
 }
 
 // --- the pending spell or quick item used --------------------------------------------------------
