@@ -94,6 +94,7 @@ Windows Registry Editor Version 5.00
 "SwitchFilters"=dword:00000001
 "CursorScale"=dword:00000064
 "FlyingHPScale"=dword:00000064
+"FollowDistance"=dword:00000002
 "SoftwareCursor"=dword:00000000
 "CD1 Label"="EICD1"
 "CD2 Label"="EICD2"
@@ -245,6 +246,7 @@ Windows Registry Editor Version 5.00
 "SwitchFilters"=dword:00000001
 "CursorScale"=dword:00000064
 "FlyingHPScale"=dword:00000064
+"FollowDistance"=dword:00000002
 "SoftwareCursor"=dword:00000000
 "ToolTip Time"=hex:00,00,00,3f
 "USESWCURSORS"=dword:00000000

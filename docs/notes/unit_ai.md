@@ -25,7 +25,10 @@ RestoreCell, BridgeDeckAt).
   attention and sight-cell cache included (a reset controller is only created or torn down); `callRadius` (10 after
   Init; equal to [Logic] CallForHelpRadiusDefault becomes CallForHelpRadius on load, NaN too); FindStandPoint's cooldown (after a failure, a third of the distance in calls, at
   most 10); UpdateFollow's timer (acts from 8; an order sets 0 or 6). Its distances: `FollowRangeBehind`
-  (ai.reg's FollowMinDist and FollowMaxDist); `StaysWithParty` waits by the same. The attention: two arrays of `AIAttackOption`
+  (ai.reg's FollowMinDist and FollowMaxDist; ours: [game] FollowDistance behind a player's unit, 2 .. 10 by
+  `options::FollowInRange`, unless it stands in an exit, where the whole party has to gather; the server's brains ask, so
+  in a network game the host's counts; then a follower whose leader walks past it only steps aside, where the original's
+  goes on beside the leader's way ahead); `StaysWithParty` waits by the same. The attention: two arrays of `AIAttackOption`
   (`weapons`: the weapon and the attack spells, kinds 1..4; `spells`: the helping ones, 5..7) and the heal weight.
 - Calls for help: `CallAllies` lists the units within the call radius of the owner through the sector map; each allied
   one's memory hears a call of delay 0x1A (earlier unflagged records of delay >= 0x1A are dropped, then {point, delay, 0,

@@ -47,6 +47,11 @@ inline constexpr int kDefaultTimeScale = 60;         // the day and night clock:
 inline constexpr const char* kDefaultMapName = "Zone1.mpr";
 inline constexpr const char* kDefaultStreamingSound = "melody.mp3";
 
+// The follow distance's range. The nearest is ai.reg's (FollowMinDist, 2 in the original).
+constexpr int kNearestFollow = 2;
+constexpr int kFarthestFollow = 10;
+inline int FollowInRange(int distance) { return std::clamp(distance, kNearestFollow, kFarthestFollow); }
+
 // The whole object; the settings file's value names in comments (a member named after its value is not commented).
 // The sections: options.cpp's tables.
 class GameOptions {
@@ -111,6 +116,7 @@ public:
     int drawFlyingHp = 0;            // DrawFlyingHP
     int flyingHpScale = 100;         // FlyingHPScale: the damage numbers' size, percent of their size at the window's
     int cursorScale = 100;           // CursorScale: the cursor's size, percent of its size at the window's (CursorScale, ui_cursor.h)
+    int followDistance = kNearestFollow;   // FollowDistance: where followers stop (FollowInRange)
     int showTutorial = 0;
     int autosave = 0;
     float toolTipTime = 0.0f;        // "ToolTip Time"
