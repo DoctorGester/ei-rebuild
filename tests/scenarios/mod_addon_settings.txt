@@ -1,0 +1,25 @@
+# What a mod's ai.reg [Addon] section changes in fights (docs/notes/mods.md, "The addon's settings"); the mod is
+# tools/make_addon_mod.py's.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+# prepare: make_addon_mod.py
+mod harness_saves\addon_mod
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+console @BlockUnit(GetLeader(),0)
+waitwindow 15 battle
+
+# DisableCrippledHL: a fireball far beyond what a wolf can take severs none of its parts (the game's rules: some).
+console filter rpg on
+console @AddUnitToServer("Wolf","WolfTutor","Wolf",GetX(GetLeader()),Add(GetY(GetLeader()),9),0)
+waitfor 10 IsAlive(GetObjectByName("Wolf"))
+console @BlockUnit(GetObjectByName("Wolf"),1)
+reject HL was crippled
+console @CastSpellUnit("fireball",GetX(GetLeader()),Add(GetY(GetLeader()),5),GetObjectByName("Wolf"))
+waitfor 10 IsDead(GetObjectByName("Wolf"))
+expect HL is dead
+report
+quit

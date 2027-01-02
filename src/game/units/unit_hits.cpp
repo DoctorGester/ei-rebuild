@@ -121,9 +121,10 @@ int UnitStats::DamageSlot(Unit* unit, UnitVitals* vitals, const DamageInfo* hit,
         if (hit->backstabFactor > 1.0f) typeDamage = typeDamage * hit->backstabFactor;
         float current = slot.current - typeDamage;
         slot.current = current;
-        // Severed by a full hit on a vital damage type, or below -5 times its maximum.
-        bool severed = (typeDamage >= slot.maximum && (slot.vitalMask & (1u << type)) != 0) ||
-                       current < slot.maximum * kOverkill;
+        // Severed by a full hit on a vital damage type, or below -5 times its maximum; with a mod's setting never.
+        bool severed = !g_logicSettings.disableCrippled &&
+                       ((typeDamage >= slot.maximum && (slot.vitalMask & (1u << type)) != 0) ||
+                        current < slot.maximum * kOverkill);
         if (severed) {
             if (slot.kind > 1) {
                 AckKind remark = slot.type == 2 ? AckKind::ArmCrippled : slot.type == 3 ? AckKind::LegCrippled : AckKind::None;

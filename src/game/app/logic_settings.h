@@ -54,6 +54,7 @@ struct LogicSettings {
     float defence[3] = {1.0f, 1.0f, 1.0f};
     // [Addon], a mod's: every quest zone of a multiplayer base is offered, not one per map (PickZones).
     bool showAllQuests = false;
+    bool disableCrippled = false;   // a hit that would sever a body part disables it (UnitStats::DamageSlot)
     // [AddonPerk], a mod's: the level the trade panel trains each skill to, by its index in UnitStats::skills.
     int skillCaps[6] = {100, 100, 100, 100, 100, 100};
 };

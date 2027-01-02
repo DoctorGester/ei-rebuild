@@ -210,6 +210,7 @@ GuardRadius = 12
 # Config\ai.reg.toml: settings the game does not have in its own file.
 [Addon]
 ShowAllQuests = 1              # every quest of a multiplayer base is on offer, not one per map
+DisableCrippledHL = 1          # a body part that would be severed is only disabled, and heals
 
 [AddonPerk]                    # the level each skill can be trained to in the camp (without a line 100, at most 255)
 Melee = 120
