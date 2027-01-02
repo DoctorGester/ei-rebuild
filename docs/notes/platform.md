@@ -229,7 +229,8 @@ What SDL's backend does (platform_sdl.cpp):
   (only on a change of active / minimised), the close request (and SDL's quit) `CloseRequested`, and so is Alt+F4's
   press (Alt without Ctrl, `sdl_input::IsCloseKey`, on every system; no key event for it, its release still comes; the
   harness's backend and its key steps do the same, a live recording ends on it as on the window's close). Alt+Tab is
-  the system's switcher: the game sees the focus it took. SDL keeps the cursor
+  the system's switcher: the game sees the focus it took. On macOS the window's close request is dropped while Cmd is
+  held: it is the Window menu's Close on Cmd+W; Cmd+Q comes as SDL's quit and still ends the game. SDL keeps the cursor
   set over its window and the screen saver off itself; exposures are not passed on (the renderer presents on its own).
 - **Keys** (sdl_keys.cpp): the `Key` and the set-1 scan code (0x100 extended) from the key's place (a table of US
   positions); the keys a layout moves (the digit row, the letters, the main block's punctuation) take the active

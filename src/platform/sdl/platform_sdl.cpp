@@ -153,7 +153,19 @@ void Queue(EventType type) {
     Queue(event);
 }
 
+#if defined(__APPLE__)
+// Cmd as of the event being taken: SDL_GetModState already knows of a release that waits behind it.
+bool g_commandHeld = false;
+
+void NoteCommand(const SDL_Event& e) {
+    if (e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) g_commandHeld = (e.key.mod & SDL_KMOD_GUI) != 0;
+}
+#endif
+
 void Take(const SDL_Event& e) {
+#if defined(__APPLE__)
+    NoteCommand(e);
+#endif
     if (sdl_input::IsCloseKey(e)) {
         Queue(EventType::CloseRequested);
         return;
@@ -168,6 +180,11 @@ void Take(const SDL_Event& e) {
         break;
     // The player closes the window (or the system ends the session): the game decides.
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+#if defined(__APPLE__)
+        // The Window menu's Close on Cmd+W, a slip of the hand next to the game's keys. Cmd+Q comes as the quit below.
+        if (g_commandHeld) break;
+#endif
+        [[fallthrough]];
     case SDL_EVENT_QUIT: Queue(EventType::CloseRequested); break;
     default: break;
     }
