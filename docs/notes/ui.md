@@ -348,6 +348,11 @@ top panel. `UseNow` (`ui_hud_slots.cpp`) casts at once on the unit, or for an at
   a single-player game. A click without a drag keeps the original's path. The orders already send every selected
   unit (OrderAt, AttackUnit, UseOnUnit / UseAtPoint loop over them). Scenario `net_pair_companion` (`boxselect`,
   `selected`, `unitnear`).
+- **The pick-up key (ours)**: `BattleScreen::PickUpNearest` gives the order a click on a dead unit gives (`SendUseDead`, 0x36)
+  for the nearest body in sight (`partyUnitIds`) within 30 of a selected member; nothing new in the protocol, and the
+  server picks the member as for a click. Pressed again for the same body: at a run; then not again for about 4 s, since
+  the order given anew starts the search over. Without a body: the "nomagic" sound. Chests are levers, like doors and
+  bridges, so the key leaves them. Scenario `pick_up_key`.
 - **Pending action** (`BattleScreen::SetPendingAction(mode, slot, item)`; a cancel is (PendingAction::None, -1, -1)): every
   highlight off, then the slot's button highlighted in the mode's panel. Modes: 1 / 2 a spell on a unit / at a point (spell
   data flag 0x10000000 or not), 3 / 4 a quick item's spell likewise, 6 a player's item, 7 follow, 8 an order on an object
@@ -463,7 +468,7 @@ the digest), the graphics rows ui_options_graphics; objectives ui_hud's TAB (Reb
   row; the display group is full, the cursor's size and SoftwareCursor's switch are rows 9 and 10 of the mouse's group
   and WeatherOnGround is the display group's row 1; 0-20 the original's, 21 our resolution row, a drop-down list: renderer.md, "Resolution changes"; 22-26 our
   graphics rows in the display group's free rows 8 and 10-13, kind 3 a spin control over a list of choices: renderer.md,
-  "The graphics rows"; the shadows row 0 is kind 3 too: off, on, on with clouds; their labels and tips are added texts, Russian where the game's are), 59 key actions; 14 rows, 11
+  "The graphics rows"; the shadows row 0 is kind 3 too: off, on, on with clouds; their labels and tips are added texts, Russian where the game's are), 60 key actions; 14 rows, 11
   groups. The slider (`UiSlider : UiScrollbar`): `upButton` (left, bottom - 10, left + 12, bottom), `downButton` (right
   - 12, bottom - 10, right, bottom), `trackArea` (left, top, right, bottom - 10); the scroll bar's depth is 3.0. The
   edit field's keys: Backspace, End, Home, Left, Right, Delete. Key names are followed by "  |  ".
@@ -895,7 +900,8 @@ their flag (the movement panel), 0x1C / 0x1D the action buttons "follow" / "scie
 quick items 0..3 (cast or used at once with Ctrl or Alt), 0x26..0x29 weapons 0..3, 0x2E..0x31 the unit panel's body parts
 and 0x32 / 0x33 the top panel's pages (a panel slid away comes back, the choice already shown slides it away), 0x34 the map
 slides, 0x35 / 0x36 quick save / load ("saveq"), 0x37..0x39 party members 0..2 (ToggleMember; with Ctrl or Alt the camera
-follows the member), 0x3A every member selected (not on a network client), 0x3B the message window opens. Pause, the
+follows the member), 0x3A every member selected (not on a network client), 0x3B the message window opens, 0x3C (ours,
+"pick_up", key G) `PickUpNearest`. Pause, the
 objectives, the movement keys, the message window and the escape menu mark the key used.
 
 ### OnQuestVariable

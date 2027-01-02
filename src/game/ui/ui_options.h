@@ -67,11 +67,11 @@ struct ActionDefinition {
     int row = 0;
 };
 
-constexpr int kActionDefinitionCount = 59;
+constexpr int kActionDefinitionCount = 60;
 
-// The key actions (a table of 60; the first is a blank id 0): the key bindings file's names and the options
+// The key actions: the key bindings file's names and the options
 // window's rows (group, row).
-extern const ActionDefinition kActionDefinitions[60];
+extern const ActionDefinition kActionDefinitions[kActionDefinitionCount + 1];   // the first a blank id 0
 
 // The rows of the shown group point at them.
 struct OptionSetting {

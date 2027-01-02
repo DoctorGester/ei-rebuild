@@ -1,0 +1,50 @@
+# The pick-up key (G; ui_battle.cpp, BattleScreen::PickUpNearest): with no body in sight it orders nothing. Of two dead
+# wolves the hero goes to the nearer one and takes what it has, then to the other one; the key pressed on and on does not
+# hold him up. A third, out of his sight, stays.
+# Only on the vanilla data: the Rebirth run reaches no code and checks nothing the vanilla run does not.
+# installs: vanilla
+timeout 120
+reject Script error
+waitmenu
+console thingamabob
+newgame
+waitfor 15 IsGreater(HP(GetLeader()),0)
+waitfor 40 IsUnitBlocked(GetLeader())
+console @BlockUnit(GetLeader(),0)
+console @GodMode(0,1)
+console @GSSetVar(0,"hx",GetX(GetLeader()))
+console @GSSetVar(0,"hy",GetY(GetLeader()))
+waitwindow 15 battle
+key f1
+frames 5
+key g
+frames 30
+console @AddUnitToServer("Near","WolfGreyF1","Near",GSGetVar(0,"hx"),Sub(GSGetVar(0,"hy"),9),0)
+console @AddUnitToServer("Next","WolfGreyF1","Next",GSGetVar(0,"hx"),Sub(GSGetVar(0,"hy"),12),0)
+waitfor 10 Mul(IsAlive(GetObjectByName("Near")),IsAlive(GetObjectByName("Next")))
+console @InflictDamage(GetObjectByName("Near"),100000)
+console @InflictDamage(GetObjectByName("Next"),100000)
+waitfor 10 Mul(IsDead(GetObjectByName("Near")),IsDead(GetObjectByName("Next")))
+frames 30
+key g
+waitfor 15 WasLooted(GetObjectByName("Near"))
+check Not(WasLooted(GetObjectByName("Next")))
+key g
+frames 5
+key g
+frames 5
+key g
+frames 5
+key g
+waitfor 15 WasLooted(GetObjectByName("Next"))
+console @AddUnitToServer("Far","WolfGreyF1","Far",GSGetVar(0,"hx"),Add(GSGetVar(0,"hy"),45),0)
+waitfor 10 IsAlive(GetObjectByName("Far"))
+console @InflictDamage(GetObjectByName("Far"),100000)
+waitfor 10 IsDead(GetObjectByName("Far"))
+frames 30
+key g
+frames 200
+check Not(WasLooted(GetObjectByName("Far")))
+key esc
+report
+quit

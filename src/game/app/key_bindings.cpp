@@ -16,9 +16,12 @@
 #include "game/app/key_bindings.h"
 #include "game/app/singletons.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <memory>
 #include <format>
+#include <string_view>
 
 // The keys (UiKeyName): scan code, the bindings file's name and Windows' text
 // (LoadKeyBindings fills it). The actions' table (kActionDefinitions) follows it in memory.
@@ -45,9 +48,26 @@ namespace keybind {
 namespace {
 
 constexpr int kKeyCount = kUiKeyNameCount;
-constexpr int kActionCount = 60;
+constexpr int kActionCount = kActionDefinitionCount + 1;
 
+// An action the original game has not, and its key until the file names it: a file from before it has no line for it.
+constexpr const char* kAddedAction = "pick_up";
+constexpr const char* kAddedActionKey = "G";
+// Stands for the key of an added action the player has left without one (no key has this name, so the line binds
+// nothing, in the original game either).
+constexpr const char* kNoKey = "NONE";
 
+// The entry of a name in the tables (the actions' first is blank); null for none.
+const UiKeyName* KeyNamed(std::string_view name) {
+    for (const UiKeyName& key : g_keyNames)
+        if (text::CompareIgnoringCase(key.file, name) == 0) return &key;
+    return nullptr;
+}
+const ActionDefinition* ActionNamed(std::string_view name) {
+    for (const ActionDefinition& action : kActionDefinitions)
+        if (text::CompareIgnoringCase(action.name, name) == 0) return &action;
+    return nullptr;
+}
 
 } // namespace
 
@@ -71,27 +91,22 @@ void LoadKeyBindings() {
     std::string bytes;
     std::memset(g_keyActions, 0, 0x200);
     if (!platform::ReadWholeFile(g_dataFolder + "config\\keyboard.ini", &bytes)) return;
+    const ActionDefinition* added = ActionNamed(kAddedAction);
     for (const std::string& line : str::Lines(bytes)) {
         words = text::SplitWords(line, ' ');
         if (words.size() <= 1) continue;
-        bool known = false;
-        int key = 0;
-        for (; key < kKeyCount; ++key) {
-            if (text::CompareIgnoringCase(g_keyNames[key].file, words[0]) == 0) {
-                known = true;
-                break;
-            }
-        }
-        for (int action = 0; action < kActionCount; ++action) {
-            if (text::CompareIgnoringCase(kActionDefinitions[action].name, words[1]) != 0) continue;
-            if (known) g_keyActions[g_keyNames[key].scan] = static_cast<signed char>(kActionDefinitions[action].id);
-            break;
-        }
+        const ActionDefinition* action = ActionNamed(words[1]);
+        if (!action) continue;
+        if (action == added) added = nullptr;
+        if (const UiKeyName* key = KeyNamed(words[0])) g_keyActions[key->scan] = static_cast<signed char>(action->id);
     }
+    if (!added) return;
+    std::int8_t& free = g_keyActions[KeyNamed(kAddedActionKey)->scan];
+    if (free == 0) free = static_cast<std::int8_t>(added->id);
 }
 
 // One line per scan code with an action, when both the key and the action are known:
-// key name, action name.
+// key name, action name. An added action without a key has its line too, so that it stays without one.
 void SaveKeyBindings() {
     platform::File file;
     if (!file.Open(g_dataFolder + "config\\keyboard.ini", platform::FileMode::Create)) return;
@@ -112,6 +127,8 @@ void SaveKeyBindings() {
             break;
         }
     }
+    if (const int id = ActionNamed(kAddedAction)->id; std::ranges::find(g_keyActions, id) == std::end(g_keyActions))
+        file.WriteLine(std::format("{} {}", kNoKey, kAddedAction));
     file.Close();
 }
 
