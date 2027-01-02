@@ -18,7 +18,7 @@ namespace ei::verify::input {
 
 // A key pressed or released: the key, its set-1 scan code (0x100 extended) and the modifiers held
 // (platform::kModifier...).
-void PressKey(platform::Key key, unsigned scan, std::uint8_t modifiers = 0);
+void PressKey(platform::Key key, unsigned scan, std::uint8_t modifiers = 0, bool repeat = false);
 void ReleaseKey(platform::Key key, unsigned scan, std::uint8_t modifiers = 0);
 // A typed character (at most U+FFFF) with the scan code of the key that typed it.
 void TypeCharacter(unsigned character, unsigned scan);
