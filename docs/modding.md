@@ -2071,6 +2071,7 @@ return rules
 | `WeatherSight(factor, weather)` | what a unit's sight range is multiplied by in the weather (0 dry, 1 rain, 2 snow); the game's: 1 when it is dry, else 0.9 |
 | `WeaponDamage(unit, damage)` | the damage rolled for the unit's blow or shot with a weapon, before the spells on it and the other's armour; asked for the units with a weapon of their own (the heroes), not for a monster's claws |
 | `SpellPower(unit, power, spell)` | how strong the spell that the unit has cast is, its `damage` in spells.sdb with the runes' share (`spell`: its code there); what it means is the spell's own: a harm, a healing, the strength of an effect |
+| `LinkFlow(flow, mana, maxMana, otherMana, otherMax, power)` | the stamina that goes from the caster of a link to the one he is linked to (below 0: to him), asked every 32 ticks of it, `power` being the spell's strength; no more goes than one has and the other has room for. The game's: none, its link does nothing but hold. Asked only when both can have stamina |
 
 <!-- /lua-api -->
 
@@ -2119,6 +2120,7 @@ The switches of `SPELLADDON.INI` the game follows, with their parameters:
 | `visioninweather` | `visionweathermul` | `WeatherSight` |
 | `heroscanhideweapons` | | `SheathesWeapon` |
 | `damageboost` (1) | `str`, `dex`, `int` | `WeaponDamage`, `SpellPower` |
+| `linkremaster` (1) | | `LinkFlow` |
 | `strengthstats` | `strhp`, `strdmg`, `strweight` | `HitPointsPerMight`, `DamagePerMight`, `CarriedPerStrength` |
 | `longnick` | | `NameLength` |
 | `infowindowremake` | | `ShowsHearing` |

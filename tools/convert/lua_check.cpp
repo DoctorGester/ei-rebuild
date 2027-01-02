@@ -1928,6 +1928,13 @@ void CheckRules() {
     addon("[gameplay]\ndamageboost=1\n");
     Expect(std::abs(rules::WeaponDamage(strong, 8.0f) - 8.0f * (1.0f + 25.0f / 100.0012f + 50.0f / 100.0013f)) < 1e-5f,
            "spelladdon: damageboost's own numbers");
+    addon("[gameplay]\nlinkremaster=1\n");
+    Expect(rules::LinkFlow(0.0f, 40.0f, 50.0f, 10.0f, 50.0f, 20.0f) == 15.0f &&
+               rules::LinkFlow(0.0f, 40.0f, 50.0f, 10.0f, 50.0f, 6.0f) == 6.0f &&
+               rules::LinkFlow(0.0f, 0.0f, 100.0f, 30.0f, 50.0f, 6.0f) == -6.0f &&
+               rules::LinkFlow(0.0f, 20.0f, 100.0f, 10.0f, 50.0f, 6.0f) == 0.0f &&
+               rules::LinkFlow(0.0f, 0.0f, 100.0f, 30.0f, 50.0f, -6.0f) == 0.0f,
+           "spelladdon: linkremaster");
     lines.clear();
     addon("[gameplay]\nacidattack=1\nduels=0\nunlockmoney=1\n[speed]\nallowmpspeed=1\n");
     Expect(told("no rule here for acidattack, allowmpspeed") == 1,

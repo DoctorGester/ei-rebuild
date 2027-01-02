@@ -48,6 +48,7 @@ float NightLevel(float level, float hours);
 float WeatherSight(float factor, int weather);
 float WeaponDamage(const UnitValues& unit, float damage);
 float SpellPower(const UnitValues& unit, float power, std::string_view spell);
+float LinkFlow(float flow, float mana, float maxMana, float otherMana, float otherMax, float power);
 
 // The text of a file of assets/rules ("spelladdon"); empty without one.
 std::string_view BuiltinFile(std::string_view name);

@@ -131,6 +131,15 @@ if is("damageboost", 1) then
     end
 end
 
+-- Towards both having the same share of their maximum, by the spell's strength at a time.
+if is("linkremaster", 1) then
+    function rules.LinkFlow(flow, mana, maxMana, otherMana, otherMax, power)
+        local wanted = (mana + otherMana) * otherMax / (maxMana + otherMax) - otherMana
+        local most = max(power, 0)
+        return max(-most, min(wanted, most))
+    end
+end
+
 -- The switches nothing here follows, by section (some have two); the log names those a mod has on. Left out are the
 -- ones the game has no use for: what it does itself (automaticruncontrol) and the patches of the original program
 -- (unlockmoney, expirementalfxes, notrash, ultrafixes, manygameexe, importantalerts, versionalerts).
@@ -144,7 +153,6 @@ local switches = {
     fonts = [[
         changefont]],
     gameplay = [[
-        linkremaster
         visionfix aggrmod
         backstabsforall
         bigmapspatch

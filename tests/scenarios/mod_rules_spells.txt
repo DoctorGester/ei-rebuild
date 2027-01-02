@@ -120,6 +120,18 @@ clickunit Post
 waitfor 25 IsDead(GetObjectByName("Post"))
 expect electrical passed damage = 13.
 
+# Linked with the hero, a wolf who just got some stamina to have is almost full of it in three seconds (alone in ten).
+console @GiveIntelligence(GetObjectByName("MagicWolf1"),50)
+waitfor 20 IsEqual(Mana(GetLeader()),MaxMana(GetLeader()))
+click 780 450
+wait 200
+clickunit MagicWolf1
+waitfor 20 IsLess(Mana(GetLeader()),MaxMana(GetLeader()))
+console @GiveSkill(GetObjectByName("MagicWolf1"),"elemental",10)
+wait 3000
+check IsGreater(MaxMana(GetObjectByName("MagicWolf1")),1)
+check IsGreater(Mana(GetObjectByName("MagicWolf1")),Mul(MaxMana(GetObjectByName("MagicWolf1")),0.9))
+
 # Possession (the last): the hero sees what the wolf sees, here one more unit far from both, also after a save and its
 # load, until the spell ends. The first wolf is the hero's still.
 console @SetWeather("clear")

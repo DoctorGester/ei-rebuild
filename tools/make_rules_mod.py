@@ -37,6 +37,7 @@ damageboost=1
 str=0.5
 dex=200
 int=10
+linkremaster=1
 infowindowremake=1
 showtype=1
 showmanaforeveryone=1

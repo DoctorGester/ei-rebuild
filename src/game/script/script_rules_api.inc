@@ -59,6 +59,12 @@ EI_RULES_HOOK(SpellPower, "unit: unit, power: number, spell: string", "number",
               "how strong the spell that the unit has cast is, its `damage` in spells.sdb with the runes' share "
               "(`spell`: its code there); what it means is the spell's own: a harm, a healing, the strength of an "
               "effect")
+EI_RULES_HOOK(LinkFlow,
+              "flow: number, mana: number, maxMana: number, otherMana: number, otherMax: number, power: number",
+              "number",
+              "the stamina that goes from the caster of a link to the one he is linked to (below 0: to him), asked "
+              "every 32 ticks of it, `power` being the spell's strength; no more goes than one has and the other has "
+              "room for. The game's: none, its link does nothing but hold. Asked only when both can have stamina")
 
 EI_RULES_VALUE(SheathesWeapon, boolean, bool, sheathesWeapon, false,
                "the key of the weapon in hand, or a click on it, puts it away; the hero then fights with his bare "

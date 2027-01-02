@@ -2,6 +2,7 @@
 #include "game/ai/ai_map.h"
 #include "game/objects/map_object.h"
 #include "game/script/script.h"
+#include "game/script/script_rules.h"
 #include "game/script/script_spell_host.h"
 #include "game/spells/spell.h"
 #include "game/spells/spell_effect_internal.h"
@@ -12,6 +13,7 @@
 #include "game/effects/world_effect.h"
 #include "lib/float_select.h"
 
+#include <algorithm>
 
 using namespace spellfx;
 
@@ -48,6 +50,25 @@ void Possession(SpellEffect* e) {
     if (ticks < 0) e->state = kStateEnded;
 }
 
+constexpr int kLinkShareTicks = 32;
+
+// What a mod's rules send along the link (rules::LinkFlow), within what one has and the other has room for.
+void ShareMana(SpellEffect* e) {
+    Unit* target = UnitOrNull(e->target);
+    if (!target) return;
+    UnitVitals& from = e->caster->Vitals();
+    UnitVitals& to = target->Vitals();
+    if (!(from.maxMana > 0.0f && to.maxMana > 0.0f)) return;
+    float flow = rules::LinkFlow(0.0f, from.mana, from.maxMana, to.mana, to.maxMana, e->HeldSpell()->damage);
+    flow = std::min({flow, from.mana, std::max(0.0f, to.maxMana - to.mana)});
+    flow = std::max({flow, -to.mana, std::min(0.0f, from.mana - from.maxMana)});
+    if (flow == 0.0f) return;
+    from.mana -= flow;
+    to.mana += flow;
+    e->caster->MarkChanged(NetField::Vitals);
+    target->MarkChanged(NetField::Vitals);
+}
+
 // Link: the link lasts while both units are free; it ends with a sound (and a complaint from the
 // caster when a unit got busy).
 // CastSpell refuses the link without a mod's rules (rules::AllowsSpell); a save's cast goes on.
@@ -56,6 +77,7 @@ void Link(SpellEffect* e) {
                 e->caster->IsLargeUnit() == 0 && e->target->IsDead() == 0 &&
                 e->caster->IsDead() == 0;
     if (free) {
+        if (e->timer % kLinkShareTicks == 0) ShareMana(e);
         int ticks = e->timer - 1;
         e->timer = ticks;
         if (ticks >= 0) return;

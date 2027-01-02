@@ -387,6 +387,10 @@ float SpellPower(const UnitValues& unit, float power, std::string_view spell) {
     return Ask(Hook::SpellPower, &unit, power, {spell});
 }
 
+float LinkFlow(float flow, float mana, float maxMana, float otherMana, float otherMax, float power) {
+    return Ask(Hook::LinkFlow, nullptr, flow, {mana, maxMana, otherMana, otherMax, power});
+}
+
 std::string_view BuiltinFile(std::string_view name) {
     for (const builtin_rules::File& file : builtin_rules::kFiles)
         if (file.name == name) return TextOf(file);
